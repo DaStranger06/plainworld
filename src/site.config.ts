@@ -14,7 +14,7 @@ export const SITE = {
   twitter: '', // e.g. '@plainworld' once an account exists
   postsPerPage: 12,
   // Ask page AI answers. Empty = AI answers off, Wikipedia answers only. Set via repo variables at build time.
-  askApi: (process.env.ASK_API_URL ?? '').replace(/\/+$/, ''),
+  askApi: (process.env.ASK_API_URL || 'https://plainworld-ask.sazzadhsiam06.workers.dev').replace(/\/+$/, ''),
   // Turnstile site key is public by design (the secret key lives only in the Worker).
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '0x4AAAAAAGmjTi0gmlOPAU1r',
 } as const;
