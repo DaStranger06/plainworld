@@ -6,7 +6,7 @@
   "description": "Plainworld: current affairs explained, plus beginner guides to everything.",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run validate && astro build && pagefind --site dist",
+    "build": "npm run validate && astro build && node scripts/apply-base.mjs && pagefind --site dist",
     "preview": "astro preview",
     "validate": "node scripts/validate-content.mjs",
     "new:news": "node scripts/new-post.mjs news",

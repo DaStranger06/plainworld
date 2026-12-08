@@ -13,7 +13,10 @@ const external = process.argv.includes('--external');
 const files = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(DIST);
 const html = files.filter((f) => f.endsWith('.html') && !f.includes('/pagefind/'));
+const SITE = new URL(process.env.SITE_URL ?? 'https://plainworld.org');
+const BASE = SITE.pathname.replace(/\/+$/, '');
 const exists = (urlPath) => {
+  if (BASE && urlPath.startsWith(BASE + '/')) urlPath = urlPath.slice(BASE.length);
   const clean = decodeURIComponent(urlPath.split('#')[0].split('?')[0]);
   const p = join(DIST, clean);
   return existsSync(p) && statSync(p).isFile() ? true : existsSync(join(p, 'index.html'));
@@ -49,7 +52,7 @@ for (const f of html) {
   for (const m of s.matchAll(/\shref="([^"]+)"/g)) {
     const href = m[1];
     if (href.startsWith('/') && !href.startsWith('//')) { if (!exists(href)) p(`broken internal link ${href}`); }
-    else if (/^https?:/.test(href) && !href.includes('plainworld.org')) outbound.set(href, [...(outbound.get(href) ?? []), page]);
+    else if (/^https?:/.test(href) && !href.includes(SITE.host)) outbound.set(href, [...(outbound.get(href) ?? []), page]);
   }
 }
 for (const [t, pages] of titles) if (pages.length > 1) problems.push(`duplicate title "${t}" on ${pages.join(', ')}`);
