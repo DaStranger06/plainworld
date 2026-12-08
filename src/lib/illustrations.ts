@@ -367,6 +367,104 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M200 52c-18-18-56-12-60 16-26 4-36 34-20 52-14 20 0 50 26 50 6 24 40 30 54 10 14 20 48 14 54-10 26 0 40-30 26-50 16-18 6-48-20-52-4-28-42-34-60-16z" fill="${p.l}" ${o}/>
     <path d="M200 52v128M160 90c14 4 22 16 20 30M240 90c-14 4-22 16-20 30M150 140c14-6 30-2 36 10M250 140c-14-6-30-2-36 10" fill="none" ${thin}/>
     ${spark(320, 60, 1)}${spark(84, 80, 0.8, p.m)}`,
+
+  'camera': (p) => `${shadow(200, 100)}
+    <rect x="110" y="78" width="180" height="120" rx="18" fill="${p.m}" ${o}/>
+    <path d="M150 78l14-22h72l14 22" fill="${p.d}" ${o}/>
+    <circle cx="200" cy="138" r="40" fill="${CREAM}" ${o}/><circle cx="200" cy="138" r="24" fill="${SKY}" ${o}/>
+    <circle cx="190" cy="128" r="7" fill="${W}"/><rect x="254" y="92" width="22" height="12" rx="4" fill="${SUN}" ${thin}/>
+    ${spark(320, 62, 1)}${spark(84, 90, 0.7, W)}`,
+
+  'running-shoe': (p) => `${shadow(200, 110)}
+    <path d="M96 176c0-30 10-62 28-80l26 10c12 22 40 32 66 34l60 8c22 4 34 16 34 30v8H96z" fill="${p.m}" ${o}/>
+    <path d="M96 184h214v16H96z" fill="${CREAM}" ${o}/>
+    <path d="M150 114l14-10M162 124l14-10M176 132l14-10" ${thin}/>
+    <path d="M60 120h30M48 144h36M64 168h24" stroke="${p.d}" stroke-width="6" stroke-linecap="round"/>
+    ${spark(320, 70, 1)}`,
+
+  'chess': (p) => `${shadow(200, 100)}
+    <path d="M150 200h60l-8-20h-44z" fill="${p.m}" ${o}/>
+    <path d="M160 180c-4-30 4-56 0-70 12-30 40-40 54-26l-14 10 12 10c-4 22-10 46-12 76z" fill="${p.m}" ${o}/>
+    <circle cx="186" cy="100" r="4" fill="${INK}"/>
+    <path d="M232 200h56l-6-18h-44z" fill="${CREAM}" ${o}/><path d="M244 182l6-56h20l6 56z" fill="${CREAM}" ${o}/>
+    <circle cx="260" cy="112" r="16" fill="${CREAM}" ${o}/>
+    <g opacity=".9"><rect x="90" y="60" width="22" height="22" fill="${INK}"/><rect x="112" y="82" width="22" height="22" fill="${INK}"/><rect x="90" y="82" width="22" height="22" fill="${W}" ${thin}/><rect x="112" y="60" width="22" height="22" fill="${W}" ${thin}/></g>
+    ${spark(320, 60, 1)}`,
+
+  'plant-pot': (p) => `${shadow(200, 80)}
+    <path d="M150 140h100l-14 66h-72z" fill="${p.m}" ${o}/><rect x="142" y="128" width="116" height="18" rx="6" fill="${p.d}" ${o}/>
+    <path d="M200 128V70" ${o}/>
+    <path d="M200 100c-30 0-48-20-50-44 26 0 48 16 50 44zM200 86c26 0 44-18 46-40-24 0-44 14-46 40z" fill="${LEAF}" ${o}/>
+    <path d="M200 120c-20-4-34-14-38-30 18 2 34 12 38 30z" fill="${LEAF}" ${o}/>
+    ${spark(310, 70, 1)}${spark(96, 96, 0.7, W)}`,
+
+  'planet': (p) => `
+    <circle cx="200" cy="120" r="60" fill="${p.m}" ${o}/>
+    <path d="M160 90c20 8 40 4 60-6M150 130c30 10 60 8 96-4" fill="none" stroke="${p.d}" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="200" cy="124" rx="118" ry="26" fill="none" stroke="${INK}" stroke-width="10" transform="rotate(-12 200 124)"/>
+    <ellipse cx="200" cy="124" rx="118" ry="26" fill="none" stroke="${SUN}" stroke-width="5" transform="rotate(-12 200 124)"/>
+    <circle cx="320" cy="56" r="10" fill="${CREAM}" ${thin}/>${spark(80, 60, 1, W)}${spark(330, 190, 0.8)}`,
+
+  'volcano': (p) => `${shadow(200, 120)}
+    <path d="M80 206l84-110h72l84 110z" fill="${p.d}" ${o}/>
+    <path d="M164 96c10 14 20 20 36 18s26-8 36-18" fill="#ff5b35" ${o}/>
+    <path d="M176 100l-8 40 14-10 6 30 12-44" fill="#ff5b35" ${thin}/>
+    <path d="M200 84c-20-10-30-30-10-44 4-20 34-22 40-4 22-4 30 22 14 32-6 16-30 22-44 16z" fill="${GREY}" ${o}/>
+    ${spark(100, 70, 0.8)}${spark(320, 80, 0.9, SUN)}`,
+
+  'bread': (p) => `${shadow(200, 110)}
+    <path d="M100 160c0-50 44-80 100-80s100 30 100 80c0 24-10 40-30 40H130c-20 0-30-16-30-40z" fill="${SUN}" ${o}/>
+    <path d="M150 110l-12 26M192 102l-12 30M236 106l-12 30" stroke="${p.d}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M120 176c40 10 120 10 160 0" fill="none" ${thin}/>
+    ${spark(320, 60, 1, W)}${spark(84, 70, 0.8, p.m)}`,
+
+  'car': (p) => `${shadow(200, 130)}
+    <path d="M72 168v-28c0-10 8-16 18-18l34-6 30-34h92l36 34c26 4 46 10 46 26v26z" fill="${p.m}" ${o}/>
+    <path d="M164 90h36v30h-60zM212 90h30l30 30h-60z" fill="${SKY}" ${o}/>
+    <circle cx="130" cy="172" r="24" fill="${INK}"/><circle cx="130" cy="172" r="10" fill="${GREY}"/>
+    <circle cx="276" cy="172" r="24" fill="${INK}"/><circle cx="276" cy="172" r="10" fill="${GREY}"/>
+    <rect x="316" y="140" width="14" height="10" rx="3" fill="${SUN}" ${thin}/>${spark(330, 60, 1)}`,
+
+  'pencil-art': (p) => `${shadow(200, 100)}
+    <rect x="96" y="56" width="170" height="140" rx="8" fill="${CREAM}" ${o}/>
+    <path d="M120 170c20-40 40-60 60-40s34 10 50-30" fill="none" stroke="${p.m}" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="232" cy="88" r="14" fill="${SUN}" ${thin}/>
+    <g transform="rotate(35 300 130)"><rect x="286" y="50" width="28" height="120" rx="4" fill="${SUN}" ${o}/><path d="M286 170l14 30 14-30z" fill="${CREAM}" ${o}/><path d="M296 190l4 10 4-10z" fill="${INK}"/><rect x="286" y="40" width="28" height="16" rx="4" fill="${p.d}" ${o}/></g>`,
+
+  'battery': (p) => `${shadow(200, 90)}
+    <rect x="110" y="84" width="170" height="90" rx="14" fill="${CREAM}" ${o}/><rect x="280" y="112" width="18" height="34" rx="4" fill="${INK}"/>
+    <rect x="124" y="98" width="44" height="62" rx="6" fill="${LEAF}" ${thin}/><rect x="174" y="98" width="44" height="62" rx="6" fill="${LEAF}" ${thin}/><rect x="224" y="98" width="42" height="62" rx="6" fill="${GREY}" ${thin}/>
+    <path d="M200 44l-18 34h20l-14 30" fill="none" stroke="${SUN}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    ${spark(90, 70, 0.8, p.m)}${spark(330, 70, 1)}`,
+
+  'football': (p) => `${shadow(200, 80)}
+    <circle cx="200" cy="128" r="72" fill="${W}" ${o}/>
+    <path d="M200 98l28 20-10 34h-36l-10-34z" fill="${INK}"/>
+    <path d="M200 98V60M228 118l36-12M218 152l22 30M182 152l-22 30M172 118l-36-12" ${thin}/>
+    <path d="M60 210h280" stroke="${LEAF}" stroke-width="8" stroke-linecap="round"/>
+    ${spark(320, 60, 1)}${spark(84, 70, 0.8, p.m)}`,
+
+  'heart-organ': (p) => `${shadow(200, 80)}
+    <path d="M200 196c-60-40-100-74-100-112 0-26 20-44 44-44 24 0 40 14 56 34 16-20 32-34 56-34 24 0 44 18 44 44 0 38-40 72-100 112z" fill="#ff5b35" ${o}/>
+    <path d="M150 80c-10 6-16 16-16 28" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+    <path d="M60 130h50l14-26 18 52 14-26h24" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${spark(330, 60, 1)}`,
+
+  'telescope': (p) => `${shadow(200, 90)}
+    <g transform="rotate(-24 200 120)"><rect x="110" y="96" width="170" height="44" rx="10" fill="${p.m}" ${o}/><rect x="280" y="90" width="26" height="56" rx="6" fill="${p.d}" ${o}/><rect x="86" y="104" width="26" height="28" rx="5" fill="${CREAM}" ${o}/></g>
+    <path d="M200 140l-40 66M200 140l40 66M200 140v66" ${o}/>
+    ${spark(320, 50, 1, W)}${spark(350, 100, 0.6, SUN)}${spark(70, 60, 0.8, SUN)}<circle cx="300" cy="200" r="4" fill="${INK}"/>`,
+
+  'shield-check': (p) => `${shadow(200, 80)}
+    <path d="M200 40l80 30v54c0 44-34 74-80 90-46-16-80-46-80-90V70z" fill="${p.m}" ${o}/>
+    <path d="M166 128l24 24 46-50" fill="none" stroke="${W}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    ${spark(320, 70, 1)}${spark(84, 80, 0.8, W)}`,
+
+  'book-open': (p) => `${shadow(200, 120)}
+    <path d="M200 70c-30-18-70-22-110-14v130c40-8 80-4 110 14 30-18 70-22 110-14V56c-40-8-80-4-110 14z" fill="${CREAM}" ${o}/>
+    <path d="M200 70v130" ${o}/>
+    <path d="M110 86c26-4 50 0 70 8M110 110c26-4 50 0 70 8M110 134c26-4 50 0 70 8M220 94c20-8 44-12 70-8M220 118c20-8 44-12 70-8" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round"/>
+    ${spark(330, 50, 1)}`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
