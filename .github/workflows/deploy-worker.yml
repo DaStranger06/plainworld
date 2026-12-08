@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
   deploy:
@@ -35,6 +36,12 @@ jobs:
             TURNSTILE_SECRET
         env:
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
-      - name: Show service URL
+      - name: Publish service URL as a commit status
         if: env.HAS_TOKEN == 'true'
-        run: echo "Ask service URL ${{ steps.wrangler.outputs.deployment-url }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.wrangler.outputs.deployment-url }}
+        run: |
+          echo "Ask service URL: $URL"
+          gh api -X POST "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+            -f state=success -f context=ask-worker -f description="Ask service deployed" -f target_url="$URL"
