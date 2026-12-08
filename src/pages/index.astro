@@ -2,53 +2,98 @@
 import Base from '../layouts/Base.astro';
 import NewsCard from '../components/NewsCard.astro';
 import BasicCard from '../components/BasicCard.astro';
+import Illustration from '../components/Illustration.astro';
 import { getNews, getBasics } from '../lib/content';
-import { SITE, BASICS_CATEGORIES } from '../site.config';
+import { heroSvg } from '../lib/illustrations';
+import { SITE, BASICS_CATEGORIES, PALETTE } from '../site.config';
 
 const news = await getNews();
 const basics = await getBasics();
 const [lead, ...rest] = news;
-const latest = rest.slice(0, 6);
-const linkedIds = new Set(news.slice(0, 8).flatMap((n) => n.data.basics));
-const featured = [...basics.filter((b) => linkedIds.has(b.id)), ...basics.filter((b) => !linkedIds.has(b.id))].slice(0, 6);
+const side = rest.slice(0, 4);
+const more = rest.slice(4, 10);
+const newest = [...basics].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.data.title.localeCompare(b.data.title));
+// A varied shelf: one guide from each subject first, then the rest.
+const seenCat = new Set<string>();
+const firsts = newest.filter((b) => (seenCat.has(b.data.category) ? false : (seenCat.add(b.data.category), true)));
+const firstIds = new Set(firsts.map((b) => b.id));
+const shelf = [...firsts, ...newest.filter((b) => !firstIds.has(b.id))].slice(0, 9);
+const chips = ['How encryption works', 'Tie a bowline', 'Budgeting', 'First aid', 'Learn Python', 'Elections'];
 ---
 <Base title={SITE.name} description={SITE.description}>
   <div class="wrap">
     <section class="hero">
-      <h1>The news, and the basics behind it.</h1>
-      <p class="lede">Plain-English explainers on what is happening around the world, each paired with beginner guides to the ideas you need to understand it. Every story lists its sources.</p>
+      <div class="hero-grid">
+        <div>
+          <h1>Understand the world. <em>Learn anything.</em></h1>
+          <p class="lede">Plain-English explainers on the news that matters, each paired with friendly beginner guides, from writing your first line of code to tying a knot that holds.</p>
+          <form class="search-form" action="/search/" method="get" role="search">
+            <label class="visually-hidden" for="hero-q">Search Plainworld</label>
+            <input id="hero-q" name="q" type="search" placeholder="What do you want to learn?" autocomplete="off" />
+            <button class="btn" type="submit">Search</button>
+          </form>
+          <ul class="chips" aria-label="Popular searches">
+            {chips.map((c) => <li><a class="chip" href={`/search/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+          </ul>
+        </div>
+        <div class="hero-illo illo" set:html={heroSvg()} />
+      </div>
     </section>
 
     {lead && (
-      <section aria-labelledby="top">
-        <div class="section-head"><h2 id="top">Top story</h2><a href="/news/">All news</a></div>
-        <div class="grid"><NewsCard post={lead} lead /></div>
+      <section aria-labelledby="today">
+        <div class="section-head">
+          <div><h2 id="today">Today's explainers</h2><p>The stories worth understanding, with sources you can check.</p></div>
+          <a href="/news/">All news →</a>
+        </div>
+        <div class="news-layout">
+          <NewsCard post={lead} variant="card" />
+          <div class="stack">{side.map((p) => <NewsCard post={p} variant="row" />)}</div>
+        </div>
+        {more.length > 0 && <div class="grid" style="margin-top:1.5rem">{more.map((p) => <NewsCard post={p} />)}</div>}
       </section>
     )}
+  </div>
 
-    {latest.length > 0 && (
-      <section aria-labelledby="latest">
-        <div class="section-head"><h2 id="latest">Latest explainers</h2><a href="/news/">See all</a></div>
-        <div class="grid">{latest.map((p) => <NewsCard post={p} />)}</div>
+  <div class="band">
+    <div class="wrap">
+      <section aria-labelledby="subjects">
+        <div class="section-head">
+          <div><h2 id="subjects">Learn something new today</h2><p>{basics.length} beginner guides across {Object.keys(BASICS_CATEGORIES).length} subjects, and growing every week.</p></div>
+          <a href="/basics/">All guides →</a>
+        </div>
+        <div class="cat-tiles">
+          {Object.entries(BASICS_CATEGORIES).map(([k, v]) => {
+            const [m, d, l] = PALETTE[k];
+            const n = basics.filter((b) => b.data.category === k).length;
+            return (
+              <a class="cat-tile" href={`/basics/category/${k}/`} style={`--c:${m};--cd:${d};--cl:${l}`}>
+                <Illustration category={k} seed={k} />
+                <div class="t"><strong>{v.label}</strong><span>{n} {n === 1 ? 'guide' : 'guides'}</span></div>
+              </a>
+            );
+          })}
+        </div>
       </section>
-    )}
+    </div>
+  </div>
 
-    <section aria-labelledby="basics">
-      <div class="section-head"><h2 id="basics">Learn the basics</h2><a href="/basics/">All guides</a></div>
-      <div class="grid">{featured.map((g) => <BasicCard guide={g} />)}</div>
+  <div class="wrap">
+    <section aria-labelledby="shelf">
+      <div class="section-head">
+        <div><h2 id="shelf">Start with the basics</h2><p>Short, practical and written for complete beginners.</p></div>
+        <a href="/basics/">Browse everything →</a>
+      </div>
+      <div class="grid">{shelf.map((g) => <BasicCard guide={g} />)}</div>
     </section>
 
-    <section aria-labelledby="cats">
-      <div class="section-head"><h2 id="cats">Browse basics by subject</h2></div>
-      <div class="cat-grid">
-        {Object.entries(BASICS_CATEGORIES).map(([k, v]) => (
-          <article class="card">
-            <h3><a href={`/basics/category/${k}/`}>{v.label}</a></h3>
-            <p>{v.blurb}</p>
-            {(() => { const n = basics.filter((b) => b.data.category === k).length; return <p class="meta">{n === 0 ? "Coming soon" : `${n} ${n === 1 ? "guide" : "guides"}`}</p>; })()}
-          </article>
-        ))}
-      </div>
+    <section aria-labelledby="how">
+      <div class="section-head"><div><h2 id="how">How Plainworld works</h2></div></div>
+      <ol class="how">
+        <li><strong>We pick stories that matter</strong>Important events from around the world, especially the ones nobody explains properly.</li>
+        <li><strong>We explain, then teach</strong>Each story links to a beginner guide on the idea underneath it, so you never feel lost.</li>
+        <li><strong>We show our sources</strong>Every explainer lists at least two independent sources, and we fix mistakes openly.</li>
+      </ol>
     </section>
   </div>
 </Base>

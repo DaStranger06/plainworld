@@ -15,6 +15,7 @@ const news = defineCollection({
   schema: z.object({
     title: z.string().min(10).max(110),
     seoTitle: z.string().min(10).max(65).optional(), // shorter title for search results when the headline is long
+    illustration: z.string().optional(), // name of a motif in src/lib/illustrations.ts
     description: z.string().min(50).max(170),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
@@ -34,6 +35,7 @@ const basics = defineCollection({
   schema: z.object({
     title: z.string().min(10).max(110),
     seoTitle: z.string().min(10).max(65).optional(), // shorter title for search results when the headline is long
+    illustration: z.string().optional(), // name of a motif in src/lib/illustrations.ts
     description: z.string().min(50).max(170),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),

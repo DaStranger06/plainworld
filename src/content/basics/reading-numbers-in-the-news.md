@@ -1,6 +1,7 @@
 ---
 title: "How to read numbers in the news without being fooled"
 seoTitle: "How to read numbers in the news"
+illustration: magnifier-chart
 description: "Billions versus trillions, percent versus percentage points, averages, records and risk: a beginner's toolkit for making sense of statistics in the news."
 pubDate: 2026-12-08
 category: society-and-world

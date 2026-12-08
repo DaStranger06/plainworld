@@ -1,6 +1,7 @@
 ---
 title: "133 countries just pledged to uphold the rules of war. Can a pledge protect civilians?"
 seoTitle: "133 states pledge to uphold the rules of war: explained"
+illustration: scales
 description: "133 states adopted a declaration on the laws of war in Jordan. What it commits them to, who stayed out, and why enforcement is the hard part."
 pubDate: 2026-12-08T10:00:00Z
 category: world

@@ -1,6 +1,7 @@
 ---
 title: "Wall Street now trades 23 hours a day. Who benefits, and what are the risks?"
 seoTitle: "23-hour stock trading in the US: how it works"
+illustration: clock
 description: "Nasdaq and NYSE Arca began near round-the-clock weekday trading on 6 December. How the new overnight session works, why it exists and why experts urge caution."
 pubDate: 2026-12-08T13:00:00Z
 category: economy

@@ -1,6 +1,7 @@
 ---
 title: "How stock markets work: shares, prices and indexes for beginners"
 seoTitle: "How stock markets work: a beginner's guide"
+illustration: candles
 description: "What a share is, how stock exchanges match buyers and sellers, why prices move, what an index measures and how ordinary people invest, explained simply."
 pubDate: 2026-12-08
 category: money

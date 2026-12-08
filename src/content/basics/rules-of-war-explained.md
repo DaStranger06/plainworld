@@ -1,6 +1,7 @@
 ---
 title: "The rules of war explained: what international humanitarian law says"
 seoTitle: "The rules of war explained for beginners"
+illustration: scales
 description: "What the Geneva Conventions and the laws of war require, who they protect, the core principles of distinction and proportionality, and how they are enforced."
 pubDate: 2026-12-08
 category: society-and-world

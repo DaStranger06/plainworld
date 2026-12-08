@@ -1,6 +1,7 @@
 ---
 title: "AI found cracks in encryption. What the NSA warning means for you"
 seoTitle: "The NSA's AI encryption warning, explained"
+illustration: cracked-lock
 description: "AI labs found weaknesses in some widely used cryptography and the NSA urged an immediate switch to post-quantum encryption. What is known, what isn't, and what to do."
 pubDate: 2026-12-08T09:00:00Z
 category: technology

@@ -3,7 +3,7 @@
 import { loadAll, words, shingles, jaccard, titleWords } from './lib.mjs';
 
 const NEWS_CATS = ['world', 'politics', 'economy', 'technology', 'science', 'climate', 'health', 'culture', 'sport'];
-const BASICS_CATS = ['tech-and-coding', 'money', 'health-and-safety', 'home-and-practical', 'science-and-nature', 'society-and-world'];
+const BASICS_CATS = ['tech-and-coding', 'money', 'health-and-safety', 'home-and-practical', 'science-and-nature', 'society-and-world', 'life-and-work'];
 const BANNED = [/example\.(com|org)\//i, /ONE OR TWO SENTENCES/, /lorem ipsum/i, /\bTODO\b/, /\bTBD\b/, /as an ai (language )?model/i, /\[insert/i, /I cannot browse/i];
 const MAX_BODY_SIMILARITY = 0.25; // share of identical 5-word phrases
 const MAX_TITLE_SIMILARITY = 0.75;
@@ -55,6 +55,7 @@ for (const e of [...all.news, ...all.basics]) {
     if (wc < 450) err(e, `news body too short (${wc} words, min 450)`);
     for (const b of d.basics ?? []) if (!slugs.basics.has(b)) err(e, `links to missing basics guide "${b}"`);
     if (!(d.basics ?? []).length) warn(e, 'no related basics guide linked');
+    if (!d.illustration) warn(e, 'no illustration set; a default for the subject will be used');
     if (!/^##\s/m.test(e.body)) err(e, 'news body needs ## section headings');
   } else {
     if (!BASICS_CATS.includes(d.category)) err(e, `category must be one of ${BASICS_CATS.join(', ')}`);
@@ -63,6 +64,7 @@ for (const e of [...all.news, ...all.basics]) {
     if (wc < 600) err(e, `basics body too short (${wc} words, min 600)`);
     for (const r of d.related ?? []) if (!slugs.basics.has(r)) err(e, `related guide "${r}" does not exist`);
     if (!sources.length) warn(e, 'basics guide has no sources or further reading');
+    if (!d.illustration) warn(e, 'no illustration set; a default for the subject will be used');
   }
 }
 

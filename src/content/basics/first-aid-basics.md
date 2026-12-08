@@ -1,6 +1,7 @@
 ---
 title: "First aid basics: what to do in the first few minutes"
 seoTitle: "First aid basics: the first few minutes"
+illustration: heart-pulse
 description: "The first steps in an emergency: staying safe, calling for help, CPR, using a defibrillator, the recovery position, bleeding, choking and burns, explained simply."
 pubDate: 2026-12-08
 category: health-and-safety

@@ -1,6 +1,7 @@
 ---
 title: "The carbon cycle and carbon sinks: how Earth absorbs CO2"
 seoTitle: "The carbon cycle and carbon sinks explained"
+illustration: carbon-cycle
 description: "Where carbon goes, how forests, soils and oceans soak up about half of our CO2 emissions, and why heat, drought and El Niño can weaken those natural sinks."
 pubDate: 2026-12-08
 category: science-and-nature

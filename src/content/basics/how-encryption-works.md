@@ -1,6 +1,7 @@
 ---
 title: "How encryption works: keys, locks and the quantum question"
 seoTitle: "How encryption works, and why quantum matters"
+illustration: lock
 description: "A plain-English guide to encryption: symmetric and public-key systems, how HTTPS protects you, and why the world is moving to post-quantum cryptography."
 pubDate: 2026-12-08
 category: tech-and-coding

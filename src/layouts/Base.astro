@@ -1,4 +1,12 @@
 ---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import literataUrl from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+import jakartaUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -19,6 +27,7 @@ interface Props {
   noindex?: boolean;
   prev?: string;
   next?: string;
+  progress?: boolean;
 }
 
 const {
@@ -36,6 +45,7 @@ const {
   noindex = false,
   prev,
   next,
+  progress = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -83,12 +93,15 @@ const siteLd = {
     {prev && <link rel="prev" href={new URL(prev, Astro.site)} />}
     {next && <link rel="next" href={new URL(next, Astro.site)} />}
 
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jakartaUrl} as="font" type="font/woff2" crossorigin />
+    {type === 'article' && <link rel="preload" href={literataUrl} as="font" type="font/woff2" crossorigin />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0f5c4d" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1513" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15131c" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: News`} href="/rss.xml" />
@@ -126,7 +139,7 @@ const siteLd = {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <Header progress={progress} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

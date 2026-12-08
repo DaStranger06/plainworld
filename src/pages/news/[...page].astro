@@ -21,10 +21,13 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }]
   prev={page.url.prev} next={page.url.next} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <h1>{title}</h1>
-    <p class="lede muted measure">What happened, why it matters and what to watch next. Each story links to the sources we used.</p>
-    <ul class="pill-list" aria-label="News categories">
-      {Object.entries(NEWS_CATEGORIES).filter(([k]) => used.has(k)).map(([k, v]) => <li><a class="pill" href={`/news/category/${k}/`}>{v}</a></li>)}
+    <header class="page-head">
+      <span class="tag">News</span>
+      <h1>{title}</h1>
+      <p class="lede">What happened, why it matters and what to watch next. Each story links to the sources we used and to a basics guide if you want the background.</p>
+    </header>
+    <ul class="chips" aria-label="News categories" style="margin-bottom:2rem">
+      {Object.entries(NEWS_CATEGORIES).filter(([k]) => used.has(k)).map(([k, v]) => <li><a class="chip" href={`/news/category/${k}/`}>{v}</a></li>)}
     </ul>
     <div class="grid">{page.data.map((p) => <NewsCard post={p} />)}</div>
     <nav class="pager" aria-label="Pagination">

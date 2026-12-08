@@ -1,6 +1,7 @@
 ---
 title: "Learn to code from zero: your first program in Python"
 seoTitle: "Learn to code from zero: your first Python program"
+illustration: code-window
 description: "A gentle first step into programming: what code is, why Python is a good first language, and how to write a small working program in under an hour."
 pubDate: 2026-12-08
 category: tech-and-coding

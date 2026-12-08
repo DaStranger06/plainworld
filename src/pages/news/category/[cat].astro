@@ -3,7 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getNews, type News } from '../../../lib/content';
-import { NEWS_CATEGORIES } from '../../../site.config';
+import { NEWS_CATEGORIES, PALETTE } from '../../../site.config';
+import Illustration from '../../../components/Illustration.astro';
 import { breadcrumbLd } from '../../../lib/schema';
 
 export async function getStaticPaths() {
@@ -20,7 +21,14 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' },
 <Base title={`${label} news explained`} description={`Plain-English explainers on ${label.toLowerCase()} news from around the world, with key points and sources.`} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <h1>{label} news explained</h1>
+    <header class="page-head cat-head" style={`--c:${PALETTE[cat!]?.[0]};--cd:${PALETTE[cat!]?.[1]};--cl:${PALETTE[cat!]?.[2]}`}>
+      <div>
+        <span class="tag">News</span>
+        <h1>{label} news explained</h1>
+        <p class="lede">{posts.length} {posts.length === 1 ? 'story' : 'stories'} so far, newest first.</p>
+      </div>
+      <Illustration category={cat!} seed={`news-${cat}`} />
+    </header>
     <div class="grid">{posts.map((p) => <NewsCard post={p} />)}</div>
   </div>
 </Base>

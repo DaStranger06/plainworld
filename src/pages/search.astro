@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="Search" description="Search Plainworld news explainers and beginner guides." noindex>
   <div class="wrap">
-    <h1>Search</h1>
+    <header class="page-head"><span class="tag">Search</span><h1>Find a story or a guide</h1></header>
     <div class="search-wrap">
       <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
       <div id="search"></div>
@@ -23,6 +23,6 @@ import Base from '../layouts/Base.astro';
     });
   </script>
   <style is:global>
-    .pagefind-ui { --pagefind-ui-primary: var(--accent); --pagefind-ui-text: var(--text); --pagefind-ui-background: var(--surface); --pagefind-ui-border: var(--border); --pagefind-ui-tag: var(--surface-2); --pagefind-ui-font: var(--sans); }
+    .pagefind-ui { --pagefind-ui-primary: var(--link); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--card); --pagefind-ui-border: var(--line); --pagefind-ui-tag: var(--paper-2); --pagefind-ui-border-radius: 14px; --pagefind-ui-font: var(--sans); }
   </style>
 </Base>

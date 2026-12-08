@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import BasicCard from '../../components/BasicCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getBasics } from '../../lib/content';
-import { BASICS_CATEGORIES } from '../../site.config';
+import { BASICS_CATEGORIES, PALETTE } from '../../site.config';
+import Illustration from '../../components/Illustration.astro';
 import { breadcrumbLd } from '../../lib/schema';
 const guides = await getBasics();
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Basics', href: '/basics/' }];
@@ -14,14 +15,25 @@ const groups = Object.entries(BASICS_CATEGORIES)
 <Base title="The basics: beginner guides to everything" description="Short, plain-English beginner guides to how things work and how to do things, from coding and money to first aid and tying knots." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <h1>The basics</h1>
-    <p class="lede muted measure">A head start on almost anything. Each guide explains the core idea, walks you through the first steps and tells you where to go next.</p>
-    <ul class="pill-list" aria-label="Jump to subject">
-      {groups.map((g) => <li><a class="pill" href={`#${g.k}`}>{g.v.label}</a></li>)}
-    </ul>
+    <header class="page-head">
+      <span class="tag">Basics</span>
+      <h1>Learn the basics of almost anything</h1>
+      <p class="lede">{guides.length} friendly, beginner guides, from writing your first line of code to tying a knot that holds. Each one explains the core idea, walks you through the first steps and tells you where to go next.</p>
+    </header>
+    <div class="cat-tiles" style="margin:1.5rem 0 1rem">
+      {groups.map((g) => {
+        const [m, dk, l] = PALETTE[g.k];
+        return (
+          <a class="cat-tile" href={`#${g.k}`} style={`--c:${m};--cd:${dk};--cl:${l}`}>
+            <Illustration category={g.k} seed={g.k} />
+            <div class="t"><strong>{g.v.label}</strong><span>{g.items.length} {g.items.length === 1 ? 'guide' : 'guides'}</span></div>
+          </a>
+        );
+      })}
+    </div>
     {groups.map((g) => (
       <section aria-labelledby={g.k}>
-        <div class="section-head"><h2 id={g.k}>{g.v.label}</h2><a href={`/basics/category/${g.k}/`}>View subject</a></div>
+        <div class="section-head"><div><h2 id={g.k}>{g.v.label}</h2><p>{g.v.blurb}</p></div><a href={`/basics/category/${g.k}/`}>View subject →</a></div>
         <div class="grid">{g.items.map((x) => <BasicCard guide={x} />)}</div>
       </section>
     ))}

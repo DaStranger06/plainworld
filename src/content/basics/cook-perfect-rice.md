@@ -1,6 +1,7 @@
 ---
 title: "How to cook perfect rice on the stove, every time"
 seoTitle: "How to cook perfect rice on the stove"
+illustration: rice-bowl
 description: "A simple, reliable method for fluffy rice on any stove: rinsing, water ratios for different rice types, timing, resting, fixing mistakes and storing leftovers safely."
 pubDate: 2026-12-08
 category: home-and-practical

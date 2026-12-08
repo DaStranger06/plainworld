@@ -1,6 +1,7 @@
 ---
 title: "Fossil emissions dipped in 2026, but El Niño may make 2027's CO2 jump worse"
 seoTitle: "Global Carbon Budget 2026: emissions, El Ni\u00f1o and sinks"
+illustration: earth-heat
 description: "The 2026 Global Carbon Budget projects a small fall in fossil CO2 but record total emissions. Why a strong El Niño could weaken the forests that absorb CO2."
 pubDate: 2026-12-08T14:00:00Z
 category: climate

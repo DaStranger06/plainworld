@@ -9,9 +9,9 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Topics', href: '/topics/
 <Base title="All topics" description="Browse every topic covered by Plainworld news explainers and beginner guides." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <h1>All topics</h1>
-    <ul class="pill-list">
-      {tags.map(([slug, t]) => <li><a class="pill" href={`/topics/${slug}/`}>{t.label} <span class="muted">({t.count})</span></a></li>)}
+    <header class="page-head"><span class="tag">Topics</span><h1>Browse every topic</h1><p class="lede">Every subject we have written about, news and guides together.</p></header>
+    <ul class="chips" style="margin-top:1.5rem">
+      {tags.map(([slug, t]) => <li><a class="chip" href={`/topics/${slug}/`}>{t.label} <span class="muted">({t.count})</span></a></li>)}
     </ul>
   </div>
 </Base>

@@ -6,9 +6,10 @@ import Toc from '../../components/Toc.astro';
 import Sources from '../../components/Sources.astro';
 import BasicCard from '../../components/BasicCard.astro';
 import NewsCard from '../../components/NewsCard.astro';
+import Illustration from '../../components/Illustration.astro';
 import { getBasics, getNews, formatDate, slugify, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
-import { BASICS_CATEGORIES } from '../../site.config';
+import { BASICS_CATEGORIES, PALETTE } from '../../site.config';
 
 export async function getStaticPaths() {
   const guides = await getBasics();
@@ -21,6 +22,7 @@ const { Content, headings } = await render(guide);
 const cat = BASICS_CATEGORIES[d.category as keyof typeof BASICS_CATEGORIES];
 const url = new URL(`/basics/${guide.id}/`, Astro.site).toString();
 const image = `/og/basics/${guide.id}.png`;
+const [c, cd, cl] = PALETTE[d.category] ?? PALETTE['home-and-practical'];
 
 const all = await getBasics();
 const explicit = d.related.map((s) => all.find((g) => g.id === s)).filter((g) => g !== undefined);
@@ -44,23 +46,24 @@ const jsonLd = [
 ];
 ---
 <Base title={d.seoTitle ?? d.title} ogTitle={d.title} description={d.description} image={image} imageAlt={d.title} type="article"
-  publishedTime={d.pubDate} modifiedTime={d.updatedDate ?? d.pubDate} section={cat.label} tags={d.tags} jsonLd={jsonLd}>
-  <div class="wrap">
+  publishedTime={d.pubDate} modifiedTime={d.updatedDate ?? d.pubDate} section={cat.label} tags={d.tags} jsonLd={jsonLd} progress>
+  <div class="wrap" style={`--c:${c};--cd:${cd};--cl:${cl}`}>
     <Breadcrumbs items={crumbs} />
-    <header class="article-head measure">
-      <span class="kicker"><a href={`/basics/category/${d.category}/`}>Basics · {cat.label}</a></span>
+    <header class="article-head">
+      <a class="tag" href={`/basics/category/${d.category}/`}>Basics · {cat.label}</a>
       <h1>{d.title}</h1>
       <p class="dek">{d.description}</p>
-      <p class="meta">
-        <span>{d.level}</span>
-        <span>{d.timeToLearn} to learn</span>
-        <span>Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
-      </p>
+      <div class="byline">
+        <span class="avatar" aria-hidden="true">P</span>
+        <span><strong>{d.level}</strong> <span class="dot">·</span> {d.timeToLearn} to learn<br />
+          Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
+      </div>
     </header>
+    <Illustration class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={`Illustration: ${d.title}`} />
     <div class="article-layout">
       <div>
-        <section class="box takeaways" aria-labelledby="ywl">
-          <h2 id="ywl">You will learn</h2>
+        <section class="box takeaways learn" aria-labelledby="ywl">
+          <h2 id="ywl">What you'll learn</h2>
           <ul>{d.youWillLearn.map((t) => <li>{t}</li>)}</ul>
         </section>
         {d.safetyNote && (
@@ -73,8 +76,8 @@ const jsonLd = [
         <p class="disclosure">
           Guides are researched and drafted with AI assistance and checked against reputable references. They are a starting point, not professional advice. Found a mistake? See our <a href="/corrections/">corrections policy</a>.
         </p>
-        <ul class="pill-list" aria-label="Topics">
-          {d.tags.map((t) => <li><a class="pill" href={`/topics/${slugify(t)}/`}>{t}</a></li>)}
+        <ul class="topic-list" aria-label="Topics">
+          {d.tags.map((t) => <li><a class="chip" href={`/topics/${slugify(t)}/`}>#{t}</a></li>)}
         </ul>
       </div>
       <aside><Toc headings={headings} /></aside>

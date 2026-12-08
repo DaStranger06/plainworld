@@ -1,6 +1,7 @@
 ---
 title: "The arms industry had a record year. Here's where the money went"
 seoTitle: "Arms industry hits record $766bn: SIPRI 2025 explained"
+illustration: factory-bars
 description: "The world's 100 largest arms companies earned a record $766 billion in 2025, says SIPRI. Europe grew fastest and AI-focused firms joined the list for the first time."
 pubDate: 2026-12-08T11:00:00Z
 category: economy
