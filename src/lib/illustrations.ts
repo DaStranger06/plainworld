@@ -370,6 +370,8 @@ export const MOTIFS: Record<string, (p: P) => string> = {
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
+  research: 'magnifier-chart',
+  curious: 'bulb',
   world: 'globe-network', politics: 'ballot', economy: 'candles', technology: 'code-window', science: 'bulb',
   climate: 'earth-heat', health: 'heart-pulse', culture: 'music-wave', sport: 'trophy',
   'tech-and-coding': 'code-window', money: 'coin-jar', 'health-and-safety': 'heart-pulse', 'home-and-practical': 'tools',

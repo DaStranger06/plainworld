@@ -8,8 +8,13 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
 1. **Get your bearings.**
    - `ls -t src/content/news | head -30` and read the titles of the last 14 days of news, so you do not repeat a story.
    - Note which basics guides exist (`ls src/content/basics`).
-2. **Find candidate stories** from the last 24 to 48 hours. Search widely, across regions: world, economy, technology, science, climate, health, culture, sport. Use several searches and at least one daily news digest.
-3. **Pick 1 to 2 stories** (never more than 3 a day). Prefer stories that are:
+2. **Find candidate stories** from the last 24 to 48 hours. Search widely, across regions. The daily mix the owner asked for:
+   - **Tech**: AI, software, devices, cybersecurity, the internet (category `technology`).
+   - **Research**: a notable new study, discovery or paper, explained for non-experts (category `research` or `science`/`health`/`climate`).
+   - **Curious finds**: something interesting or niche that most outlets under-cover: an odd discovery, a clever invention, a little-known place or tradition (category `curious`).
+   - **Current affairs**: the most important world, politics or economy story of the day (categories `world`, `politics`, `economy`).
+   Use several searches and at least one daily news digest.
+3. **Pick 3 to 4 stories**, ideally one from each strand above (never more than 4 a day). Prefer stories that are:
    - important to many people worldwide, or a surprising development most outlets under-explain;
    - explainable: there is a "why does this matter" and a basics concept underneath;
    - not already covered in the last 14 days (if there is a major new development on a covered story, update that article instead: edit it, add `updatedDate`, add sources).
@@ -23,8 +28,9 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - `description` 50 to 170 characters; `seoTitle` of 65 characters or fewer if the headline is over 60.
    - Link at least one basics guide in `basics:` and in the body. If no suitable guide exists, write one (see below) in the same run.
    - Unique angle: say something useful that a reader would not get from the wire headline (the explainer, the numbers in context, the "what it means for you").
+   - Set `illustration:` to a fitting motif from src/lib/illustrations.ts.
    - Remove `draft: true` when finished.
-6. **Basics guides.** Aim for at least two new guides a week, alternating practical skills (cooking, repairs, outdoors, first aid, digital skills) and understanding (science, money, law, technology). Use `npm run new:basics -- "Title"`. 800 to 1,600 words, step-by-step where relevant, a "Key words to remember" section, sources or further reading from authoritative references, and a `safetyNote` for anything involving health, safety, money or law.
+6. **Basics guides.** Write **one new guide every day** on "the basics of literally everything": rotate through all seven subjects (tech-and-coding, money, health-and-safety, home-and-practical, science-and-nature, society-and-world, life-and-work) and keep widening the range (hobbies, languages, arts, sport rules, nature, history, law, careers). Check `ls src/content/basics` so you never duplicate a topic. Alternate practical skills (cooking, repairs, outdoors, first aid, digital skills) and understanding (science, money, law, technology). Use `npm run new:basics -- "Title"`. 650 to 1,600 words, set `illustration:` to a motif from src/lib/illustrations.ts that fits, step-by-step where relevant, a "Key words to remember" section, sources or further reading from authoritative references, and a `safetyNote` for anything involving health, safety, money or law.
 7. **Check.** Run `npm run build` (it validates content first) and `npm run check:site`. Fix every error. Do not weaken the validator to make something pass.
 8. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site.
 9. **Log.** Append one line per article to `content-log.md`: date, type, slug, sources used.
