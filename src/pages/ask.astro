@@ -7,7 +7,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
 <Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia.">
   <div class="wrap ask">
     <header class="page-head"><span class="tag">Ask</span><h1>Ask anything</h1>
-      <p class="lede">Type any question. You get a quick answer, a picture and our best guides on the subject.</p></header>
+      <p class="lede">Type a question or a topic. You get a quick answer, a picture and every Plainworld article on the subject.</p></header>
     <form class="search-form ask-form" action="/ask/" method="get" role="search" id="ask-form">
       <label class="visually-hidden" for="ask-q">Your question</label>
       <input id="ask-q" name="q" type="search" placeholder="e.g. How do volcanoes erupt?" autocomplete="off" maxlength="200" required />
@@ -40,12 +40,12 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
         </div>
       </article>
       <div id="ask-guides" class="ask-guides" hidden>
-        <h2>Learn more on Plainworld</h2>
+        <h2>On Plainworld</h2>
         <ul id="ask-list" class="ask-list"></ul>
       </div>
     </section>
     <p id="ask-status" class="ask-status" role="status"></p>
-    <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/search/">search</a> instead.</p></noscript>
+    <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/topics/">topics</a> instead.</p></noscript>
     <p class="ask-note">{aiOn ? "AI answers are written by an AI model run on Cloudflare and can contain mistakes. " : ""}Quick answers come from Wikipedia's article summaries (CC BY-SA 4.0) and our own guides. Your question is sent to Wikipedia{aiOn ? " and to our answer service on Cloudflare" : ""} to find the answer; see our <a href="/privacy/">privacy page</a>. Always check important facts, and see a professional for medical, legal or money decisions.</p>
   </div>
 
@@ -89,7 +89,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
         return pf.search(w);
       });
     }).then(function (res) {
-      return Promise.all(res.results.slice(0, 4).map(function (r) { return r.data(); }));
+      return Promise.all(res.results.slice(0, 9).map(function (r) { return r.data(); }));
     }).catch(function () { return []; });
 
     var cfg = $('ask-ai-config'), API = cfg.getAttribute('data-api'), KEY = cfg.getAttribute('data-sitekey');

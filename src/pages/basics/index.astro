@@ -19,6 +19,10 @@ const groups = Object.entries(BASICS_CATEGORIES)
       <span class="tag">Basics</span>
       <h1>Learn the basics of almost anything</h1>
       <p class="lede">{guides.length} friendly, beginner guides, from writing your first line of code to tying a knot that holds. Each one explains the core idea, walks you through the first steps and tells you where to go next.</p>
+      <div class="basics-actions">
+        <button type="button" class="btn" id="surprise">🎲 Surprise me</button>
+        <a class="learn-progress" href="/saved/" id="learn-progress" hidden><span class="meter"><span id="lp-fill"></span></span><span id="lp-text"></span></a>
+      </div>
     </header>
     <div class="cat-tiles" style="margin:1.5rem 0 1rem">
       {groups.map((g) => {
@@ -38,4 +42,22 @@ const groups = Object.entries(BASICS_CATEGORIES)
       </section>
     ))}
   </div>
+  <script>
+    import { getList, base } from '../../lib/reader';
+    const b = base();
+    const strip = (p: string) => (p.startsWith(b + '/') ? p.slice(b.length) : p);
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.card h3 a')];
+    const learned = new Set(getList('learned').map((i) => i.url));
+    document.getElementById('surprise')?.addEventListener('click', () => {
+      const fresh = links.filter((a) => !learned.has(strip(a.pathname)));
+      const pool = fresh.length ? fresh : links;
+      location.href = pool[Math.floor(Math.random() * pool.length)].href;
+    });
+    const n = links.filter((a) => learned.has(strip(a.pathname))).length;
+    if (n > 0) {
+      document.getElementById('learn-progress')!.hidden = false;
+      document.getElementById('lp-fill')!.style.width = `${(n / links.length) * 100}%`;
+      document.getElementById('lp-text')!.textContent = `You've learned ${n} of ${links.length}`;
+    }
+  </script>
 </Base>

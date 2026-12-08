@@ -3,13 +3,13 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getNews, getBasics, allTags } from '../../lib/content';
 import { breadcrumbLd } from '../../lib/schema';
-const tags = [...allTags([...(await getNews()), ...(await getBasics())]).entries()].sort((a, b) => a[1].label.localeCompare(b[1].label));
+const tags = [...allTags([...(await getNews()), ...(await getBasics())]).entries()].filter(([, t]) => t.count >= 2).sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Topics', href: '/topics/' }];
 ---
 <Base title="All topics" description="Browse every topic covered by Plainworld news explainers and beginner guides." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <header class="page-head"><span class="tag">Topics</span><h1>Browse every topic</h1><p class="lede">Every subject we have written about, news and guides together.</p></header>
+    <header class="page-head"><span class="tag">Topics</span><h1>Browse popular topics</h1><p class="lede">The subjects we cover most, news and guides together. Can't see yours? <a href="/ask/">Ask anything</a>.</p></header>
     <ul class="chips" style="margin-top:1.5rem">
       {tags.map(([slug, t]) => <li><a class="chip" href={`/topics/${slug}/`}>{t.label} <span class="muted">({t.count})</span></a></li>)}
     </ul>

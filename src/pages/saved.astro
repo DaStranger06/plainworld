@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { getBasics } from '../lib/content';
+const total = (await getBasics()).length;
+---
+<Base title="Your saved articles and learning progress" description="Articles you saved for later and the guides you have learned, stored privately in your browser." noindex>
+  <div class="wrap saved-page" data-total={total}>
+    <header class="page-head"><span class="tag">Yours</span><h1>Saved and learned</h1>
+      <p class="lede">Kept privately in this browser. No account needed, and nothing is sent to us.</p></header>
+
+    <section class="progress-card" aria-labelledby="prog-h">
+      <h2 id="prog-h">Your learning progress</h2>
+      <p><strong id="learned-n">0</strong> of {total} guides learned</p>
+      <div class="meter" role="progressbar" aria-labelledby="prog-h" aria-valuemin="0" aria-valuemax={total} aria-valuenow="0"><span id="meter-fill"></span></div>
+      <p class="muted small" id="prog-tip">Open any guide and tap "Mark as learned" when you finish it.</p>
+    </section>
+
+    <section aria-labelledby="saved-h">
+      <div class="section-head"><h2 id="saved-h">Saved for later</h2></div>
+      <ul class="saved-list" id="saved-list"></ul>
+      <p class="muted" id="saved-empty">Nothing saved yet. Tap <strong>Save</strong> on any article to keep it here.</p>
+    </section>
+
+    <section aria-labelledby="learned-h">
+      <div class="section-head"><h2 id="learned-h">Guides you've learned</h2></div>
+      <ul class="saved-list" id="learned-list"></ul>
+      <p class="muted" id="learned-empty">No guides marked yet. <a href="/basics/">Pick your first guide</a>.</p>
+    </section>
+  </div>
+  <script>
+    import { getList, removeItem, href, type Item } from '../lib/reader';
+    const page = document.querySelector<HTMLElement>('.saved-page')!;
+    const total = Number(page.dataset.total);
+    function render(name: 'saved' | 'learned') {
+      const list = getList(name);
+      const ul = document.getElementById(`${name}-list`)!;
+      ul.textContent = '';
+      document.getElementById(`${name}-empty`)!.hidden = list.length > 0;
+      list.forEach((i: Item) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a'); a.href = href(i.url); a.textContent = i.title;
+        const p = document.createElement('p'); p.textContent = i.desc;
+        const k = document.createElement('span'); k.className = 'tag'; k.textContent = i.kind === 'news' ? 'News' : 'Guide';
+        const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'link-btn'; rm.textContent = 'Remove';
+        rm.setAttribute('aria-label', `Remove ${i.title}`);
+        rm.addEventListener('click', () => { removeItem(name, i.url); render(name); if (name === 'learned') meter(); });
+        li.append(k, a, p, rm); ul.appendChild(li);
+      });
+    }
+    function meter() {
+      const n = getList('learned').length;
+      document.getElementById('learned-n')!.textContent = String(n);
+      document.getElementById('meter-fill')!.style.width = `${Math.min(100, (n / total) * 100)}%`;
+      page.querySelector('[role=progressbar]')!.setAttribute('aria-valuenow', String(n));
+      if (n > 0) document.getElementById('prog-tip')!.textContent = n >= total ? 'You have learned every guide. New ones arrive daily!' : 'Keep going. A new guide is added every day.';
+    }
+    render('saved'); render('learned'); meter();
+  </script>
+</Base>

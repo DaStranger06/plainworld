@@ -1,28 +1,18 @@
 ---
+// Search now lives on the Ask page, which shows an instant answer plus matching Plainworld articles.
+// This stub keeps old /search/?q= links working.
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Search" description="Search Plainworld news explainers and beginner guides." noindex>
   <div class="wrap">
-    <header class="page-head"><span class="tag">Search</span><h1>Find a story or a guide</h1></header>
-    <div class="search-wrap">
-      <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-      <div id="search"></div>
-      <noscript><p>Search needs JavaScript. You can also browse <a href="/news/">news</a>, <a href="/basics/">basics</a> or <a href="/topics/">topics</a>.</p></noscript>
-    </div>
+    <header class="page-head"><span class="tag">Search</span><h1>Search has moved</h1>
+      <p class="lede">Search now lives on <a id="to-ask" href="/ask/">Ask</a>, with instant answers too.</p></header>
   </div>
-  <script is:inline src="/pagefind/pagefind-ui.js"></script>
   <script is:inline>
-    window.addEventListener('DOMContentLoaded', function () {
-      if (!window.PagefindUI) {
-        document.getElementById('search').innerHTML = '<p>Search index is built when the site is built. Browse <a href="/news/">news</a> or <a href="/basics/">basics</a>.</p>';
-        return;
-      }
-      var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true });
+    (function () {
+      var a = document.getElementById('to-ask');
       var q = new URLSearchParams(location.search).get('q');
-      if (q) ui.triggerSearch(q);
-    });
+      location.replace(a.href + (q ? '?q=' + encodeURIComponent(q) : ''));
+    })();
   </script>
-  <style is:global>
-    .pagefind-ui { --pagefind-ui-primary: var(--link); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--card); --pagefind-ui-border: var(--line); --pagefind-ui-tag: var(--paper-2); --pagefind-ui-border-radius: 14px; --pagefind-ui-font: var(--sans); }
-  </style>
 </Base>

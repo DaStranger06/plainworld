@@ -1,0 +1,99 @@
+---
+// Reader tools under an article's byline: listen aloud, save for later, share, and (guides) mark as learned.
+// Everything stays in the visitor's own browser (localStorage). No accounts, no tracking.
+interface Props { kind: 'news' | 'basics'; title: string; description: string; category: string }
+const { kind, title, description, category } = Astro.props;
+---
+<div class="tools" data-tools data-kind={kind} data-title={title} data-desc={description} data-cat={category}>
+  <button type="button" class="tool" data-listen aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    <span data-label>Listen</span>
+  </button>
+  <button type="button" class="tool" data-save aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg>
+    <span data-label>Save</span>
+  </button>
+  <button type="button" class="tool" data-share>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"></path></svg>
+    <span data-label>Share</span>
+  </button>
+  {kind === 'basics' && (
+    <button type="button" class="tool" data-learned aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"></circle><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span data-label>Mark as learned</span>
+    </button>
+  )}
+  <span class="tools-status" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  import { getList, toggleItem, hasItem } from '../lib/reader';
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-tools]')) {
+    const path = location.pathname;
+    const item = { url: path, title: box.dataset.title ?? document.title, desc: box.dataset.desc ?? '', kind: box.dataset.kind ?? '', cat: box.dataset.cat ?? '' };
+    const status = box.querySelector<HTMLElement>('.tools-status')!;
+    const say = (t: string) => { status.textContent = t; setTimeout(() => { if (status.textContent === t) status.textContent = ''; }, 2500); };
+
+    // Save for later
+    const save = box.querySelector<HTMLButtonElement>('[data-save]')!;
+    const paintSave = () => { const on = hasItem('saved', path); save.setAttribute('aria-pressed', String(on)); save.querySelector('[data-label]')!.textContent = on ? 'Saved' : 'Save'; };
+    paintSave();
+    save.addEventListener('click', () => { const on = toggleItem('saved', item); paintSave(); say(on ? 'Saved. Find it under the bookmark icon.' : 'Removed from saved.'); });
+
+    // Mark as learned (guides)
+    const learned = box.querySelector<HTMLButtonElement>('[data-learned]');
+    const finish = document.querySelector<HTMLButtonElement>('[data-finish]');
+    const paintLearned = () => {
+      const on = hasItem('learned', path);
+      if (learned) { learned.setAttribute('aria-pressed', String(on)); learned.querySelector('[data-label]')!.textContent = on ? 'Learned' : 'Mark as learned'; }
+      if (finish) { finish.setAttribute('aria-pressed', String(on)); finish.textContent = on ? '✓ You learned this' : "I've learned this"; }
+    };
+    paintLearned();
+    const toggleLearned = () => { const on = toggleItem('learned', item); paintLearned(); { const n = getList("learned").length; say(on ? `Nice! ${n} ${n === 1 ? "guide" : "guides"} learned so far.` : "Unmarked."); } };
+    learned?.addEventListener('click', toggleLearned);
+    finish?.addEventListener('click', toggleLearned);
+
+    // Share: native share sheet on phones, copy link elsewhere
+    box.querySelector('[data-share]')!.addEventListener('click', async () => {
+      const data = { title: item.title, text: item.desc, url: location.href };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+        await navigator.clipboard.writeText(location.href); say('Link copied.');
+      } catch { /* user cancelled */ }
+    });
+
+    // Listen: read the article aloud with the browser's built-in voices
+    const listen = box.querySelector<HTMLButtonElement>('[data-listen]')!;
+    const synth = window.speechSynthesis;
+    if (synth && 'SpeechSynthesisUtterance' in window) {
+      listen.hidden = false;
+      let speaking = false;
+      const label = listen.querySelector('[data-label]')!;
+      const stop = () => { synth.cancel(); speaking = false; listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; };
+      listen.addEventListener('click', () => {
+        if (speaking) { stop(); return; }
+        const root = document.querySelector('.prose');
+        if (!root) return;
+        const parts = [item.title + '.', item.desc, ...[...root.querySelectorAll('h2, h3, p, li')].map((n) => n.textContent?.trim() ?? '')].filter(Boolean);
+        // Speak in chunks: long single utterances get cut off in some browsers.
+        const chunks: string[] = [];
+        let cur = '';
+        for (const p of parts) { if ((cur + ' ' + p).length > 900) { chunks.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }
+        if (cur) chunks.push(cur);
+        const voice = synth.getVoices().find((v) => v.lang?.startsWith('en') && v.localService) ?? synth.getVoices().find((v) => v.lang?.startsWith('en'));
+        synth.cancel();
+        chunks.forEach((text, i) => {
+          const u = new SpeechSynthesisUtterance(text);
+          if (voice) u.voice = voice;
+          u.lang = voice?.lang ?? 'en-GB';
+          u.rate = 1;
+          if (i === chunks.length - 1) u.onend = stop;
+          synth.speak(u);
+        });
+        speaking = true; listen.setAttribute('aria-pressed', 'true'); label.textContent = 'Stop';
+      });
+      addEventListener('pagehide', () => synth.cancel());
+    }
+  }
+</script>

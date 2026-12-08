@@ -10,6 +10,7 @@ import jakartaUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakart
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import LearnedMarks from '../components/LearnedMarks.astro';
 import { SITE } from '../site.config';
 
 interface Props {
@@ -73,7 +74,7 @@ const siteLd = {
       publisher: { '@id': `${Astro.site}#organization` },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: `${new URL('/search/', Astro.site)}?q={search_term_string}` },
+        target: { '@type': 'EntryPoint', urlTemplate: `${new URL('/ask/', Astro.site)}?q={search_term_string}` },
         'query-input': 'required name=search_term_string',
       },
     },
@@ -144,5 +145,6 @@ const siteLd = {
       <slot />
     </main>
     <Footer />
+    <LearnedMarks />
   </body>
 </html>

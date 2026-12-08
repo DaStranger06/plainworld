@@ -10,7 +10,7 @@ The news, and the basics behind it, explained plainly. A fast static website tha
 - **Accessibility**: semantic HTML, skip link, visible focus, single H1 per page, labelled navigation, good contrast, reduced-motion support.
 - **Trust pages**: about, editorial policy (including AI disclosure), corrections, contact, privacy.
 - **Quality gate**: `scripts/validate-content.mjs` blocks publishing if a news story has fewer than two sources from different publishers, missing key points, a bad title or description, broken internal links, or text too similar to anything already on the site. `scripts/check-site.mjs` audits the built HTML.
-- **Automation**: `AUTOPILOT.md` is the daily brief for the AI editor. `.github/workflows/deploy.yml` builds and deploys on every push and daily. `.github/workflows/autopilot.yml` can run the routine on GitHub using an Anthropic API key (optional).
+- **Automation**: `AUTOPILOT.md` is the daily brief for the AI editor. `.github/workflows/deploy.yml` builds and deploys on every push and daily. `.github/workflows/deploy-worker.yml` deploys the free Ask answer service in `worker/` to Cloudflare.
 
 ## Commands
 
@@ -30,4 +30,4 @@ npm run check:site       # audit the built site
 2. In the repository: Settings > Pages > Source: **GitHub Actions**.
 3. Buy a domain, point it at GitHub Pages, and set a repository variable `SITE_URL` (e.g. `https://example.com`). Update `src/site.config.ts` (name, email) to match.
 4. Submit `https://<domain>/sitemap-index.xml` in Google Search Console and Bing Webmaster Tools. Apply to Google News Publisher Center if desired.
-5. Turn on daily posting: either a scheduled Claude task that follows `AUTOPILOT.md`, or set the `ANTHROPIC_API_KEY` secret and `AUTOPILOT_ENABLED=true` variable to use the GitHub workflow.
+5. Turn on daily posting: a scheduled Claude task that follows `AUTOPILOT.md`.

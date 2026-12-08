@@ -5,6 +5,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Toc from '../../components/Toc.astro';
 import Sources from '../../components/Sources.astro';
 import NewsCard from '../../components/NewsCard.astro';
+import ArticleTools from '../../components/ArticleTools.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getNews, getBasics, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
@@ -67,6 +68,7 @@ const jsonLd = [
           {d.updatedDate && <> <span class="dot">·</span> Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></>}
           <span class="dot">·</span> {minutes} min read</span>
       </div>
+      <ArticleTools kind="news" title={d.title} description={d.description} category={d.category} />
     </header>
     <Illustration class="article-illo" motif={d.illustration} category={d.category} seed={post.id} title={`Illustration: ${d.title}`} />
     <div class="article-layout">

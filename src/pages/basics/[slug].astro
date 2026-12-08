@@ -6,6 +6,7 @@ import Toc from '../../components/Toc.astro';
 import Sources from '../../components/Sources.astro';
 import BasicCard from '../../components/BasicCard.astro';
 import NewsCard from '../../components/NewsCard.astro';
+import ArticleTools from '../../components/ArticleTools.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getBasics, getNews, formatDate, slugify, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
@@ -58,6 +59,7 @@ const jsonLd = [
         <span><strong>{d.level}</strong> <span class="dot">·</span> {d.timeToLearn} to learn<br />
           Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
       </div>
+      <ArticleTools kind="basics" title={d.title} description={d.description} category={d.category} />
     </header>
     <Illustration class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={`Illustration: ${d.title}`} />
     <div class="article-layout">
@@ -72,6 +74,10 @@ const jsonLd = [
         <article class="prose" data-pagefind-body>
           <Content />
         </article>
+        <div class="finish-box">
+          <p><strong>Finished the guide?</strong> Mark it as learned to track your progress.</p>
+          <button type="button" class="btn" data-finish aria-pressed="false">I've learned this</button>
+        </div>
         <Sources sources={d.sources} heading="Sources and further reading" />
         <p class="disclosure">
           Guides are researched and drafted with AI assistance and checked against reputable references. They are a starting point, not professional advice. Found a mistake? See our <a href="/corrections/">corrections policy</a>.
