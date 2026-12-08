@@ -1,0 +1,18 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbLd } from '../lib/schema';
+interface Props { title: string; description: string; updated?: string; noindex?: boolean }
+const { title, description, updated, noindex } = Astro.props;
+const crumbs = [{ label: 'Home', href: '/' }, { label: title, href: Astro.url.pathname }];
+---
+<Base title={title} description={description} noindex={noindex} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <article class="prose measure">
+      <h1>{title}</h1>
+      {updated && <p class="muted small">Last updated {updated}</p>}
+      <slot />
+    </article>
+  </div>
+</Base>

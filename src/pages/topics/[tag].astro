@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import BasicCard from '../../components/BasicCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getNews, getBasics, allTags, slugify } from '../../lib/content';
+import { breadcrumbLd } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const news = await getNews();
+  const basics = await getBasics();
+  const tags = allTags([...news, ...basics]);
+  return [...tags.entries()].map(([tag, t]) => ({
+    params: { tag },
+    props: {
+      label: t.label,
+      news: news.filter((n) => n.data.tags.some((x) => slugify(x) === tag)),
+      basics: basics.filter((b) => b.data.tags.some((x) => slugify(x) === tag)),
+    },
+  }));
+}
+const { label, news, basics } = Astro.props;
+const { tag } = Astro.params;
+const total = news.length + basics.length;
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Topics', href: '/topics/' }, { label, href: `/topics/${tag}/` }];
+---
+<Base title={`${label}: news and guides`} description={`Plainworld news explainers and beginner guides about ${label}.`} noindex={total < 2} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <h1>{label}</h1>
+    {basics.length > 0 && <section aria-labelledby="g"><div class="section-head"><h2 id="g">Guides</h2></div><div class="grid">{basics.map((b) => <BasicCard guide={b} />)}</div></section>}
+    {news.length > 0 && <section aria-labelledby="n"><div class="section-head"><h2 id="n">News</h2></div><div class="grid">{news.map((p) => <NewsCard post={p} />)}</div></section>}
+  </div>
+</Base>

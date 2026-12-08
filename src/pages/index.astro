@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import NewsCard from '../components/NewsCard.astro';
+import BasicCard from '../components/BasicCard.astro';
+import { getNews, getBasics } from '../lib/content';
+import { SITE, BASICS_CATEGORIES } from '../site.config';
+
+const news = await getNews();
+const basics = await getBasics();
+const [lead, ...rest] = news;
+const latest = rest.slice(0, 6);
+const linkedIds = new Set(news.slice(0, 8).flatMap((n) => n.data.basics));
+const featured = [...basics.filter((b) => linkedIds.has(b.id)), ...basics.filter((b) => !linkedIds.has(b.id))].slice(0, 6);
+---
+<Base title={SITE.name} description={SITE.description}>
+  <div class="wrap">
+    <section class="hero">
+      <h1>The news, and the basics behind it.</h1>
+      <p class="lede">Plain-English explainers on what is happening around the world, each paired with beginner guides to the ideas you need to understand it. Every story lists its sources.</p>
+    </section>
+
+    {lead && (
+      <section aria-labelledby="top">
+        <div class="section-head"><h2 id="top">Top story</h2><a href="/news/">All news</a></div>
+        <div class="grid"><NewsCard post={lead} lead /></div>
+      </section>
+    )}
+
+    {latest.length > 0 && (
+      <section aria-labelledby="latest">
+        <div class="section-head"><h2 id="latest">Latest explainers</h2><a href="/news/">See all</a></div>
+        <div class="grid">{latest.map((p) => <NewsCard post={p} />)}</div>
+      </section>
+    )}
+
+    <section aria-labelledby="basics">
+      <div class="section-head"><h2 id="basics">Learn the basics</h2><a href="/basics/">All guides</a></div>
+      <div class="grid">{featured.map((g) => <BasicCard guide={g} />)}</div>
+    </section>
+
+    <section aria-labelledby="cats">
+      <div class="section-head"><h2 id="cats">Browse basics by subject</h2></div>
+      <div class="cat-grid">
+        {Object.entries(BASICS_CATEGORIES).map(([k, v]) => (
+          <article class="card">
+            <h3><a href={`/basics/category/${k}/`}>{v.label}</a></h3>
+            <p>{v.blurb}</p>
+            {(() => { const n = basics.filter((b) => b.data.category === k).length; return <p class="meta">{n === 0 ? "Coming soon" : `${n} ${n === 1 ? "guide" : "guides"}`}</p>; })()}
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>

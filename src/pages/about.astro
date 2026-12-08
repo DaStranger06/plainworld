@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../site.config';
+---
+<Page title="About Plainworld" description="Plainworld explains world news in plain English and pairs each story with beginner guides to the basics behind it.">
+  <p>{SITE.name} exists for one reason: most news assumes you already understand the background. We don't.</p>
+  <p>Every news explainer here answers three questions: what happened, why it matters, and what to watch next. Each one opens with the key points, names its sources and links to a <a href="/basics/">basics guide</a> on the ideas underneath it. Read about a warning on encryption, and you can learn how encryption works on the next page.</p>
+  <h2>What you will find</h2>
+  <ul>
+    <li><strong><a href="/news/">News explainers</a></strong> on world events, chosen for stories that are important but under-explained.</li>
+    <li><strong><a href="/basics/">The basics</a></strong>: short beginner guides to almost anything, from writing your first line of code to tying a bowline.</li>
+  </ul>
+  <h2>How it is made</h2>
+  <p>{SITE.name} is produced with heavy use of AI. An AI assistant researches each story from multiple named sources, drafts it, and checks it against those sources before publishing. Automated checks reject any news story with fewer than two sources, missing key points or text too similar to something we have already published. We are open about this because you deserve to know. Read the full <a href="/editorial-policy/">editorial policy</a>.</p>
+  <h2>Who it is for</h2>
+  <p>Curious people anywhere in the world who read English, including people reading in a second language. We write short sentences, explain jargon the first time we use it and avoid assuming you live in any one country.</p>
+  <h2>Contact</h2>
+  <p>Corrections, tips and questions are welcome. See the <a href="/contact/">contact page</a>.</p>
+</Page>

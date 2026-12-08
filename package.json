@@ -1,0 +1,29 @@
+{
+  "name": "plainworld",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plainworld: current affairs explained, plus beginner guides to everything.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run validate && astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "validate": "node scripts/validate-content.mjs",
+    "new:news": "node scripts/new-post.mjs news",
+    "new:basics": "node scripts/new-post.mjs basics",
+    "check:site": "node scripts/check-site.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/inter": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.14",
+    "pagefind": "^1.6.0",
+    "satori": "^0.64.3",
+    "yaml": "^2.9.1"
+  }
+}

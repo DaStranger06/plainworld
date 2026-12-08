@@ -1,0 +1,102 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Toc from '../../components/Toc.astro';
+import Sources from '../../components/Sources.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getNews, getBasics, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
+import { articleLd, breadcrumbLd } from '../../lib/schema';
+import { NEWS_CATEGORIES } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: News };
+const d = post.data;
+const { Content, headings } = await render(post);
+const section = NEWS_CATEGORIES[d.category as keyof typeof NEWS_CATEGORIES];
+const url = new URL(`/news/${post.id}/`, Astro.site).toString();
+const image = `/og/news/${post.id}.png`;
+const minutes = readingMinutes(post.body);
+
+const allBasics = await getBasics();
+const basics = d.basics.map((s) => allBasics.find((b) => b.id === s)).filter((b) => b !== undefined);
+
+const allNews = await getNews();
+const tagSet = new Set(d.tags.map(slugify));
+const related = allNews
+  .filter((p) => p.id !== post.id)
+  .map((p) => ({ p, score: p.data.tags.filter((t) => tagSet.has(slugify(t))).length + (p.data.category === d.category ? 1 : 0) }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || b.p.data.pubDate.getTime() - a.p.data.pubDate.getTime())
+  .slice(0, 3)
+  .map((x) => x.p);
+
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'News', href: '/news/' },
+  { label: section, href: `/news/category/${d.category}/` },
+  { label: d.title, href: `/news/${post.id}/` },
+];
+const jsonLd = [
+  articleLd({
+    site: Astro.site, type: 'NewsArticle', url, title: d.title, description: d.description, image,
+    published: d.pubDate, modified: d.updatedDate, section, tags: d.tags, author: d.author,
+    citations: d.sources.map((s) => s.url), wordCount: (post.body ?? '').split(/\s+/).length,
+  }),
+  breadcrumbLd(Astro.site, crumbs),
+];
+---
+<Base title={d.seoTitle ?? d.title} ogTitle={d.title} description={d.description} image={image} imageAlt={d.title} type="article"
+  publishedTime={d.pubDate} modifiedTime={d.updatedDate ?? d.pubDate} section={section} tags={d.tags} jsonLd={jsonLd}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <header class="article-head measure">
+      <span class="kicker"><a href={`/news/category/${d.category}/`}>{section}</a> · {d.region}</span>
+      <h1>{d.title}</h1>
+      <p class="dek">{d.description}</p>
+      <p class="meta">
+        <span>By {d.author}</span>
+        <span>Published <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time></span>
+        {d.updatedDate && <span>Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></span>}
+        <span>{minutes} min read</span>
+      </p>
+    </header>
+    <div class="article-layout">
+      <div>
+        <section class="box takeaways" aria-labelledby="kt">
+          <h2 id="kt">Key points</h2>
+          <ul>{d.takeaways.map((t) => <li>{t}</li>)}</ul>
+        </section>
+        <article class="prose" data-pagefind-body>
+          <Content />
+        </article>
+        {basics.length > 0 && (
+          <section class="box basics-link" aria-labelledby="bg">
+            <h2 id="bg">New to this? Start with the basics</h2>
+            <ul>{basics.map((b) => <li><a href={`/basics/${b.id}/`}>{b.data.title}</a> <span class="muted">({b.data.timeToLearn})</span></li>)}</ul>
+          </section>
+        )}
+        <Sources sources={d.sources} />
+        <p class="disclosure">
+          This explainer was researched and drafted with AI assistance, then checked against the sources listed above. Facts can change quickly in a developing story; the dates show when we last checked. Spotted an error? See our <a href="/corrections/">corrections policy</a>.
+        </p>
+        <ul class="pill-list" aria-label="Topics">
+          {d.tags.map((t) => <li><a class="pill" href={`/topics/${slugify(t)}/`}>{t}</a></li>)}
+        </ul>
+      </div>
+      <aside>
+        <Toc headings={headings} />
+      </aside>
+    </div>
+    {related.length > 0 && (
+      <section aria-labelledby="more">
+        <div class="section-head"><h2 id="more">Related stories</h2></div>
+        <div class="grid">{related.map((p) => <NewsCard post={p} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

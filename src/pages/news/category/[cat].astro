@@ -1,0 +1,26 @@
+---
+import Base from '../../../layouts/Base.astro';
+import NewsCard from '../../../components/NewsCard.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { getNews, type News } from '../../../lib/content';
+import { NEWS_CATEGORIES } from '../../../site.config';
+import { breadcrumbLd } from '../../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return Object.keys(NEWS_CATEGORIES)
+    .map((cat) => ({ params: { cat }, props: { posts: posts.filter((p) => p.data.category === cat) } }))
+    .filter((x) => x.props.posts.length > 0);
+}
+const { cat } = Astro.params;
+const { posts } = Astro.props as { posts: News[] };
+const label = NEWS_CATEGORIES[cat as keyof typeof NEWS_CATEGORIES];
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }, { label, href: `/news/category/${cat}/` }];
+---
+<Base title={`${label} news explained`} description={`Plain-English explainers on ${label.toLowerCase()} news from around the world, with key points and sources.`} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <h1>{label} news explained</h1>
+    <div class="grid">{posts.map((p) => <NewsCard post={p} />)}</div>
+  </div>
+</Base>

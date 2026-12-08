@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// Post-build audit of dist/: SEO tags, headings, links, structured data, image alts.
+// Usage: npm run check:site            (internal checks)
+//        npm run check:site -- --external   (also checks every outbound source link; slower)
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { ROOT } from './lib.mjs';
+
+const DIST = join(ROOT, 'dist');
+if (!existsSync(DIST)) { console.error('Run npm run build first.'); process.exit(1); }
+const external = process.argv.includes('--external');
+
+const files = [];
+(function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(DIST);
+const html = files.filter((f) => f.endsWith('.html') && !f.includes('/pagefind/'));
+const exists = (urlPath) => {
+  const clean = decodeURIComponent(urlPath.split('#')[0].split('?')[0]);
+  const p = join(DIST, clean);
+  return existsSync(p) && statSync(p).isFile() ? true : existsSync(join(p, 'index.html'));
+};
+
+const problems = [];
+const outbound = new Map();
+const titles = new Map();
+const descs = new Map();
+
+for (const f of html) {
+  const page = '/' + relative(DIST, f).replace(/index\.html$/, '');
+  const s = readFileSync(f, 'utf8');
+  const p = (m) => problems.push(`${page}: ${m}`);
+  const title = s.match(/<title>([^<]*)<\/title>/)?.[1];
+  const desc = s.match(/<meta name="description" content="([^"]*)"/)?.[1];
+  const noindex = /<meta name="robots" content="noindex/.test(s);
+  if (!title) p('missing <title>');
+  else if (title.length > 70 && !noindex) p(`title is ${title.length} chars (search engines cut at ~60-70)`);
+  if (!desc) p('missing meta description');
+  if (!/<link rel="canonical"/.test(s)) p('missing canonical');
+  if (!/<html lang=/.test(s)) p('missing lang attribute');
+  const h1 = (s.match(/<h1[\s>]/g) ?? []).length;
+  if (h1 !== 1) p(`has ${h1} <h1> elements (want exactly 1)`);
+  if (!noindex && page !== '/404.html') {
+    if (title) titles.set(title, [...(titles.get(title) ?? []), page]);
+    if (desc) descs.set(desc, [...(descs.get(desc) ?? []), page]);
+  }
+  for (const m of s.matchAll(/<img\b[^>]*>/g)) if (!/\salt=/.test(m[0])) p(`image without alt: ${m[0].slice(0, 80)}`);
+  for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(m[1]); } catch { p('invalid JSON-LD'); }
+  }
+  for (const m of s.matchAll(/\shref="([^"]+)"/g)) {
+    const href = m[1];
+    if (href.startsWith('/') && !href.startsWith('//')) { if (!exists(href)) p(`broken internal link ${href}`); }
+    else if (/^https?:/.test(href) && !href.includes('plainworld.org')) outbound.set(href, [...(outbound.get(href) ?? []), page]);
+  }
+}
+for (const [t, pages] of titles) if (pages.length > 1) problems.push(`duplicate title "${t}" on ${pages.join(', ')}`);
+for (const [d, pages] of descs) if (pages.length > 1) problems.push(`duplicate description on ${pages.join(', ')}`);
+
+if (external) {
+  console.log(`Checking ${outbound.size} outbound links...`);
+  const urls = [...outbound.keys()];
+  const results = await Promise.all(urls.map(async (u) => {
+    for (const method of ['HEAD', 'GET']) {
+      try {
+        const r = await fetch(u, { method, redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; PlainworldLinkCheck/1.0)' } });
+        if (r.ok) return [u, r.status];
+        if (method === 'GET') return [u, r.status];
+      } catch (e) { if (method === 'GET') return [u, e.name]; }
+    }
+  }));
+  for (const [u, status] of results) {
+    // 401/403/429 usually mean bot protection, not a dead link; report as a warning.
+    if (status === 404 || status === 410) problems.push(`dead source link (${status}) ${u} on ${outbound.get(u)[0]}`);
+    else if (status !== 200 && typeof status === 'number' && status >= 400) console.warn(`warn  ${status} ${u}`);
+    else if (typeof status !== 'number') console.warn(`warn  ${status} ${u}`);
+  }
+}
+
+if (problems.length) { for (const x of problems) console.error(`FAIL  ${x}`); console.error(`\n${problems.length} problem(s) in ${html.length} pages.`); process.exit(1); }
+console.log(`Site OK: ${html.length} pages checked${external ? `, ${outbound.size} outbound links` : ''}.`);

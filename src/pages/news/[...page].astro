@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Base from '../../layouts/Base.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getNews, type News } from '../../lib/content';
+import { SITE, NEWS_CATEGORIES } from '../../site.config';
+import { breadcrumbLd } from '../../lib/schema';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getNews();
+  return paginate(posts, { pageSize: SITE.postsPerPage });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<News> };
+const used = new Set((await getNews()).map((p) => p.data.category));
+const title = page.currentPage === 1 ? 'Latest news, explained' : `Latest news, explained, page ${page.currentPage}`;
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }];
+---
+<Base title={title} description="Plain-English explainers on the biggest world news stories, with key points and named sources for every article."
+  prev={page.url.prev} next={page.url.next} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <h1>{title}</h1>
+    <p class="lede muted measure">What happened, why it matters and what to watch next. Each story links to the sources we used.</p>
+    <ul class="pill-list" aria-label="News categories">
+      {Object.entries(NEWS_CATEGORIES).filter(([k]) => used.has(k)).map(([k, v]) => <li><a class="pill" href={`/news/category/${k}/`}>{v}</a></li>)}
+    </ul>
+    <div class="grid">{page.data.map((p) => <NewsCard post={p} />)}</div>
+    <nav class="pager" aria-label="Pagination">
+      {page.url.prev ? <a href={page.url.prev} rel="prev">← Newer</a> : <span />}
+      {page.url.next ? <a href={page.url.next} rel="next">Older →</a> : <span />}
+    </nav>
+  </div>
+</Base>

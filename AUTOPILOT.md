@@ -1,0 +1,48 @@
+# Plainworld autopilot: the daily publishing routine
+
+This file is the standing brief for the AI (Claude) that researches, writes and publishes Plainworld.
+Every automated run follows it exactly. Humans can edit it to change how the site is run.
+
+## Each daily run
+
+1. **Get your bearings.**
+   - `ls -t src/content/news | head -30` and read the titles of the last 14 days of news, so you do not repeat a story.
+   - Note which basics guides exist (`ls src/content/basics`).
+2. **Find candidate stories** from the last 24 to 48 hours. Search widely, across regions: world, economy, technology, science, climate, health, culture, sport. Use several searches and at least one daily news digest.
+3. **Pick 1 to 2 stories** (never more than 3 a day). Prefer stories that are:
+   - important to many people worldwide, or a surprising development most outlets under-explain;
+   - explainable: there is a "why does this matter" and a basics concept underneath;
+   - not already covered in the last 14 days (if there is a major new development on a covered story, update that article instead: edit it, add `updatedDate`, add sources).
+   Avoid celebrity gossip, unverified rumours, crime stories about private individuals, and pure outrage.
+4. **Verify.** Open and read at least two independent sources for every story (different publishers; prefer primary sources such as official statements, reports, court rulings and studies, plus established news organisations). Every number, date, name and quotation in the article must appear in a source you actually read. If sources conflict, say so in the article. Never invent a quote.
+5. **Write** with `npm run new:news -- "Headline"`, then fill it in. Rules:
+   - 600 to 1,100 words. Sections: what happened, why it matters, background, what to watch next (adapt headings to the story).
+   - Plain international English: short sentences, explain every acronym and piece of jargon on first use, no assumption that the reader is in any one country. Give times in UTC or several time zones.
+   - Neutral tone. Attribute claims ("according to...", "X said"). Label analysis.
+   - 3 to 5 `takeaways`, each a full sentence.
+   - `description` 50 to 170 characters; `seoTitle` of 65 characters or fewer if the headline is over 60.
+   - Link at least one basics guide in `basics:` and in the body. If no suitable guide exists, write one (see below) in the same run.
+   - Unique angle: say something useful that a reader would not get from the wire headline (the explainer, the numbers in context, the "what it means for you").
+   - Remove `draft: true` when finished.
+6. **Basics guides.** Aim for at least two new guides a week, alternating practical skills (cooking, repairs, outdoors, first aid, digital skills) and understanding (science, money, law, technology). Use `npm run new:basics -- "Title"`. 800 to 1,600 words, step-by-step where relevant, a "Key words to remember" section, sources or further reading from authoritative references, and a `safetyNote` for anything involving health, safety, money or law.
+7. **Check.** Run `npm run build` (it validates content first) and `npm run check:site`. Fix every error. Do not weaken the validator to make something pass.
+8. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site.
+9. **Log.** Append one line per article to `content-log.md`: date, type, slug, sources used.
+
+## Weekly (Mondays)
+
+- Re-read the previous week's stories. If facts changed, update them with `updatedDate` and a note at the end of the article saying what changed.
+- Check outbound links for dead sources and replace them.
+- Review `content-log.md` for topic balance across regions and categories, and adjust.
+
+## Corrections
+
+If an error is reported or found: fix it, add a short italic note at the end of the article ("*Correction, 9 December 2026: an earlier version said X. It is Y.*"), and add an entry to the corrections log in `src/pages/corrections.astro`.
+
+## Hard rules
+
+- Never publish without at least two independent, real, working sources.
+- Never fabricate quotes, statistics, studies or sources.
+- Never copy text from sources beyond short attributed quotations. Write in your own words.
+- Never publish health, legal or financial advice beyond general education.
+- When unsure whether something is true, leave it out.

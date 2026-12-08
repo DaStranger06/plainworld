@@ -1,0 +1,95 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Toc from '../../components/Toc.astro';
+import Sources from '../../components/Sources.astro';
+import BasicCard from '../../components/BasicCard.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getBasics, getNews, formatDate, slugify, type Basic } from '../../lib/content';
+import { articleLd, breadcrumbLd } from '../../lib/schema';
+import { BASICS_CATEGORIES } from '../../site.config';
+
+export async function getStaticPaths() {
+  const guides = await getBasics();
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}
+
+const { guide } = Astro.props as { guide: Basic };
+const d = guide.data;
+const { Content, headings } = await render(guide);
+const cat = BASICS_CATEGORIES[d.category as keyof typeof BASICS_CATEGORIES];
+const url = new URL(`/basics/${guide.id}/`, Astro.site).toString();
+const image = `/og/basics/${guide.id}.png`;
+
+const all = await getBasics();
+const explicit = d.related.map((s) => all.find((g) => g.id === s)).filter((g) => g !== undefined);
+const sameCat = all.filter((g) => g.id !== guide.id && g.data.category === d.category && !d.related.includes(g.id));
+const related = [...explicit, ...sameCat].slice(0, 3);
+const inTheNews = (await getNews()).filter((n) => n.data.basics.includes(guide.id)).slice(0, 3);
+
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Basics', href: '/basics/' },
+  { label: cat.label, href: `/basics/category/${d.category}/` },
+  { label: d.title, href: `/basics/${guide.id}/` },
+];
+const jsonLd = [
+  articleLd({
+    site: Astro.site, type: 'Article', url, title: d.title, description: d.description, image,
+    published: d.pubDate, modified: d.updatedDate, section: cat.label, tags: d.tags, author: d.author,
+    citations: d.sources.map((s) => s.url), wordCount: (guide.body ?? '').split(/\s+/).length,
+  }),
+  breadcrumbLd(Astro.site, crumbs),
+];
+---
+<Base title={d.seoTitle ?? d.title} ogTitle={d.title} description={d.description} image={image} imageAlt={d.title} type="article"
+  publishedTime={d.pubDate} modifiedTime={d.updatedDate ?? d.pubDate} section={cat.label} tags={d.tags} jsonLd={jsonLd}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <header class="article-head measure">
+      <span class="kicker"><a href={`/basics/category/${d.category}/`}>Basics · {cat.label}</a></span>
+      <h1>{d.title}</h1>
+      <p class="dek">{d.description}</p>
+      <p class="meta">
+        <span>{d.level}</span>
+        <span>{d.timeToLearn} to learn</span>
+        <span>Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
+      </p>
+    </header>
+    <div class="article-layout">
+      <div>
+        <section class="box takeaways" aria-labelledby="ywl">
+          <h2 id="ywl">You will learn</h2>
+          <ul>{d.youWillLearn.map((t) => <li>{t}</li>)}</ul>
+        </section>
+        {d.safetyNote && (
+          <aside class="box safety" aria-label="Safety note"><strong>Safety note:</strong> {d.safetyNote}</aside>
+        )}
+        <article class="prose" data-pagefind-body>
+          <Content />
+        </article>
+        <Sources sources={d.sources} heading="Sources and further reading" />
+        <p class="disclosure">
+          Guides are researched and drafted with AI assistance and checked against reputable references. They are a starting point, not professional advice. Found a mistake? See our <a href="/corrections/">corrections policy</a>.
+        </p>
+        <ul class="pill-list" aria-label="Topics">
+          {d.tags.map((t) => <li><a class="pill" href={`/topics/${slugify(t)}/`}>{t}</a></li>)}
+        </ul>
+      </div>
+      <aside><Toc headings={headings} /></aside>
+    </div>
+    {inTheNews.length > 0 && (
+      <section aria-labelledby="itn">
+        <div class="section-head"><h2 id="itn">This topic in the news</h2></div>
+        <div class="grid">{inTheNews.map((p) => <NewsCard post={p} />)}</div>
+      </section>
+    )}
+    {related.length > 0 && (
+      <section aria-labelledby="next">
+        <div class="section-head"><h2 id="next">Learn next</h2></div>
+        <div class="grid">{related.map((g) => <BasicCard guide={g} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

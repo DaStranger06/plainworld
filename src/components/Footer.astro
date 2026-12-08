@@ -1,0 +1,41 @@
+---
+import { SITE, BASICS_CATEGORIES } from '../site.config';
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-brand">{SITE.name}</p>
+      <p class="muted">{SITE.tagline}</p>
+      <p class="muted small">
+        Stories are researched and written with AI assistance and checked against named sources. Read our <a href="/editorial-policy/">editorial policy</a>.
+      </p>
+    </div>
+    <nav aria-label="Basics categories">
+      <p class="footer-head">Basics</p>
+      <ul>
+        {Object.entries(BASICS_CATEGORIES).map(([k, v]) => <li><a href={`/basics/category/${k}/`}>{v.label}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Site">
+      <p class="footer-head">Site</p>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/editorial-policy/">Editorial policy</a></li>
+        <li><a href="/corrections/">Corrections</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Feeds">
+      <p class="footer-head">Follow</p>
+      <ul>
+        <li><a href="/rss.xml">News RSS feed</a></li>
+        <li><a href="/basics/rss.xml">Basics RSS feed</a></li>
+        <li><a href="/sitemap-index.xml">Sitemap</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-base small muted">© {year} {SITE.publisher}. Text may be quoted with a link back.</div>
+</footer>

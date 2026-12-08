@@ -1,0 +1,13 @@
+---
+import type { Basic } from '../lib/content';
+import { BASICS_CATEGORIES } from '../site.config';
+interface Props { guide: Basic }
+const { guide } = Astro.props;
+const d = guide.data;
+---
+<article class="card">
+  <span class="kicker">{BASICS_CATEGORIES[d.category as keyof typeof BASICS_CATEGORIES].label}</span>
+  <h3><a href={`/basics/${guide.id}/`}>{d.title}</a></h3>
+  <p>{d.description}</p>
+  <div class="meta"><span>{d.level}</span><span>{d.timeToLearn} to learn</span></div>
+</article>

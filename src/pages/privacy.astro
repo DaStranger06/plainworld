@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../site.config';
+---
+<Page title="Privacy" description="Plainworld's privacy policy: what data the site collects (very little) and why." updated="8 December 2026">
+  <p>{SITE.name} is a static website. It does not use accounts, advertising trackers or third-party cookies.</p>
+  <h2>What is stored</h2>
+  <ul>
+    <li><strong>Your theme choice.</strong> If you switch between light and dark mode, that choice is saved in your own browser (local storage). It never leaves your device.</li>
+    <li><strong>Search.</strong> Site search runs entirely in your browser. Your search terms are not sent to us.</li>
+    <li><strong>Server logs.</strong> Our hosting provider may keep standard request logs (such as IP address and pages requested) for security and reliability, under its own privacy policy.</li>
+  </ul>
+  <h2>Links to other sites</h2>
+  <p>Articles link to their sources. Other websites have their own privacy policies.</p>
+  <h2>Changes</h2>
+  <p>If we add analytics or anything else that collects data, we will update this page first.</p>
+  <h2>Contact</h2>
+  <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+</Page>

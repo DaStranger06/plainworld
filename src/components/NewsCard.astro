@@ -1,0 +1,18 @@
+---
+import type { News } from '../lib/content';
+import { formatDate, readingMinutes } from '../lib/content';
+import { NEWS_CATEGORIES } from '../site.config';
+interface Props { post: News; lead?: boolean; headingLevel?: 'h2' | 'h3' }
+const { post, lead = false } = Astro.props;
+const d = post.data;
+---
+<article class:list={['card', { lead }]}>
+  <span class="kicker">{NEWS_CATEGORIES[d.category as keyof typeof NEWS_CATEGORIES]} · {d.region}</span>
+  <h3><a href={`/news/${post.id}/`}>{d.title}</a></h3>
+  <p>{d.description}</p>
+  <div class="meta">
+    <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+    <span>{readingMinutes(post.body)} min read</span>
+    <span>{d.sources.length} sources</span>
+  </div>
+</article>
