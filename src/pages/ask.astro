@@ -6,15 +6,15 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
 ---
 <Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia.">
   <div class="wrap ask">
-    <header class="page-head"><span class="tag">Ask</span><h1>Ask anything</h1>
+    <header class="page-head"><span class="kicker">Ask</span><h1>Ask anything</h1>
       <p class="lede">Type a question or a topic. You get a quick answer, a picture and every Plainworld article on the subject.</p></header>
     <form class="search-form ask-form" action="/ask/" method="get" role="search" id="ask-form">
       <label class="visually-hidden" for="ask-q">Your question</label>
       <input id="ask-q" name="q" type="search" placeholder="e.g. How do volcanoes erupt?" autocomplete="off" maxlength="200" required />
-      <button class="btn" type="submit">Ask</button>
+      <button type="submit">Ask <span aria-hidden="true">→</span></button>
     </form>
-    <ul class="chips" aria-label="Example questions">
-      {examples.map((c) => <li><a class="chip" href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+    <ul class="examples" aria-label="Example questions">
+      {examples.map((c) => <li><a href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
     </ul>
     <a hidden id="ask-base" href="/">home</a>
     <div hidden id="ask-ai-config" data-api={aiOn ? SITE.askApi : ""} data-sitekey={aiOn ? SITE.turnstileSiteKey : ""}></div>
@@ -22,7 +22,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     <section id="ask-out" aria-live="polite" hidden>
       <article class="ask-card ask-ai" id="ask-ai" hidden>
         <div class="ask-body">
-          <p class="tag">AI answer · check important facts</p>
+          <p class="kicker">AI answer <span class="sep">/</span> <span class="muted">check important facts</span></p>
           <h2 id="ask-ai-q"></h2>
           <div id="ask-ai-text" class="ask-text"><p class="ask-thinking">Writing a plain-English answer…</p></div>
           <div id="ask-ts"></div>
@@ -31,7 +31,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
       <article class="ask-card">
         <div class="ask-illo" id="ask-illo"></div>
         <div class="ask-body">
-          <p class="tag" id="ask-kicker">Quick answer</p>
+          <p class="kicker" id="ask-kicker">Quick answer</p>
           <h2 id="ask-title"></h2>
           <p class="ask-desc" id="ask-desc"></p>
           <div id="ask-text" class="ask-text"></div>
@@ -45,7 +45,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
       </div>
     </section>
     <p id="ask-status" class="ask-status" role="status"></p>
-    <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/topics/">topics</a> instead.</p></noscript>
+    <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/news/">news</a> instead.</p></noscript>
     <p class="ask-note">{aiOn ? "AI answers are written by an AI model run on Cloudflare and can contain mistakes. " : ""}Quick answers come from Wikipedia's article summaries (CC BY-SA 4.0) and our own guides. Your question is sent to Wikipedia{aiOn ? " and to our answer service on Cloudflare" : ""} to find the answer; see our <a href="/privacy/">privacy page</a>. Always check important facts, and see a professional for medical, legal or money decisions.</p>
   </div>
 
@@ -170,28 +170,31 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
   })();
   </script>
   <style is:global>
-    .ask .lede { font-size: 1.15rem; color: var(--muted, #555); max-width: 40rem; }
-    .ask-form { max-width: 44rem; margin: 1.25rem 0 .75rem; }
-    .ask .chips { margin-bottom: 2rem; }
-    .ask-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 1.5rem; box-shadow: 6px 6px 0 var(--ink); }
-    .ask-illo svg { width: 100%; height: auto; border-radius: 16px; display: block; }
-    .ask-body h2 { font-family: var(--display, serif); font-size: clamp(1.6rem, 3vw, 2.3rem); margin: .4rem 0 .2rem; }
-    .ask-desc { color: var(--muted, #555); margin: 0 0 1rem; }
-    .ask-text p { font-family: var(--serif, serif); font-size: 1.1rem; line-height: 1.7; }
-    .ask-photo { margin: 1rem 0; }
-    .ask-photo img { max-width: 100%; max-height: 22rem; width: auto; height: auto; border-radius: 14px; border: 2px solid var(--line); }
-    .ask-photo figcaption, .ask-credit, .ask-note { font-size: .9rem; color: var(--muted, #666); }
-    .ask-guides { margin-top: 2.5rem; }
-    .ask-list { list-style: none; padding: 0; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
-    .ask-list li { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 1rem; }
-    .ask-list a { font-weight: 700; display: block; margin-bottom: .35rem; }
-    .ask-list span { font-size: .92rem; color: var(--muted, #555); }
-    .ask-status { min-height: 1.5rem; }
-    .ask-ai { display: block; margin-bottom: 1.5rem; background: var(--paper-2); }
-    .ask-ai ul { padding-left: 1.2rem; font-family: var(--serif, serif); font-size: 1.1rem; line-height: 1.7; }
+    .ask .ask-form { margin: 1.6rem 0 0; }
+    .ask .examples { margin-bottom: 2.5rem; }
+    .ask-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; border-top: 3px solid var(--rule); padding: 1.2rem 0 1.6rem; }
+    .ask-ai { display: block; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
+    .ask-illo { align-self: start; }
+    .ask-illo svg { width: 100%; height: auto; display: block; border-radius: 2px; }
+    .ask-body h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0.5rem 0 0.2rem; }
+    .ask-desc { color: var(--muted); margin: 0 0 1rem; }
+    .ask-text p, .ask-ai ul { font: 400 1.15rem/1.65 var(--serif); }
+    .ask-ai ul { padding-left: 1.2rem; }
+    .ask-ai li::marker { color: var(--accent); }
     .ask-thinking { color: var(--muted); font-style: italic; }
-    #ask-ts:empty { display: none; }
+    .ask-photo { margin: 1rem 0; }
+    .ask-photo img { max-width: 100%; max-height: 22rem; width: auto; height: auto; border: 1px solid var(--line); }
+    .ask-photo figcaption, .ask-credit, .ask-note { font-size: 0.85rem; color: var(--muted); }
+    .ask-guides { margin-top: 3rem; }
+    .ask-guides h2 { border-top: 3px solid var(--rule); padding-top: 0.7rem; }
+    .ask-list { list-style: none; padding: 0; display: grid; gap: 0 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+    .ask-list li { border-top: 1px solid var(--line); padding: 1rem 0; }
+    .ask-list a { font: 560 1.15rem/1.2 var(--serif); display: block; margin-bottom: 0.35rem; color: var(--ink); text-decoration: none; }
+    .ask-list a:hover { color: var(--accent); }
+    .ask-list span { font-size: 0.92rem; color: var(--muted); }
+    .ask-status { min-height: 1.5rem; color: var(--muted); }
     .ask-note { margin-top: 3rem; max-width: 44rem; }
+    #ask-ts:empty { display: none; }
     @media (max-width: 760px) { .ask-card { grid-template-columns: 1fr; } }
   </style>
 </Base>

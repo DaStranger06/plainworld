@@ -3,8 +3,7 @@ import Base from '../../layouts/Base.astro';
 import BasicCard from '../../components/BasicCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getBasics } from '../../lib/content';
-import { BASICS_CATEGORIES, PALETTE } from '../../site.config';
-import Illustration from '../../components/Illustration.astro';
+import { BASICS_CATEGORIES } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
 const guides = await getBasics();
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Basics', href: '/basics/' }];
@@ -16,29 +15,21 @@ const groups = Object.entries(BASICS_CATEGORIES)
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">
-      <span class="tag">Basics</span>
-      <h1>Learn the basics of almost anything</h1>
-      <p class="lede">{guides.length} friendly, beginner guides, from writing your first line of code to tying a knot that holds. Each one explains the core idea, walks you through the first steps and tells you where to go next.</p>
-      <div class="basics-actions">
-        <button type="button" class="btn" id="surprise">🎲 Surprise me</button>
+      <span class="kicker">The basics</span>
+      <h1>The basics of everything</h1>
+      <p class="lede">{guides.length} beginner guides, from writing your first line of code to tying a knot that holds. Each explains the core idea, walks you through the first steps and tells you where to go next.</p>
+      <div class="basics-actions" style="display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;margin-top:1.3rem">
+        <button type="button" class="btn" id="surprise">Surprise me</button>
         <a class="learn-progress" href="/saved/" id="learn-progress" hidden><span class="meter"><span id="lp-fill"></span></span><span id="lp-text"></span></a>
       </div>
+      <ul class="subnav" aria-label="Jump to a subject">
+        {groups.map((g) => <li><a href={`#${g.k}`}>{g.v.label} <span class="muted">{g.items.length}</span></a></li>)}
+      </ul>
     </header>
-    <div class="cat-tiles" style="margin:1.5rem 0 1rem">
-      {groups.map((g) => {
-        const [m, dk, l] = PALETTE[g.k];
-        return (
-          <a class="cat-tile" href={`#${g.k}`} style={`--c:${m};--cd:${dk};--cl:${l}`}>
-            <Illustration category={g.k} seed={g.k} />
-            <div class="t"><strong>{g.v.label}</strong><span>{g.items.length} {g.items.length === 1 ? 'guide' : 'guides'}</span></div>
-          </a>
-        );
-      })}
-    </div>
     {groups.map((g) => (
-      <section aria-labelledby={g.k}>
-        <div class="section-head"><div><h2 id={g.k}>{g.v.label}</h2><p>{g.v.blurb}</p></div><a href={`/basics/category/${g.k}/`}>View subject →</a></div>
-        <div class="grid">{g.items.map((x) => <BasicCard guide={x} />)}</div>
+      <section class="section" aria-labelledby={g.k}>
+        <div class="section-head"><div><h2 id={g.k}>{g.v.label}</h2><p>{g.v.blurb}</p></div><a href={`/basics/category/${g.k}/`}>Subject page →</a></div>
+        <div class="list-2">{g.items.map((x) => <BasicCard guide={x} showSubject={false} />)}</div>
       </section>
     ))}
   </div>
@@ -46,13 +37,15 @@ const groups = Object.entries(BASICS_CATEGORIES)
     import { getList, base } from '../../lib/reader';
     const b = base();
     const strip = (p: string) => (p.startsWith(b + '/') ? p.slice(b.length) : p);
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.card h3 a')];
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.story h3 a')];
     const learned = new Set(getList('learned').map((i) => i.url));
-    document.getElementById('surprise')?.addEventListener('click', () => {
+    const surprise = () => {
       const fresh = links.filter((a) => !learned.has(strip(a.pathname)));
       const pool = fresh.length ? fresh : links;
       location.href = pool[Math.floor(Math.random() * pool.length)].href;
-    });
+    };
+    document.getElementById('surprise')?.addEventListener('click', surprise);
+    if (location.hash === '#surprise') { history.replaceState(null, '', location.pathname); surprise(); }
     const n = links.filter((a) => learned.has(strip(a.pathname))).length;
     if (n > 0) {
       document.getElementById('learn-progress')!.hidden = false;

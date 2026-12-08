@@ -3,8 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import BasicCard from '../../../components/BasicCard.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getBasics, type Basic } from '../../../lib/content';
-import { BASICS_CATEGORIES, PALETTE } from '../../../site.config';
-import Illustration from '../../../components/Illustration.astro';
+import { BASICS_CATEGORIES } from '../../../site.config';
 import { breadcrumbLd } from '../../../lib/schema';
 
 export async function getStaticPaths() {
@@ -22,14 +21,14 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Basics', href: '/basics/
 <Base title={`${c.label}: beginner guides`} description={`${c.blurb} Plain-English beginner guides from Plainworld.`} noindex={guides.length === 0} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <header class="page-head cat-head" style={`--c:${PALETTE[cat!][0]};--cd:${PALETTE[cat!][1]};--cl:${PALETTE[cat!][2]}`}>
-      <div>
-        <span class="tag">Basics</span>
-        <h1>{c.label}</h1>
-        <p class="lede">{c.blurb}</p>
-      </div>
-      <Illustration category={cat!} seed={cat} />
+    <header class="page-head">
+      <span class="kicker">The basics</span>
+      <h1>{c.label}</h1>
+      <p class="lede">{c.blurb}</p>
+      <ul class="subnav" aria-label="Subjects">
+        {Object.entries(BASICS_CATEGORIES).map(([k, v]) => <li><a href={`/basics/category/${k}/`} aria-current={k === cat ? 'page' : undefined}>{v.label}</a></li>)}
+      </ul>
     </header>
-    {guides.length ? <div class="grid">{guides.map((g) => <BasicCard guide={g} />)}</div> : <p>New guides in this subject are on the way.</p>}
+    {guides.length ? <div class="list-2">{guides.map((g) => <BasicCard guide={g} showSubject={false} />)}</div> : <p>New guides in this subject are on the way.</p>}
   </div>
 </Base>

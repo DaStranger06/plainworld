@@ -9,7 +9,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: title, href: Astro.url.pa
 <Base title={title} description={description} noindex={noindex} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <article class="prose measure">
+    <article class="prose measure page-article">
       <h1>{title}</h1>
       {updated && <p class="muted small">Last updated {updated}</p>}
       <slot />

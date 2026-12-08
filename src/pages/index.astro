@@ -2,97 +2,102 @@
 import Base from '../layouts/Base.astro';
 import NewsCard from '../components/NewsCard.astro';
 import BasicCard from '../components/BasicCard.astro';
-import Illustration from '../components/Illustration.astro';
 import { getNews, getBasics } from '../lib/content';
-import { heroSvg } from '../lib/illustrations';
-import { SITE, BASICS_CATEGORIES, PALETTE } from '../site.config';
+import { SITE, BASICS_CATEGORIES } from '../site.config';
 
 const news = await getNews();
 const basics = await getBasics();
 const [lead, ...rest] = news;
-const side = rest.slice(0, 4);
-const more = rest.slice(4, 10);
+const briefing = rest.slice(0, 6);
+const more = rest.slice(6, 12);
 const newest = [...basics].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.data.title.localeCompare(b.data.title));
-// A varied shelf: one guide from each subject first, then the rest.
-const seenCat = new Set<string>();
-const firsts = newest.filter((b) => (seenCat.has(b.data.category) ? false : (seenCat.add(b.data.category), true)));
-const firstIds = new Set(firsts.map((b) => b.id));
-const shelf = [...firsts, ...newest.filter((b) => !firstIds.has(b.id))].slice(0, 9);
-const chips = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How to tie a bowline', 'What is a black hole?', 'Learn Python'];
+const subjects = Object.entries(BASICS_CATEGORIES).map(([k, v]) => {
+  const items = newest.filter((b) => b.data.category === k);
+  return { k, v, items, top: items.slice(0, 4) };
+});
+// Fresh guides, one per subject so the row feels varied.
+const seen = new Set<string>();
+const fresh = newest.filter((b) => (seen.has(b.data.category) ? false : (seen.add(b.data.category), true))).slice(0, 3);
+const examples = ['Why is the sky blue?', 'How does inflation work?', 'What is a black hole?', 'How do I tie a bowline?'];
 ---
 <Base title={SITE.name} description={SITE.description}>
   <div class="wrap">
-    <section class="hero">
-      <div class="hero-grid">
-        <div>
-          <h1>Understand the world. <em>Learn anything.</em></h1>
-          <p class="lede">Plain-English explainers on the news that matters, each paired with friendly beginner guides, from writing your first line of code to tying a knot that holds.</p>
-          <form class="search-form" action="/ask/" method="get" role="search">
-            <label class="visually-hidden" for="hero-q">Ask anything</label>
-            <input id="hero-q" name="q" type="search" placeholder="Ask anything, e.g. how do volcanoes erupt?" autocomplete="off" />
-            <button class="btn" type="submit">Ask</button>
-          </form>
-          <ul class="chips" aria-label="Popular searches">
-            {chips.map((c) => <li><a class="chip" href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
-          </ul>
-        </div>
-        <div class="hero-illo illo" set:html={heroSvg()} />
-      </div>
-    </section>
-
+    <h1 class="visually-hidden">{SITE.name}: the news explained, and the basics of everything</h1>
     {lead && (
-      <section aria-labelledby="today">
-        <div class="section-head">
-          <div><h2 id="today">Today's explainers</h2><p>The stories worth understanding, with sources you can check.</p></div>
-          <a href="/news/">All news →</a>
-        </div>
-        <div class="news-layout">
-          <NewsCard post={lead} variant="card" />
-          <div class="stack">{side.map((p) => <NewsCard post={p} variant="row" />)}</div>
-        </div>
-        {more.length > 0 && <div class="grid" style="margin-top:1.5rem">{more.map((p) => <NewsCard post={p} />)}</div>}
+      <div class="front">
+        <NewsCard post={lead} variant="lead" hLevel="h2" />
+        <section class="briefing" aria-labelledby="briefing-h">
+          <h2 id="briefing-h">The briefing</h2>
+          <p>The other big stories, one line each.</p>
+          <ol>
+            {briefing.map((p) => (
+              <li>
+                <a href={`/news/${p.id}/`}>{p.data.title}</a>
+                <p>{p.data.takeaways[0]}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    )}
+
+    {more.length > 0 && (
+      <section class="section" aria-labelledby="more-h">
+        <div class="section-head"><h2 id="more-h">More explainers</h2><a href="/news/">All news →</a></div>
+        <div class="cols-3">{more.map((p) => <NewsCard post={p} />)}</div>
       </section>
     )}
   </div>
 
-  <div class="band">
+  <section class="ask-band" aria-labelledby="ask-h">
     <div class="wrap">
-      <section aria-labelledby="subjects">
-        <div class="section-head">
-          <div><h2 id="subjects">Learn something new today</h2><p>{basics.length} beginner guides across {Object.keys(BASICS_CATEGORIES).length} subjects, and growing every week.</p></div>
-          <a href="/basics/">All guides →</a>
-        </div>
-        <div class="cat-tiles">
-          {Object.entries(BASICS_CATEGORIES).map(([k, v]) => {
-            const [m, d, l] = PALETTE[k];
-            const n = basics.filter((b) => b.data.category === k).length;
-            return (
-              <a class="cat-tile" href={`/basics/category/${k}/`} style={`--c:${m};--cd:${d};--cl:${l}`}>
-                <Illustration category={k} seed={k} />
-                <div class="t"><strong>{v.label}</strong><span>{n} {n === 1 ? 'guide' : 'guides'}</span></div>
-              </a>
-            );
-          })}
-        </div>
-      </section>
+      <div>
+        <h2 id="ask-h">Ask <i>anything.</i></h2>
+        <p>Curious about something that isn't in the news? Ask in your own words and get a plain answer, a picture and our best guides on it.</p>
+      </div>
+      <div>
+        <form class="search-form" action="/ask/" method="get" role="search">
+          <label class="visually-hidden" for="home-q">Your question</label>
+          <input id="home-q" name="q" type="search" placeholder="How do volcanoes erupt?" autocomplete="off" maxlength="200" />
+          <button type="submit">Ask <span aria-hidden="true">→</span></button>
+        </form>
+        <ul class="examples" aria-label="Example questions">
+          {examples.map((c) => <li><a href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+        </ul>
+      </div>
     </div>
-  </div>
+  </section>
 
   <div class="wrap">
-    <section aria-labelledby="shelf">
-      <div class="section-head">
-        <div><h2 id="shelf">Start with the basics</h2><p>Short, practical and written for complete beginners.</p></div>
-        <a href="/basics/">Browse everything →</a>
+    <section class="section" aria-labelledby="basics-h">
+      <div class="section-head"><h2 id="basics-h">The basics of everything</h2><a href="/basics/">All {basics.length} guides →</a></div>
+      <div class="basics-intro">
+        <p class="muted" style="margin:0;max-width:38rem">Beginner guides that explain how things work and how to do things, from your first line of code to changing a tyre. New ones arrive every day.</p>
+        <a class="btn btn-line" href="/basics/#surprise">Surprise me</a>
       </div>
-      <div class="grid">{shelf.map((g) => <BasicCard guide={g} />)}</div>
+      <div class="subjects">
+        {subjects.map((s) => (
+          <div class="subject">
+            <h3><a href={`/basics/category/${s.k}/`}>{s.v.label}</a></h3>
+            <span class="label count">{s.items.length} guides</span>
+            <ul>{s.top.map((g) => <li><a href={`/basics/${g.id}/`}>{g.data.title.split(':')[0]}</a></li>)}</ul>
+            {s.items.length > s.top.length && <a class="more" href={`/basics/category/${s.k}/`}>All {s.v.label.toLowerCase()} →</a>}
+          </div>
+        ))}
+      </div>
     </section>
 
-    <section aria-labelledby="how">
-      <div class="section-head"><div><h2 id="how">How Plainworld works</h2></div></div>
-      <ol class="how">
-        <li><strong>We pick stories that matter</strong>Important events from around the world, especially the ones nobody explains properly.</li>
-        <li><strong>We explain, then teach</strong>Each story links to a beginner guide on the idea underneath it, so you never feel lost.</li>
-        <li><strong>We show our sources</strong>Every explainer lists at least two independent sources, and we fix mistakes openly.</li>
+    <section class="section" aria-labelledby="new-h">
+      <div class="section-head"><h2 id="new-h">New guides</h2><a href="/basics/">Browse the basics →</a></div>
+      <div class="cols-3">{fresh.map((g) => <BasicCard guide={g} variant="story" />)}</div>
+    </section>
+
+    <section class="section" aria-labelledby="promise-h">
+      <div class="section-head"><h2 id="promise-h">How we work</h2><a href="/editorial-policy/">Editorial policy →</a></div>
+      <ol class="promise">
+        <li><strong>Sources you can check</strong>Every explainer names at least two independent sources, linked at the end.</li>
+        <li><strong>The basics underneath</strong>Each story links to a beginner guide on the idea behind it, so nobody is left behind.</li>
+        <li><strong>Mistakes fixed in public</strong>If we get something wrong, we correct it and say so. <a href="/corrections/">Corrections policy</a>.</li>
       </ol>
     </section>
   </div>

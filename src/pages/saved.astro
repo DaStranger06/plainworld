@@ -5,7 +5,7 @@ const total = (await getBasics()).length;
 ---
 <Base title="Your saved articles and learning progress" description="Articles you saved for later and the guides you have learned, stored privately in your browser." noindex>
   <div class="wrap saved-page" data-total={total}>
-    <header class="page-head"><span class="tag">Yours</span><h1>Saved and learned</h1>
+    <header class="page-head"><span class="kicker">Yours</span><h1>Saved and learned</h1>
       <p class="lede">Kept privately in this browser. No account needed, and nothing is sent to us.</p></header>
 
     <section class="progress-card" aria-labelledby="prog-h">
@@ -40,7 +40,7 @@ const total = (await getBasics()).length;
         const li = document.createElement('li');
         const a = document.createElement('a'); a.href = href(i.url); a.textContent = i.title;
         const p = document.createElement('p'); p.textContent = i.desc;
-        const k = document.createElement('span'); k.className = 'tag'; k.textContent = i.kind === 'news' ? 'News' : 'Guide';
+        const k = document.createElement('span'); k.className = "kicker"; k.textContent = i.kind === "news" ? "News" : "Guide";
         const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'link-btn'; rm.textContent = 'Remove';
         rm.setAttribute('aria-label', `Remove ${i.title}`);
         rm.addEventListener('click', () => { removeItem(name, i.url); render(name); if (name === 'learned') meter(); });

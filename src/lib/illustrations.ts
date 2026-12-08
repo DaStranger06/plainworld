@@ -6,19 +6,19 @@
 import { PALETTE } from '../site.config';
 
 export type P = { m: string; d: string; l: string };
-const INK = '#1d1b26';
+const INK = '#16140f';
 const W = '#ffffff';
-const CREAM = '#fff7ea';
-const SUN = '#ffc93c';
-const SKY = '#8ecbff';
-const LEAF = '#3fbf6b';
-const GREY = '#d9dbe3';
+const CREAM = '#fbf7ee';
+const SUN = '#e3b04b';
+const SKY = '#a9c2d6';
+const LEAF = '#7aa063';
+const GREY = '#d8d3c7';
 
 const o = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 const thin = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const shadow = (cx = 200, rx = 90) => `<ellipse cx="${cx}" cy="214" rx="${rx}" ry="9" fill="${INK}" opacity=".12"/>`;
-const spark = (x: number, y: number, s = 1, c = SUN) =>
-  `<path d="M${x} ${y - 10 * s}L${x + 3 * s} ${y - 3 * s}L${x + 10 * s} ${y}L${x + 3 * s} ${y + 3 * s}L${x} ${y + 10 * s}L${x - 3 * s} ${y + 3 * s}L${x - 10 * s} ${y}L${x - 3 * s} ${y - 3 * s}Z" fill="${c}" ${thin}/>`;
+// Decorative sparkles removed in the editorial redesign; kept as a no-op so motifs stay unchanged.
+const spark = (_x: number, _y: number, _s = 1, _c = SUN) => '';
 
 export const MOTIFS: Record<string, (p: P) => string> = {
   lock: (p) => `${shadow(200, 70)}
@@ -481,33 +481,6 @@ export function illustrationSvg(opts: { motif?: string; category: string; seed?:
   const [m, d, l] = PALETTE[opts.category] ?? PALETTE.world;
   const p = { m, d, l };
   const name = opts.motif && MOTIFS[opts.motif] ? opts.motif : DEFAULT_MOTIF[opts.category] ?? 'globe-network';
-  let h = 0;
-  for (const c of opts.seed ?? name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const r = (n: number) => ((h = (h * 1103515245 + 12345) >>> 0) % n);
-  const blobX = 60 + r(280);
-  const blobs = `<circle cx="${blobX}" cy="${40 + r(60)}" r="${70 + r(40)}" fill="${m}" opacity=".14"/><circle cx="${400 - blobX}" cy="${180 + r(40)}" r="${50 + r(40)}" fill="${d}" opacity=".08"/>`;
-  const dots = Array.from({ length: 6 }, (_, i) => `<circle cx="${20 + r(360)}" cy="${16 + r(200)}" r="${2 + (i % 3)}" fill="${d}" opacity=".25"/>`).join('');
   const label = opts.title ? ` role="img" aria-label="Illustration: ${opts.title.replace(/"/g, '&quot;')}"` : ' aria-hidden="true"';
-  return `<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"${label} preserveAspectRatio="xMidYMid slice"><rect width="400" height="240" fill="${l}"/>${blobs}${dots}${MOTIFS[name](p)}</svg>`;
-}
-
-/** Homepage hero: the world in the middle, surrounded by little "basics" tiles. */
-export function heroSvg(): string {
-  const tile = (motif: string, cat: string, x: number, y: number, rot: number) => {
-    const [m, d, l] = PALETTE[cat];
-    return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-4" y="-4" width="148" height="92" rx="16" fill="${INK}" opacity=".12"/><rect x="-8" y="-8" width="148" height="92" rx="16" fill="${l}" stroke="${INK}" stroke-width="3"/><svg x="-8" y="-8" width="148" height="92" viewBox="0 0 400 240">${MOTIFS[motif]({ m, d, l })}</svg></g>`;
-  };
-  const [m, d, l] = PALETTE.world;
-  return `<svg viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration: a globe surrounded by little guides to coding, money, knots, cooking, first aid and science">
-  <rect width="600" height="410" fill="#ffe9dc"/>
-  <circle cx="300" cy="205" r="190" fill="#ff5b35" opacity=".12"/><circle cx="300" cy="205" r="130" fill="#ff5b35" opacity=".12"/>
-  ${Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 97) % 600}" cy="${(i * 61) % 410}" r="${2 + (i % 3)}" fill="${INK}" opacity=".18"/>`).join('')}
-  <svg x="120" y="70" width="360" height="270" viewBox="0 0 400 240">${MOTIFS['globe-network']({ m, d, l })}</svg>
-  ${tile('code-window', 'tech-and-coding', 26, 34, -6)}
-  ${tile('rope', 'home-and-practical', 440, 30, 5)}
-  ${tile('coin-jar', 'money', 18, 290, 4)}
-  ${tile('heart-pulse', 'health-and-safety', 448, 286, -5)}
-  ${tile('bulb', 'science-and-nature', 236, 318, 2)}
-  ${spark(210, 60, 1.3)}${spark(400, 360, 1)}${spark(560, 200, 0.9, W)}
-  </svg>`;
+  return `<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"${label} preserveAspectRatio="xMidYMid slice"><rect width="400" height="240" fill="${l}"/>${MOTIFS[name](p)}</svg>`;
 }

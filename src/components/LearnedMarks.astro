@@ -6,9 +6,9 @@
   const learned = new Set(getList('learned').map((i) => i.url));
   if (learned.size) {
     const b = base();
-    for (const a of document.querySelectorAll<HTMLAnchorElement>('.card h3 a')) {
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('.story h3 a')) {
       const p = a.pathname.startsWith(b + '/') ? a.pathname.slice(b.length) : a.pathname;
-      if (learned.has(p)) a.closest('.card')?.classList.add('is-learned');
+      if (learned.has(p)) a.closest('.story')?.classList.add('is-learned');
     }
   }
 </script>

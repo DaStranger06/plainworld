@@ -45,24 +45,25 @@ export const BASICS_CATEGORIES = {
 
 // One colour family per subject: [main, dark, light tint]. Used by cards, kickers and illustrations.
 export const PALETTE: Record<string, readonly [string, string, string]> = {
-  world: ['#2f6fed', '#1b3f8f', '#e4edff'],
-  politics: ['#7b3fe4', '#46218a', '#efe6ff'],
-  economy: ['#e08a00', '#8a5200', '#fff1d6'],
-  technology: ['#6a4cff', '#35239e', '#ebe7ff'],
-  science: ['#0f9d8a', '#06574c', '#dcf5f1'],
-  climate: ['#2e9e4f', '#17592a', '#e0f4e5'],
-  health: ['#e0447a', '#8f1d45', '#ffe4ee'],
-  culture: ['#d6336c', '#861b42', '#ffe3ec'],
-  sport: ['#f06a1d', '#93380a', '#ffe9dc'],
-  research: ['#0f9d8a', '#06574c', '#dcf5f1'],
-  curious: ['#b5179e', '#6b0c5d', '#fbe3f6'],
-  'tech-and-coding': ['#6a4cff', '#35239e', '#ebe7ff'],
-  money: ['#e08a00', '#8a5200', '#fff1d6'],
-  'health-and-safety': ['#e0447a', '#8f1d45', '#ffe4ee'],
-  'home-and-practical': ['#f06a1d', '#93380a', '#ffe9dc'],
-  'science-and-nature': ['#0f9d8a', '#06574c', '#dcf5f1'],
-  'society-and-world': ['#2f6fed', '#1b3f8f', '#e4edff'],
-  'life-and-work': ['#b5179e', '#6b0c5d', '#fbe3f6'],
+  // Muted, print-like inks: [main, dark, light tint]. Used for illustrations and small section labels only.
+  world: ['#2d5d8a', '#1c3a57', '#dfe7ee'],
+  politics: ['#7a4e7e', '#4b2e4e', '#ece2ea'],
+  economy: ['#b07d1a', '#6b4b0e', '#f2e8d2'],
+  technology: ['#3e5c76', '#243747', '#e0e5ea'],
+  science: ['#2f7d6d', '#1b4a40', '#dde9e4'],
+  research: ['#2f7d6d', '#1b4a40', '#dde9e4'],
+  curious: ['#9a4a6b', '#5e2c41', '#eee0e5'],
+  climate: ['#4f7a3a', '#2f4a22', '#e3eadb'],
+  health: ['#b0473a', '#6e2a22', '#f1e0dc'],
+  culture: ['#9a4a6b', '#5e2c41', '#eee0e5'],
+  sport: ['#c0622a', '#77391a', '#f3e3d6'],
+  'tech-and-coding': ['#3e5c76', '#243747', '#e0e5ea'],
+  money: ['#b07d1a', '#6b4b0e', '#f2e8d2'],
+  'health-and-safety': ['#b0473a', '#6e2a22', '#f1e0dc'],
+  'home-and-practical': ['#c0622a', '#77391a', '#f3e3d6'],
+  'science-and-nature': ['#2f7d6d', '#1b4a40', '#dde9e4'],
+  'society-and-world': ['#2d5d8a', '#1c3a57', '#dfe7ee'],
+  'life-and-work': ['#9a4a6b', '#5e2c41', '#eee0e5'],
 };
 
 export type NewsCategory = keyof typeof NEWS_CATEGORIES;

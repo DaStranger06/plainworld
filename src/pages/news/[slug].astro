@@ -9,7 +9,7 @@ import ArticleTools from '../../components/ArticleTools.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getNews, getBasics, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
-import { NEWS_CATEGORIES, PALETTE } from '../../site.config';
+import { NEWS_CATEGORIES } from '../../site.config';
 
 export async function getStaticPaths() {
   const posts = await getNews();
@@ -23,7 +23,6 @@ const section = NEWS_CATEGORIES[d.category as keyof typeof NEWS_CATEGORIES];
 const url = new URL(`/news/${post.id}/`, Astro.site).toString();
 const image = `/og/news/${post.id}.png`;
 const minutes = readingMinutes(post.body);
-const [c, cd, cl] = PALETTE[d.category] ?? PALETTE.world;
 
 const allBasics = await getBasics();
 const basics = d.basics.map((s) => allBasics.find((b) => b.id === s)).filter((b) => b !== undefined);
@@ -55,26 +54,24 @@ const jsonLd = [
 ---
 <Base title={d.seoTitle ?? d.title} ogTitle={d.title} description={d.description} image={image} imageAlt={d.title} type="article"
   publishedTime={d.pubDate} modifiedTime={d.updatedDate ?? d.pubDate} section={section} tags={d.tags} jsonLd={jsonLd} progress>
-  <div class="wrap" style={`--c:${c};--cd:${cd};--cl:${cl}`}>
+  <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="article-head">
-      <a class="tag" href={`/news/category/${d.category}/`}>{section} · {d.region}</a>
+      <a class="kicker" href={`/news/category/${d.category}/`}>{section} <span class="sep">/</span> <span class="muted">{d.region}</span></a>
       <h1>{d.title}</h1>
       <p class="dek">{d.description}</p>
       <div class="byline">
-        <span class="avatar" aria-hidden="true">P</span>
-        <span><strong>{d.author}</strong><br />
-          <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
-          {d.updatedDate && <> <span class="dot">·</span> Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></>}
-          <span class="dot">·</span> {minutes} min read</span>
+        <span class="byline-text">By <strong>{d.author}</strong><span class="dot">·</span><time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>{d.updatedDate && <><span class="dot">·</span>Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></>}<span class="dot">·</span>{minutes} min read</span>
+        <ArticleTools kind="news" title={d.title} description={d.description} category={d.category} />
       </div>
-      <ArticleTools kind="news" title={d.title} description={d.description} category={d.category} />
     </header>
-    <Illustration class="article-illo" motif={d.illustration} category={d.category} seed={post.id} title={`Illustration: ${d.title}`} />
+    <figure class="article-figure">
+      <Illustration class="article-illo" motif={d.illustration} category={d.category} seed={post.id} title={`Illustration: ${d.title}`} />
+    </figure>
     <div class="article-layout">
       <div>
         <section class="box takeaways" aria-labelledby="kt">
-          <h2 id="kt">The short version</h2>
+          <h2 id="kt">In short</h2>
           <ul>{d.takeaways.map((t) => <li>{t}</li>)}</ul>
         </section>
         <article class="prose" data-pagefind-body>
@@ -82,7 +79,7 @@ const jsonLd = [
         </article>
         {basics.length > 0 && (
           <section class="box basics-link" aria-labelledby="bg">
-            <h2 id="bg">New to this? Start with the basics</h2>
+            <h2 id="bg">New to this? The basics behind the story</h2>
             <ul>{basics.map((b) => <li><a href={`/basics/${b.id}/`}>{b.data.title}</a> <span class="muted">({b.data.timeToLearn})</span></li>)}</ul>
           </section>
         )}
@@ -90,18 +87,15 @@ const jsonLd = [
         <p class="disclosure">
           This explainer was researched and drafted with AI assistance, then checked against the sources listed above. Facts can change quickly in a developing story; the dates show when we last checked. Spotted an error? See our <a href="/corrections/">corrections policy</a>.
         </p>
-        <ul class="topic-list" aria-label="Topics">
-          {d.tags.map((t) => <li><a class="chip" href={`/topics/${slugify(t)}/`}>#{t}</a></li>)}
-        </ul>
       </div>
       <aside>
         <Toc headings={headings} />
       </aside>
     </div>
     {related.length > 0 && (
-      <section aria-labelledby="more">
+      <section class="section" aria-labelledby="more">
         <div class="section-head"><h2 id="more">Related stories</h2></div>
-        <div class="grid">{related.map((p) => <NewsCard post={p} />)}</div>
+        <div class="cols-3">{related.map((p) => <NewsCard post={p} />)}</div>
       </section>
     )}
   </div>

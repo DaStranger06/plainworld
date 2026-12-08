@@ -1,24 +1,21 @@
 ---
 import type { News } from '../lib/content';
 import { formatDate, readingMinutes } from '../lib/content';
-import { NEWS_CATEGORIES, PALETTE } from '../site.config';
+import { NEWS_CATEGORIES } from '../site.config';
 import Illustration from './Illustration.astro';
-interface Props { post: News; variant?: 'lead' | 'card' | 'row' }
-const { post, variant = 'card' } = Astro.props;
+interface Props { post: News; variant?: 'lead' | 'story' | 'row'; hLevel?: 'h2' | 'h3'; noImage?: boolean }
+const { post, variant = 'story', hLevel = 'h3', noImage = false } = Astro.props;
 const d = post.data;
-const [m, dk, l] = PALETTE[d.category] ?? PALETTE.world;
 const label = NEWS_CATEGORIES[d.category as keyof typeof NEWS_CATEGORIES];
+const H = hLevel;
 ---
-<article class:list={['card', `card-${variant}`]} style={`--c:${m};--cd:${dk};--cl:${l}`}>
-  {variant !== 'row' && <Illustration motif={d.illustration} category={d.category} seed={post.id} class="card-illo" />}
-  {variant === 'row' && <Illustration motif={d.illustration} category={d.category} seed={post.id} class="card-thumb" />}
-  <div class="card-body">
-    <span class="tag">{label}<span class="tag-sep">·</span>{d.region}</span>
-    <h3><a href={`/news/${post.id}/`}>{d.title}</a></h3>
-    {variant !== 'row' && <p>{d.description}</p>}
-    <div class="meta">
-      <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
-      <span>{readingMinutes(post.body)} min read</span>
-    </div>
+<article class:list={['story', `story-${variant}`]}>
+  {!noImage && <Illustration motif={d.illustration} category={d.category} seed={post.id} />}
+  <span class="kicker">{label}<span class="sep">/</span><span class="muted">{d.region}</span></span>
+  <H><a href={`/news/${post.id}/`}>{d.title}</a></H>
+  {variant !== 'row' && <p>{d.description}</p>}
+  <div class="meta">
+    <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+    <span>{readingMinutes(post.body)} min read</span>
   </div>
 </article>

@@ -4,44 +4,43 @@ interface Props { progress?: boolean }
 const { progress = false } = Astro.props;
 const path = Astro.url.pathname;
 const links = [
+  { href: '/', label: 'Front page', exact: true },
   { href: '/news/', label: 'News' },
   { href: '/basics/', label: 'Basics' },
-  { href: '/ask/', label: 'Ask' },
-  { href: '/topics/', label: 'Topics' },
+  { href: '/ask/', label: 'Ask anything' },
   { href: '/about/', label: 'About' },
 ];
+// Built daily, so this reads as "today" on the live site.
+const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label={`${SITE.name} home`}>
-      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#ff5b35"></rect>
-        <circle cx="16" cy="16" r="9.5" fill="#fff7ea" stroke="#1d1b26" stroke-width="2.2"></circle>
-        <path d="M7 13.5h18M7 18.5h18M16 6.5c-4 3-4 16 0 19M16 6.5c4 3 4 16 0 19" stroke="#1d1b26" stroke-width="1.7" fill="none"></path>
-      </svg>
-      <span>{SITE.name}</span>
+  <div class="wrap masthead">
+    <a class="brand" href="/" aria-label={`${SITE.name}, front page`}>
+      <span class="brand-word">Plain<i>world</i></span>
     </a>
-    <nav aria-label="Main">
-      <ul class="nav-list">
-        {links.map((l) => (
-          <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>
-        ))}
-      </ul>
-    </nav>
+    <span class="masthead-date label">{today}</span>
     <div class="header-tools">
-      <a class="icon-btn" href="/saved/" aria-label="Saved and learned" title="Saved and learned">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg>
-      </a>
       <a class="icon-btn" href="/ask/" aria-label="Search or ask" title="Search or ask">
-        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"></circle><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
       </a>
-      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch between light and dark mode">
-        <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"></path></svg>
-        <svg class="sun" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      <a class="icon-btn" href="/saved/" aria-label="Saved and learned" title="Saved and learned">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+      </a>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch between light and dark mode" title="Light or dark">
+        <svg class="moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
       </button>
     </div>
   </div>
+  <nav class="nav-row" aria-label="Main">
+    <ul class="wrap nav-list">
+      {links.map((l) => {
+        const on = l.exact ? path === '/' || path === '' : path.startsWith(l.href);
+        return <li><a href={l.href} aria-current={on ? 'page' : undefined}>{l.label}</a></li>;
+      })}
+    </ul>
+  </nav>
   {progress && <div class="progress" id="read-progress" aria-hidden="true"></div>}
 </header>
 
