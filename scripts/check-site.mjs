@@ -12,7 +12,7 @@ const external = process.argv.includes('--external');
 
 const files = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(DIST);
-const html = files.filter((f) => f.endsWith('.html') && !f.includes('/pagefind/'));
+const html = files.filter((f) => f.endsWith('.html') && !f.includes('/pagefind/') && !//google[0-9a-f]+.html$/.test(f)); // skip search-engine verification files
 const SITE = new URL(process.env.SITE_URL ?? 'https://plainworld.org');
 const BASE = SITE.pathname.replace(/\/+$/, '');
 const exists = (urlPath) => {
