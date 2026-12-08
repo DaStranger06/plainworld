@@ -15,7 +15,8 @@ export const SITE = {
   postsPerPage: 12,
   // Ask page AI answers. Empty = AI answers off, Wikipedia answers only. Set via repo variables at build time.
   askApi: (process.env.ASK_API_URL ?? '').replace(/\/+$/, ''),
-  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '',
+  // Turnstile site key is public by design (the secret key lives only in the Worker).
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '0x4AAAAAAGmjTi0gmlOPAU1r',
 } as const;
 
 export const NEWS_CATEGORIES = {
