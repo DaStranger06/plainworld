@@ -47,6 +47,8 @@ This is the part that confuses beginners, so take it slowly. Git thinks of your 
 
 The daily rhythm is: edit files, **stage** the changes you are happy with, then **commit** them.
 
+<img src="/diagrams/git-three-areas.svg" alt="Diagram: files move from your working folder to the staging area with git add, then into the repository with git commit" width="790" height="270" loading="lazy" decoding="async">
+
 ## The eight commands you need
 
 Install Git from git-scm.com, open a terminal in your project folder and try these in order:

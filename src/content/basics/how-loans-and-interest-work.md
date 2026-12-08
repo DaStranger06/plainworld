@@ -45,6 +45,8 @@ A loan is simple at heart: someone gives you money now, and you pay it back late
 
 Over short periods the difference is small. Over decades it is huge. Saved at 5% a year compounded, 1,000 grows to about 1,629 after 10 years, 2,653 after 20, and 4,322 after 30. That is why starting to save early matters, and why long-running debts are so expensive. The SEC's free calculator on Investor.gov lets you try your own numbers.
 
+<img src="/diagrams/compound-interest.svg" alt="Chart comparing simple and compound interest on 1,000 at 5% over 30 years: compound reaches about 4,322 versus 2,500 for simple" width="780" height="380" loading="lazy" decoding="async">
+
 ## How a mortgage is paid off: amortisation
 
 Most mortgages and car loans are **amortising**: you pay the same amount each month, and by the end of the term the loan is gone. But the split inside each payment changes.
@@ -52,6 +54,8 @@ Most mortgages and car loans are **amortising**: you pay the same amount each mo
 Early on, the balance is large, so most of each payment is interest and only a little reduces the principal. As the balance falls, less interest builds up, and more of each payment goes to the principal. Near the end, almost all of it does.
 
 A rough example: a 200,000 loan over 25 years at 5% costs about 1,170 a month. In the first month, about 833 is interest and only about 337 reduces the debt. Over the full term you repay roughly 350,000 in total. Paying even a little extra early on, where your lender allows it without penalty, cuts the total interest noticeably because it reduces the balance that interest is charged on.
+
+<img src="/diagrams/mortgage-amortisation.svg" alt="Chart showing each monthly mortgage payment of about 1,169: in year 1 about 833 is interest, by year 25 only about 57 is interest" width="780" height="400" loading="lazy" decoding="async">
 
 ## The minimum payment trap
 

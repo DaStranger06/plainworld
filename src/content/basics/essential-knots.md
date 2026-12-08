@@ -14,6 +14,12 @@ youWillLearn:
   - "Which knot to choose for which job"
   - "How to check a knot is tied correctly"
 sources:
+  - title: "Bowline knot (animated step-by-step)"
+    publisher: "Animated Knots by Grog"
+    url: "https://www.animatedknots.com/bowline-knot"
+  - title: "How to tie a bowline knot"
+    publisher: "Royal Museums Greenwich"
+    url: "https://www.rmg.co.uk/stories/maritime-history/how-tie-bowline-knot"
   - title: "The Ashley Book of Knots"
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/The_Ashley_Book_of_Knots"

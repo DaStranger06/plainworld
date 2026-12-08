@@ -41,6 +41,8 @@ The **Eisenhower Matrix**, named after US President Dwight Eisenhower, sorts tas
 | **Important** | **Do now**: deadlines, crises | **Schedule**: planning, learning, health, relationships |
 | **Not important** | **Delegate or minimise**: many interruptions and some emails | **Drop**: mindless scrolling, busywork |
 
+<img src="/diagrams/eisenhower-matrix.svg" alt="The urgent-important matrix drawn as a two by two grid" width="760" height="390" loading="lazy" decoding="async">
+
 The trap is living in the urgent boxes. The **important but not urgent** box is where long-term progress happens: exercising, studying, building skills, fixing problems before they become crises. Protect time for it.
 
 ## Step 3: plan your week in 20 minutes

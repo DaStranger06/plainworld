@@ -69,6 +69,8 @@ Mains voltage is about 230V in most of Europe, Africa, Asia and Australia, and a
 4. **Step-down transformers** at substations and on local poles reduce the voltage for streets and homes.
 5. Your home's **consumer unit** (fuse box or breaker panel) splits it into circuits and cuts the power automatically if something goes wrong.
 
+<img src="/diagrams/power-grid.svg" alt="Diagram: power station, step-up transformer, transmission grid, substation, your home" width="960" height="210" loading="lazy" decoding="async">
+
 The grid must balance supply and demand every second, which is why operators watch big TV events when millions of kettles go on at once.
 
 ## Reading your bill: kilowatt-hours
