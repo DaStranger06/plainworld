@@ -13,6 +13,9 @@ export const SITE = {
   email: 'hello@plainworld.org',
   twitter: '', // e.g. '@plainworld' once an account exists
   postsPerPage: 12,
+  // Ask page AI answers. Empty = AI answers off, Wikipedia answers only. Set via repo variables at build time.
+  askApi: (process.env.ASK_API_URL ?? '').replace(/\/+$/, ''),
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '',
 } as const;
 
 export const NEWS_CATEGORIES = {

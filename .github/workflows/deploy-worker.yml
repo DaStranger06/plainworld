@@ -1,0 +1,40 @@
+name: Deploy Ask service (Cloudflare Worker)
+
+# Deploys worker/ to Cloudflare Workers (free plan). Needs repository secrets:
+# CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and TURNSTILE_SECRET.
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Skip until Cloudflare secrets are added
+        if: env.HAS_TOKEN != 'true'
+        run: echo "CLOUDFLARE_API_TOKEN is not set yet, so the Ask service was not deployed."
+      - uses: actions/checkout@v6
+        if: env.HAS_TOKEN == 'true'
+      - name: Deploy with Wrangler
+        if: env.HAS_TOKEN == 'true'
+        id: wrangler
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            TURNSTILE_SECRET
+        env:
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+      - name: Show service URL
+        if: env.HAS_TOKEN == 'true'
+        run: echo "Ask service URL ${{ steps.wrangler.outputs.deployment-url }}"

@@ -23,7 +23,7 @@ export const ASK_KEYWORDS: [string, string[]][] = [
   ['book-open', ['book', 'books', 'read', 'reading', 'write', 'writing', 'history', 'story', 'poem', 'copyright', 'law']],
   ['plant-pot', ['plant', 'plants', 'garden', 'gardening', 'flower', 'flowers', 'tree', 'trees', 'seed', 'leaf', 'photosynthesis']],
   ['water-drop', ['water', 'rain', 'ocean', 'sea', 'river', 'drink', 'hydration']],
-  ['weather', ['weather', 'cloud', 'clouds', 'storm', 'wind', 'snow', 'hurricane', 'cyclone', 'forecast', 'temperature']],
+  ['weather', ['weather', 'sky', 'rainbow', 'rainbows', 'colour', 'color', 'cloud', 'clouds', 'storm', 'wind', 'snow', 'hurricane', 'cyclone', 'forecast', 'temperature']],
   ['earth-heat', ['climate', 'global warming', 'heatwave', 'wildfire', 'fire', 'greenhouse', 'emissions']],
   ['carbon-cycle', ['carbon', 'oxygen', 'co2', 'atmosphere', 'ecosystem', 'nature', 'animal', 'animals', 'evolution']],
   ['battery', ['battery', 'batteries', 'charge', 'charging', 'lithium', 'energy storage']],

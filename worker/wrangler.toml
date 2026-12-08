@@ -1,0 +1,26 @@
+# Plainworld "Ask" AI answer service. Runs free on Cloudflare Workers + Workers AI.
+# Deployed by .github/workflows/deploy-worker.yml. Secret needed: TURNSTILE_SECRET.
+name = "plainworld-ask"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+# Comma-separated origins allowed to call this service.
+ALLOWED_ORIGINS = "https://dastranger06.github.io"
+# Hostname the Turnstile check must come from.
+ALLOWED_HOSTNAMES = "dastranger06.github.io"
+# Free-plan text models (first is tried first). Check the Workers AI model list if one is retired.
+MODELS = "@cf/google/gemma-4-26b-a4b-it,@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+MAX_TOKENS = "450"
+
+# Per-visitor limit: 4 questions a minute at each Cloudflare location.
+[[ratelimits]]
+name = "PER_VISITOR"
+namespace_id = "4711"
+  [ratelimits.simple]
+  limit = 4
+  period = 60

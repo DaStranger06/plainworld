@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+const aiOn = Boolean(SITE.askApi && SITE.turnstileSiteKey);
 const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How do I tie a bowline?', 'What is a black hole?', 'How does Wi-Fi work?'];
 ---
 <Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia.">
@@ -15,8 +17,17 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
       {examples.map((c) => <li><a class="chip" href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
     </ul>
     <a hidden id="ask-base" href="/">home</a>
+    <div hidden id="ask-ai-config" data-api={aiOn ? SITE.askApi : ""} data-sitekey={aiOn ? SITE.turnstileSiteKey : ""}></div>
 
     <section id="ask-out" aria-live="polite" hidden>
+      <article class="ask-card ask-ai" id="ask-ai" hidden>
+        <div class="ask-body">
+          <p class="tag">AI answer · check important facts</p>
+          <h2 id="ask-ai-q"></h2>
+          <div id="ask-ai-text" class="ask-text"><p class="ask-thinking">Writing a plain-English answer…</p></div>
+          <div id="ask-ts"></div>
+        </div>
+      </article>
       <article class="ask-card">
         <div class="ask-illo" id="ask-illo"></div>
         <div class="ask-body">
@@ -35,7 +46,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     </section>
     <p id="ask-status" class="ask-status" role="status"></p>
     <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/search/">search</a> instead.</p></noscript>
-    <p class="ask-note">Quick answers come from Wikipedia's article summaries (CC BY-SA 4.0) and our own guides. Your question is sent to Wikipedia to find the answer; see our <a href="/privacy/">privacy page</a>. Always check important facts, and see a professional for medical, legal or money decisions.</p>
+    <p class="ask-note">{aiOn ? "AI answers are written by an AI model run on Cloudflare and can contain mistakes. " : ""}Quick answers come from Wikipedia's article summaries (CC BY-SA 4.0) and our own guides. Your question is sent to Wikipedia{aiOn ? " and to our answer service on Cloudflare" : ""} to find the answer; see our <a href="/privacy/">privacy page</a>. Always check important facts, and see a professional for medical, legal or money decisions.</p>
   </div>
 
   <script is:inline>
@@ -81,12 +92,52 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
       return Promise.all(res.results.slice(0, 4).map(function (r) { return r.data(); }));
     }).catch(function () { return []; });
 
+    var cfg = $('ask-ai-config'), API = cfg.getAttribute('data-api'), KEY = cfg.getAttribute('data-sitekey');
+    function showAi(text) {
+      var box = $('ask-ai-text'); box.textContent = '';
+      var list = null;
+      text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line) {
+        if (/^-\s+/.test(line)) {
+          if (!list) { list = document.createElement('ul'); box.appendChild(list); }
+          var li = document.createElement('li'); li.textContent = line.replace(/^-\s+/, ''); list.appendChild(li);
+        } else { list = null; var p = document.createElement('p'); p.textContent = line; box.appendChild(p); }
+      });
+    }
+    function aiFail(msg) {
+      if (msg) { $('ask-ai-text').textContent = msg; } else { $('ask-ai').hidden = true; }
+    }
+    if (API && KEY) {
+      $('ask-ai').hidden = false; $('ask-ai-q').textContent = q; $('ask-out').hidden = false;
+      window.plainworldTs = function () {
+        try {
+          turnstile.render('#ask-ts', {
+            sitekey: KEY, appearance: 'interaction-only', action: 'ask',
+            callback: function (token) {
+              fetch(API + '/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, token: token }) })
+                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                .then(function (res) {
+                  if (res.ok && res.d.answer) showAi(res.d.answer);
+                  else aiFail(res.d && res.d.message ? res.d.message + ' The Wikipedia answer below still works.' : '');
+                })
+                .catch(function () { aiFail(''); });
+            },
+            'error-callback': function () { aiFail('The human check could not load, so the AI answer is skipped. See the Wikipedia answer below.'); }
+          });
+        } catch (e) { aiFail(''); }
+      };
+      var ts = document.createElement('script');
+      ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=plainworldTs';
+      ts.async = true; ts.defer = true; ts.onerror = function () { aiFail(''); };
+      document.head.appendChild(ts);
+    }
+
     Promise.all([wiki, motifs, guides]).then(function (out) {
       var w = out[0], m = out[1], g = out[2] || [];
       var page = w && w.query && w.query.pages ? Object.values(w.query.pages)[0] : null;
       if (m) $('ask-illo').innerHTML = m.svgs[pickMotif(m)]; // trusted: our own build output
 
       if (page && page.extract) {
+        if (API && KEY) $('ask-kicker').textContent = 'From Wikipedia';
         $('ask-title').textContent = page.title;
         $('ask-desc').textContent = page.description ? page.description.charAt(0).toUpperCase() + page.description.slice(1) : '';
         page.extract.split(/\n+/).filter(Boolean).forEach(function (para) {
@@ -136,6 +187,10 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     .ask-list a { font-weight: 700; display: block; margin-bottom: .35rem; }
     .ask-list span { font-size: .92rem; color: var(--muted, #555); }
     .ask-status { min-height: 1.5rem; }
+    .ask-ai { display: block; margin-bottom: 1.5rem; background: var(--paper-2); }
+    .ask-ai ul { padding-left: 1.2rem; font-family: var(--serif, serif); font-size: 1.1rem; line-height: 1.7; }
+    .ask-thinking { color: var(--muted); font-style: italic; }
+    #ask-ts:empty { display: none; }
     .ask-note { margin-top: 3rem; max-width: 44rem; }
     @media (max-width: 760px) { .ask-card { grid-template-columns: 1fr; } }
   </style>
