@@ -1,104 +1,131 @@
 ---
 import Base from '../layouts/Base.astro';
-import NewsCard from '../components/NewsCard.astro';
-import BasicCard from '../components/BasicCard.astro';
-import { getNews, getBasics } from '../lib/content';
+import Illustration from '../components/Illustration.astro';
+import { getNews, getBasics, readingMinutes } from '../lib/content';
 import { SITE, BASICS_CATEGORIES } from '../site.config';
+import { QUOTES, FACTS, pick } from '../data/daily';
+import wire from '../data/wire.json';
 
 const news = await getNews();
 const basics = await getBasics();
-const [lead, ...rest] = news;
-const briefing = rest.slice(0, 6);
-const more = rest.slice(6, 12);
-const newest = [...basics].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.data.title.localeCompare(b.data.title));
-const subjects = Object.entries(BASICS_CATEGORIES).map(([k, v]) => {
-  const items = newest.filter((b) => b.data.category === k);
-  return { k, v, items, top: items.slice(0, 4) };
-});
-// Fresh guides, one per subject so the row feels varied.
-const seen = new Set<string>();
-const fresh = newest.filter((b) => (seen.has(b.data.category) ? false : (seen.add(b.data.category), true))).slice(0, 3);
-const examples = ['Why is the sky blue?', 'How does inflation work?', 'What is a black hole?', 'How do I tie a bowline?'];
+
+const quote = pick(QUOTES);
+const fact = pick(FACTS);
+// Learn one thing: a different guide each day, shown through its opening paragraph.
+const guide = pick(basics, 7);
+const opening = (guide.body ?? '')
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .find((p) => p && !/^[#>|`\-*\d!<]/.test(p)) ?? guide.data.description;
+const learnText = opening.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '');
+const learnTitle = guide.data.title.split(':')[0];
+
+const explainers = news.slice(0, 3);
+const headlines = (wire.items ?? []).slice(0, 8);
+const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const subjects = Object.entries(BASICS_CATEGORIES).map(([k, v]) => ({ k, v, n: basics.filter((b) => b.data.category === k).length }));
+const examples = ['Why is the sky blue?', 'How does inflation work?', 'How do I tie a bowline?'];
 ---
 <Base title={SITE.name} description={SITE.description}>
-  <div class="wrap">
-    <h1 class="visually-hidden">{SITE.name}: the news explained, and the basics of everything</h1>
-    {lead && (
-      <div class="front">
-        <NewsCard post={lead} variant="lead" hLevel="h2" />
-        <section class="briefing" aria-labelledby="briefing-h">
-          <h2 id="briefing-h">The briefing</h2>
-          <p>The other big stories, one line each.</p>
-          <ol>
-            {briefing.map((p) => (
+  <div class="wrap home">
+    <h1 class="visually-hidden">{SITE.name}: a quote, a strange fact and something to learn, every day</h1>
+
+    <section class="today" aria-label="Today on Plainworld">
+      <p class="today-date"><strong>Quote of the day</strong><span class="sep" aria-hidden="true">·</span>{today}</p>
+      <figure class="quote">
+        <blockquote><p>{quote.text}</p></blockquote>
+        <figcaption><span class="who">{quote.who}</span><cite>{quote.where}</cite></figcaption>
+      </figure>
+
+      <div class="today-pair">
+        <article class="today-card fact" aria-labelledby="fact-h">
+          <p class="today-label">Strange but true</p>
+          <h2 id="fact-h">{fact.text}</h2>
+          <p>{fact.why}</p>
+          <a class="quiet-link" href={fact.source.url} rel="noopener">Source: {fact.source.title}</a>
+        </article>
+        <article class="today-card learn" aria-labelledby="learn-h">
+          <p class="today-label">Learn one thing</p>
+          <a href={`/basics/${guide.id}/`} class="learn-illo" tabindex="-1" aria-hidden="true">
+            <Illustration motif={guide.data.illustration} category={guide.data.category} seed={guide.id} />
+          </a>
+          <h2 id="learn-h"><a href={`/basics/${guide.id}/`}>{learnTitle}</a></h2>
+          <p>{learnText}</p>
+          <a class="quiet-link" href={`/basics/${guide.id}/`}>Read the guide, {guide.data.timeToLearn} <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-ask" aria-labelledby="ask-h">
+      <h2 id="ask-h">Wondering about something?</h2>
+      <form class="search-form" action="/ask/" method="get" role="search">
+        <label class="visually-hidden" for="home-q">Your question</label>
+        <input id="home-q" name="q" type="search" placeholder="Ask in your own words" autocomplete="off" maxlength="200" />
+        <button type="submit">Ask <span aria-hidden="true">→</span></button>
+      </form>
+      <ul class="examples" aria-label="Example questions">
+        {examples.map((c) => <li><a href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+      </ul>
+    </section>
+
+    <div class="home-news">
+      {headlines.length > 0 && (
+        <section class="wire" aria-labelledby="wire-h">
+          <div class="soft-head">
+            <h2 id="wire-h">Latest headlines</h2>
+            <p class="muted small">Updated every hour from major news outlets. <time class="local-time" datetime={wire.updated}>{wire.updated?.slice(11, 16)} UTC</time></p>
+          </div>
+          <ul class="wire-list">
+            {headlines.map((h) => (
               <li>
-                <a href={`/news/${p.id}/`}>{p.data.title}</a>
-                <p>{p.data.takeaways[0]}</p>
+                <a href={h.url} rel="noopener">{h.title}</a>
+                <span class="wire-meta">{h.source} · <time class="ago" datetime={h.date}>{h.date.slice(11, 16)} UTC</time></span>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
-      </div>
-    )}
+      )}
 
-    {more.length > 0 && (
-      <section class="section" aria-labelledby="more-h">
-        <div class="section-head"><h2 id="more-h">More explainers</h2><a href="/news/">All news →</a></div>
-        <div class="cols-3">{more.map((p) => <NewsCard post={p} />)}</div>
-      </section>
-    )}
-  </div>
-
-  <section class="ask-band" aria-labelledby="ask-h">
-    <div class="wrap">
-      <div>
-        <h2 id="ask-h">Ask <i>anything.</i></h2>
-        <p>Curious about something that isn't in the news? Ask in your own words and get a plain answer, a picture and our best guides on it.</p>
-      </div>
-      <div>
-        <form class="search-form" action="/ask/" method="get" role="search">
-          <label class="visually-hidden" for="home-q">Your question</label>
-          <input id="home-q" name="q" type="search" placeholder="How do volcanoes erupt?" autocomplete="off" maxlength="200" />
-          <button type="submit">Ask <span aria-hidden="true">→</span></button>
-        </form>
-        <ul class="examples" aria-label="Example questions">
-          {examples.map((c) => <li><a href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+      <section class="explained" aria-labelledby="explained-h">
+        <div class="soft-head">
+          <h2 id="explained-h">Explained</h2>
+          <p class="muted small">The news behind the headlines, in plain words.</p>
+        </div>
+        <ul class="explained-list">
+          {explainers.map((p) => (
+            <li>
+              <a href={`/news/${p.id}/`}>{p.data.title}</a>
+              <p>{p.data.takeaways[0]}</p>
+              <span class="wire-meta">{readingMinutes(p.body)} min read</span>
+            </li>
+          ))}
         </ul>
-      </div>
+        <a class="quiet-link" href="/news/">All explainers <span aria-hidden="true">→</span></a>
+      </section>
     </div>
-  </section>
 
-  <div class="wrap">
-    <section class="section" aria-labelledby="basics-h">
-      <div class="section-head"><h2 id="basics-h">The basics of everything</h2><a href="/basics/">All {basics.length} guides →</a></div>
-      <div class="basics-intro">
-        <p class="muted" style="margin:0;max-width:38rem">Beginner guides that explain how things work and how to do things, from your first line of code to changing a tyre. New ones arrive every day.</p>
-        <a class="btn btn-line" href="/basics/#surprise">Surprise me</a>
+    <section class="explore" aria-labelledby="explore-h">
+      <div class="soft-head">
+        <h2 id="explore-h">Explore the basics</h2>
+        <p class="muted small">{basics.length} beginner guides, from code to cooking. <a href="/basics/#surprise">Surprise me</a></p>
       </div>
-      <div class="subjects">
-        {subjects.map((s) => (
-          <div class="subject">
-            <h3><a href={`/basics/category/${s.k}/`}>{s.v.label}</a></h3>
-            <span class="label count">{s.items.length} guides</span>
-            <ul>{s.top.map((g) => <li><a href={`/basics/${g.id}/`}>{g.data.title.split(':')[0]}</a></li>)}</ul>
-            {s.items.length > s.top.length && <a class="more" href={`/basics/category/${s.k}/`}>All {s.v.label.toLowerCase()} →</a>}
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="new-h">
-      <div class="section-head"><h2 id="new-h">New guides</h2><a href="/basics/">Browse the basics →</a></div>
-      <div class="cols-3">{fresh.map((g) => <BasicCard guide={g} variant="story" />)}</div>
-    </section>
-
-    <section class="section" aria-labelledby="promise-h">
-      <div class="section-head"><h2 id="promise-h">How we work</h2><a href="/editorial-policy/">Editorial policy →</a></div>
-      <ol class="promise">
-        <li><strong>Sources you can check</strong>Every explainer names at least two independent sources, linked at the end.</li>
-        <li><strong>The basics underneath</strong>Each story links to a beginner guide on the idea behind it, so nobody is left behind.</li>
-        <li><strong>Mistakes fixed in public</strong>If we get something wrong, we correct it and say so. <a href="/corrections/">Corrections policy</a>.</li>
-      </ol>
+      <ul class="explore-list">
+        {subjects.map((s) => <li><a href={`/basics/category/${s.k}/`}>{s.v.label}</a> <span>{s.n}</span></li>)}
+      </ul>
     </section>
   </div>
 </Base>
+
+<script>
+  // Show headline times in the reader's own clock, as "35 min ago" when recent.
+  const fmt = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  document.querySelectorAll<HTMLTimeElement>('time.ago').forEach((t) => {
+    const mins = Math.round((Date.now() - Date.parse(t.dateTime)) / 60000);
+    if (mins >= 0 && mins < 60) t.textContent = fmt.format(-mins, 'minute');
+    else if (mins >= 60 && mins < 48 * 60) t.textContent = fmt.format(-Math.round(mins / 60), 'hour');
+  });
+  document.querySelectorAll<HTMLTimeElement>('time.local-time').forEach((t) => {
+    const d = new Date(t.dateTime);
+    if (!isNaN(+d)) t.textContent = 'Last update ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
+  });
+</script>

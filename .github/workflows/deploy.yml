@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Rebuild daily so scheduled (future-dated) posts appear and the news sitemap stays fresh.
-    - cron: "20 0 * * *"
+    # Rebuild every hour: fresh headlines, the daily quote/fact/guide flips at midnight UTC,
+    # and scheduled (future-dated) posts appear on time.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +33,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Fetch latest headlines
+        run: node scripts/fetch-wire.mjs
+        continue-on-error: true
       - run: npm run build
       - run: npm run check:site
       - uses: actions/upload-pages-artifact@v3

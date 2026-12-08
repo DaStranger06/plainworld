@@ -53,3 +53,15 @@ If an error is reported or found: fix it, add a short italic note at the end of 
 - Never copy text from sources beyond short attributed quotations. Write in your own words.
 - Never publish health, legal or financial advice beyond general education.
 - When unsure whether something is true, leave it out.
+
+## Front page: quote, strange fact, learn one thing
+
+The front page shows one quote, one strange-but-true fact and one basics guide each day (rotating at midnight UTC; see `src/data/daily.ts`). The "Learn one thing" pick rotates through the basics guides automatically.
+
+- Each daily run, add **one new fact** and, when you find a good one, **one new quote** to the end of the lists in `src/data/daily.ts`.
+- Quotes: only with a checkable original source (book, speech, letter, with year). Skip anything that is commonly misattributed (many "Einstein", "Gandhi" and "Twain" quotes are).
+- Facts: well established, surprising, explained in one or two plain sentences in `why`, with a source link you have actually opened.
+
+## Latest headlines (automatic)
+
+`scripts/fetch-wire.mjs` runs hourly in GitHub Actions and pulls headlines from public RSS feeds (BBC, Al Jazeera, The Guardian, NPR, DW) into `src/data/wire.json`. Never commit fetched headlines by hand; keep that file as an empty placeholder in git.
