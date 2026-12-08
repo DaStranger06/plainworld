@@ -18,7 +18,7 @@ const seenCat = new Set<string>();
 const firsts = newest.filter((b) => (seenCat.has(b.data.category) ? false : (seenCat.add(b.data.category), true)));
 const firstIds = new Set(firsts.map((b) => b.id));
 const shelf = [...firsts, ...newest.filter((b) => !firstIds.has(b.id))].slice(0, 9);
-const chips = ['How encryption works', 'Tie a bowline', 'Budgeting', 'First aid', 'Learn Python', 'Elections'];
+const chips = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How to tie a bowline', 'What is a black hole?', 'Learn Python'];
 ---
 <Base title={SITE.name} description={SITE.description}>
   <div class="wrap">
@@ -27,13 +27,13 @@ const chips = ['How encryption works', 'Tie a bowline', 'Budgeting', 'First aid'
         <div>
           <h1>Understand the world. <em>Learn anything.</em></h1>
           <p class="lede">Plain-English explainers on the news that matters, each paired with friendly beginner guides, from writing your first line of code to tying a knot that holds.</p>
-          <form class="search-form" action="/search/" method="get" role="search">
-            <label class="visually-hidden" for="hero-q">Search Plainworld</label>
-            <input id="hero-q" name="q" type="search" placeholder="What do you want to learn?" autocomplete="off" />
-            <button class="btn" type="submit">Search</button>
+          <form class="search-form" action="/ask/" method="get" role="search">
+            <label class="visually-hidden" for="hero-q">Ask anything</label>
+            <input id="hero-q" name="q" type="search" placeholder="Ask anything, e.g. how do volcanoes erupt?" autocomplete="off" />
+            <button class="btn" type="submit">Ask</button>
           </form>
           <ul class="chips" aria-label="Popular searches">
-            {chips.map((c) => <li><a class="chip" href={`/search/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+            {chips.map((c) => <li><a class="chip" href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
           </ul>
         </div>
         <div class="hero-illo illo" set:html={heroSvg()} />

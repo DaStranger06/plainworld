@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How do I tie a bowline?', 'What is a black hole?', 'How does Wi-Fi work?'];
+---
+<Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia.">
+  <div class="wrap ask">
+    <header class="page-head"><span class="tag">Ask</span><h1>Ask anything</h1>
+      <p class="lede">Type any question. You get a quick answer, a picture and our best guides on the subject.</p></header>
+    <form class="search-form ask-form" action="/ask/" method="get" role="search" id="ask-form">
+      <label class="visually-hidden" for="ask-q">Your question</label>
+      <input id="ask-q" name="q" type="search" placeholder="e.g. How do volcanoes erupt?" autocomplete="off" maxlength="200" required />
+      <button class="btn" type="submit">Ask</button>
+    </form>
+    <ul class="chips" aria-label="Example questions">
+      {examples.map((c) => <li><a class="chip" href={`/ask/?q=${encodeURIComponent(c)}`}>{c}</a></li>)}
+    </ul>
+    <a hidden id="ask-base" href="/">home</a>
+
+    <section id="ask-out" aria-live="polite" hidden>
+      <article class="ask-card">
+        <div class="ask-illo" id="ask-illo"></div>
+        <div class="ask-body">
+          <p class="tag" id="ask-kicker">Quick answer</p>
+          <h2 id="ask-title"></h2>
+          <p class="ask-desc" id="ask-desc"></p>
+          <div id="ask-text" class="ask-text"></div>
+          <figure id="ask-photo" class="ask-photo" hidden><img id="ask-img" alt="" loading="lazy" decoding="async" /><figcaption>Photo from Wikimedia</figcaption></figure>
+          <p class="ask-credit" id="ask-credit"></p>
+        </div>
+      </article>
+      <div id="ask-guides" class="ask-guides" hidden>
+        <h2>Learn more on Plainworld</h2>
+        <ul id="ask-list" class="ask-list"></ul>
+      </div>
+    </section>
+    <p id="ask-status" class="ask-status" role="status"></p>
+    <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/search/">search</a> instead.</p></noscript>
+    <p class="ask-note">Quick answers come from Wikipedia's article summaries (CC BY-SA 4.0) and our own guides. Your question is sent to Wikipedia to find the answer; see our <a href="/privacy/">privacy page</a>. Always check important facts, and see a professional for medical, legal or money decisions.</p>
+  </div>
+
+  <script is:inline>
+  (function () {
+    var BASE = new URL(document.getElementById('ask-base').href).pathname.replace(/\/$/, '');
+    var $ = function (id) { return document.getElementById(id); };
+    var q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 200);
+    if (!q) return;
+    $('ask-q').value = q;
+    $('ask-status').textContent = 'Finding an answer…';
+
+    var STOP = /^(what|who|whom|where|when|why|how|which|is|are|was|were|do|does|did|can|could|should|would|will|explain|define|tell me about|meaning of)\b\s*/i;
+    function topic(s) {
+      var t = s.replace(/[?!.]+$/g, '').trim(), prev;
+      do { prev = t; t = t.replace(STOP, '').replace(/^(a|an|the|is|are|does|do|i|you|we|it|to)\s+/i, ''); } while (t !== prev);
+      return t || s;
+    }
+    function pickMotif(data) {
+      var s = ' ' + q.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' ';
+      for (var i = 0; i < data.keywords.length; i++) {
+        var words = data.keywords[i][1];
+        for (var j = 0; j < words.length; j++) if (s.indexOf(' ' + words[j] + ' ') !== -1) return data.keywords[i][0];
+      }
+      var names = Object.keys(data.svgs), h = 0;
+      for (var k = 0; k < q.length; k++) h = (h * 31 + q.charCodeAt(k)) >>> 0;
+      var generic = ['bulb', 'magnifier-chart', 'globe-network', 'book-open', 'flashcards'].filter(function (n) { return data.svgs[n]; });
+      return generic.length ? generic[h % generic.length] : names[h % names.length];
+    }
+
+    var wikiUrl = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=search&gsrlimit=1&gsrsearch=' +
+      encodeURIComponent(topic(q)) + '&prop=extracts|pageimages|description|info&inprop=url&exintro=1&explaintext=1&exsentences=5&piprop=thumbnail&pithumbsize=640';
+
+    var wiki = fetch(wikiUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var motifs = fetch(BASE + '/ask-motifs.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+    var guides = import(BASE + '/pagefind/pagefind.js').then(function (pf) {
+      var t = topic(q);
+      return pf.options({ baseUrl: BASE + '/' }).then(function () { return pf.search(t); }).then(function (res) {
+        if (res.results.length) return res;
+        var w = t.split(/\s+/).sort(function (a, b) { return b.length - a.length; })[0];
+        return pf.search(w);
+      });
+    }).then(function (res) {
+      return Promise.all(res.results.slice(0, 4).map(function (r) { return r.data(); }));
+    }).catch(function () { return []; });
+
+    Promise.all([wiki, motifs, guides]).then(function (out) {
+      var w = out[0], m = out[1], g = out[2] || [];
+      var page = w && w.query && w.query.pages ? Object.values(w.query.pages)[0] : null;
+      if (m) $('ask-illo').innerHTML = m.svgs[pickMotif(m)]; // trusted: our own build output
+
+      if (page && page.extract) {
+        $('ask-title').textContent = page.title;
+        $('ask-desc').textContent = page.description ? page.description.charAt(0).toUpperCase() + page.description.slice(1) : '';
+        page.extract.split(/\n+/).filter(Boolean).forEach(function (para) {
+          var p = document.createElement('p'); p.textContent = para; $('ask-text').appendChild(p);
+        });
+        if (page.thumbnail && /^https:\/\/upload\.wikimedia\.org\//.test(page.thumbnail.source)) {
+          $('ask-img').src = page.thumbnail.source; $('ask-img').alt = page.title; $('ask-photo').hidden = false;
+        }
+        var a = document.createElement('a');
+        a.href = page.fullurl || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(page.title));
+        a.rel = 'noopener'; a.textContent = 'Read the full article on Wikipedia';
+        $('ask-credit').append('Source: Wikipedia, CC BY-SA 4.0. ', a);
+      } else {
+        $('ask-kicker').textContent = 'No quick answer found';
+        $('ask-title').textContent = 'Try asking it another way';
+        $('ask-desc').textContent = 'Use the main words, for example "photosynthesis" or "how rainbows form".';
+      }
+
+      g.forEach(function (d) {
+        var li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
+        a.href = d.url; a.textContent = (d.meta && d.meta.title) || d.url;
+        var ex = (d.excerpt || '').replace(/<[^>]+>/g, ''); s.textContent = ex.length > 160 ? ex.slice(0, 160).replace(/\s+\S*$/, '') + '…' : ex;
+        li.appendChild(a); li.appendChild(s); $('ask-list').appendChild(li);
+      });
+      $('ask-guides').hidden = g.length === 0;
+      $('ask-out').hidden = false;
+      $('ask-status').textContent = '';
+      document.title = q + ' | Ask | ' + document.title.split(' | ').pop();
+    });
+  })();
+  </script>
+  <style is:global>
+    .ask .lede { font-size: 1.15rem; color: var(--muted, #555); max-width: 40rem; }
+    .ask-form { max-width: 44rem; margin: 1.25rem 0 .75rem; }
+    .ask .chips { margin-bottom: 2rem; }
+    .ask-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 1.5rem; box-shadow: 6px 6px 0 var(--ink); }
+    .ask-illo svg { width: 100%; height: auto; border-radius: 16px; display: block; }
+    .ask-body h2 { font-family: var(--display, serif); font-size: clamp(1.6rem, 3vw, 2.3rem); margin: .4rem 0 .2rem; }
+    .ask-desc { color: var(--muted, #555); margin: 0 0 1rem; }
+    .ask-text p { font-family: var(--serif, serif); font-size: 1.1rem; line-height: 1.7; }
+    .ask-photo { margin: 1rem 0; }
+    .ask-photo img { max-width: 100%; max-height: 22rem; width: auto; height: auto; border-radius: 14px; border: 2px solid var(--line); }
+    .ask-photo figcaption, .ask-credit, .ask-note { font-size: .9rem; color: var(--muted, #666); }
+    .ask-guides { margin-top: 2.5rem; }
+    .ask-list { list-style: none; padding: 0; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+    .ask-list li { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 1rem; }
+    .ask-list a { font-weight: 700; display: block; margin-bottom: .35rem; }
+    .ask-list span { font-size: .92rem; color: var(--muted, #555); }
+    .ask-status { min-height: 1.5rem; }
+    .ask-note { margin-top: 3rem; max-width: 44rem; }
+    @media (max-width: 760px) { .ask-card { grid-template-columns: 1fr; } }
+  </style>
+</Base>
