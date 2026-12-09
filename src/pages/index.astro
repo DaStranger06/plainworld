@@ -28,9 +28,10 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
       <div>
         <p class="sheet-day" id="sheet-day">{today}</p>
         <figure class="hero-quote">
-          <blockquote><p>“{quote.text}”</p></blockquote>
-          <figcaption>{quote.who}, <cite>{quote.where}</cite></figcaption>
+          <blockquote><p id="q-text">“{quote.text}”</p></blockquote>
+          <figcaption><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite></figcaption>
         </figure>
+        <button type="button" class="again" id="q-again" aria-label="Show another quote"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.5M13 9.5c1-2 2-2.5 4-2.5h3M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Another quote</button>
         <p class="streak" id="streak" hidden></p>
       </div>
       <CozyWindow />
@@ -39,9 +40,12 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
     <section class="row" aria-labelledby="h-fact">
       <h2 class="row-name" id="h-fact">Strange but true</h2>
       <div class="row-body fact">
-        <p class="fact-text">{fact.text}</p>
-        <p>{fact.why} <a href={fact.source.url} rel="noopener">Source</a></p>
-        <button type="button" class="share-fact" id="share-fact" data-text={`${fact.text} ${fact.why}`}>Share this fact</button>
+        <p class="fact-text" id="f-text">{fact.text}</p>
+        <p><span id="f-why">{fact.why}</span> <a id="f-src" href={fact.source.url} rel="noopener">Source</a></p>
+        <div class="fact-tools">
+          <button type="button" class="share-fact" id="share-fact" data-text={`${fact.text} ${fact.why}`}>Share this fact</button>
+          <button type="button" class="again" id="f-again" aria-label="Show another fact"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.5M13 9.5c1-2 2-2.5 4-2.5h3M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Another fact</button>
+        </div>
       </div>
     </section>
 
@@ -70,8 +74,9 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   </div>
 </Base>
 
-<script define:vars={{ api: SITE.scoresApi, initial: matches }}>
+<script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, qi: QUOTES.indexOf(quote), fi: FACTS.indexOf(fact) }}>
   window.__pwScores = { api, initial };
+  window.__pwDaily = { quotes, facts, qi, fi };
 </script>
 <script>
   import { startScores } from '../lib/scores-client';
@@ -101,6 +106,33 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
       else { await navigator.clipboard.writeText(text); share.textContent = 'Copied'; setTimeout(() => (share.textContent = 'Share this fact'), 2000); }
     } catch {}
   });
+  // Shuffle: step through the quote and fact pools in a random order without repeats.
+  const daily = (window as any).__pwDaily;
+  const order = (n: number, first: number) => {
+    const a = [...Array(n).keys()].filter((i) => i !== first);
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return [first, ...a];
+  };
+  const swap = (els: HTMLElement[], set: () => void) => {
+    els.forEach((e) => e.classList.add('swapping'));
+    setTimeout(() => { set(); els.forEach((e) => e.classList.remove('swapping')); }, 180);
+  };
+  if (daily) {
+    const qo = order(daily.quotes.length, daily.qi); let qn = 0;
+    const fo = order(daily.facts.length, daily.fi); let fn = 0;
+    const $ = (id: string) => document.getElementById(id)!;
+    $('q-again').addEventListener('click', () => {
+      const q = daily.quotes[qo[(qn = (qn + 1) % qo.length)]];
+      swap([$('q-text'), $('q-who').parentElement!], () => { $('q-text').textContent = `“${q.text}”`; $('q-who').textContent = q.who; $('q-where').textContent = q.where; });
+    });
+    $('f-again').addEventListener('click', () => {
+      const f = daily.facts[fo[(fn = (fn + 1) % fo.length)]];
+      swap([$('f-text'), $('f-why').parentElement!], () => {
+        $('f-text').textContent = f.text; $('f-why').textContent = f.why; ($('f-src') as HTMLAnchorElement).href = f.source.url;
+        if (share) share.dataset.text = `${f.text} ${f.why}`;
+      });
+    });
+  }
   const fmt = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
   document.querySelectorAll<HTMLTimeElement>('time.ago').forEach((t) => {
     const mins = Math.round((Date.now() - Date.parse(t.dateTime)) / 60000);
