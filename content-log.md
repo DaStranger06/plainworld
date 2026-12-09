@@ -20,3 +20,9 @@
 | 2026-12-08 | basics | reading-numbers-in-the-news | |
 | 2026-12-08 | basics | rules-of-war-explained | |
 | 2026-12-08 | basics | start-coding-from-zero | |
+| 2026-12-09 | news | un-water-conference-abu-dhabi-2026 | 4 sources (UN News, Xinhua/People's Daily, WHO, Havana Times) |
+| 2026-12-09 | news | california-right-to-human-customer-service | 3 sources (Zbur office, KTLA, Hinshaw & Culbertson) |
+| 2026-12-09 | news | spinal-stimulation-47-people-move-legs | 2 sources (Kessler Foundation/EurekAlert, News-Medical) + PNAS DOI |
+| 2026-12-09 | news | bug-zappers-kill-few-mosquitoes-study | 5 sources (Tel-Hai/EurekAlert, BrightSurf, Univ. of Delaware 1996, Univ. of Florida 1997, CDC) |
+| 2026-12-09 | update | nsa-ai-encryption-warning-explained | +1 source (SecurityWeek): Chrome/Edge dropping P-256 CAs |
+| 2026-12-09 | basics | how-tap-water-is-made-safe | 2 sources (CDC, WHO) |
