@@ -10,11 +10,17 @@ const HEADER = 'https://site.api.espn.com/apis/personalized/v2/scoreboard/header
 // where tournaments change all the time); `board` sources are a single league's scoreboard.
 export const SOURCES = [
   { sport: 'Football', kind: 'board', path: 'soccer/eng.1', league: 'Premier League' },
+  { sport: 'Football', kind: 'board', path: 'soccer/eng.fa', league: 'FA Cup' },
+  { sport: 'Football', kind: 'board', path: 'soccer/eng.league_cup', league: 'League Cup' },
   { sport: 'Football', kind: 'board', path: 'soccer/uefa.champions', league: 'Champions League' },
+  { sport: 'Football', kind: 'board', path: 'soccer/uefa.europa', league: 'Europa League' },
+  { sport: 'Football', kind: 'board', path: 'soccer/uefa.europa.conf', league: 'Conference League' },
   { sport: 'Football', kind: 'board', path: 'soccer/esp.1', league: 'La Liga' },
   { sport: 'Football', kind: 'board', path: 'soccer/ita.1', league: 'Serie A' },
   { sport: 'Football', kind: 'board', path: 'soccer/ger.1', league: 'Bundesliga' },
   { sport: 'Football', kind: 'board', path: 'soccer/fra.1', league: 'Ligue 1' },
+  { sport: 'Football', kind: 'board', path: 'soccer/ksa.1', league: 'Saudi Pro League' },
+  { sport: 'Football', kind: 'board', path: 'soccer/ind.1', league: 'Indian Super League' },
   { sport: 'Football', kind: 'board', path: 'soccer/usa.1', league: 'MLS' },
   { sport: 'Cricket', kind: 'header', sportKey: 'cricket', recentH: 72 }, // Tests last days, so keep results longer
   { sport: 'Basketball', kind: 'board', path: 'basketball/nba', league: 'NBA' },
@@ -74,7 +80,7 @@ async function getJSON(url, fetchImpl) {
   return r.json();
 }
 
-async function fromSource(s, now, fetchImpl) {
+async function fromSource(s, now, fetchImpl, offsets = [-1, 0]) {
   if (s.kind === 'header') {
     const data = await getJSON(`${HEADER}?sport=${s.sportKey}&lang=en&region=gb`, fetchImpl);
     const out = [];
@@ -86,8 +92,8 @@ async function fromSource(s, now, fetchImpl) {
     }
     return out;
   }
-  // The scoreboard takes one day at a time (date ranges are rejected), so ask for yesterday, today and tomorrow.
-  const days = [-1, 0, 1].map((d) => ymd(new Date(now + d * 86400e3)));
+  // The scoreboard takes one day at a time (date ranges are rejected).
+  const days = offsets.map((d) => ymd(new Date(now + d * 86400e3)));
   const got = await Promise.allSettled(days.map((d) => getJSON(`${SITE}/${s.path}/scoreboard?dates=${d}`, fetchImpl)));
   if (got.every((g) => g.status === 'rejected')) throw got[0].reason;
   return got.flatMap((g) => (g.status === 'fulfilled' ? g.value.events ?? [] : [])).map((ev) => normalise(ev, s.sport, s.league)).filter(Boolean);
@@ -122,4 +128,26 @@ export async function collectScores({ now = Date.now(), fetchImpl = fetch } = {}
     rank[a.state] - rank[b.state] ||
     (a.state === 'pre' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
   return { updated: new Date(now).toISOString(), source: 'ESPN', failed, matches };
+}
+
+// Fixtures: games not yet started over the next `days` days, for every competition. Used at build time
+// (hourly), not by the Worker, because it needs many more requests than the Worker's free plan allows.
+export async function collectFixtures({ now = Date.now(), days = 7, fetchImpl = fetch } = {}) {
+  const offsets = Array.from({ length: days + 1 }, (_, i) => i);
+  const results = await Promise.allSettled(SOURCES.map((s) => fromSource(s, now, fetchImpl, offsets)));
+  const seen = new Set();
+  const matches = [];
+  for (const r of results) {
+    if (r.status !== 'fulfilled') continue;
+    for (const m of r.value) {
+      const t = Date.parse(m.date);
+      if (m.state !== 'pre' || !Number.isFinite(t) || t < now - 3600e3 || t > now + days * 86400e3) continue;
+      const key = m.id || `${m.teams[0].name}-${m.teams[1].name}-${m.date}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      matches.push(m);
+    }
+  }
+  matches.sort((a, b) => SPORT_ORDER.indexOf(a.sport) - SPORT_ORDER.indexOf(b.sport) || a.date.localeCompare(b.date));
+  return { updated: new Date(now).toISOString(), failed: results.filter((r) => r.status === 'rejected').length, matches };
 }

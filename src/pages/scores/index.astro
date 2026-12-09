@@ -4,13 +4,15 @@ import { SITE } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
 import { pageHTML, sportsIn, SPORTS, type Match } from '../../lib/scores';
 import scores from '../../data/scores.json';
+import fixtures from '../../data/fixtures.json';
 const matches = (scores.matches ?? []) as Match[];
-const present = sportsIn(matches);
-const first = present.find((s) => matches.some((m) => m.sport === s && m.state === 'in')) ?? present[0] ?? 'Football';
+const upcoming = (fixtures.matches ?? []) as Match[];
+const present = SPORTS.filter((s) => [...matches, ...upcoming].some((m) => m.sport === s));
+const first = sportsIn(matches).find((s) => matches.some((m) => m.sport === s && m.state === 'in')) ?? present[0] ?? 'Football';
 const liveIn = (s: string) => matches.some((m) => m.sport === s && m.state === 'in');
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/' }];
 ---
-<Base title="Live scores and latest results" description="Live scores and recent results for football, cricket, basketball, American football and ice hockey, updated every minute." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title="Live scores, results and fixtures" description="Live scores, recent results and the next 7 days of fixtures for football, cricket, basketball, American football and ice hockey." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap scores-page">
     <header class="scores-head">
       <h1>Scores</h1>
@@ -23,12 +25,16 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
         </button></li>
       ))}
     </ul>
+    <div class="views" role="group" aria-label="Show" id="view-switch">
+      <button type="button" data-view="scores" aria-pressed="true">Live and results</button>
+      <button type="button" data-view="fixtures" aria-pressed="false">Fixtures</button>
+    </div>
     <div class="scores-board" id="scores-board" set:html={pageHTML(matches, first)} />
     <p class="small muted">Data: ESPN</p>
   </div>
 </Base>
-<script define:vars={{ api: SITE.scoresApi, initial: matches, first }}>
-  window.__pwScores = { api, initial, first };
+<script define:vars={{ api: SITE.scoresApi, initial: matches, fixtures: upcoming, first }}>
+  window.__pwScores = { api, initial, fixtures, first };
 </script>
 <script>
   import { startScores } from '../../lib/scores-client';
@@ -36,22 +42,32 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
   const el = document.getElementById('scores-board')!;
   const status = document.getElementById('scores-updated')!;
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('#sport-tabs button')];
+  const views = [...document.querySelectorAll<HTMLButtonElement>('#view-switch button')];
   const cfg = (window as any).__pwScores;
-  let sport: string = cfg.first;
-  let chosen = false;
+  const fixtures: Match[] = cfg.fixtures;
+  // Remember the reader's last sport and view.
+  let saved: { sport?: string; view?: string } = {};
+  try { saved = JSON.parse(localStorage.getItem('pw-scores') || '{}'); } catch {}
+  let sport: string = saved.sport || cfg.first;
+  let view: 'scores' | 'fixtures' = saved.view === 'fixtures' ? 'fixtures' : 'scores';
+  let chosen = !!saved.sport;
+  const remember = () => { try { localStorage.setItem('pw-scores', JSON.stringify({ sport, view })); } catch {} };
   const showTime = (d: Date) => { status.textContent = `Updated ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`; };
   const syncTabs = (ms: Match[]) => {
-    const has = (s: string) => ms.some((m) => m.sport === s);
-    if (!chosen && !has(sport)) sport = tabs.map((t) => t.dataset.sport!).find(has) ?? sport;
+    const has = (s: string) => ms.some((m) => m.sport === s) || fixtures.some((m) => m.sport === s);
+    if (!has(sport)) sport = (!chosen && tabs.map((t) => t.dataset.sport!).find(has)) || tabs.map((t) => t.dataset.sport!).find(has) || sport;
     tabs.forEach((t) => {
       const s = t.dataset.sport!;
       t.hidden = !has(s);
       t.setAttribute('aria-pressed', String(s === sport));
       (t.querySelector('.tab-live') as HTMLElement).hidden = !ms.some((m) => m.sport === s && m.state === 'in');
     });
+    views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.view === view)));
   };
-  const ctl = startScores({ api: cfg.api, mode: 'page', el, initial: cfg.initial, sport: () => sport, onBeforeRender: syncTabs, onUpdate: (d) => showTime(d) });
+  const ctl = startScores({ api: cfg.api, mode: 'page', el, initial: cfg.initial, fixtures, sport: () => sport, view: () => view, onBeforeRender: syncTabs, onUpdate: (d) => showTime(d) });
   const t = status.querySelector('time');
   if (t) showTime(new Date(t.dateTime));
-  tabs.forEach((b) => b.addEventListener('click', () => { sport = b.dataset.sport!; chosen = true; ctl.rerender(); }));
+  if (sport !== cfg.first || view !== 'scores') ctl.rerender();
+  tabs.forEach((b) => b.addEventListener('click', () => { sport = b.dataset.sport!; chosen = true; remember(); ctl.rerender(); }));
+  views.forEach((b) => b.addEventListener('click', () => { view = b.dataset.view as typeof view; remember(); ctl.rerender(); }));
 </script>
