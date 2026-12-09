@@ -11,6 +11,14 @@ export async function getNews(): Promise<News[]> {
   return all.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 }
 
+// Gadgets stories have their own section (/gadgets/), so the News pages leave them out.
+export const isGadget = (p: News) => p.data.category === 'gadgets';
+export async function getNewsOnly(): Promise<News[]> {
+  return (await getNews()).filter((p) => !isGadget(p));
+}
+// Where a story's section lives: Gadgets has its own page, other categories sit under News.
+export const sectionHref = (cat: string) => (cat === 'gadgets' ? '/gadgets/' : `/news/category/${cat}/`);
+
 export async function getBasics(): Promise<Basic[]> {
   const all = await getCollection('basics', isLive);
   return all.sort((a, b) => a.data.title.localeCompare(b.data.title));

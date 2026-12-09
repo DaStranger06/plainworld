@@ -1,0 +1,11 @@
+---
+// Gadgets moved out of News into its own section. Keeps old links working.
+import Base from '../../../../layouts/Base.astro';
+---
+<Base title="Gadgets" description="Gadgets now has its own section." noindex>
+  <div class="wrap">
+    <header class="page-head"><h1>Gadgets has moved</h1>
+      <p class="lede"><a id="to-gadgets" href="/gadgets/">Go to Gadgets</a></p></header>
+  </div>
+  <script is:inline>location.replace(document.getElementById('to-gadgets').href);</script>
+</Base>
