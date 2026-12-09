@@ -1,0 +1,438 @@
+---
+import Base from '../layouts/Base.astro';
+
+// The calm room: a small hand-drawn room where every object is a sound you can switch on.
+// All sound is made live in the browser (src/lib/calm-audio.ts): no files, no licences, no hosting cost.
+const SOUNDS = [
+  { id: 'rain', name: 'Rain', where: 'Tap the window' },
+  { id: 'lofi', name: 'Lofi radio', where: 'Tap the record player' },
+  { id: 'fire', name: 'Fire', where: 'Tap the stove' },
+  { id: 'birds', name: 'Birds', where: 'Tap the tree' },
+  { id: 'waves', name: 'Waves', where: 'Tap the sea' },
+  { id: 'wind', name: 'Wind', where: 'Tap the curtains' },
+  { id: 'night', name: 'Crickets', where: 'Tap the jar' },
+  { id: 'purr', name: 'Cat purring', where: 'Tap the cat' },
+];
+const MIXES = [
+  { name: 'Rainy desk', mix: { rain: 0.7, lofi: 0.5 } },
+  { name: 'Cabin night', mix: { fire: 0.8, wind: 0.35, night: 0.3 } },
+  { name: 'Seaside', mix: { waves: 0.8, birds: 0.45, wind: 0.25 } },
+  { name: 'Morning garden', mix: { birds: 0.7, wind: 0.2, lofi: 0.35 } },
+  { name: 'Storm and stove', mix: { rain: 0.9, fire: 0.6, purr: 0.5 } },
+];
+---
+<Base title="Calm room" description="A quiet room to sit in for a while. Switch on rain, a crackling stove, lofi music, birds, waves, wind or a purring cat, and breathe.">
+  <div class="wrap calm-page">
+    <div class="calm-head">
+      <h1>Calm room</h1>
+      <p class="calm-hint">Tap anything in the room.</p>
+    </div>
+
+    <div class="calm-stage">
+      <div class="calm" id="calm" data-phase="night">
+        <svg viewBox="0 0 960 540" role="group" aria-label="A cosy room with a window, a record player, a stove and a sleeping cat">
+          <defs>
+            <linearGradient id="c-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+            <radialGradient id="c-lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
+            <radialGradient id="c-fire"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".55" /><stop offset="1" stop-color="#ff9a4a" stop-opacity="0" /></radialGradient>
+            <clipPath id="c-pane"><path d="M342 82c90-4 190-4 278 1 3 80 3 160 1 240-92 3-186 3-280 0-3-80-3-160 1-241z" /></clipPath>
+          </defs>
+
+          <!-- Room -->
+          <rect class="wall" width="960" height="450" />
+          <path class="skirting" d="M0 440h960v12H0z" />
+          <rect class="floor" y="452" width="960" height="88" />
+          <path class="planks" d="M0 480h960M0 510h960M120 452v28M330 480v30M560 452v28M780 480v30M220 510v30M640 510v30M900 452v28" />
+
+          <!-- Outside the window: tap for rain -->
+          <g clip-path="url(#c-pane)">
+            <rect class="sky-hit" id="hit-rain" data-sound="rain" x="330" y="70" width="300" height="270" fill="url(#c-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+            <g class="stars"><circle cx="380" cy="110" r="1.8" /><circle cx="440" cy="96" r="1.3" /><circle cx="560" cy="120" r="1.6" /><circle cx="600" cy="98" r="1.2" /><circle cx="500" cy="150" r="1.2" /><circle cx="410" cy="170" r="1" /></g>
+            <g class="sky-body"><circle class="sun" r="20" /><circle class="moon-cut" cx="8" cy="-6" r="17" /></g>
+            <path class="island" d="M330 252c30-26 62-34 92-22 18 8 30 18 40 22z" />
+            <g class="sea" id="hit-waves" data-sound="waves" role="button" tabindex="0" aria-label="Waves" aria-pressed="false">
+              <rect x="330" y="250" width="300" height="90" />
+              <path class="crest c1" d="M300 270q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
+              <path class="crest c2" d="M300 292q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
+              <path class="crest c3" d="M300 314q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
+            </g>
+            <g class="tree" id="hit-birds" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
+              <path class="trunk" d="M590 340c-8-60-6-120 6-200l20 4c-10 70-12 130-4 196z" />
+              <path class="branch" d="M598 176c-40-6-80-2-132 14" />
+              <g class="leaves"><ellipse cx="600" cy="118" rx="44" ry="32" /><ellipse cx="552" cy="146" rx="26" ry="18" /><ellipse cx="474" cy="180" rx="20" ry="13" /></g>
+              <g transform="translate(-34 0)"><g class="birdie b1"><path class="bb" d="M540 186c0-12 8-18 16-16 6 2 8 8 6 16z" /><circle cx="558" cy="174" r="1.8" /><path class="beak" d="M563 175l6 2-6 1z" /></g></g>
+              <g transform="translate(-44 0)"><g class="birdie b2"><path class="bb" d="M592 178c0-11 7-16 14-14 6 2 7 8 5 14z" /><circle cx="595" cy="168" r="1.6" /><path class="beak" d="M591 169l-6 2 6 1z" /></g></g>
+            </g>
+            <g class="rain-fx" aria-hidden="true">
+              <rect class="rain-dim" x="330" y="70" width="300" height="270" />
+              <g class="streaks"><path d="M350 40l-6 22M380 10l-6 22M410 60l-6 22M440 20l-6 22M470 50l-6 22M500 0l-6 22M530 40l-6 22M560 14l-6 22M590 56l-6 22M620 24l-6 22M365 120l-6 22M395 90l-6 22M425 140l-6 22M455 100l-6 22M485 130l-6 22M515 80l-6 22M545 120l-6 22M575 96l-6 22M605 136l-6 22M350 200l-6 22M410 180l-6 22M470 210l-6 22M530 186l-6 22M590 214l-6 22" /></g>
+              <g class="glass-drops"><circle cx="372" cy="130" r="3" /><circle cx="452" cy="200" r="2.4" /><circle cx="540" cy="150" r="3.2" /><circle cx="600" cy="240" r="2.6" /><circle cx="410" cy="270" r="2.8" /></g>
+            </g>
+          </g>
+          <path class="frame" d="M342 82c90-4 190-4 278 1 3 80 3 160 1 240-92 3-186 3-280 0-3-80-3-160 1-241z" />
+          <path class="frame thin" d="M481 82c1 80 0 160 1 242M341 200c94 2 186 1 280-1" />
+          <path class="sill" d="M316 322c110-3 220-3 330 0l2 16c-112 3-222 3-334 0z" />
+
+          <!-- Curtains: tap for wind -->
+          <path class="rod" d="M280 58h402" />
+          <g class="curtains" id="hit-wind" data-sound="wind" role="button" tabindex="0" aria-label="Wind" aria-pressed="false">
+            <path class="curtain left" d="M290 60h56c-6 60 4 130-6 200 8 40 2 80 6 120-20 4-40 4-56 0 6-110-6-210 0-320z" />
+            <path class="curtain right" d="M616 60h56c6 110-6 210 0 320-16 4-36 4-56 0 4-40-2-80 6-120-10-70 0-140-6-200z" />
+            <path class="folds" d="M306 70c-4 100 4 200-2 300M326 70c4 100-4 200 2 300M636 70c-4 100 4 200-2 300M656 70c4 100-4 200 2 300" />
+          </g>
+
+          <!-- Firefly jar: tap for crickets -->
+          <g class="jar" id="hit-night" data-sound="night" role="button" tabindex="0" aria-label="Crickets" aria-pressed="false">
+            <path class="glass" d="M372 286h34v6c6 4 8 10 8 18v10h-50v-10c0-8 2-14 8-18z" />
+            <rect class="lid" x="370" y="278" width="38" height="9" rx="2" />
+            <g class="flies"><circle cx="382" cy="304" r="2.4" /><circle cx="396" cy="312" r="2" /><circle cx="390" cy="298" r="1.8" /><circle cx="402" cy="302" r="2" /></g>
+          </g>
+
+          <!-- Hanging lamp: tap to dim the room -->
+          <g class="lamp" id="hit-lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
+            <path class="cord" d="M170 0v86" />
+            <path class="shade" d="M136 124c4-24 18-38 34-38s30 14 34 38c-22 4-46 4-68 0z" />
+            <circle class="bulb" cx="170" cy="128" r="7" />
+          </g>
+
+          <!-- Record player: tap for lofi -->
+          <g class="player" id="hit-lofi" data-sound="lofi" role="button" tabindex="0" aria-label="Lofi radio" aria-pressed="false">
+            <path class="cabinet" d="M72 338h200l2 102H70z" />
+            <path class="cab-line" d="M72 380h200M172 338v102" />
+            <circle class="knob" cx="160" cy="360" r="4" /><circle class="knob" cx="184" cy="360" r="4" />
+            <path class="leg" d="M84 440l-4 14M260 440l4 14" />
+            <path class="deck" d="M84 300h176l4 38H80z" />
+            <ellipse class="record" cx="150" cy="316" rx="50" ry="13" />
+            <g class="label-spin"><ellipse class="label" cx="150" cy="316" rx="14" ry="4" /><circle class="mark" cx="158" cy="316" r="1.6" /></g>
+            <path class="arm" d="M236 306l-6 0-34 12" />
+            <circle class="pivot" cx="238" cy="306" r="5" />
+            <g class="notes"><path d="M120 280v-18l10-3v16" /><circle cx="117" cy="281" r="3.4" /><circle cx="127" cy="276" r="3.4" /><path d="M186 270v-16" /><circle cx="183" cy="271" r="3.4" /></g>
+            <g class="vinyls"><rect x="96" y="392" width="6" height="44" /><rect x="104" y="390" width="6" height="46" /><rect x="112" y="394" width="6" height="42" /></g>
+          </g>
+
+          <!-- Stove: tap for fire -->
+          <g class="stove" id="hit-fire" data-sound="fire" role="button" tabindex="0" aria-label="Fire" aria-pressed="false">
+            <circle class="fire-glow" cx="790" cy="380" r="150" fill="url(#c-fire)" />
+            <path class="pipe" d="M778 0h26v270h-26z" />
+            <path class="body" d="M732 272h118c6 0 10 4 10 10v138c0 6-4 10-10 10H732c-6 0-10-4-10-10V282c0-6 4-10 10-10z" />
+            <path class="top" d="M714 262h154v12H714z" />
+            <path class="door" d="M752 320h76v70h-76z" />
+            <g class="flames"><path class="f1" d="M770 388c-6-14 0-26 8-34 0 10 6 12 8 6 8 10 8 20 2 28z" /><path class="f2" d="M786 388c-4-16 4-32 14-40-2 12 6 16 8 8 8 14 6 26-2 32z" /><path class="f3" d="M804 388c-2-10 2-18 8-22 0 8 4 8 6 4 4 8 2 14-2 18z" /></g>
+            <path class="logs" d="M760 386h60M766 390l50-8" />
+            <path class="legs" d="M736 430l-6 16M846 430l6 16" />
+            <g class="logpile"><circle cx="890" cy="432" r="12" /><circle cx="918" cy="432" r="12" /><circle cx="904" cy="412" r="12" /></g>
+          </g>
+
+          <!-- Rug and cat: tap for purring -->
+          <path class="rug" d="M330 476c60-24 240-24 300 0 10 10 10 22 0 30-60 22-240 22-300 0-10-8-10-20 0-30z" />
+          <path class="rug-lines" d="M360 482c80-14 160-14 240 0M354 500c80 10 170 10 252 0" />
+          <g class="cat" id="hit-purr" data-sound="purr" role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
+            <g class="breath">
+              <path class="cbody" d="M430 486c-4-30 26-48 58-46 34 2 52 22 46 46z" />
+              <path class="ctail" d="M532 484c18 4 22-14 6-18" />
+              <path class="chead" d="M420 488c-10-2-14-14-10-26l2-16 10 10c6-2 14-2 20 0l10-10 2 16c4 12 0 24-10 26z" />
+              <path class="ceyes" d="M420 470q4 3 8 0M436 470q4 3 8 0" />
+            </g>
+            <path class="purr-lines" d="M402 452q-6 6 0 12M396 446q-10 12 0 24M544 452q6 6 0 12M550 446q10 12 0 24" />
+          </g>
+
+          <!-- Dim overlay and the lamp's own pool of light -->
+          <rect class="dim" width="960" height="540" pointer-events="none" />
+          <circle class="lamp-glow" cx="170" cy="150" r="190" fill="url(#c-lamp)" pointer-events="none" />
+        </svg>
+
+        <div class="breathe" id="breathe" hidden aria-live="polite">
+          <div class="breathe-ring"></div>
+          <p id="breathe-word">Breathe in</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="calm-panel">
+      <section aria-labelledby="h-sounds">
+        <h2 id="h-sounds">Sounds</h2>
+        <ul class="mixer">
+          {SOUNDS.map((s) => (
+            <li>
+              <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where}><span class="dot" aria-hidden="true"></span>{s.name}</button>
+              <input type="range" min="0" max="1" step="0.01" value="0.7" data-vol={s.id} aria-label={`${s.name} volume`} />
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="again" id="stop-all">Stop all sounds</button>
+      </section>
+
+      <section aria-labelledby="h-mixes">
+        <h2 id="h-mixes">Mixes</h2>
+        <ul class="mixes">
+          {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)}>{m.name}</button></li>)}
+        </ul>
+
+        <h2 id="h-timer">Fade out after</h2>
+        <div class="views" role="group" aria-labelledby="h-timer" id="timer">
+          <button type="button" data-min="0" aria-pressed="true">Never</button>
+          <button type="button" data-min="15" aria-pressed="false">15 min</button>
+          <button type="button" data-min="30" aria-pressed="false">30 min</button>
+          <button type="button" data-min="60" aria-pressed="false">1 hour</button>
+        </div>
+        <p class="timer-left" id="timer-left" hidden></p>
+
+        <h2>Breathing</h2>
+        <button type="button" class="share-fact" id="breathe-btn" aria-pressed="false">Breathe with me</button>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  .calm-page { padding-top: 1.5rem; padding-bottom: 3rem; }
+  .calm-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .calm-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .calm-hint { margin: 0; color: var(--muted); font: 500 1rem/1.4 var(--sans); }
+  .calm-stage { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+  .calm { position: relative;
+    --sky-top: #141a35; --sky-bottom: #2c3561; --sun: #f4ecd0; --sea: #22305a; --island: #1d2340;
+    --wall: #e9dcc8; --floor: #b98a5e; }
+  .calm[data-phase='dawn'] { --sky-top: #f6b48f; --sky-bottom: #fde7c4; --sun: #ffc56b; --sea: #8fa3b8; --island: #8f8a6f; }
+  .calm[data-phase='day'] { --sky-top: #9fd0f0; --sky-bottom: #dff1fb; --sun: #ffd36b; --sea: #5f9cc4; --island: #7da36d; }
+  .calm[data-phase='dusk'] { --sky-top: #6c5b9a; --sky-bottom: #f3a679; --sun: #ff9e5e; --sea: #5d5a86; --island: #4f4a5f; }
+  .calm svg { display: block; width: 100%; height: auto; }
+  .calm .sky-top { stop-color: var(--sky-top); } .calm .sky-bottom { stop-color: var(--sky-bottom); }
+  .calm .wall { fill: var(--wall); } .calm .floor { fill: var(--floor); } .calm .skirting { fill: #d8c6ad; }
+  .calm .planks { stroke: #9a6f48; stroke-width: 2; fill: none; }
+  .calm .sun { fill: var(--sun); } .calm .moon-cut { fill: var(--sky-top); opacity: 0; }
+  .calm[data-phase='night'] .moon-cut { opacity: 1; }
+  .calm .sky-body { transform: translate(410px, 130px); }
+  .calm[data-phase='day'] .sky-body { transform: translate(420px, 120px); }
+  .calm[data-phase='dawn'] .sky-body, .calm[data-phase='dusk'] .sky-body { transform: translate(420px, 240px); }
+  .calm .stars { fill: #fff8e0; opacity: 0; } .calm[data-phase='night'] .stars { opacity: 1; }
+  .calm .island { fill: var(--island); }
+  .calm .sea rect { fill: var(--sea); }
+  .calm .crest { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; opacity: 0.25; }
+  .calm .frame, .calm .sill, .calm .rod { pointer-events: none; }
+  .calm .frame { fill: none; stroke: #2b2520; stroke-width: 9; stroke-linejoin: round; }
+  .calm .frame.thin { stroke-width: 5; }
+  .calm .sill { fill: #b98a5e; stroke: #2b2520; stroke-width: 3.5; stroke-linejoin: round; }
+  .calm .trunk { fill: #5d4636; } .calm .branch { fill: none; stroke: #5d4636; stroke-width: 7; stroke-linecap: round; }
+  .calm .leaves { fill: #4f7a3f; } .calm[data-phase='night'] .leaves { fill: #2e4430; } .calm[data-phase='night'] .trunk, .calm[data-phase='night'] .branch { fill: #2f2620; stroke: #2f2620; }
+  .calm .birdie { opacity: 0; transform: translateY(-16px); transition: opacity 0.6s, transform 0.6s; }
+  .calm .bb { fill: #c8734f; stroke: #2b2520; stroke-width: 2.2; } .calm .b2 .bb { fill: #7fa3c4; }
+  .calm .birdie circle, .calm .beak { fill: #2b2520; }
+  .calm .rain-fx { opacity: 0; transition: opacity 1.5s; pointer-events: none; }
+  .calm .rain-dim { fill: #5b6478; opacity: 0.45; }
+  .calm .streaks path { stroke: #e8eef6; stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+  .calm .glass-drops circle { fill: #e8eef6; opacity: 0.55; }
+  .calm .rod { stroke: #2b2520; stroke-width: 5; stroke-linecap: round; }
+  .calm .curtain { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
+  .calm .folds { fill: none; stroke: #22503f; stroke-width: 2.5; stroke-linecap: round; }
+  .calm .curtains path { transform-box: fill-box; transform-origin: 50% 0; }
+  .calm .jar .glass { fill: #dfeaf0; fill-opacity: 0.45; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .jar .lid { fill: #b98a5e; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .flies circle { fill: #f6e27a; opacity: 0; }
+  .calm .cord { stroke: #2b2520; stroke-width: 3; }
+  .calm .shade { fill: #c8734f; stroke: #2b2520; stroke-width: 3.5; stroke-linejoin: round; }
+  .calm .bulb { fill: #ffe2a0; }
+  .calm .cabinet, .calm .deck { fill: #8a5a3c; stroke: #2b2520; stroke-width: 3.5; stroke-linejoin: round; }
+  .calm .deck { fill: #6d4630; }
+  .calm .cab-line, .calm .leg { fill: none; stroke: #2b2520; stroke-width: 3; stroke-linecap: round; }
+  .calm .knob { fill: #f3cf6b; stroke: #2b2520; stroke-width: 2; }
+  .calm .record { fill: #1f1b18; stroke: #2b2520; stroke-width: 2; }
+  .calm .label { fill: #c8734f; } .calm .mark { fill: #f3ede4; }
+  .calm .label-spin { transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm .arm { fill: none; stroke: #d8d0c4; stroke-width: 4; stroke-linecap: round; transform-origin: 238px 306px; transform: rotate(-22deg); transition: transform 0.9s ease; }
+  .calm .pivot { fill: #d8d0c4; stroke: #2b2520; stroke-width: 2; }
+  .calm .notes { fill: #2b2520; stroke: #2b2520; stroke-width: 2.5; opacity: 0; }
+  .calm .notes path { fill: none; }
+  .calm .vinyls rect { fill: #2b2520; } .calm .vinyls rect:nth-child(2) { fill: #2f6b5a; } .calm .vinyls rect:nth-child(3) { fill: #c8734f; }
+  .calm .pipe, .calm .body, .calm .top { fill: #3b3530; stroke: #2b2520; stroke-width: 3; }
+  .calm .door { fill: #241f1b; stroke: #6d655c; stroke-width: 3; }
+  .calm .flames path { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.15); opacity: 0.5; transition: transform 0.8s, opacity 0.8s; }
+  .calm .f1 { fill: #ff9a4a; } .calm .f2 { fill: #ffc65a; } .calm .f3 { fill: #ff7a3a; }
+  .calm .logs, .calm .legs { fill: none; stroke: #7a5236; stroke-width: 5; stroke-linecap: round; } .calm .legs { stroke: #2b2520; }
+  .calm .logpile circle { fill: #b98a5e; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .fire-glow { opacity: 0; transition: opacity 1.2s; }
+  .calm .rug { fill: #c8734f; } .calm .rug-lines { fill: none; stroke: #e0a35f; stroke-width: 3; stroke-dasharray: 10 8; }
+  .calm .cbody, .calm .chead { fill: #e0a35f; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
+  .calm .ctail, .calm .ceyes { fill: none; stroke: #2b2520; stroke-width: 3; stroke-linecap: round; }
+  .calm .ctail { stroke-width: 7; }
+  .calm .breath { transform-box: fill-box; transform-origin: 50% 100%; }
+  .calm .purr-lines { fill: none; stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+  .calm .dim { fill: #1e130c; opacity: 0; transition: opacity 0.8s; }
+  .calm .lamp-glow { opacity: 0; transition: opacity 0.8s; }
+  .calm.dimmed .dim { opacity: 0.5; } .calm.dimmed .lamp-glow { opacity: 1; }
+  .calm [role='button'] { cursor: pointer; outline: none; }
+  .calm [role='button']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .calm [role='button']:hover { filter: brightness(1.06); }
+
+  /* What each sound does to the room */
+  .calm.on-rain .rain-fx { opacity: 1; }
+  .calm.on-rain .streaks { animation: rainfall 0.55s linear infinite; }
+  @keyframes rainfall { to { transform: translate(-12px, 70px); } }
+  .calm.on-rain .glass-drops circle { animation: slide 6s ease-in infinite; }
+  .calm.on-rain .glass-drops circle:nth-child(2n) { animation-delay: -2.5s; animation-duration: 8s; }
+  @keyframes slide { 0% { transform: translateY(-40px); opacity: 0; } 20% { opacity: 0.6; } 100% { transform: translateY(80px); opacity: 0; } }
+  .calm.on-waves .crest { opacity: 0.8; animation: sway-sea 4s ease-in-out infinite alternate; }
+  .calm.on-waves .c2 { animation-delay: -1.3s; } .calm.on-waves .c3 { animation-delay: -2.6s; }
+  @keyframes sway-sea { to { transform: translateX(-30px); } }
+  .calm.on-birds .birdie { opacity: 1; transform: none; }
+  .calm.on-birds .b1 { animation: bob 1.6s ease-in-out infinite; } .calm.on-birds .b2 { animation: bob 2.1s ease-in-out infinite reverse; }
+  @keyframes bob { 50% { transform: translateY(-2px) rotate(-4deg); } }
+  .calm.on-wind .curtain.left, .calm.on-wind .folds { animation: billow 3.5s ease-in-out infinite alternate; }
+  .calm.on-wind .curtain.right { animation: billow 4.2s ease-in-out infinite alternate-reverse; }
+  .calm.on-wind .leaves { animation: rustle 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes billow { to { transform: skewX(-4deg) translateX(6px); } }
+  @keyframes rustle { to { transform: rotate(2deg); } }
+  .calm.on-night .flies circle { animation: blink 2.4s ease-in-out infinite; }
+  .calm.on-night .flies circle:nth-child(2) { animation-delay: -0.6s; } .calm.on-night .flies circle:nth-child(3) { animation-delay: -1.4s; } .calm.on-night .flies circle:nth-child(4) { animation-delay: -1.9s; }
+  @keyframes blink { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+  .calm.on-lofi .label-spin { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .calm.on-lofi .arm { transform: none; }
+  .calm.on-lofi .notes { animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0% { opacity: 0; transform: translateY(10px); } 30% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-30px); } }
+  .calm.on-fire .flames path { transform: none; opacity: 1; animation: flicker 0.9s ease-in-out infinite alternate; }
+  .calm.on-fire .f2 { animation-duration: 1.2s; } .calm.on-fire .f3 { animation-duration: 0.7s; }
+  @keyframes flicker { to { transform: scaleY(0.82) skewX(3deg); } }
+  .calm.on-fire .fire-glow { opacity: 1; }
+  .calm.on-purr .breath { animation: purr 3.3s ease-in-out infinite; }
+  .calm.on-purr .purr-lines { opacity: 0.5; animation: blink 1.6s ease-in-out infinite; }
+  @keyframes purr { 50% { transform: scale(1.03, 1.05); } }
+
+  .breathe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .breathe-ring { width: 26%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff8e0; background: rgb(255 248 224 / 0.16); transform: scale(0.55); transition: transform 4s ease-in-out; grid-area: 1 / 1; }
+  .breathe.in .breathe-ring, .breathe.hold .breathe-ring { transform: scale(1); }
+  .breathe.out .breathe-ring { transition-duration: 6s; }
+  .breathe p { grid-area: 1 / 1; margin: 0; font: 600 clamp(1rem, 2.2vw, 1.5rem)/1 var(--sans); color: #fff8e0; text-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
+
+  .calm-panel { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
+  .calm-panel h2 { font: 700 1.05rem/1.2 var(--sans); margin: 0 0 0.8rem; }
+  .calm-panel h2:not(:first-child) { margin-top: 1.8rem; }
+  .mixer { list-style: none; margin: 0; padding: 0; }
+  .mixer li { display: grid; grid-template-columns: 11rem 1fr; align-items: center; gap: 1rem; padding: 0.25rem 0; border-bottom: 1px dashed var(--line); }
+  .mix-toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0; background: none; border: 0; font: 600 1rem/1 var(--sans); color: var(--ink-2); cursor: pointer; text-align: left; }
+  .mix-toggle .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); transition: background 0.2s, border-color 0.2s; }
+  .mix-toggle[aria-pressed='true'] { color: var(--ink); }
+  .mix-toggle[aria-pressed='true'] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .mixer input[type='range'] { width: 100%; accent-color: var(--accent); }
+  .mixes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .mixes button { font: 600 0.92rem/1 var(--sans); padding: 0.6rem 0.9rem; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; }
+  .mixes button:hover { border-color: var(--accent); color: var(--accent); }
+  .timer-left { margin: -0.8rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  #breathe-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (max-width: 760px) {
+    .calm-panel { grid-template-columns: 1fr; }
+    .mixer li { grid-template-columns: 9.5rem 1fr; }
+    .calm-stage { margin-inline: calc(-1 * var(--gutter, 1rem)); border-radius: 0; border-inline: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .calm *, .breathe * { animation: none !important; transition: none !important; } }
+</style>
+
+<script>
+  import { Engine, type SoundId } from '../lib/calm-audio';
+
+  const room = document.getElementById('calm')!;
+  const h = new Date().getHours();
+  room.dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (dark || room.dataset.phase === 'night') room.classList.add('dimmed');
+
+  let eng: Engine | null = null;
+  const engine = async () => { eng ??= new Engine(); await eng.resume(); return eng; };
+
+  const KEY = 'pw-calm';
+  let saved: { vol?: Record<string, number> } = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const vols: Record<string, number> = { ...saved.vol };
+  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ vol: vols })); } catch {} };
+
+  const state = new Set<SoundId>();
+  const ids: SoundId[] = ['rain', 'fire', 'lofi', 'birds', 'waves', 'wind', 'night', 'purr'];
+  const sliders = Object.fromEntries(ids.map((id) => [id, document.querySelector<HTMLInputElement>(`[data-vol="${id}"]`)!]));
+  for (const id of ids) if (vols[id] != null) sliders[id].value = String(vols[id]);
+
+  const paint = () => {
+    for (const id of ids) {
+      const on = state.has(id);
+      room.classList.toggle(`on-${id}`, on);
+      document.querySelectorAll(`[data-sound="${id}"]`).forEach((el) => el.setAttribute('aria-pressed', String(on)));
+    }
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state.size ? 'playing' : 'none';
+  };
+
+  const set = async (id: SoundId, on: boolean) => {
+    const e = await engine();
+    e.ch[id].vol = +sliders[id].value;
+    e.set(id, on);
+    on ? state.add(id) : state.delete(id);
+    paint();
+    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Calm room', artist: 'Plainworld' });
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-sound]').forEach((el) => {
+    const go = () => set(el.dataset.sound as SoundId, !state.has(el.dataset.sound as SoundId));
+    el.addEventListener('click', go);
+    if (el.getAttribute('role') === 'button') el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
+  for (const id of ids) sliders[id].addEventListener('input', () => {
+    vols[id] = +sliders[id].value; remember();
+    if (eng) eng.ch[id].setVol(vols[id]);
+    if (!state.has(id) && vols[id] > 0) set(id, true);
+  });
+
+  const stopAll = () => { ids.forEach((id) => state.has(id) && eng?.set(id, false)); state.clear(); paint(); };
+  document.getElementById('stop-all')!.addEventListener('click', stopAll);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-mix]').forEach((b) => b.addEventListener('click', async () => {
+    const mix = JSON.parse(b.dataset.mix!) as Record<SoundId, number>;
+    await engine();
+    for (const id of ids) {
+      if (mix[id] != null) { sliders[id].value = String(mix[id]); vols[id] = mix[id]; eng!.ch[id].setVol(mix[id]); if (!state.has(id)) await set(id, true); }
+      else if (state.has(id)) await set(id, false);
+    }
+    remember();
+  }));
+
+  // Lamp: dim or brighten the room.
+  const lamp = document.getElementById('hit-lamp')!;
+  const flip = () => { room.classList.toggle('dimmed'); lamp.setAttribute('aria-pressed', String(room.classList.contains('dimmed'))); };
+  lamp.setAttribute('aria-pressed', String(room.classList.contains('dimmed')));
+  lamp.addEventListener('click', flip);
+  lamp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
+
+  // Sleep timer: fade everything out over the last 30 seconds.
+  const left = document.getElementById('timer-left')!;
+  const tbtns = [...document.querySelectorAll<HTMLButtonElement>('#timer button')];
+  let end = 0, tick = 0;
+  const clear = () => { end = 0; clearInterval(tick); left.hidden = true; tbtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.min === '0'))); };
+  tbtns.forEach((b) => b.addEventListener('click', () => {
+    clearInterval(tick);
+    tbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const min = +b.dataset.min!;
+    if (!min) return clear();
+    end = Date.now() + min * 60000; left.hidden = false;
+    const upd = () => {
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      left.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`;
+      if (s <= 30 && eng && state.size) { clearInterval(tick); eng.fadeOut(s || 1, () => { state.clear(); paint(); clear(); }); left.textContent = 'Fading out'; }
+    };
+    upd(); tick = window.setInterval(upd, 1000);
+  }));
+
+  // Breathing guide: in for 4, hold for 4, out for 6.
+  const br = document.getElementById('breathe')!; const word = document.getElementById('breathe-word')!;
+  const bb = document.getElementById('breathe-btn')!;
+  let bt = 0;
+  const phases: [string, string, number][] = [['in', 'Breathe in', 4000], ['hold', 'Hold', 4000], ['out', 'Breathe out', 6000]];
+  const cycle = (i = 0) => {
+    const [cls, txt, ms] = phases[i % 3];
+    br.className = `breathe ${cls}`; word.textContent = txt;
+    bt = window.setTimeout(() => cycle(i + 1), ms);
+  };
+  bb.addEventListener('click', () => {
+    const on = bb.getAttribute('aria-pressed') !== 'true';
+    bb.setAttribute('aria-pressed', String(on)); bb.textContent = on ? 'Stop breathing guide' : 'Breathe with me';
+    clearTimeout(bt); br.hidden = !on;
+    if (on) { br.className = 'breathe'; requestAnimationFrame(() => cycle()); room.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
+  paint();
+</script>
