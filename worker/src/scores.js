@@ -86,10 +86,11 @@ async function fromSource(s, now, fetchImpl) {
     }
     return out;
   }
-  const from = new Date(now - RECENT_H * 3600e3);
-  const to = new Date(now + AHEAD_H * 3600e3);
-  const data = await getJSON(`${SITE}/${s.path}/scoreboard?dates=${ymd(from)}-${ymd(to)}&limit=100`, fetchImpl);
-  return (data.events ?? []).map((ev) => normalise(ev, s.sport, s.league)).filter(Boolean);
+  // The scoreboard takes one day at a time (date ranges are rejected), so ask for yesterday, today and tomorrow.
+  const days = [-1, 0, 1].map((d) => ymd(new Date(now + d * 86400e3)));
+  const got = await Promise.allSettled(days.map((d) => getJSON(`${SITE}/${s.path}/scoreboard?dates=${d}`, fetchImpl)));
+  if (got.every((g) => g.status === 'rejected')) throw got[0].reason;
+  return got.flatMap((g) => (g.status === 'fulfilled' ? g.value.events ?? [] : [])).map((ev) => normalise(ev, s.sport, s.league)).filter(Boolean);
 }
 
 const rank = { in: 0, post: 1, pre: 2 };
