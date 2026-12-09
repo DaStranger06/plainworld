@@ -1,14 +1,14 @@
 ---
 // Headlines pulled hourly from outlets' public RSS feeds (scripts/fetch-wire.mjs). Links go to the original outlet.
 interface Item { title: string; url: string; source: string; date: string }
-interface Props { title: string; intro: string; items: Item[]; updated?: string | null; limit?: number }
+interface Props { title: string; intro?: string; items: Item[]; updated?: string | null; limit?: number }
 const { title, intro, items, updated, limit = 12 } = Astro.props;
 const id = 'wire-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
 ---
 {items.length > 0 && (
   <section class="wire-block" aria-labelledby={id}>
     <h2 id={id}>{title}</h2>
-    <p class="muted small">{intro}{updated && <> Last checked <time class="local-time" datetime={updated}>{updated.slice(11, 16)} UTC</time>.</>}</p>
+    {intro && <p class="muted small">{intro}</p>}
     <ul class="wire-list">
       {items.slice(0, limit).map((h) => (
         <li>

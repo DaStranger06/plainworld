@@ -13,7 +13,7 @@ const basics = await getBasics();
 // Deliberately short: three stories, a few scores, three gadget items, one guide, one fact.
 const stories = news.filter((p) => p.data.category !== 'gadgets').slice(0, 3);
 const ourGadgets = news.filter((p) => p.data.category === 'gadgets').slice(0, 2)
-  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: 'Our explainer', date: p.data.pubDate.toISOString() }));
+  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString() }));
 const gadgets = [...ourGadgets, ...(gadgetWire.items ?? [])].slice(0, 3);
 const matches = (scores.matches ?? []) as Match[];
 
@@ -23,8 +23,9 @@ const opening = (guide.body ?? '')
   .split(/\n\s*\n/)
   .map((p) => p.trim())
   .find((p) => p && !/^[#>|`\-*\d!<]/.test(p)) ?? guide.data.description;
-const learnText = opening.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '');
+const learnFull = opening.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '');
 
+const learnText = (learnFull.match(/^.+?[.!?](?=\s|$)/) ?? [learnFull])[0];
 const now = new Date();
 const weekday = now.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
 const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -33,17 +34,15 @@ const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long'
   <div class="wrap sheet">
     <header class="sheet-head">
       <h1 class="sheet-date" id="sheet-date"><span>{weekday}</span> <span>{dayMonth}</span></h1>
-      <p class="sheet-dek">Three stories, the scores, and one thing to learn. About five minutes.</p>
     </header>
 
     <section class="row" aria-labelledby="h-news">
       <h2 class="row-name" id="h-news">News</h2>
       <div class="row-body">
-        <ul class="brief">
+        <ul class="brief brief-tight">
           {stories.map((p) => (
             <li>
               <a class="brief-title" href={`/news/${p.id}/`}>{p.data.title}</a>
-              <p>{p.data.takeaways[0]}</p>
             </li>
           ))}
         </ul>
@@ -67,11 +66,11 @@ const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long'
             {gadgets.map((g) => (
               <li>
                 <a class="brief-title" href={g.url} rel={g.url.startsWith('http') ? 'noopener' : undefined}>{g.title}</a>
-                <span class="brief-source">{g.source}</span>
+                {g.source && <span class="brief-source">{g.source}</span>}
               </li>
             ))}
           </ul>
-          <a class="more" href="/gadgets/">Phones, laptops and more</a>
+          <a class="more" href="/gadgets/">All gadgets</a>
         </div>
       </section>
     )}
@@ -81,7 +80,7 @@ const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long'
       <div class="row-body learn">
         <h3><a href={`/basics/${guide.id}/`}>{guide.data.title}</a></h3>
         <p>{learnText}</p>
-        <a class="more" href={`/basics/${guide.id}/`}>Read the guide ({guide.data.timeToLearn.split(',')[0]})</a>
+        <a class="more" href={`/basics/${guide.id}/`}>Read the guide</a>
       </div>
     </section>
 
@@ -98,10 +97,9 @@ const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long'
       <div class="row-body">
         <form class="search-form" action="/ask/" method="get" role="search">
           <label class="visually-hidden" for="home-q">Your question</label>
-          <input id="home-q" name="q" type="search" placeholder="Ask about anything, in your own words" autocomplete="off" maxlength="200" />
+          <input id="home-q" name="q" type="search" placeholder="Ask anything" autocomplete="off" maxlength="200" />
           <button type="submit">Ask</button>
         </form>
-        <p class="small muted ask-hint">Or browse <a href="/basics/">{basics.length} beginner guides</a>, from code to cooking.</p>
       </div>
     </section>
   </div>
