@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import WireList from '../../components/WireList.astro';
+import { getNews } from '../../lib/content';
+import { breadcrumbLd } from '../../lib/schema';
+import gadgetWire from '../../data/gadgets.json';
+const posts = (await getNews()).filter((p) => p.data.category === 'gadgets');
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Gadgets', href: '/gadgets/' }];
+---
+<Base title="Gadgets: phones, laptops and accessories" description="New phones, laptops, earbuds, watches and other gadgets, explained in plain words: what is new, what it costs and who it is for." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-head">
+      <h1>Gadgets</h1>
+      <p class="lede">New phones, laptops and accessories, explained plainly: what is actually new, what it costs, and who should care.</p>
+    </header>
+    {posts.length > 0 && <div class="list-2">{posts.map((p) => <NewsCard post={p} variant="row" />)}</div>}
+    <WireList title="Latest gadget news" intro="Headlines from GSMArena, The Verge, Android Authority, 9to5Mac, Notebookcheck and Wired, checked every hour. Links open the original story." items={gadgetWire.items ?? []} updated={gadgetWire.updated} limit={15} />
+  </div>
+</Base>

@@ -1,0 +1,33 @@
+---
+// Headlines pulled hourly from outlets' public RSS feeds (scripts/fetch-wire.mjs). Links go to the original outlet.
+interface Item { title: string; url: string; source: string; date: string }
+interface Props { title: string; intro: string; items: Item[]; updated?: string | null; limit?: number }
+const { title, intro, items, updated, limit = 12 } = Astro.props;
+const id = 'wire-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+{items.length > 0 && (
+  <section class="wire-block" aria-labelledby={id}>
+    <h2 id={id}>{title}</h2>
+    <p class="muted small">{intro}{updated && <> Last checked <time class="local-time" datetime={updated}>{updated.slice(11, 16)} UTC</time>.</>}</p>
+    <ul class="wire-list">
+      {items.slice(0, limit).map((h) => (
+        <li>
+          <a href={h.url} rel="noopener">{h.title}</a>
+          <span class="wire-meta">{h.source}, <time class="ago" datetime={h.date}>{h.date.slice(0, 10)}</time></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+<script>
+  const fmt = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  document.querySelectorAll<HTMLTimeElement>('.wire-block time.ago').forEach((t) => {
+    const mins = Math.round((Date.now() - Date.parse(t.dateTime)) / 60000);
+    if (mins >= 0 && mins < 60) t.textContent = fmt.format(-mins, 'minute');
+    else if (mins >= 60 && mins < 48 * 60) t.textContent = fmt.format(-Math.round(mins / 60), 'hour');
+  });
+  document.querySelectorAll<HTMLTimeElement>('.wire-block time.local-time').forEach((t) => {
+    const d = new Date(t.dateTime);
+    if (!isNaN(+d)) t.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  });
+</script>

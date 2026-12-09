@@ -20,7 +20,7 @@ const news = `---
 title: ${q}
 description: "ONE OR TWO SENTENCES, 50-170 CHARACTERS, SAYING WHAT HAPPENED AND WHY IT MATTERS."
 pubDate: ${now}
-category: world # world | politics | economy | technology | science | climate | health | culture | sport
+category: world # world | politics | economy | technology | gadgets | science | climate | health | culture | sport
 tags: ["Tag one", "Tag two"]
 region: Global
 takeaways:

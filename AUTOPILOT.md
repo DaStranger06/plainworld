@@ -13,8 +13,9 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - **Research**: a notable new study, discovery or paper, explained for non-experts (category `research` or `science`/`health`/`climate`).
    - **Curious finds**: something interesting or niche that most outlets under-cover: an odd discovery, a clever invention, a little-known place or tradition (category `curious`).
    - **Current affairs**: the most important world, politics or economy story of the day (categories `world`, `politics`, `economy`).
+   - **Gadgets**: one story a day on a new phone, laptop, tablet, watch, earbuds or other accessory, or a consumer-tech decision that affects buyers (category `gadgets`, illustration `phone` or `laptop`). Explain what is actually new, the price in more than one market where known, who it is for, and say clearly when specs or prices are leaks or when sources disagree. Use the maker's own announcement plus independent outlets (e.g. GSMArena, The Verge, Android Authority, Notebookcheck, PhoneArena). No affiliate links, no "best deal" hype.
    Use several searches and at least one daily news digest.
-3. **Pick 3 to 4 stories**, ideally one from each strand above (never more than 4 a day). Prefer stories that are:
+3. **Pick 4 to 5 stories**: one gadgets story plus 3 to 4 from the other strands (never more than 5 a day). Prefer stories that are:
    - important to many people worldwide, or a surprising development most outlets under-explain;
    - explainable: there is a "why does this matter" and a basics concept underneath;
    - not already covered in the last 14 days (if there is a major new development on a covered story, update that article instead: edit it, add `updatedDate`, add sources).
@@ -62,6 +63,12 @@ The front page shows one quote, one strange-but-true fact and one basics guide e
 - Quotes: only with a checkable original source (book, speech, letter, with year). Skip anything that is commonly misattributed (many "Einstein", "Gandhi" and "Twain" quotes are).
 - Facts: well established, surprising, explained in one or two plain sentences in `why`, with a source link you have actually opened.
 
-## Latest headlines (automatic)
+## Latest headlines and scores (automatic)
 
-`scripts/fetch-wire.mjs` runs hourly in GitHub Actions and pulls headlines from public RSS feeds (BBC, Al Jazeera, The Guardian, NPR, DW) into `src/data/wire.json`. Never commit fetched headlines by hand; keep that file as an empty placeholder in git.
+- `scripts/fetch-wire.mjs` runs hourly in GitHub Actions and pulls headlines from public RSS feeds into `src/data/wire.json` (world: BBC, Al Jazeera, The Guardian, NPR, DW; shown on /news/) and `src/data/gadgets.json` (GSMArena, The Verge, Android Authority, 9to5Mac, Notebookcheck, Wired; shown on /gadgets/ and the front page).
+- `scripts/fetch-scores.mjs` bakes a scores snapshot into `src/data/scores.json` at every build. Readers' browsers then refresh scores every minute from the Worker's `/scores` endpoint (`worker/src/scores.js`, ESPN's free public data). To add a league, add it to `SOURCES` in `worker/src/scores.js`.
+- Never commit fetched headlines or scores by hand; keep those three files as empty placeholders in git.
+
+## Front page rule
+
+The front page is deliberately short: 3 news explainers (gadgets excluded), up to 4 scores, 3 gadget items, one guide, one fact. Do not add more sections or items to it.

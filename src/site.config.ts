@@ -16,6 +16,8 @@ export const SITE = {
   // Ask page AI answers. Empty = AI answers off, Wikipedia answers only. Set via repo variables at build time.
   askApi: (process.env.ASK_API_URL || 'https://plainworld-ask.sazzadhsiam06.workers.dev').replace(/\/+$/, ''),
   // Turnstile site key is public by design (the secret key lives only in the Worker).
+  // Live scores come from the same free Worker (GET /scores, cached for a minute).
+  scoresApi: (process.env.SCORES_API_URL || 'https://plainworld-ask.sazzadhsiam06.workers.dev/scores').replace(/\/+$/, ''),
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '0x4AAAAAAGmjTi0gmlOPAU1r',
 } as const;
 
@@ -24,6 +26,7 @@ export const NEWS_CATEGORIES = {
   politics: 'Politics',
   economy: 'Economy',
   technology: 'Technology',
+  gadgets: 'Gadgets',
   science: 'Science',
   research: 'Research',
   curious: 'Curious finds',
@@ -50,6 +53,7 @@ export const PALETTE: Record<string, readonly [string, string, string]> = {
   politics: ['#7a4e7e', '#4b2e4e', '#ece2ea'],
   economy: ['#b07d1a', '#6b4b0e', '#f2e8d2'],
   technology: ['#3e5c76', '#243747', '#e0e5ea'],
+  gadgets: ['#3e5c76', '#243747', '#e0e5ea'],
   science: ['#2f7d6d', '#1b4a40', '#dde9e4'],
   research: ['#2f7d6d', '#1b4a40', '#dde9e4'],
   curious: ['#9a4a6b', '#5e2c41', '#eee0e5'],

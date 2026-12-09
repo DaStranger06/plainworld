@@ -1,3 +1,5 @@
+import { collectScores } from './scores.js';
+
 // Plainworld Ask: turns a visitor's question into a short, plain-English beginner answer.
 // Protections: origin allow-list, Turnstile human check, per-visitor rate limit, input size cap.
 // Cost: Workers AI free allocation only. When it runs out, AI calls fail and the site falls back to Wikipedia answers.
@@ -61,12 +63,36 @@ function clean(text) {
     .slice(0, 2500);
 }
 
+// GET /scores: live and recent results, shared by every visitor through a 60-second edge cache,
+// so ESPN sees at most about one request per minute per Cloudflare location.
+async function scores(request, env, ctx) {
+  const origin = request.headers.get('Origin') || '';
+  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const cors = allowed.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET' } });
+  if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
+  const cache = caches.default;
+  const key = new Request('https://plainworld-cache.invalid/scores-v1');
+  let res = await cache.match(key);
+  if (!res) {
+    let body;
+    try { body = await collectScores(); } catch (e) { body = { error: 'unavailable', matches: [] }; }
+    res = new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
+    if (body.matches?.length) ctx.waitUntil(cache.put(key, res.clone()));
+  }
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+  out.headers.set('Cache-Control', 'public, max-age=30');
+  return out;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = corsFor(request, env);
 
     if (url.pathname === '/health') return new Response('ok');
+    if (url.pathname === '/scores') return scores(request, env, ctx);
     if (url.pathname !== '/answer') return new Response('Not found', { status: 404 });
     if (!cors) return new Response('Forbidden', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });

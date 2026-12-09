@@ -26,3 +26,5 @@
 | 2026-12-09 | news | bug-zappers-kill-few-mosquitoes-study | 5 sources (Tel-Hai/EurekAlert, BrightSurf, Univ. of Delaware 1996, Univ. of Florida 1997, CDC) |
 | 2026-12-09 | update | nsa-ai-encryption-warning-explained | +1 source (SecurityWeek): Chrome/Edge dropping P-256 CAs |
 | 2026-12-09 | basics | how-tap-water-is-made-safe | 2 sources (CDC, WHO) |
+| 2026-12-09 | news (gadgets) | galaxy-s25-us-import-ban-maxell-patent | 2 sources (Yonhap/Korea Times, TechRepublic) |
+| 2026-12-09 | news (gadgets) | motorola-signature-27-india-launch | 6 sources (PhoneArena, 91mobiles, Digit, Deccan Herald, Business Today, Android Authority) |

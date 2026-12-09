@@ -1,40 +1,24 @@
 ---
-import { SITE, BASICS_CATEGORIES } from '../site.config';
+import { SITE } from '../site.config';
 const year = new Date().getUTCFullYear();
+const links = [
+  ['/about/', 'About'],
+  ['/editorial-policy/', 'How we work'],
+  ['/corrections/', 'Corrections'],
+  ['/saved/', 'Saved'],
+  ['/contact/', 'Contact'],
+  ['/privacy/', 'Privacy'],
+  ['/rss.xml', 'RSS'],
+];
 ---
 <footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div>
-      <p class="footer-brand">Plain<i>world</i></p>
-      <p class="muted">{SITE.tagline}</p>
-      <p class="muted small">Every explainer names its sources. Stories and guides are researched and drafted with AI assistance and checked against those sources. <a class="inline" href="/editorial-policy/">How we work</a>.</p>
-    </div>
-    <nav aria-label="Basics subjects">
-      <p class="footer-head label">The basics</p>
-      <ul>
-        {Object.entries(BASICS_CATEGORIES).map(([k, v]) => <li><a href={`/basics/category/${k}/`}>{v.label}</a></li>)}
-      </ul>
-    </nav>
+  <div class="wrap footer-row">
+    <p class="footer-note"><span class="footer-brand">{SITE.name}</span> {SITE.tagline} Every story names its sources; drafts are written with AI help and checked against them.</p>
     <nav aria-label="Site">
-      <p class="footer-head label">Plainworld</p>
-      <ul>
-        <li><a href="/ask/">Ask anything</a></li>
-        <li><a href="/saved/">Saved and learned</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/editorial-policy/">Editorial policy</a></li>
-        <li><a href="/corrections/">Corrections</a></li>
-        <li><a href="/contact/">Contact</a></li>
-        <li><a href="/privacy/">Privacy</a></li>
-      </ul>
-    </nav>
-    <nav aria-label="Feeds">
-      <p class="footer-head label">Follow</p>
-      <ul>
-        <li><a href="/rss.xml">News feed (RSS)</a></li>
-        <li><a href="/basics/rss.xml">Basics feed (RSS)</a></li>
-        <li><a href="/sitemap-index.xml">Sitemap</a></li>
+      <ul class="footer-links">
+        {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
       </ul>
     </nav>
   </div>
-  <div class="wrap footer-base small"><span>© {year} {SITE.publisher}. Quote freely with a link back.</span><span class="label">News, explained. Basics, taught.</span></div>
+  <p class="wrap footer-base small">© {year} {SITE.publisher}. Quote freely with a link back.</p>
 </footer>

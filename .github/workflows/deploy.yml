@@ -33,8 +33,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Fetch latest headlines
+      - name: Fetch latest headlines (world and gadgets)
         run: node scripts/fetch-wire.mjs
+        continue-on-error: true
+      - name: Fetch live and recent scores
+        run: node scripts/fetch-scores.mjs
         continue-on-error: true
       - run: npm run build
       - run: npm run check:site
