@@ -7,7 +7,7 @@ import Sources from '../../components/Sources.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
 import Illustration from '../../components/Illustration.astro';
-import { getNews, getBasics, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
+import { getNews, getBasics, sectionHref, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
 import { NEWS_CATEGORIES } from '../../site.config';
 
@@ -29,8 +29,10 @@ const basics = d.basics.map((s) => allBasics.find((b) => b.id === s)).filter((b)
 
 const allNews = await getNews();
 const tagSet = new Set(d.tags.map(slugify));
+const gadget = d.category === 'gadgets';
+// Related stories stay in the same section: gadgets with gadgets, news with news.
 const related = allNews
-  .filter((p) => p.id !== post.id)
+  .filter((p) => p.id !== post.id && (p.data.category === 'gadgets') === gadget)
   .map((p) => ({ p, score: p.data.tags.filter((t) => tagSet.has(slugify(t))).length + (p.data.category === d.category ? 1 : 0) }))
   .filter((x) => x.score > 0)
   .sort((a, b) => b.score - a.score || b.p.data.pubDate.getTime() - a.p.data.pubDate.getTime())
@@ -39,8 +41,8 @@ const related = allNews
 
 const crumbs = [
   { label: 'Home', href: '/' },
-  { label: 'News', href: '/news/' },
-  { label: section, href: `/news/category/${d.category}/` },
+  ...(gadget ? [] : [{ label: 'News', href: '/news/' }]),
+  { label: section, href: sectionHref(d.category) },
   { label: d.title, href: `/news/${post.id}/` },
 ];
 const jsonLd = [
@@ -57,7 +59,7 @@ const jsonLd = [
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="article-head">
-      <a class="kicker" href={`/news/category/${d.category}/`}>{section} <span class="sep">/</span> <span class="muted">{d.region}</span></a>
+      <a class="kicker" href={sectionHref(d.category)}>{section} <span class="sep">/</span> <span class="muted">{d.region}</span></a>
       <h1>{d.title}</h1>
       <p class="dek">{d.description}</p>
       <div class="byline">

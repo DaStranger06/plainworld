@@ -22,9 +22,10 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     <section id="ask-out" aria-live="polite" hidden>
       <article class="ask-card ask-ai" id="ask-ai" hidden>
         <div class="ask-body">
-          <p class="kicker">AI answer <span class="sep">/</span> <span class="muted">check important facts</span></p>
+          <p class="kicker">Answer</p>
           <h2 id="ask-ai-q"></h2>
-          <div id="ask-ai-text" class="ask-text"><p class="ask-thinking">Writing a plain-English answer…</p></div>
+          <div id="ask-ai-text" class="ask-text"><p class="ask-thinking">Thinking…</p></div>
+          <p class="ask-credit" id="ask-ai-src" hidden></p>
           <div id="ask-ts"></div>
         </div>
       </article>
@@ -46,120 +47,151 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     </section>
     <p id="ask-status" class="ask-status" role="status"></p>
     <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/news/">news</a> instead.</p></noscript>
-    <p class="ask-note">{aiOn ? "AI answers are written by an AI model run on Cloudflare and can contain mistakes. " : ""}Quick answers come from Wikipedia's article summaries (CC BY-SA 4.0) and our own guides. Your question is sent to Wikipedia{aiOn ? " and to our answer service on Cloudflare" : ""} to find the answer; see our <a href="/privacy/">privacy page</a>. Always check important facts, and see a professional for medical, legal or money decisions.</p>
+    <p class="ask-note">{aiOn ? "Answers are written by AI from Wikipedia and can be wrong. " : "Answers come from Wikipedia (CC BY-SA 4.0). "}Check anything important. <a href="/privacy/">Privacy</a></p>
   </div>
 
-  <script is:inline>
+  <script>
+  import { directAnswer, keywords, hasKeyword } from '../../worker/src/passages.js';
   (function () {
-    var BASE = new URL(document.getElementById('ask-base').href).pathname.replace(/\/$/, '');
-    var $ = function (id) { return document.getElementById(id); };
+    var BASE = new URL((document.getElementById('ask-base') as HTMLAnchorElement).href).pathname.replace(/\/$/, '');
+    var $ = function (id: string) { return document.getElementById(id) as HTMLElement; };
     var q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 200);
     if (!q) return;
-    $('ask-q').value = q;
+    ($('ask-q') as HTMLInputElement).value = q;
     $('ask-status').textContent = 'Finding an answer…';
+    // Search words without the question words, so "How many bones are in the body?" searches "bones body".
+    var terms = keywords(q).join(' ') || q;
 
-    var STOP = /^(what|who|whom|where|when|why|how|which|is|are|was|were|do|does|did|can|could|should|would|will|explain|define|tell me about|meaning of)\b\s*/i;
-    function topic(s) {
-      var t = s.replace(/[?!.]+$/g, '').trim(), prev;
-      do { prev = t; t = t.replace(STOP, '').replace(/^(a|an|the|is|are|does|do|i|you|we|it|to)\s+/i, ''); } while (t !== prev);
-      return t || s;
-    }
-    function pickMotif(data) {
+    function pickMotif(data: any) {
       var s = ' ' + q.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' ';
       for (var i = 0; i < data.keywords.length; i++) {
         var words = data.keywords[i][1];
         for (var j = 0; j < words.length; j++) if (s.indexOf(' ' + words[j] + ' ') !== -1) return data.keywords[i][0];
       }
-      var names = Object.keys(data.svgs), h = 0;
-      for (var k = 0; k < q.length; k++) h = (h * 31 + q.charCodeAt(k)) >>> 0;
-      var generic = ['bulb', 'magnifier-chart', 'globe-network', 'book-open', 'flashcards'].filter(function (n) { return data.svgs[n]; });
-      return generic.length ? generic[h % generic.length] : names[h % names.length];
+      return null; // no fitting drawing: show none rather than a random one
     }
 
-    var wikiUrl = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=search&gsrlimit=1&gsrsearch=' +
-      encodeURIComponent(topic(q)) + '&prop=extracts|pageimages|description|info&inprop=url&exintro=1&explaintext=1&exsentences=5&piprop=thumbnail&pithumbsize=640';
+    // Whole article text (not just the intro), so the sentence that answers the question can be found.
+    var wikiUrl = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&generator=search&gsrlimit=1&gsrsearch=' +
+      encodeURIComponent(terms) + '&prop=extracts|pageimages|description|info&inprop=url&explaintext=1&piprop=thumbnail&pithumbsize=640';
 
     var wiki = fetch(wikiUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     var motifs = fetch(BASE + '/ask-motifs.json').then(function (r) { return r.json(); }).catch(function () { return null; });
-    var guides = import(BASE + '/pagefind/pagefind.js').then(function (pf) {
-      var t = topic(q);
-      return pf.options({ baseUrl: BASE + '/' }).then(function () { return pf.search(t); }).then(function (res) {
+    var guides = import(/* @vite-ignore */ BASE + '/pagefind/pagefind.js').then(function (pf) {
+      return pf.options({ baseUrl: BASE + '/' }).then(function () { return pf.search(terms); }).then(function (res: any) {
         if (res.results.length) return res;
-        var w = t.split(/\s+/).sort(function (a, b) { return b.length - a.length; })[0];
+        var w = terms.split(/\s+/).sort(function (a, b) { return b.length - a.length; })[0];
         return pf.search(w);
       });
-    }).then(function (res) {
-      return Promise.all(res.results.slice(0, 9).map(function (r) { return r.data(); }));
+    }).then(function (res: any) {
+      return Promise.all(res.results.slice(0, 6).map(function (r: any) { return r.data(); }));
     }).catch(function () { return []; });
 
     var cfg = $('ask-ai-config'), API = cfg.getAttribute('data-api'), KEY = cfg.getAttribute('data-sitekey');
-    function showAi(text) {
-      var box = $('ask-ai-text'); box.textContent = '';
-      var list = null;
+    var aiState = API && KEY ? 'waiting' : 'off';
+    function render(box: HTMLElement, text: string) {
+      box.textContent = '';
+      var list: HTMLElement | null = null, first = true;
       text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line) {
-        if (/^-\s+/.test(line)) {
-          if (!list) { list = document.createElement('ul'); box.appendChild(list); }
-          var li = document.createElement('li'); li.textContent = line.replace(/^-\s+/, ''); list.appendChild(li);
-        } else { list = null; var p = document.createElement('p'); p.textContent = line; box.appendChild(p); }
+        var m = line.match(/^(-|\d+[.)])\s+/);
+        if (m) {
+          var tag = m[1] === '-' ? 'UL' : 'OL';
+          if (!list || list.tagName !== tag) { list = document.createElement(tag); box.appendChild(list); }
+          var li = document.createElement('li'); li.textContent = line.slice(m[0].length); list.appendChild(li);
+        } else {
+          list = null; var p = document.createElement('p'); p.textContent = line;
+          if (first) p.className = 'ask-lead';
+          box.appendChild(p);
+        }
+        first = false;
       });
     }
-    function aiFail(msg) {
+    function aiDone(state: string, msg?: string) {
+      aiState = state;
+      if (state === 'ok') return;
       if (msg) { $('ask-ai-text').textContent = msg; } else { $('ask-ai').hidden = true; }
+      if (wikiReady) wikiReady();
     }
+    var wikiReady: null | (() => void) = null;
     if (API && KEY) {
       $('ask-ai').hidden = false; $('ask-ai-q').textContent = q; $('ask-out').hidden = false;
-      window.plainworldTs = function () {
+      (window as any).plainworldTs = function () {
         try {
-          turnstile.render('#ask-ts', {
+          (window as any).turnstile.render('#ask-ts', {
             sitekey: KEY, appearance: 'interaction-only', action: 'ask',
-            callback: function (token) {
+            callback: function (token: string) {
               fetch(API + '/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, token: token }) })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
                 .then(function (res) {
-                  if (res.ok && res.d.answer) showAi(res.d.answer);
-                  else aiFail(res.d && res.d.message ? res.d.message + ' The Wikipedia answer below still works.' : '');
+                  if (res.ok && res.d.answer) {
+                    render($('ask-ai-text'), res.d.answer);
+                    var src = (res.d.sources || []).slice(0, 3);
+                    if (src.length) {
+                      var c = $('ask-ai-src'); c.textContent = 'Based on Wikipedia: '; c.hidden = false;
+                      src.forEach(function (x: any, i: number) {
+                        var a = document.createElement('a'); a.href = x.url; a.rel = 'noopener'; a.textContent = x.title;
+                        if (i) c.append(', '); c.append(a);
+                      });
+                    }
+                    aiDone('ok');
+                  } else aiDone('failed', res.d && res.d.message ? res.d.message : '');
                 })
-                .catch(function () { aiFail(''); });
+                .catch(function () { aiDone('failed'); });
             },
-            'error-callback': function () { aiFail('The human check could not load, so the AI answer is skipped. See the Wikipedia answer below.'); }
+            'error-callback': function () { aiDone('failed'); }
           });
-        } catch (e) { aiFail(''); }
+        } catch (e) { aiDone('failed'); }
       };
       var ts = document.createElement('script');
       ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=plainworldTs';
-      ts.async = true; ts.defer = true; ts.onerror = function () { aiFail(''); };
+      ts.async = true; ts.defer = true; ts.onerror = function () { aiDone('failed'); };
       document.head.appendChild(ts);
     }
 
-    Promise.all([wiki, motifs, guides]).then(function (out) {
+    Promise.all([wiki, motifs, guides]).then(function (out: any[]) {
       var w = out[0], m = out[1], g = out[2] || [];
-      var page = w && w.query && w.query.pages ? Object.values(w.query.pages)[0] : null;
-      if (m) $('ask-illo').innerHTML = m.svgs[pickMotif(m)]; // trusted: our own build output
+      var page = w && w.query && w.query.pages ? w.query.pages[0] : null;
+      var motif = m && pickMotif(m);
+      var hasPhoto = page && page.thumbnail && /^https:\/\/upload\.wikimedia\.org\//.test(page.thumbnail.source);
+      // One picture is enough: the Wikipedia photo if there is one, else a matching drawing, else nothing.
+      if (motif && !hasPhoto) $('ask-illo').innerHTML = m.svgs[motif]; // trusted: our own build output
+      else { $('ask-illo').hidden = true; $('ask-illo').parentElement!.classList.add('no-illo'); }
 
       if (page && page.extract) {
-        if (API && KEY) $('ask-kicker').textContent = 'From Wikipedia';
         $('ask-title').textContent = page.title;
         $('ask-desc').textContent = page.description ? page.description.charAt(0).toUpperCase() + page.description.slice(1) : '';
-        page.extract.split(/\n+/).filter(Boolean).forEach(function (para) {
-          var p = document.createElement('p'); p.textContent = para; $('ask-text').appendChild(p);
-        });
-        if (page.thumbnail && /^https:\/\/upload\.wikimedia\.org\//.test(page.thumbnail.source)) {
-          $('ask-img').src = page.thumbnail.source; $('ask-img').alt = page.title; $('ask-photo').hidden = false;
+        // The sentence that best answers the question comes first.
+        var lines = directAnswer(page.extract, q, 4);
+        // With AI on, this card is the source: fewer lines. Without AI (or if it failed), it is the answer.
+        var fill = function () {
+          var main = aiState !== 'ok' && aiState !== 'waiting';
+          $('ask-kicker').textContent = main || aiState === 'off' ? 'Answer from Wikipedia' : 'From Wikipedia';
+          $('ask-text').textContent = '';
+          lines.slice(0, main || aiState === 'off' ? 4 : 2).forEach(function (t, i) {
+            var p = document.createElement('p'); p.textContent = t; if (i === 0 && (main || aiState === 'off')) p.className = 'ask-lead';
+            $('ask-text').appendChild(p);
+          });
+        };
+        fill(); wikiReady = fill;
+        if (hasPhoto) {
+          ($('ask-img') as HTMLImageElement).src = page.thumbnail.source; ($('ask-img') as HTMLImageElement).alt = page.title; $('ask-photo').hidden = false;
         }
         var a = document.createElement('a');
         a.href = page.fullurl || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(page.title));
-        a.rel = 'noopener'; a.textContent = 'Read the full article on Wikipedia';
-        $('ask-credit').append('Source: Wikipedia, CC BY-SA 4.0. ', a);
+        a.rel = 'noopener'; a.textContent = 'Read more on Wikipedia';
+        $('ask-credit').append(a, ' (CC BY-SA 4.0)');
       } else {
-        $('ask-kicker').textContent = 'No quick answer found';
-        $('ask-title').textContent = 'Try asking it another way';
-        $('ask-desc').textContent = 'Use the main words, for example "photosynthesis" or "how rainbows form".';
+        $('ask-kicker').textContent = 'Nothing found on Wikipedia';
+        $('ask-title').textContent = 'Try fewer words';
+        $('ask-desc').textContent = 'For example "photosynthesis" or "how rainbows form".';
       }
 
-      g.forEach(function (d) {
+      // Only our pages that are actually about the question, by title.
+      g = g.filter(function (d: any) { return hasKeyword((d.meta && d.meta.title) || '', q); }).slice(0, 4);
+      g.forEach(function (d: any) {
         var li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
         a.href = d.url; a.textContent = (d.meta && d.meta.title) || d.url;
-        var ex = (d.excerpt || '').replace(/<[^>]+>/g, ''); s.textContent = ex.length > 160 ? ex.slice(0, 160).replace(/\s+\S*$/, '') + '…' : ex;
+        var ex = (d.excerpt || '').replace(/<[^>]+>/g, ''); s.textContent = ex.length > 140 ? ex.slice(0, 140).replace(/\s+\S*$/, '') + '…' : ex;
         li.appendChild(a); li.appendChild(s); $('ask-list').appendChild(li);
       });
       $('ask-guides').hidden = g.length === 0;
@@ -175,6 +207,8 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     .ask-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; border-top: 3px solid var(--rule); padding: 1.2rem 0 1.6rem; }
     .ask-ai { display: block; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
     .ask-illo { align-self: start; }
+    .ask-card.no-illo { grid-template-columns: 1fr; }
+    .ask-card.no-illo .ask-body { max-width: 44rem; }
     .ask-illo svg { width: 100%; height: auto; display: block; border-radius: 2px; }
     .ask-body h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0.5rem 0 0.2rem; }
     .ask-desc { color: var(--muted); margin: 0 0 1rem; }
@@ -182,6 +216,9 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     .ask-ai ul { padding-left: 1.2rem; }
     .ask-ai li::marker { color: var(--accent); }
     .ask-thinking { color: var(--muted); font-style: italic; }
+    .ask-text p.ask-lead { font-size: 1.32rem; font-weight: 560; line-height: 1.45; }
+    .ask-ai ol { padding-left: 1.4rem; font: 400 1.15rem/1.65 var(--serif); }
+    .ask-ai ol li::marker { color: var(--accent); font-weight: 600; }
     .ask-photo { margin: 1rem 0; }
     .ask-photo img { max-width: 100%; max-height: 22rem; width: auto; height: auto; border: 1px solid var(--line); }
     .ask-photo figcaption, .ask-credit, .ask-note { font-size: 0.85rem; color: var(--muted); }
@@ -195,6 +232,6 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     .ask-status { min-height: 1.5rem; color: var(--muted); }
     .ask-note { margin-top: 3rem; max-width: 44rem; }
     #ask-ts:empty { display: none; }
-    @media (max-width: 760px) { .ask-card { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .ask-card { grid-template-columns: 1fr; gap: 1rem; } .ask-illo { order: 2; max-width: 16rem; } }
   </style>
 </Base>

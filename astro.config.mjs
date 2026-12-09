@@ -20,7 +20,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname;
-        if (path.startsWith('/search/')) return false;
+        if (path.startsWith('/search/') || path === '/news/category/gadgets/') return false;
         if (/\/page\/\d+\/$/.test(path) || /^\/news\/\d+\/$/.test(path)) return false;
         if (path.startsWith('/saved/') || path.startsWith('/ask/')) return path === '/ask/';
         return true;
