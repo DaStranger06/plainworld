@@ -48,6 +48,7 @@ export const FACTS: Fact[] = [
   { text: 'Your body holds about as many bacteria as human cells.', why: 'A 2016 estimate put it at roughly 38 trillion bacteria and 30 trillion human cells, not the old claim of ten to one.', source: { title: 'Human microbiome, Wikipedia', url: 'https://en.wikipedia.org/wiki/Human_microbiome' } },
   { text: 'A teaspoon of neutron star would weigh billions of tonnes.', why: 'A neutron star packs more than the mass of the Sun into a ball about 20 km wide.', source: { title: 'Neutron star, Wikipedia', url: 'https://en.wikipedia.org/wiki/Neutron_star' } },
   { text: 'Some turtles can breathe through their bottoms.', why: 'Australia’s Fitzroy River turtle takes in oxygen from water through its cloaca, so it can stay under for a long time.', source: { title: 'Fitzroy River turtle, Wikipedia', url: 'https://en.wikipedia.org/wiki/Fitzroy_River_turtle' } },
+  { text: 'Of nearly 14,000 insects killed by backyard bug zappers in one study, only 31 were biting flies.', why: 'Zappers lure insects with light, but mosquitoes find people mainly by the carbon dioxide we breathe out. A 1994 University of Delaware survey found almost half the victims were aquatic insects such as midges.', source: { title: 'University of Delaware, The Messenger (1996)', url: 'https://www1.udel.edu/PR/Messenger/96/3/6.html' } },
 ];
 
 /** Whole days since 1 Jan 1970 (UTC). The site rebuilds every hour, so this flips at midnight UTC. */
