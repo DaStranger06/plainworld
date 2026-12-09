@@ -71,4 +71,4 @@ The front page shows one quote, one strange-but-true fact and one basics guide e
 
 ## Front page rule
 
-The front page is deliberately short: 3 news explainers (gadgets excluded), up to 4 scores, 3 gadget items, one guide, one fact. Do not add more sections or items to it.
+The front page holds only four things (Siam's choice, 9 December 2026): the quote of the day, a strange-but-true fact, 3 scores and 3 latest news headlines (from the hourly feed, falling back to our explainers). Do not add more sections or items to it.

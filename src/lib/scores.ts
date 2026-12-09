@@ -34,7 +34,7 @@ export function matchHTML(m: Match, showLeague = false): string {
 
 // Front page: a few games, grouped under their sport.
 export function homeHTML(all: Match[]): string {
-  const list = headlineMatches(all, 5);
+  const list = headlineMatches(all, 3);
   if (!list.length) return '<p class="empty">No games right now.</p>';
   return SPORTS.filter((s) => list.some((m) => m.sport === s))
     .map((s) => `<h3 class="sport-head">${esc(s)}</h3><ul class="matches">${list.filter((m) => m.sport === s).map((m) => matchHTML(m, true)).join('')}</ul>`)
