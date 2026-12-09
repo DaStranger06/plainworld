@@ -1,52 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getNews, getBasics } from '../lib/content';
+import { getNews } from '../lib/content';
 import { SITE } from '../site.config';
-import { FACTS, pick } from '../data/daily';
+import { QUOTES, FACTS, pick } from '../data/daily';
 import { homeHTML, type Match } from '../lib/scores';
 import scores from '../data/scores.json';
-import gadgetWire from '../data/gadgets.json';
+import wire from '../data/wire.json';
 
-const news = await getNews();
-const basics = await getBasics();
-
-// Deliberately short: three stories, a few scores, three gadget items, one guide, one fact.
-const stories = news.filter((p) => p.data.category !== 'gadgets').slice(0, 3);
-const ourGadgets = news.filter((p) => p.data.category === 'gadgets').slice(0, 2)
-  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString() }));
-const gadgets = [...ourGadgets, ...(gadgetWire.items ?? [])].slice(0, 3);
-const matches = (scores.matches ?? []) as Match[];
-
+// The front page holds four things only: a quote, a fact, 3 scores and 3 latest news items.
+const quote = pick(QUOTES);
 const fact = pick(FACTS);
-const guide = pick(basics, 7);
-const opening = (guide.body ?? '')
-  .split(/\n\s*\n/)
-  .map((p) => p.trim())
-  .find((p) => p && !/^[#>|`\-*\d!<]/.test(p)) ?? guide.data.description;
-const learnFull = opening.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '');
-
-const learnText = (learnFull.match(/^.+?[.!?](?=\s|$)/) ?? [learnFull])[0];
-const now = new Date();
-const weekday = now.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
-const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const matches = (scores.matches ?? []) as Match[];
+// Latest news: the hourly headlines from major outlets; our own explainers if the feed is empty.
+const ours = (await getNews()).filter((p) => p.data.category !== 'gadgets')
+  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString() }));
+const latest = [...(wire.items ?? []), ...ours].slice(0, 3);
+const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 ---
 <Base title={SITE.name} description={SITE.description}>
   <div class="wrap sheet">
-    <header class="sheet-head">
-      <h1 class="sheet-date" id="sheet-date"><span>{weekday}</span> <span>{dayMonth}</span></h1>
-    </header>
+    <h1 class="visually-hidden">{SITE.name}</h1>
+    <p class="sheet-day" id="sheet-day">{today}</p>
+    <figure class="hero-quote">
+      <blockquote><p>“{quote.text}”</p></blockquote>
+      <figcaption>{quote.who}, <cite>{quote.where}</cite></figcaption>
+    </figure>
 
-    <section class="row" aria-labelledby="h-news">
-      <h2 class="row-name" id="h-news">News</h2>
-      <div class="row-body">
-        <ul class="brief brief-tight">
-          {stories.map((p) => (
-            <li>
-              <a class="brief-title" href={`/news/${p.id}/`}>{p.data.title}</a>
-            </li>
-          ))}
-        </ul>
-        <a class="more" href="/news/">All news</a>
+    <section class="row" aria-labelledby="h-fact">
+      <h2 class="row-name" id="h-fact">Strange but true</h2>
+      <div class="row-body fact">
+        <p class="fact-text">{fact.text}</p>
+        <p>{fact.why} <a href={fact.source.url} rel="noopener">Source</a></p>
       </div>
     </section>
 
@@ -58,48 +42,18 @@ const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long'
       </div>
     </section>
 
-    {gadgets.length > 0 && (
-      <section class="row" aria-labelledby="h-gadgets">
-        <h2 class="row-name" id="h-gadgets">Gadgets</h2>
-        <div class="row-body">
-          <ul class="brief brief-tight">
-            {gadgets.map((g) => (
-              <li>
-                <a class="brief-title" href={g.url} rel={g.url.startsWith('http') ? 'noopener' : undefined}>{g.title}</a>
-                {g.source && <span class="brief-source">{g.source}</span>}
-              </li>
-            ))}
-          </ul>
-          <a class="more" href="/gadgets/">All gadgets</a>
-        </div>
-      </section>
-    )}
-
-    <section class="row" aria-labelledby="h-learn">
-      <h2 class="row-name" id="h-learn">Learn one thing</h2>
-      <div class="row-body learn">
-        <h3><a href={`/basics/${guide.id}/`}>{guide.data.title}</a></h3>
-        <p>{learnText}</p>
-        <a class="more" href={`/basics/${guide.id}/`}>Read the guide</a>
-      </div>
-    </section>
-
-    <section class="row" aria-labelledby="h-fact">
-      <h2 class="row-name" id="h-fact">Did you know?</h2>
-      <div class="row-body fact">
-        <p class="fact-text">{fact.text}</p>
-        <p>{fact.why} <a href={fact.source.url} rel="noopener">Source</a></p>
-      </div>
-    </section>
-
-    <section class="row" aria-labelledby="h-ask">
-      <h2 class="row-name" id="h-ask">Ask</h2>
+    <section class="row" aria-labelledby="h-news">
+      <h2 class="row-name" id="h-news">Latest news</h2>
       <div class="row-body">
-        <form class="search-form" action="/ask/" method="get" role="search">
-          <label class="visually-hidden" for="home-q">Your question</label>
-          <input id="home-q" name="q" type="search" placeholder="Ask anything" autocomplete="off" maxlength="200" />
-          <button type="submit">Ask</button>
-        </form>
+        <ul class="brief brief-tight">
+          {latest.map((n) => (
+            <li>
+              <a class="brief-title" href={n.url} rel={n.url.startsWith('http') ? 'noopener' : undefined}>{n.title}</a>
+              {n.source && <span class="brief-source">{n.source}, <time class="ago" datetime={n.date}>{n.date.slice(11, 16)} UTC</time></span>}
+            </li>
+          ))}
+        </ul>
+        <a class="more" href="/news/">All news</a>
       </div>
     </section>
   </div>
@@ -110,10 +64,14 @@ const dayMonth = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long'
 </script>
 <script>
   import { startScores } from '../lib/scores-client';
-  // Show today's date in the reader's own time zone.
-  const d = new Date();
-  const h = document.getElementById('sheet-date');
-  if (h) h.innerHTML = `<span>${d.toLocaleDateString('en-GB', { weekday: 'long' })}</span> <span>${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</span>`;
+  const day = document.getElementById('sheet-day');
+  if (day) day.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fmt = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  document.querySelectorAll<HTMLTimeElement>('time.ago').forEach((t) => {
+    const mins = Math.round((Date.now() - Date.parse(t.dateTime)) / 60000);
+    if (mins >= 0 && mins < 60) t.textContent = fmt.format(-mins, 'minute');
+    else if (mins >= 60 && mins < 48 * 60) t.textContent = fmt.format(-Math.round(mins / 60), 'hour');
+  });
   const el = document.getElementById('home-scores');
   const cfg = (window as any).__pwScores;
   if (el && cfg) startScores({ api: cfg.api, mode: 'home', el, initial: cfg.initial });
