@@ -14,7 +14,10 @@ const matches = (scores.matches ?? []) as Match[];
 // Latest news: the hourly headlines from major outlets; our own explainers if the feed is empty.
 const ours = (await getNews()).filter((p) => p.data.category !== 'gadgets')
   .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString() }));
-const latest = [...(wire.items ?? []), ...ours].slice(0, 3);
+// One headline per outlet, so a single busy source can't fill all three slots.
+const seen = new Set<string>();
+const mixed = (wire.items ?? []).filter((i) => (seen.has(i.source) ? false : (seen.add(i.source), true)));
+const latest = [...mixed, ...ours].slice(0, 3);
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 ---
 <Base title={SITE.name} description={SITE.description}>
