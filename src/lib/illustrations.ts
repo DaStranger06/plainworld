@@ -465,6 +465,44 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M200 70v130" ${o}/>
     <path d="M110 86c26-4 50 0 70 8M110 110c26-4 50 0 70 8M110 134c26-4 50 0 70 8M220 94c20-8 44-12 70-8M220 118c20-8 44-12 70-8" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round"/>
     ${spark(330, 50, 1)}`,
+
+  // A phone headset next to a "waiting" chat bubble: customer service, call centres.
+  headset: (p) => `${shadow(200, 100)}
+    <path d="M130 140v-24a70 70 0 0 1 140 0v24" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>
+    <path d="M130 140v-24a70 70 0 0 1 140 0v24" fill="none" stroke="${p.d}" stroke-width="8" stroke-linecap="round"/>
+    <rect x="108" y="124" width="40" height="64" rx="14" fill="${p.m}" ${o}/>
+    <rect x="252" y="124" width="40" height="64" rx="14" fill="${p.m}" ${o}/>
+    <path d="M272 188c0 18-20 26-48 26" fill="none" ${o}/><rect x="204" y="204" width="26" height="16" rx="7" fill="${INK}"/>
+    <g transform="translate(296 44)"><path d="M0 0h72a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H30l-18 16V58H0a12 12 0 0 1-12-12V12A12 12 0 0 1 0 0z" fill="${W}" ${o}/>
+    <circle cx="14" cy="29" r="5" fill="${INK}"/><circle cx="36" cy="29" r="5" fill="${INK}"/><circle cx="58" cy="29" r="5" fill="${INK}"/></g>`,
+
+  // A column of vertebrae with a small implanted stimulator and its lead: spinal cord, nerves.
+  spine: (p) => `${shadow(200, 70)}
+    ${[44, 76, 108, 140, 172].map((y, i) => `<rect x="${172 - i * 2}" y="${y}" width="${56 + i * 4}" height="24" rx="10" fill="${CREAM}" ${o}/>
+    <path d="M${168 - i * 2} ${y + 12}h-18M${232 + i * 2} ${y + 12}h18" ${thin}/>`).join('')}
+    <path d="M200 40v170" fill="none" stroke="${p.m}" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+    <rect x="290" y="118" width="54" height="40" rx="10" fill="${p.m}" ${o}/><circle cx="317" cy="138" r="8" fill="${SUN}" ${thin}/>
+    <path d="M290 138c-30 0-40 10-62 14" fill="none" ${thin}/>`,
+
+  // An outdoor bug zapper lamp with a glowing grid, and a moth flying towards it.
+  'bug-zapper': (p) => `${shadow(170, 70)}
+    <path d="M170 30v18" ${o}/><path d="M132 48h76l-6 18h-64z" fill="${p.d}" ${o}/>
+    <rect x="128" y="66" width="84" height="120" rx="10" fill="${p.l}" ${o}/>
+    <rect x="152" y="76" width="36" height="100" rx="14" fill="${SKY}" ${thin}/>
+    <path d="M140 84v94M152 84v94M188 84v94M200 84v94M128 100h84M128 126h84M128 152h84" fill="none" stroke="${INK}" stroke-width="2.5" opacity=".7"/>
+    <path d="M136 186h68l6 16h-80z" fill="${p.d}" ${o}/>
+    <g transform="translate(292 98) rotate(-14)"><ellipse cx="0" cy="0" rx="7" ry="18" fill="${INK}"/>
+    <path d="M-4-6c-30-22-46-6-40 14 4 12 22 10 38-2M4-6c30-22 46-6 40 14-4 12-22 10-38-2" fill="${CREAM}" ${thin}/>
+    <path d="M-3-17l-10-14M3-17l10-14" ${thin}/></g>
+    <path d="M250 106l-18 4M254 126l-16 10" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // A household tap with a falling drop and a glass: drinking water.
+  tap: (p) => `${shadow(200, 100)}
+    <rect x="96" y="56" width="22" height="80" rx="6" fill="${GREY}" ${o}/>
+    <path d="M118 78h92a26 26 0 0 1 26 26v18h-28v-14h-90z" fill="${p.m}" ${o}/>
+    <rect x="150" y="54" width="34" height="14" rx="6" fill="${p.d}" ${o}/><path d="M167 68v10" ${o}/>
+    <path d="M222 136c8 12 12 18 12 24a12 12 0 0 1-24 0c0-6 4-12 12-24z" fill="${SKY}" ${thin}/>
+    <path d="M190 176h64l-8 40h-48z" fill="${W}" ${o}/><path d="M194 192h56l-5 22h-46z" fill="${SKY}" opacity=".8"/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
