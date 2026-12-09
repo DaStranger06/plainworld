@@ -4,14 +4,16 @@ import { homeHTML, pageHTML, type Match } from './scores';
 export function localTimes(root: ParentNode = document) {
   root.querySelectorAll<HTMLTimeElement>('time.kickoff').forEach((t) => {
     const d = new Date(t.dateTime);
-    if (!isNaN(+d)) t.textContent = d.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+    const today = d.toDateString() === new Date().toDateString();
+    if (!isNaN(+d)) t.textContent = today ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   });
 }
 
-export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTMLElement; initial: Match[]; sport?: () => string; onUpdate?: (when: Date, live: boolean) => void }) {
+export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTMLElement; initial: Match[]; sport?: () => string; onBeforeRender?: (m: Match[]) => void; onUpdate?: (when: Date, matches: Match[]) => void }) {
   let matches = opts.initial;
   const render = () => {
-    opts.el.innerHTML = opts.mode === 'home' ? homeHTML(matches) : pageHTML(matches, opts.sport?.() ?? 'all');
+    opts.onBeforeRender?.(matches);
+    opts.el.innerHTML = opts.mode === 'home' ? homeHTML(matches) : pageHTML(matches, opts.sport?.() ?? 'Football');
     localTimes(opts.el);
   };
   localTimes(opts.el);
@@ -25,7 +27,7 @@ export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTML
       if (Array.isArray(data.matches) && data.matches.length) {
         matches = data.matches;
         render();
-        opts.onUpdate?.(new Date(data.updated ?? Date.now()), true);
+        opts.onUpdate?.(new Date(data.updated ?? Date.now()), matches);
       }
     } catch {
       /* keep the snapshot */

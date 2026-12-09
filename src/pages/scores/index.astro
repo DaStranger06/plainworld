@@ -1,57 +1,57 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { SITE } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
-import { pageHTML, sportsIn, type Match } from '../../lib/scores';
+import { pageHTML, sportsIn, SPORTS, type Match } from '../../lib/scores';
 import scores from '../../data/scores.json';
 const matches = (scores.matches ?? []) as Match[];
-const sports = sportsIn(matches);
+const present = sportsIn(matches);
+const first = present.find((s) => matches.some((m) => m.sport === s && m.state === 'in')) ?? present[0] ?? 'Football';
+const liveIn = (s: string) => matches.some((m) => m.sport === s && m.state === 'in');
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/' }];
 ---
-<Base title="Live scores and latest results" description="Live scores and results from the last day and a half: football, cricket, basketball, American football and ice hockey. Updates every minute." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
-  <div class="wrap">
-    <Breadcrumbs items={crumbs} />
-    <header class="page-head">
+<Base title="Live scores and latest results" description="Live scores and recent results for football, cricket, basketball, American football and ice hockey, updated every minute." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap scores-page">
+    <header class="scores-head">
       <h1>Scores</h1>
-      <p class="lede">Games on now, results from the last day and a half, and what kicks off next. Times are in your time zone.</p>
+      <p class="updated" id="scores-updated" aria-live="polite">{scores.updated && <time datetime={scores.updated}>{scores.updated.slice(11, 16)} UTC</time>}</p>
     </header>
-    <div class="scores-tools">
-      <ul class="chips" aria-label="Choose a sport" id="sport-chips">
-        <li><button type="button" data-sport="all" aria-pressed="true">All sports</button></li>
-        {['Football', 'Cricket', 'Basketball', 'American football', 'Ice hockey'].map((s) => <li><button type="button" data-sport={s} aria-pressed="false" hidden={!sports.includes(s)}>{s}</button></li>)}
-      </ul>
-      <p class="updated" id="scores-updated" aria-live="polite">{scores.updated ? <>Updated <time datetime={scores.updated}>{scores.updated.slice(11, 16)} UTC</time></> : 'Loading scores'}</p>
-    </div>
-    <div class="scores-board" id="scores-board" set:html={pageHTML(matches)} />
-    <p class="small muted">Scores from ESPN's public data, refreshed every minute while this page is open. Select a game for full details on ESPN.</p>
+    <ul class="tabs" aria-label="Sport" id="sport-tabs">
+      {SPORTS.map((s) => (
+        <li><button type="button" data-sport={s} aria-pressed={String(s === first)} hidden={!present.includes(s)}>
+          {s}<span class="tab-live" hidden={!liveIn(s)}><span class="live-dot" aria-hidden="true"></span><span class="visually-hidden">, live now</span></span>
+        </button></li>
+      ))}
+    </ul>
+    <div class="scores-board" id="scores-board" set:html={pageHTML(matches, first)} />
+    <p class="small muted">Data: ESPN</p>
   </div>
 </Base>
-<script define:vars={{ api: SITE.scoresApi, initial: matches }}>
-  window.__pwScores = { api, initial };
+<script define:vars={{ api: SITE.scoresApi, initial: matches, first }}>
+  window.__pwScores = { api, initial, first };
 </script>
 <script>
   import { startScores } from '../../lib/scores-client';
+  import type { Match } from '../../lib/scores';
   const el = document.getElementById('scores-board')!;
   const status = document.getElementById('scores-updated')!;
-  const chips = [...document.querySelectorAll<HTMLButtonElement>('#sport-chips button')];
-  let sport = 'all';
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#sport-tabs button')];
   const cfg = (window as any).__pwScores;
+  let sport: string = cfg.first;
+  let chosen = false;
   const showTime = (d: Date) => { status.textContent = `Updated ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`; };
-  if (cfg.initial.length === 0) status.textContent = 'Checking for games';
-  const ctl = startScores({
-    api: cfg.api, mode: 'page', el, initial: cfg.initial, sport: () => sport,
-    onUpdate: (d) => {
-      showTime(d);
-      const present = new Set([...el.querySelectorAll('.sport')].map((s) => s.getAttribute('aria-label')));
-      if (sport === 'all') chips.forEach((c) => { if (c.dataset.sport !== 'all') c.hidden = !present.has(c.dataset.sport!); });
-    },
-  });
+  const syncTabs = (ms: Match[]) => {
+    const has = (s: string) => ms.some((m) => m.sport === s);
+    if (!chosen && !has(sport)) sport = tabs.map((t) => t.dataset.sport!).find(has) ?? sport;
+    tabs.forEach((t) => {
+      const s = t.dataset.sport!;
+      t.hidden = !has(s);
+      t.setAttribute('aria-pressed', String(s === sport));
+      (t.querySelector('.tab-live') as HTMLElement).hidden = !ms.some((m) => m.sport === s && m.state === 'in');
+    });
+  };
+  const ctl = startScores({ api: cfg.api, mode: 'page', el, initial: cfg.initial, sport: () => sport, onBeforeRender: syncTabs, onUpdate: (d) => showTime(d) });
   const t = status.querySelector('time');
   if (t) showTime(new Date(t.dateTime));
-  chips.forEach((c) => c.addEventListener('click', () => {
-    sport = c.dataset.sport!;
-    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-    ctl.rerender();
-  }));
+  tabs.forEach((b) => b.addEventListener('click', () => { sport = b.dataset.sport!; chosen = true; ctl.rerender(); }));
 </script>

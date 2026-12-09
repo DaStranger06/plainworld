@@ -24,14 +24,13 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }]
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">
-      <h1>{title}</h1>
-      <p class="lede">What happened, why it matters and what to watch next. Each story links to the sources we used and to a basics guide if you want the background.</p>
+      <h1>{page.currentPage === 1 ? 'News' : `News, page ${page.currentPage}`}</h1>
       <ul class="subnav" aria-label="News sections">
         {Object.entries(NEWS_CATEGORIES).filter(([k]) => used.has(k)).map(([k, v]) => <li><a href={`/news/category/${k}/`}>{v}</a></li>)}
       </ul>
     </header>
     <div class="list-2">{page.data.map((p) => <NewsCard post={p} variant="row" />)}</div>
-    {page.currentPage === 1 && <WireList title="Elsewhere today" intro="Headlines from the BBC, Al Jazeera, The Guardian, NPR and DW, checked every hour. Links open the original story." items={wire.items ?? []} updated={wire.updated} limit={10} />}
+    {page.currentPage === 1 && <WireList title="Elsewhere today" items={wire.items ?? []} updated={wire.updated} limit={10} />}
     <nav class="pager" aria-label="Pagination">
       {page.url.prev ? <a href={page.url.prev} rel="prev">← Newer</a> : <span />}
       {page.url.next ? <a href={page.url.next} rel="next">Older →</a> : <span />}

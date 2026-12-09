@@ -319,36 +319,34 @@ a.kicker:hover { text-decoration: underline; }
 .empty { color: var(--muted); margin: 0 0 1rem; }
 
 /* ---------- Scores ---------- */
-.matches { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: 0.6rem; font-variant-numeric: tabular-nums; }
-.match-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.5rem; align-items: center; padding: 0.75rem 1rem; border-radius: 12px; background: var(--paper-2); color: var(--ink); text-decoration: none; }
-a.match-link:hover { background: color-mix(in srgb, var(--accent) 10%, var(--paper-2)); color: var(--ink); }
-.match-teams { display: grid; gap: 0.15rem; }
-.team { display: flex; justify-content: space-between; gap: 1rem; font: 500 1rem/1.35 var(--sans); }
-.team-score { font-weight: 650; text-align: right; white-space: nowrap; }
+/* A plain list: status on the left, teams and scores on the right. Grouped by sport (tabs) then competition. */
+.matches { list-style: none; margin: 0 0 1.2rem; padding: 0; font-variant-numeric: tabular-nums; }
+.match + .match { border-top: 1px solid var(--line); }
+.match-link { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; align-items: start; padding: 0.7rem 0.25rem; color: var(--ink); text-decoration: none; border-radius: 6px; }
+a.match-link:hover { background: var(--paper-2); color: var(--ink); }
+.match-status { font-size: 0.86rem; line-height: 1.5rem; color: var(--muted); }
+.st-live { color: var(--live); font-weight: 650; }
+.match-teams { display: grid; gap: 0.1rem; min-width: 0; }
+.team { display: flex; justify-content: space-between; gap: 1rem; font: 500 1rem/1.5rem var(--sans); }
+.team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-score { font-weight: 650; white-space: nowrap; }
 .team.won { font-weight: 700; }
 .is-post .team:not(.won) { color: var(--ink-2); }
-.match-status { display: grid; justify-items: end; gap: 0.15rem; font-size: 0.85rem; color: var(--muted); text-align: right; min-width: 6.5rem; }
-.is-in .match-status > span:first-child { color: var(--live); font-weight: 650; }
-.match-league { font-size: 0.8rem; }
-.match-status time { font-variant-numeric: normal; }
-@media (max-width: 520px) {
-  .match-link { grid-template-columns: 1fr; }
-  .match-status { grid-auto-flow: column; justify-content: start; justify-items: start; gap: 0.8rem; text-align: left; order: -1; min-width: 0; }
-}
-.match-note { grid-column: 1 / -1; font-size: 0.88rem; color: var(--ink-2); }
-.live-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); margin-right: 0.4rem; vertical-align: 0.08em; animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.35; } }
-.scores-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.5rem; margin: 0 0 2rem; }
-.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
-.chips button { font: 550 0.92rem/1 var(--sans); padding: 0.6rem 0.95rem; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; }
-.chips button:hover { border-color: var(--ink-2); color: var(--ink); }
-.chips button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.scores-board { max-width: 44rem; }
-.sport { margin-bottom: 3rem; }
-.sport h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); margin: 0 0 0.6rem; }
-.state-head { font: 650 0.95rem/1.3 var(--sans); color: var(--muted); margin: 1.4rem 0 0.6rem; }
-.state-head.is-live { color: var(--live); }
+.match-note, .match-league { font-size: 0.85rem; color: var(--muted); }
+.live-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); margin-right: 0.35rem; vertical-align: 0.08em; }
+.scores-page > * { max-width: 46rem; }
+.scores-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 2.5rem 0 1rem; }
+.scores-head h1 { margin: 0; }
 .updated { font-size: 0.88rem; color: var(--muted); margin: 0; }
+.tabs { display: flex; gap: 0.3rem; list-style: none; margin: 0 0 1.5rem; padding: 0 0 0.6rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tabs button { display: inline-flex; align-items: center; gap: 0.4rem; font: 600 0.98rem/1 var(--sans); padding: 0.65rem 0.95rem; min-height: 42px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { background: var(--paper-2); color: var(--ink); }
+.tabs button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.tab-live .live-dot { margin: 0; }
+.league { margin-bottom: 2rem; }
+.sport-head { font: 650 0.95rem/1.3 var(--sans); letter-spacing: 0; color: var(--muted); margin: 0 0 0.2rem; }
+.sport-head ~ .sport-head { margin-top: 0.8rem; }
+.league h2 { font: 650 1.05rem/1.3 var(--sans); letter-spacing: 0; color: var(--ink); margin: 0 0 0.3rem; }
 
 /* ---------- Headline lists (news and gadgets pages) ---------- */
 .wire-block { margin-top: 3.5rem; max-width: 48rem; }
