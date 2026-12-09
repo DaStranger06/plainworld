@@ -52,3 +52,14 @@ export function pageHTML(all: Match[], sport: string): string {
     .sort((a, b) => ORDER[a.list[0].state] - ORDER[b.list[0].state]);
   return groups.map((g) => `<section class="league"><h2>${esc(g.name)}</h2><ul class="matches">${g.list.map((m) => matchHTML(m)).join('')}</ul></section>`).join('');
 }
+
+// Fixtures: upcoming games for one sport, grouped by competition, soonest first.
+export function fixturesHTML(all: Match[], sport: string): string {
+  const ms = all.filter((m) => m.sport === sport).sort((a, b) => a.date.localeCompare(b.date));
+  if (!ms.length) return '<p class="empty">No fixtures in the next 7 days.</p>';
+  const leagues = new Map<string, Match[]>();
+  for (const m of ms) leagues.set(m.league, [...(leagues.get(m.league) ?? []), m]);
+  return [...leagues.entries()]
+    .map(([name, list]) => `<section class="league"><h2>${esc(name)}</h2><ul class="matches">${list.map((m) => matchHTML(m)).join('')}</ul></section>`)
+    .join('');
+}

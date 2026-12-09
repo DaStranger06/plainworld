@@ -1,19 +1,22 @@
 // Refreshes scores in the browser from the free Worker. Falls back silently to the snapshot already on the page.
-import { homeHTML, pageHTML, type Match } from './scores';
+import { homeHTML, pageHTML, fixturesHTML, type Match } from './scores';
 
 export function localTimes(root: ParentNode = document) {
   root.querySelectorAll<HTMLTimeElement>('time.kickoff').forEach((t) => {
     const d = new Date(t.dateTime);
+    if (isNaN(+d)) return;
+    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const today = d.toDateString() === new Date().toDateString();
-    if (!isNaN(+d)) t.textContent = today ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    t.textContent = today ? (t.closest('.fixtures-on') ? `Today\n${time}` : time) : `${d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}\n${time}`;
   });
 }
 
-export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTMLElement; initial: Match[]; sport?: () => string; onBeforeRender?: (m: Match[]) => void; onUpdate?: (when: Date, matches: Match[]) => void }) {
+export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTMLElement; initial: Match[]; sport?: () => string; view?: () => 'scores' | 'fixtures'; fixtures?: Match[]; onBeforeRender?: (m: Match[]) => void; onUpdate?: (when: Date, matches: Match[]) => void }) {
   let matches = opts.initial;
   const render = () => {
     opts.onBeforeRender?.(matches);
-    opts.el.innerHTML = opts.mode === 'home' ? homeHTML(matches) : pageHTML(matches, opts.sport?.() ?? 'Football');
+    opts.el.classList.toggle('fixtures-on', opts.view?.() === 'fixtures');
+    opts.el.innerHTML = opts.mode === 'home' ? homeHTML(matches) : opts.view?.() === 'fixtures' ? fixturesHTML(opts.fixtures ?? [], opts.sport?.() ?? 'Football') : pageHTML(matches, opts.sport?.() ?? 'Football');
     localTimes(opts.el);
   };
   localTimes(opts.el);
