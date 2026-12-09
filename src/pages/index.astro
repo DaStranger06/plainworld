@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getNews } from '../lib/content';
+import CozyWindow from '../components/CozyWindow.astro';
 import { SITE } from '../site.config';
 import { QUOTES, FACTS, pick } from '../data/daily';
 import { homeHTML, type Match } from '../lib/scores';
@@ -23,17 +24,24 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
 <Base title={SITE.name} description={SITE.description}>
   <div class="wrap sheet">
     <h1 class="visually-hidden">{SITE.name}</h1>
-    <p class="sheet-day" id="sheet-day">{today}</p>
-    <figure class="hero-quote">
-      <blockquote><p>“{quote.text}”</p></blockquote>
-      <figcaption>{quote.who}, <cite>{quote.where}</cite></figcaption>
-    </figure>
+    <div class="hero">
+      <div>
+        <p class="sheet-day" id="sheet-day">{today}</p>
+        <figure class="hero-quote">
+          <blockquote><p>“{quote.text}”</p></blockquote>
+          <figcaption>{quote.who}, <cite>{quote.where}</cite></figcaption>
+        </figure>
+        <p class="streak" id="streak" hidden></p>
+      </div>
+      <CozyWindow />
+    </div>
 
     <section class="row" aria-labelledby="h-fact">
       <h2 class="row-name" id="h-fact">Strange but true</h2>
       <div class="row-body fact">
         <p class="fact-text">{fact.text}</p>
         <p>{fact.why} <a href={fact.source.url} rel="noopener">Source</a></p>
+        <button type="button" class="share-fact" id="share-fact" data-text={`${fact.text} ${fact.why}`}>Share this fact</button>
       </div>
     </section>
 
@@ -67,8 +75,32 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
 </script>
 <script>
   import { startScores } from '../lib/scores-client';
+  // Greeting and date in the reader's own time.
+  const now = new Date();
+  const h = now.getHours();
+  const hello = h < 5 ? 'Up late?' : h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
   const day = document.getElementById('sheet-day');
-  if (day) day.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (day) day.innerHTML = `<strong>${hello}</strong> ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+
+  // A gentle visit streak, kept only in this browser.
+  try {
+    const key = now.toLocaleDateString('en-CA');
+    const yest = new Date(now.getTime() - 86400000).toLocaleDateString('en-CA');
+    const st = JSON.parse(localStorage.getItem('pw-streak') || '{}');
+    if (st.last !== key) { st.count = st.last === yest ? (st.count || 0) + 1 : 1; st.last = key; localStorage.setItem('pw-streak', JSON.stringify(st)); }
+    const el = document.getElementById('streak');
+    if (el && st.count >= 2) { el.textContent = `Day ${st.count} in a row. A new quote and fact arrive at midnight.`; el.hidden = false; }
+  } catch {}
+
+  // Share today's fact (phone share sheet, or copy to clipboard).
+  const share = document.getElementById('share-fact') as HTMLButtonElement | null;
+  share?.addEventListener('click', async () => {
+    const text = share.dataset.text + ' via Plainworld ' + location.origin + location.pathname;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); share.textContent = 'Copied'; setTimeout(() => (share.textContent = 'Share this fact'), 2000); }
+    } catch {}
+  });
   const fmt = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
   document.querySelectorAll<HTMLTimeElement>('time.ago').forEach((t) => {
     const mins = Math.round((Date.now() - Date.parse(t.dateTime)) / 60000);
