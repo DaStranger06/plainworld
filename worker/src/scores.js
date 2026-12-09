@@ -1,0 +1,124 @@
+// Live and recent scores from ESPN's public JSON feeds (no key, no cost; unofficial, so it can change).
+// Shared by the Cloudflare Worker (/scores, refreshed every minute) and scripts/fetch-scores.mjs
+// (a snapshot baked into the site at every hourly build, used when the Worker is unreachable).
+// Only team names, scores and match status are kept. Every match links to ESPN for details.
+
+const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
+const HEADER = 'https://site.api.espn.com/apis/personalized/v2/scoreboard/header';
+
+// One entry per competition. `header` sources list every current league for a sport (used for cricket,
+// where tournaments change all the time); `board` sources are a single league's scoreboard.
+export const SOURCES = [
+  { sport: 'Football', kind: 'board', path: 'soccer/eng.1', league: 'Premier League' },
+  { sport: 'Football', kind: 'board', path: 'soccer/uefa.champions', league: 'Champions League' },
+  { sport: 'Football', kind: 'board', path: 'soccer/esp.1', league: 'La Liga' },
+  { sport: 'Football', kind: 'board', path: 'soccer/ita.1', league: 'Serie A' },
+  { sport: 'Football', kind: 'board', path: 'soccer/ger.1', league: 'Bundesliga' },
+  { sport: 'Football', kind: 'board', path: 'soccer/fra.1', league: 'Ligue 1' },
+  { sport: 'Football', kind: 'board', path: 'soccer/usa.1', league: 'MLS' },
+  { sport: 'Cricket', kind: 'header', sportKey: 'cricket', recentH: 72 }, // Tests last days, so keep results longer
+  { sport: 'Basketball', kind: 'board', path: 'basketball/nba', league: 'NBA' },
+  { sport: 'American football', kind: 'board', path: 'football/nfl', league: 'NFL' },
+  { sport: 'Ice hockey', kind: 'board', path: 'hockey/nhl', league: 'NHL' },
+];
+export const SPORT_ORDER = ['Football', 'Cricket', 'Basketball', 'American football', 'Ice hockey'];
+
+const RECENT_H = 36; // keep finished games this long
+const AHEAD_H = 24; // and upcoming games starting within this window
+const PER_LEAGUE = 12;
+
+const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v)).trim().slice(0, 120);
+const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/(www\.)?espn(cricinfo)?\.(com|co\.uk|in|com\.au)\//.test(u) ? u : '');
+const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+
+function team(c) {
+  const t = c.team ?? c;
+  return {
+    name: str(t.shortDisplayName || t.displayName || t.name),
+    abbr: str(t.abbreviation),
+    score: str(c.score?.displayValue ?? c.score),
+    winner: c.winner === true,
+    home: c.homeAway === 'home',
+  };
+}
+
+// Normalise one event from either feed shape.
+function normalise(ev, sport, league) {
+  const comp = ev.competitions?.[0] ?? ev;
+  const st = ev.status?.type ?? ev.fullStatus?.type ?? {};
+  let state = ['pre', 'in', 'post'].includes(st.state) ? st.state : ['pre', 'in', 'post'].includes(ev.status) ? ev.status : '';
+  // Cricket feeds mark a match "in" on match day before the first ball ("Starts at 10:00 local time").
+  if (state === 'in' && /^starts at/i.test(ev.fullStatus?.summary ?? '')) state = 'pre';
+  if (!state || st.name === 'STATUS_POSTPONED' || st.name === 'STATUS_CANCELED') return null;
+  const teams = (comp.competitors ?? []).slice(0, 2).map(team);
+  if (teams.length !== 2 || !teams[0].name || !teams[1].name) return null;
+  // Home team first ("Arsenal v Spurs"), when the feed says which is home.
+  if (teams.some((t) => t.home)) teams.sort((a, b) => Number(b.home) - Number(a.home));
+  const link = safeUrl(ev.link) || safeUrl(ev.links?.find?.((l) => l.rel?.includes('summary') || l.rel?.includes('gamecast'))?.href) || safeUrl(ev.links?.[0]?.href);
+  return {
+    id: str(ev.id),
+    sport,
+    league: str(league),
+    date: str(ev.date),
+    state,
+    detail: str(st.shortDetail || st.detail || ev.summary),
+    note: str(ev.fullStatus?.summary || ev.note || ''),
+    teams,
+    link,
+  };
+}
+
+async function getJSON(url, fetchImpl) {
+  const r = await fetchImpl(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; PlainworldScores/1.0)' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function fromSource(s, now, fetchImpl) {
+  if (s.kind === 'header') {
+    const data = await getJSON(`${HEADER}?sport=${s.sportKey}&lang=en&region=gb`, fetchImpl);
+    const out = [];
+    for (const sp of data.sports ?? []) for (const lg of sp.leagues ?? []) for (const ev of lg.events ?? []) {
+      // Skip events with no named competition: these are minor domestic games.
+      if (!(lg.shortName || lg.name)) continue;
+      const m = normalise(ev, s.sport, lg.shortName || lg.name);
+      if (m) out.push(m);
+    }
+    return out;
+  }
+  const from = new Date(now - RECENT_H * 3600e3);
+  const to = new Date(now + AHEAD_H * 3600e3);
+  const data = await getJSON(`${SITE}/${s.path}/scoreboard?dates=${ymd(from)}-${ymd(to)}&limit=100`, fetchImpl);
+  return (data.events ?? []).map((ev) => normalise(ev, s.sport, s.league)).filter(Boolean);
+}
+
+const rank = { in: 0, post: 1, pre: 2 };
+
+export async function collectScores({ now = Date.now(), fetchImpl = fetch } = {}) {
+  const results = await Promise.allSettled(SOURCES.map((s) => fromSource(s, now, fetchImpl)));
+  const failed = results.filter((r) => r.status === 'rejected').length;
+  const seen = new Set();
+  const matches = [];
+  for (const [i, r] of results.entries()) {
+    if (r.status !== 'fulfilled') continue;
+    const recentH = SOURCES[i].recentH ?? RECENT_H;
+    const perLeague = {};
+    for (const m of r.value) {
+      const t = Date.parse(m.date);
+      if (!Number.isFinite(t)) continue;
+      if (m.state === 'post' && now - t > recentH * 3600e3) continue;
+      if (m.state === 'pre' && (t - now > AHEAD_H * 3600e3 || now - t > 6 * 3600e3)) continue;
+      const key = m.id || `${m.teams[0].name}-${m.teams[1].name}-${m.date}`;
+      if (seen.has(key)) continue;
+      perLeague[m.league] = (perLeague[m.league] ?? 0) + 1;
+      if (perLeague[m.league] > PER_LEAGUE) continue;
+      seen.add(key);
+      matches.push(m);
+    }
+  }
+  matches.sort((a, b) =>
+    SPORT_ORDER.indexOf(a.sport) - SPORT_ORDER.indexOf(b.sport) ||
+    rank[a.state] - rank[b.state] ||
+    (a.state === 'pre' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
+  return { updated: new Date(now).toISOString(), source: 'ESPN', failed, matches };
+}

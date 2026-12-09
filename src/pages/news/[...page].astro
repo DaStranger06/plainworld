@@ -6,6 +6,8 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getNews, type News } from '../../lib/content';
 import { SITE, NEWS_CATEGORIES } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
+import WireList from '../../components/WireList.astro';
+import wire from '../../data/wire.json';
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getNews();
@@ -22,7 +24,6 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }]
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">
-      <span class="kicker">News</span>
       <h1>{title}</h1>
       <p class="lede">What happened, why it matters and what to watch next. Each story links to the sources we used and to a basics guide if you want the background.</p>
       <ul class="subnav" aria-label="News sections">
@@ -30,6 +31,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }]
       </ul>
     </header>
     <div class="list-2">{page.data.map((p) => <NewsCard post={p} variant="row" />)}</div>
+    {page.currentPage === 1 && <WireList title="Elsewhere today" intro="Headlines from the BBC, Al Jazeera, The Guardian, NPR and DW, checked every hour. Links open the original story." items={wire.items ?? []} updated={wire.updated} limit={10} />}
     <nav class="pager" aria-label="Pagination">
       {page.url.prev ? <a href={page.url.prev} rel="prev">← Newer</a> : <span />}
       {page.url.next ? <a href={page.url.next} rel="next">Older →</a> : <span />}

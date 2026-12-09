@@ -3,13 +3,25 @@
 // readers click through to the original outlet. If every feed fails, the old file is kept.
 import { writeFile, readFile } from 'node:fs/promises';
 
-const OUT = new URL('../src/data/wire.json', import.meta.url);
-const FEEDS = [
+// Two lists: world headlines (wire.json) and gadget headlines (gadgets.json: phones, laptops, accessories).
+const WORLD = [
   { source: 'BBC News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
   { source: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
   { source: 'The Guardian', url: 'https://www.theguardian.com/world/rss' },
   { source: 'NPR', url: 'https://feeds.npr.org/1004/rss.xml' },
   { source: 'DW', url: 'https://rss.dw.com/rdf/rss-en-world' },
+];
+const GADGETS = [
+  { source: 'GSMArena', url: 'https://www.gsmarena.com/rss-news-reviews.php3' },
+  { source: 'The Verge', url: 'https://www.theverge.com/rss/tech/index.xml' },
+  { source: 'Android Authority', url: 'https://www.androidauthority.com/news/feed/' },
+  { source: '9to5Mac', url: 'https://9to5mac.com/feed/' },
+  { source: 'Notebookcheck', url: 'https://www.notebookcheck.net/RSS-Feed-All-Articles-EN.165552.0.html' },
+  { source: 'Wired', url: 'https://www.wired.com/feed/category/gear/latest/rss' },
+];
+const LISTS = [
+  { name: 'wire', feeds: WORLD, out: new URL('../src/data/wire.json', import.meta.url) },
+  { name: 'gadgets', feeds: GADGETS, out: new URL('../src/data/gadgets.json', import.meta.url) },
 ];
 const MAX_AGE_H = 36;
 const LIMIT = 12;
@@ -43,10 +55,20 @@ export function parseFeed(xml, source) {
     if (!title || !/^https:\/\//.test(link) || !date || isNaN(date)) continue;
     items.push({ title, url: link.split('?')[0].startsWith('https://www.bbc.') ? link.split('?')[0] : link, source, date: date.toISOString() });
   }
+  // Atom feeds (<entry> with <link href="...">), e.g. The Verge.
+  for (const m of xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)) {
+    const b = m[0];
+    const title = tag(b, 'title');
+    const link = (b.match(/<link\b[^>]*rel="alternate"[^>]*href="([^"]+)"/i) || b.match(/<link\b[^>]*href="([^"]+)"/i) || [])[1] || '';
+    const when = tag(b, 'published') || tag(b, 'updated');
+    const date = when ? new Date(when) : null;
+    if (!title || !/^https:\/\//.test(link) || !date || isNaN(date)) continue;
+    items.push({ title, url: link.replace(/&amp;/g, '&'), source, date: date.toISOString() });
+  }
   return items;
 }
 
-async function main() {
+async function run({ name, feeds: FEEDS, out: OUT }) {
   const now = Date.now();
   const all = [];
   let ok = 0;
@@ -60,13 +82,13 @@ async function main() {
         .slice(0, PER_SOURCE);
       all.push(...items);
       ok++;
-      console.log(`wire: ${f.source} ${items.length}`);
+      console.log(`${name}: ${f.source} ${items.length}`);
     } catch (e) {
-      console.warn(`wire: ${f.source} failed (${e.message})`);
+      console.warn(`${name}: ${f.source} failed (${e.message})`);
     }
   }
   if (!ok || !all.length) {
-    console.warn('wire: no feeds reachable, keeping the previous file');
+    console.warn(`${name}: no feeds reachable, keeping the previous file`);
     try { await readFile(OUT); } catch { await writeFile(OUT, JSON.stringify({ updated: null, items: [] }, null, 2) + '\n'); }
     return;
   }
@@ -76,7 +98,9 @@ async function main() {
     .filter((i) => { const k = i.title.toLowerCase().slice(0, 50); return seen.has(k) ? false : (seen.add(k), true); })
     .slice(0, LIMIT);
   await writeFile(OUT, JSON.stringify({ updated: new Date(now).toISOString(), items }, null, 2) + '\n');
-  console.log(`wire: wrote ${items.length} headlines`);
+  console.log(`${name}: wrote ${items.length} headlines`);
 }
+
+async function main() { for (const l of LISTS) await run(l); }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

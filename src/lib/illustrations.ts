@@ -497,6 +497,19 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M250 106l-18 4M254 126l-16 10" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
 
   // A household tap with a falling drop and a glass: drinking water.
+  // A smartphone seen from the back: camera bump with a big periscope lens. Phones and gadgets.
+  phone: (p) => `${shadow(200, 70)}
+    <rect x="148" y="30" width="104" height="184" rx="20" fill="${p.m}" ${o}/>
+    <rect x="160" y="44" width="58" height="72" rx="14" fill="${p.d}" ${o}/>
+    <circle cx="178" cy="64" r="11" fill="${SKY}" ${thin}/><circle cx="178" cy="96" r="11" fill="${SKY}" ${thin}/>
+    <rect x="196" y="54" width="14" height="14" rx="3" fill="${CREAM}" ${thin}/><circle cx="203" cy="100" r="5" fill="${SUN}" ${thin}/>
+    <path d="M254 70v26" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+  // An open laptop. Computers and accessories.
+  laptop: (p) => `${shadow(200, 130)}
+    <rect x="110" y="56" width="180" height="120" rx="10" fill="${p.d}" ${o}/>
+    <rect x="122" y="68" width="156" height="96" rx="4" fill="${CREAM}" ${thin}/>
+    <path d="M138 88h70M138 104h110M138 120h90" stroke="${p.m}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M80 184h240l-14 22H94z" fill="${GREY}" ${o}/><path d="M180 184h40v6h-40z" fill="${INK}" opacity=".3"/>`,
   tap: (p) => `${shadow(200, 100)}
     <rect x="96" y="56" width="22" height="80" rx="6" fill="${GREY}" ${o}/>
     <path d="M118 78h92a26 26 0 0 1 26 26v18h-28v-14h-90z" fill="${p.m}" ${o}/>
@@ -509,7 +522,7 @@ export const DEFAULT_MOTIF: Record<string, string> = {
   research: 'magnifier-chart',
   curious: 'bulb',
   world: 'globe-network', politics: 'ballot', economy: 'candles', technology: 'code-window', science: 'bulb',
-  climate: 'earth-heat', health: 'heart-pulse', culture: 'music-wave', sport: 'trophy',
+  climate: 'earth-heat', health: 'heart-pulse', culture: 'music-wave', sport: 'trophy', gadgets: 'phone',
   'tech-and-coding': 'code-window', money: 'coin-jar', 'health-and-safety': 'heart-pulse', 'home-and-practical': 'tools',
   'science-and-nature': 'carbon-cycle', 'society-and-world': 'globe-laurel', 'life-and-work': 'calendar',
 };
