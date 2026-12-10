@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { breadcrumbLd } from '../lib/schema';
 
 // The calm room: a small hand-drawn room where every object is a sound you can switch on.
 // All sound is made live in the browser (src/lib/calm-audio.ts): no files, no licences, no hosting cost.
@@ -75,8 +76,16 @@ const BREATHS = [
   { id: 'box', name: 'Box' },
   { id: '478', name: '4-7-8' },
 ];
+const calmLd = [
+  breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Nook', href: '/calm/' }]),
+  {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Plainworld Nook',
+    url: new URL('/calm/', Astro.site).toString(), applicationCategory: 'HealthApplication', operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
 ---
-<Base title="Nook" description="Eight quiet rooms to sit in for a while: a cozy room, a study, a lakeside deck, a bedroom, a sofa after a long day, a tea garden, a prayer room with Qur'an recitation and a night train.">
+<Base title="Nook: calm rooms with rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation with translation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <div class="wrap calm-page">
     <div class="calm-head">
@@ -276,7 +285,7 @@ const BREATHS = [
               <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where}><span class="dot" aria-hidden="true"></span>{s.name}</button>
               {s.id === 'lofi'
                 ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
-                : s.id === 'train' ? <span></span> : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} aria-label={`${s.name}: change version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
+                : s.id === 'train' ? <span></span> : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} data-sound-name={s.name} aria-label={`${VARIANTS[s.id as keyof typeof VARIANTS][0].name}: next ${s.name.toLowerCase()} version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
               <input type="range" min="0" max="1" step="0.01" value="0.7" data-vol={s.id} aria-label={`${s.name} volume`} />
             </li>
           ))}
@@ -564,7 +573,7 @@ const BREATHS = [
   .mix-toggle .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); transition: background 0.2s, border-color 0.2s; }
   .mix-toggle[aria-pressed='true'] { color: var(--ink); }
   .mix-toggle[aria-pressed='true'] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
-  .mixer input[type='range'] { width: 100%; accent-color: var(--accent); }
+  .mixer input[type='range'] { width: 100%; min-height: 24px; accent-color: var(--accent); }
   .variant { justify-self: start; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 34px; padding: 0.35rem 0.7rem; font: 500 0.85rem/1 var(--sans); color: var(--ink-2); background: var(--paper-2); border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .variant::after { content: '›'; font-size: 1.05rem; line-height: 0.8; color: var(--muted); }
   .variant:hover { color: var(--accent); }
@@ -774,6 +783,7 @@ const BREATHS = [
     const list = JSON.parse(b.dataset.variants!) as { id: string; name: string }[];
     const cur = list.find((v) => v.id === variant[b.dataset.variantFor!]) ?? list[0];
     b.textContent = cur.name; b.title = `${list.indexOf(cur) + 1} of ${list.length}`;
+    b.setAttribute('aria-label', `${cur.name}: next ${(b.dataset.soundName ?? '').toLowerCase()} version`);
   };
   const setVariant = (id: SoundId, v: string) => {
     variant[id] = v; remember(); eng?.setVariant(id, v);

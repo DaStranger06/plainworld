@@ -11,7 +11,7 @@ const groups = Object.entries(BASICS_CATEGORIES)
   .map(([k, v]) => ({ k, v, items: guides.filter((g) => g.data.category === k) }))
   .filter((g) => g.items.length > 0);
 ---
-<Base title="The basics: beginner guides to everything" description="Short, plain-English beginner guides to how things work and how to do things, from coding and money to first aid and tying knots." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title="The basics: beginner guides to everything" description="Short, plain-English beginner guides to how things work and how to do things, from coding and money to first aid and tying knots." image="/og/section/basics.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">

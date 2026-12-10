@@ -12,7 +12,7 @@ const first = sportsIn(matches).find((s) => matches.some((m) => m.sport === s &&
 const liveIn = (s: string) => matches.some((m) => m.sport === s && m.state === 'in');
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/' }];
 ---
-<Base title="Live scores, results and fixtures" description="Live scores, recent results and the next 7 days of fixtures for football, cricket, basketball, American football and ice hockey." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title="Live scores, results and fixtures" description="Live scores, recent results and the next 7 days of fixtures for football, cricket, basketball, American football and ice hockey." image="/og/section/scores.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap scores-page">
     <header class="scores-head">
       <h1>Scores</h1>

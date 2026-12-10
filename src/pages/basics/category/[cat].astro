@@ -18,7 +18,7 @@ const { guides } = Astro.props as { guides: Basic[] };
 const c = BASICS_CATEGORIES[cat as keyof typeof BASICS_CATEGORIES];
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Basics', href: '/basics/' }, { label: c.label, href: `/basics/category/${cat}/` }];
 ---
-<Base title={`${c.label}: beginner guides`} description={`${c.blurb} Plain-English beginner guides from Plainworld.`} noindex={guides.length === 0} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title={`${c.label}: beginner guides`} description={`${c.blurb} Plain-English beginner guides from Plainworld.`} noindex={guides.length === 0} image="/og/section/basics.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">

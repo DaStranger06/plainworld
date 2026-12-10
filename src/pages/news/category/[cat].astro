@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { getNewsOnly, type News } from '../../../lib/content';
-import { NEWS_CATEGORIES } from '../../../site.config';
+import { NEWS_CATEGORIES, NEWS_CATEGORY_DESC } from '../../../site.config';
 import { breadcrumbLd } from '../../../lib/schema';
 
 export async function getStaticPaths() {
@@ -18,7 +18,7 @@ const used = new Set((await getNewsOnly()).map((p) => p.data.category));
 const label = NEWS_CATEGORIES[cat as keyof typeof NEWS_CATEGORIES];
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }, { label, href: `/news/category/${cat}/` }];
 ---
-<Base title={`${label} news explained`} description={`Plain-English explainers on ${label.toLowerCase()} news from around the world, with key points and sources.`} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title={`${label} news explained`} description={NEWS_CATEGORY_DESC[cat as string] ?? `Plain-English explainers on ${label.toLowerCase()} news, with key points and sources.`} image="/og/section/news.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">

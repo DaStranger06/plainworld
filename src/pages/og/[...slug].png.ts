@@ -8,6 +8,15 @@ export async function getStaticPaths() {
   const basics = await getBasics();
   return [
     { params: { slug: 'default' }, props: { kicker: 'News and the basics behind it', title: SITE.tagline, footer: 'plain-English explainers' } },
+    // Section cards for hub pages, so shares and image search show what the page is.
+    ...[
+      ['news', 'News', 'The news, explained plainly', 'key points and named sources'],
+      ['basics', 'Basics', 'Beginner guides to everything', 'from coding to tying a knot'],
+      ['gadgets', 'Gadgets', 'Phones, laptops and accessories', 'what is new and who it is for'],
+      ['scores', 'Scores', 'Live scores, results and fixtures', 'football, cricket, basketball and more'],
+      ['calm', 'Nook', 'Rain, fire, quiet music and slow breathing', 'eight rooms to sit in'],
+      ['ask', 'Ask', 'Ask anything, get a plain answer', 'guides and Wikipedia'],
+    ].map(([slug, kicker, title, footer]) => ({ params: { slug: `section/${slug}` }, props: { kicker, title, footer } })),
     ...news.map((p) => ({
       params: { slug: `news/${p.id}` },
       props: { kicker: `${NEWS_CATEGORIES[p.data.category as keyof typeof NEWS_CATEGORIES]} · ${p.data.region}`, title: p.data.title, footer: formatDate(p.data.pubDate) },
