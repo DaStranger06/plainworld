@@ -34,6 +34,23 @@ sources:
     url: "https://en.wikipedia.org/wiki/Sheet_bend"
 related: ["first-aid-basics"]
 safetyNote: "These knots are for everyday use. Never rely on a knot learned from a web page for climbing, rescue, lifting people or heavy loads overhead. Learn those from a qualified instructor and use rated equipment."
+quiz:
+  - q: "You need to join two ropes of different thickness. Which knot?"
+    options: ["Sheet bend", "Reef knot", "Clove hitch"]
+    answer: 0
+    why: "The sheet bend is made for joining two ropes, even of different sizes. A reef knot can spill apart under load."
+  - q: "What goes wrong if both steps of a reef knot cross the same way?"
+    options: ["It becomes a bowline", "Nothing, it is just as strong", "It becomes a granny knot, which slips"]
+    answer: 2
+    why: "\"Right over left, left over right.\" Crossing the same way twice gives a granny knot, which slips."
+  - q: "In knot words, what is a hitch?"
+    options: ["A knot that joins two ropes", "A knot that ties a rope to something, like a post", "A U-shaped bend in the rope"]
+    answer: 1
+    why: "A hitch ties a rope to an object. A knot that joins two ropes is called a bend."
+  - q: "Which knot makes a fixed loop that will not slip or tighten?"
+    options: ["Figure-eight", "Two half hitches", "Bowline"]
+    answer: 2
+    why: "The bowline, the \"king of knots\": the rabbit comes out of the hole, round the tree and back down the hole."
 ---
 
 Six knots will handle almost every everyday job: tying down a load, hanging a hammock, joining two ropes, pitching a tent or securing a boat. Grab a piece of rope or a shoelace and practise each one as you read. Knots are learned with the hands, not the eyes.

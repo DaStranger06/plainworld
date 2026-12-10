@@ -29,6 +29,23 @@ sources:
     url: "https://www.erc.edu/science-research/guidelines"
 related: ["essential-knots"]
 safetyNote: "This guide is general information, not a substitute for a first aid course or medical advice. In an emergency, call your local emergency number first and follow the dispatcher's instructions. Guidelines differ slightly between countries."
+quiz:
+  - q: "What is the very first thing to check in any emergency?"
+    options: ["Whether they are breathing", "Their pulse", "That it is safe for you to approach"]
+    answer: 2
+    why: "Danger comes first. You cannot help anyone if you become a casualty too."
+  - q: "How fast should you push during adult CPR?"
+    options: ["About 30 a minute", "100 to 120 compressions a minute", "As fast as you possibly can"]
+    answer: 1
+    why: "About two a second, the tempo of \"Stayin' Alive\", and 5 to 6 centimetres deep."
+  - q: "Someone has a burn. What should you do first?"
+    options: ["Cool it under cool running water for 20 minutes", "Put ice on it", "Cover it in butter or cream"]
+    answer: 0
+    why: "Cool or lukewarm running water for 20 minutes. Never ice, butter, toothpaste or creams."
+  - q: "Can you use a defibrillator (AED) without any training?"
+    options: ["No, only medics may use one", "Yes, it talks you through it and only shocks if needed", "Only after 10 minutes of CPR"]
+    answer: 1
+    why: "Turn it on and follow its spoken instructions. It decides whether a shock is needed."
 ---
 
 Most people who need first aid get it from a family member, a colleague or a passer-by, not a paramedic. What happens in the first few minutes can decide whether someone lives, and you do not need to be a doctor to help. This guide covers the essentials. The best next step after reading it is a short, hands-on course.

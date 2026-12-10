@@ -65,6 +65,18 @@ for (const e of [...all.news, ...all.basics]) {
     for (const r of d.related ?? []) if (!slugs.basics.has(r)) err(e, `related guide "${r}" does not exist`);
     if (!sources.length) warn(e, 'basics guide has no sources or further reading');
     if (!d.illustration) warn(e, 'no illustration set; a default for the subject will be used');
+    if (d.quiz) {
+      if (!Array.isArray(d.quiz) || d.quiz.length < 3 || d.quiz.length > 5) err(e, 'quiz needs 3-5 questions');
+      for (const [i, q] of (d.quiz ?? []).entries()) {
+        const n = `quiz question ${i + 1}`;
+        if (!q?.q || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4) err(e, `${n} needs q and 2-4 options`);
+        else if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) err(e, `${n} answer must be the index (0-based) of one of its options`);
+        else if (new Set(q.options.map((o) => String(o).trim().toLowerCase())).size !== q.options.length) err(e, `${n} has duplicate options`);
+        if (!q?.why || String(q.why).length < 8) err(e, `${n} needs a short "why" explaining the answer`);
+      }
+      const first = (d.quiz ?? []).map((q) => q.answer);
+      if (first.length >= 3 && first.every((a) => a === first[0])) warn(e, 'quiz answers are all in the same position; vary them');
+    }
   }
 }
 
@@ -95,6 +107,9 @@ for (let i = 0; i < entries.length; i++) {
     if (bj >= MAX_BODY_SIMILARITY) err(a, `body too similar to ${b.kind}/${b.slug} (${bj.toFixed(2)})`);
   }
 }
+
+const noQuiz = all.basics.filter((e) => !e.error && !e.data?.draft && !e.data?.quiz).length;
+if (noQuiz) warnings.push(`${noQuiz} basics guide(s) have no "Check yourself" quiz yet (add \`quiz:\` to the frontmatter)`);
 
 for (const w of warnings) console.warn(`warn  ${w}`);
 if (errors.length) {
