@@ -46,7 +46,12 @@ function glowSprite(col: string, size: number, core = 0.18) {
 export class Room {
   ctx: CanvasRenderingContext2D;
   dpr = 1; scale = 1; vw = 0; vh = 0; camX = 0;
-  bg?: HTMLCanvasElement; haze?: HTMLCanvasElement; vignette?: HTMLCanvasElement;
+  /** Screen pixels kept free under the room for the toolbar, and room units cropped off the ceiling on tall screens. */
+  padB = 0; cropT = 0;
+  /** Dots and their tap targets grow on small screens so you can always find yourself. */
+  dotK = 1;
+  taps: { x: number; y: number; at: number }[] = [];
+  bg?: HTMLCanvasElement; haze?: HTMLCanvasElement;
   props: { p: (typeof PROPS)[number]; img: HTMLCanvasElement }[] = [];
   glows = new Map<string, HTMLCanvasElement>();
   dots = new Map<string, Dot>();
@@ -65,7 +70,6 @@ export class Room {
   cat = { pet: 0, wake: 0 };
   barista = { x: BARISTA_HOME, tx: BARISTA_HOME, busy: 0, queue: [] as { k: number; ready: () => void }[], making: null as null | { k: number; ready: () => void; until: number } };
   look: number | null = null; lookUntil = 0;
-  vignetteBaked = false;
   neon: (HTMLCanvasElement | undefined)[] = [];
   onFrame?: () => void;
 
@@ -82,14 +86,18 @@ export class Room {
 
   canPan() { return this.vw / this.scale < W; }
 
-  async resize(vw: number, vh: number) {
-    this.vw = vw; this.vh = vh;
+  async resize(vw: number, vh: number, padB = 0) {
+    this.vw = vw; this.vh = vh; this.padB = padB;
     // Sharp on phones, but never more than about 2 million pixels a frame: big high-density
     // screens get a slightly softer canvas instead of dropped frames.
-    this.dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2.0e6 / Math.max(1, vw * vh)));
+    this.dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.6e6 / Math.max(1, vw * vh)));
     this.canvas.width = Math.round(vw * this.dpr); this.canvas.height = Math.round(vh * this.dpr);
-    const fit = Math.min(vw / W, vh / H);
-    this.scale = vw / W < vh / H ? Math.min(vh / H, vw / 380) : fit;
+    // Tall screens lose the bare ceiling; the room sits above the toolbar so nothing walkable hides under it.
+    this.cropT = vw / vh < 0.9 || vh < 500 ? 86 : 0;
+    const availH = Math.max(120, vh - padB); const roomH = H - this.cropT;
+    const fit = Math.min(vw / W, availH / roomH);
+    this.scale = vw / W < availH / roomH ? Math.min(availH / roomH, vw / 380) : fit;
+    this.dotK = Math.max(1, Math.min(1.7, 1.2 / this.scale));
     const gen = ++this.sizeGen;
     const k = this.scale * this.dpr;
     const [img, props] = await Promise.all([
@@ -109,17 +117,12 @@ export class Room {
       g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0, c.width, c.height);
       return { p, img: c };
     });
-    this.haze = this.makeHaze(); this.vignette = this.makeVignette();
+    // Haze is baked in: a moving full-width layer cost more per frame than it gave on phones.
+    this.haze = this.makeHaze();
+    b.globalCompositeOperation = 'lighter'; b.globalAlpha = 0.07;
+    b.drawImage(this.haze, 0, 40 * k, W * k, 360 * k); b.globalAlpha = 1;
     this.neon = [];
     this.camX = this.targetCam();
-    // When the whole room fits, the view never moves, so the vignette can be baked into the room.
-    this.vignetteBaked = false;
-    if (!this.canPan()) {
-      b.globalCompositeOperation = 'source-over';
-      const sx = (-this.camX) * k; const sy = this.offY() * k;
-      b.drawImage(this.vignette, -sx, -sy);
-      this.vignetteBaked = true;
-    }
   }
 
   /** The light map: dark ambient plus soft coloured pools (screen-blended), in device pixels. */
@@ -160,15 +163,6 @@ export class Room {
     }
     return c;
   }
-  makeVignette() {
-    const c = canvasOf(this.canvas.width, this.canvas.height); const g = c.getContext('2d')!;
-    const r = Math.hypot(c.width, c.height) / 2;
-    const grd = g.createRadialGradient(c.width / 2, c.height * 0.55, r * 0.35, c.width / 2, c.height * 0.55, r);
-    grd.addColorStop(0, 'rgba(5,3,10,0)'); grd.addColorStop(1, 'rgba(5,3,10,0.6)');
-    g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
-    return c;
-  }
-
   targetCam() {
     const viewW = this.vw / this.scale;
     if (viewW >= W) return (W - viewW) / 2;
@@ -176,7 +170,13 @@ export class Room {
     const x = this.look ?? (this.me ? this.me.x : W / 2);
     return Math.max(0, Math.min(W - viewW, x - viewW / 2));
   }
-  offY() { const viewH = this.vh / this.scale; return viewH > H ? (viewH - H) / 2 : 0; }
+  /** Room y + offY = screen y / scale. Negative when the ceiling is cropped. */
+  offY() {
+    const viewH = (this.vh - this.padB) / this.scale; const roomH = H - this.cropT;
+    return viewH > roomH ? (viewH - roomH) / 2 - this.cropT : -this.cropT;
+  }
+  /** A ring where you tapped, so every tap answers at once. */
+  tapMark(x: number, y: number) { this.taps.push({ x, y, at: this.t }); if (this.taps.length > 4) this.taps.shift(); }
   toRoom(px: number, py: number) { return { x: px / this.scale + this.camX, y: py / this.scale - this.offY() }; }
   toScreen(x: number, y: number) { return { x: (x - this.camX) * this.scale, y: (y + this.offY()) * this.scale }; }
 
@@ -219,9 +219,9 @@ export class Room {
     return { x: Math.max(FLOOR.left, Math.min(FLOOR.right, x)), y: Math.max(FLOOR.top, Math.min(FLOOR.bottom, y)) };
   }
   seatTaken(s: number, except?: Dot) { for (const d of this.dots.values()) if (d !== except && d.seat === s && !d.leaving) return true; return false; }
-  orbAt(d: Dot) { const s = this.depth(d.y); return { x: d.x, y: d.y - d.h * s }; }
+  orbAt(d: Dot) { const s = this.depth(d.y) * this.dotK; return { x: d.x, y: d.y - d.h * s }; }
   hit(x: number, y: number): Hit {
-    let best: Dot | null = null; let bd = 20;
+    let best: Dot | null = null; let bd = 22 * this.dotK;
     for (const d of this.dots.values()) { if (d.me || d.leaving) continue; const o = this.orbAt(d); const dd = Math.hypot(x - o.x, y - o.y); if (dd < bd) { bd = dd; best = d; } }
     if (best) return { kind: 'dot', dot: best };
     let seat = -1; let sd = 28;
@@ -313,7 +313,8 @@ export class Room {
     // Only the margins around the room need clearing; the room itself is opaque.
     const vwR = this.vw / this.scale; const vhR = this.vh / this.scale;
     if (this.camX < 0) { g.fillRect(this.camX, -offY, -this.camX, vhR); g.fillRect(W, -offY, vwR, vhR); }
-    if (offY > 0) { g.fillRect(this.camX, -offY, vwR, offY); g.fillRect(this.camX, H, vwR, offY + 1); }
+    if (offY > 0) g.fillRect(this.camX, -offY, vwR, offY);
+    const bottom = vhR - offY; if (bottom > H) g.fillRect(this.camX, H, vwR, bottom - H + 1);
     g.drawImage(this.bg, 0, 0, W, H);
 
     this.drawWindow(g, t);
@@ -326,7 +327,7 @@ export class Room {
     g.globalCompositeOperation = 'lighter';
     for (const d of this.dots.values()) {
       g.globalAlpha = this.alpha(d) * (0.4 + d.sip * 0.4);
-      const sp = this.glows.get(COLOURS[d.c])!; const r = 52 * this.depth(d.y);
+      const sp = this.glows.get(COLOURS[d.c])!; const r = 52 * this.depth(d.y) * this.dotK;
       g.drawImage(sp, d.x - r, d.y - r * 0.3, r * 2, r * 0.6);
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -341,17 +342,23 @@ export class Room {
     this.drawSparks(g, t);
     if (!this.reduced) this.drawFan(g, t);
     for (const d of this.dots.values()) this.drawBubbles(g, d);
+    this.taps = this.taps.filter((p) => t - p.at < 0.6);
+    for (const p of this.taps) {
+      const k2 = (t - p.at) / 0.6; g.strokeStyle = '#ffe9c4'; g.globalAlpha = (1 - k2) * 0.7; g.lineWidth = 1.5 / this.scale;
+      g.beginPath(); g.ellipse(p.x, p.y, (6 + k2 * 18) / this.scale * 0.8, (6 + k2 * 18) / this.scale * 0.8, 0, 0, Math.PI * 2); g.stroke();
+    }
+    g.globalAlpha = 1;
     const viewH = this.vh / this.scale;
     if (this.vw / this.scale > W) for (const [x0, x1] of [[0, 50], [W, W - 50]]) {
       const grd = g.createLinearGradient(x0, 0, x1, 0); grd.addColorStop(0, '#07050a'); grd.addColorStop(1, 'rgba(7,5,10,0)');
       g.fillStyle = grd; g.fillRect(Math.min(x0, x1), -offY, 50, viewH);
     }
-    if (viewH > H) for (const [y0, y1] of [[0, 40], [H, H - 40]]) {
+    const edges: number[][] = []; if (offY > 0) edges.push([0, 40]); if (viewH - offY > H) edges.push([H, H - 40]);
+    for (const [y0, y1] of edges) {
       const grd = g.createLinearGradient(0, y0, 0, y1); grd.addColorStop(0, '#07050a'); grd.addColorStop(1, 'rgba(7,5,10,0)');
       g.fillStyle = grd; g.fillRect(this.camX, Math.min(y0, y1), this.vw / this.scale, 40);
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
-    if (this.vignette && !this.vignetteBaked) g.drawImage(this.vignette, 0, 0);
     if (this.flash > 0) { g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(150,170,255,${(this.flash * 0.12).toFixed(3)})`; g.fillRect(0, 0, this.canvas.width, this.canvas.height); g.globalCompositeOperation = 'source-over'; }
   }
 
@@ -384,7 +391,7 @@ export class Room {
   }
 
   drawDot(g: CanvasRenderingContext2D, d: Dot) {
-    const col = COLOURS[d.c]; const s = this.depth(d.y); const a = this.alpha(d); const t = this.t;
+    const col = COLOURS[d.c]; const s = this.depth(d.y) * this.dotK; const a = this.alpha(d); const t = this.t;
     const moving = Math.hypot(d.tx - d.x, d.ty - d.y) > 1;
     const sway = this.music && !moving ? Math.sin(t * 2 * Math.PI * 0.75 + d.phase * 0.3) : 0;
     const bob = d.seat >= 0 ? Math.abs(sway) * 1.6 : Math.sin(t * (moving ? 9 : 1.6) + d.phase) * (moving ? 2.2 : 1.6) + Math.abs(sway) * 2;
@@ -612,11 +619,6 @@ export class Room {
         const xx = SPOT.x - 6 + (m.x - 0.5) * 150 * spread + Math.sin(t * 0.5 + m.p) * 6;
         g.globalAlpha = 0.35 * Math.sin(yy * Math.PI); g.fillRect(xx, top, 1.3, 1.3);
       }
-    }
-    if (this.haze) {
-      const off = this.reduced ? 0 : (t * 5) % W;
-      g.globalAlpha = 0.07;
-      g.drawImage(this.haze, -off, 40, W, 360); g.drawImage(this.haze, W - off, 40, W, 360);
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
