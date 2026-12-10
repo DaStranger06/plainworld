@@ -5,13 +5,14 @@ interface Props { progress?: boolean }
 const { progress = false } = Astro.props;
 const path = Astro.url.pathname;
 const links: { href: string; label: string; icon?: string }[] = [
+  // The two places to spend time come first; news is not the site's main draw.
+  { href: '/calm/', label: 'Nook', icon: NOOK_ICON },
+  { href: '/hangout/', label: 'Hangout' },
+  { href: '/basics/', label: 'Basics' },
+  { href: '/ask/', label: 'Ask' },
   { href: '/news/', label: 'News' },
   { href: '/gadgets/', label: 'Gadgets' },
   { href: '/scores/', label: 'Scores' },
-  { href: '/basics/', label: 'Basics' },
-  { href: '/ask/', label: 'Ask' },
-  { href: '/calm/', label: 'Nook', icon: NOOK_ICON },
-  { href: '/hangout/', label: 'Hangout' },
 ];
 ---
 

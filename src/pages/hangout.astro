@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config';
 import { COLOURS, DRINKS } from '../lib/hangout-art';
+import { STATIONS, HOUSE } from '../data/hangout-music';
 
 // Hangout: a shared late-night jazz cafe. Everyone on the page is a glowing light. Walk about,
 // sit down, order a drink from the barista, send one to someone, play the piano for the room,
@@ -16,8 +17,11 @@ const REACTS = [
   { id: 'note', label: 'Enjoying the music', svg: '<ellipse cx="8.5" cy="16.5" rx="3" ry="2.3" fill="currentColor"/><path d="M11 16V5l7 2v3l-7-2" fill="none" stroke="currentColor" stroke-width="1.6"/>' },
   { id: 'cheers', label: 'Cheers', svg: '<path d="M6 5l3 9 3-1-1-9zM18 5l-3 9-3-1 1-9zM9 14v5M15 14v5M7 19h4M13 19h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' },
   { id: 'zzz', label: 'Sleepy', svg: '<path d="M5 8h6l-6 7h6M13 5h5l-5 6h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
+  { id: 'dance', label: 'Dance', svg: '<circle cx="12" cy="5" r="2" fill="currentColor"/><path d="M12 8l-1 6 3 6M11 14l-4 4M8 10l4-1 4 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' },
   { id: 'wave', label: 'Wave', svg: '<circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' },
 ];
+// Each cup in the memory game gets its own colour and name, so the five are easy to tell apart.
+const MEM_COLOURS = ['#ffb44d', '#ff7ab8', '#5cf2a6', '#6fa8ff', '#b98cff'];
 const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 ---
 
@@ -28,6 +32,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     <h1 class="sr-only">Hangout</h1>
     <canvas id="hang-canvas" role="img" aria-label="A dim jazz cafe at night: a neon sign over a backlit bar, a barista, candlelit tables, a jukebox, a piano with a sleeping cat, and rain on the window. Each visitor is a glowing light."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
+    <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
     <p class="hang-hint" id="hang-hint">Tap around. Everything does something.</p>
 
@@ -41,9 +46,39 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
       {COLOURS.map((c, i) => <button type="button" role="menuitem" data-c={i} style={`--c:${c}`} aria-label={`Colour ${i + 1}`}></button>)}
     </div>
     <div class="hang-pop hang-person" id="pop-person" hidden role="menu" aria-label="Someone here">
-      <button type="button" role="menuitem" data-p="wave" aria-label="Wave at them" title="Wave"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[4].svg} /></svg></button>
+      <button type="button" role="menuitem" data-p="wave" aria-label="Wave at them" title="Wave"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS.find((r) => r.id === 'wave')!.svg} /></svg></button>
       <button type="button" role="menuitem" data-p="gift" aria-label="Send them a drink" title="Send a drink"><Fragment set:html={cup('#c99a6b')} /></button>
       <button type="button" role="menuitem" data-p="cheers" aria-label="Go over and say cheers" title="Cheers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[2].svg} /></svg></button>
+    </div>
+    <div class="hang-pop hang-juke" id="pop-juke" hidden role="dialog" aria-label="Jukebox">
+      <p class="jk-now"><b id="jk-t">Jukebox</b><span id="jk-by"></span></p>
+      <div class="jk-st" role="group" aria-label="Stations">
+        {STATIONS.map((st, i) => <button type="button" data-s={i} aria-pressed="false">{st.name}</button>)}
+        <button type="button" data-s={HOUSE} aria-pressed="false">House band</button>
+      </div>
+      <div class="jk-row">
+        <button type="button" id="jk-next">Next song</button>
+        <button type="button" id="jk-sound" aria-pressed="false">Sound off</button>
+      </div>
+      <p class="jk-credit" id="jk-credit"></p>
+    </div>
+    <div class="hang-pop hang-games" id="pop-games" hidden role="menu" aria-label="Games">
+      <button type="button" role="menuitem" data-g="trivia"><span class="g-ico" aria-hidden="true">?</span><span>Bar trivia</span></button>
+      <button type="button" role="menuitem" data-g="memory"><span class="g-ico" aria-hidden="true">≡</span><span>Remember the order</span></button>
+      <button type="button" role="menuitem" data-g="darts"><span class="g-ico" aria-hidden="true">◎</span><span>Darts</span></button>
+    </div>
+    <div class="hang-pop hang-card" id="pop-trivia" hidden role="dialog" aria-label="Bar trivia">
+      <p class="tv-q" id="tv-q"></p>
+      <div class="tv-o" id="tv-o"></div>
+      <p class="tv-why" id="tv-why" hidden></p>
+      <p class="tv-meta" id="tv-meta"></p>
+    </div>
+    <div class="hang-pop hang-card" id="pop-memory" hidden role="dialog" aria-label="Remember the order">
+      <p class="mm-say" id="mm-say">Watch the order</p>
+      <div class="mm-cups" id="mm-cups">
+        {DRINKS.map((d, i) => <button type="button" data-k={i} style={`--mc:${MEM_COLOURS[i]}`}><Fragment set:html={cup(d.fill, d.id === 'soda')} /><span>{d.name.split(' ').pop()}</span></button>)}
+      </div>
+      <p class="tv-meta" id="mm-meta"></p>
     </div>
     <div class="hang-keys" id="hang-keys" hidden role="group" aria-label="Piano">
       {KEYS.map((k, i) => <button type="button" data-n={i} aria-label={`${k}${i < 5 ? 4 : 5}`}><span>{i < 9 ? i + 1 : 0}</span></button>)}
@@ -53,7 +88,10 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
       <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span></button>
       <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /></button>
       <button type="button" class="hb" id="hb-react" aria-label="React" aria-haspopup="menu" title="React"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[0].svg} /></svg></button>
-      <button type="button" class="hb" id="hb-music" aria-label="Sound on" aria-pressed="false" title="Sound">
+      <button type="button" class="hb" id="hb-games" aria-label="Games" aria-haspopup="menu" title="Games">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="hb" id="hb-music" aria-label="Jukebox" aria-haspopup="dialog" title="Jukebox">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.8" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.6" r="2.4" fill="currentColor"/></svg>
       </button>
     </div>
@@ -91,10 +129,48 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   .hang-keys { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 12px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 211, 138, 0.25); }
   .hang-keys button { width: 2.4rem; height: 6rem; border: 0; border-radius: 0 0 6px 6px; background: linear-gradient(#f4ede0, #ddd3c0); color: #6a5a48; font: 600 0.7rem/1 var(--sans); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.4rem; cursor: pointer; touch-action: none; }
   .hang-keys button.on, .hang-keys button:active { background: linear-gradient(#ffd38a, #f2b85a); }
+  .hang-np { position: absolute; top: 0.7rem; left: 0.8rem; max-width: min(62vw, 22rem); display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem 0.35rem 0.6rem; border: 1px solid rgba(255, 122, 184, 0.2); border-radius: 18px; background: rgba(14, 9, 14, 0.8); color: #efe4cf; font: 500 0.85rem/1.2 var(--sans); cursor: pointer; }
+  .hang-np[hidden] { display: none; }
+  .np-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .np-eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+  .np-eq i { width: 3px; height: 100%; background: #ff7ab8; border-radius: 1px; transform-origin: bottom; transform: scaleY(0.35); }
+  .hang.playing .np-eq i { animation: eq 0.9s ease-in-out infinite alternate; }
+  .hang.playing .np-eq i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
+  .hang.playing .np-eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
+  @keyframes eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  .hang-juke, .hang-card { flex-direction: column; align-items: stretch; gap: 0.6rem; width: min(22rem, calc(100vw - 1.5rem)); padding: 0.9rem; border-radius: 18px; max-height: calc(100% - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  .jk-now { margin: 0; display: flex; flex-direction: column; gap: 0.15rem; font: 500 0.85rem/1.3 var(--sans); color: #c9bca6; }
+  .jk-now b { font: 600 1rem/1.25 var(--sans); color: #efe4cf; }
+  .jk-st { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .hang-pop .jk-st button, .hang-pop .jk-row button { display: inline-flex; min-height: 2.5rem; min-width: 0; padding: 0 0.8rem; border-radius: 20px; font: 500 0.88rem/1 var(--sans); background: rgba(239, 228, 207, 0.06); }
+  .hang-pop .jk-st button[aria-pressed='true'] { background: rgba(255, 122, 184, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 122, 184, 0.5); }
+  .jk-row { display: flex; gap: 0.4rem; }
+  .hang-pop .jk-row button { flex: 1; justify-content: center; }
+  .jk-credit, .tv-meta { margin: 0; font: 400 0.75rem/1.35 var(--sans); color: #a99c88; }
+  .jk-credit a { color: inherit; }
+  .hang-games { flex-direction: column; gap: 0; padding: 0.35rem; border-radius: 18px; }
+  .hang-pop.hang-games button { display: flex; gap: 0.7rem; justify-content: flex-start; padding: 0.35rem 0.9rem 0.35rem 0.6rem; font: 500 0.95rem/1 var(--sans); white-space: nowrap; }
+  .g-ico { width: 1.6rem; text-align: center; color: #ffd38a; font: 600 1.1rem/1 var(--sans); }
+  .tv-q { margin: 0; font: 600 1.02rem/1.35 var(--sans); }
+  .tv-o { display: flex; flex-direction: column; gap: 0.35rem; }
+  .hang-pop .tv-o button { display: block; text-align: left; min-height: 2.6rem; padding: 0.5rem 0.8rem; border-radius: 12px; font: 500 0.92rem/1.3 var(--sans); background: rgba(239, 228, 207, 0.06); }
+  .hang-pop .tv-o button.right { background: rgba(92, 242, 166, 0.2); box-shadow: inset 0 0 0 1px rgba(92, 242, 166, 0.6); }
+  .hang-pop .tv-o button.wrong { background: rgba(255, 111, 97, 0.18); }
+  .tv-why { margin: 0; font: 400 0.88rem/1.4 var(--sans); color: #d9ccb6; }
+  .mm-say { margin: 0; text-align: center; font: 600 1rem/1.3 var(--sans); }
+  .mm-cups { display: flex; justify-content: center; gap: 0.3rem; }
+  .hang-pop .mm-cups button { width: 3.6rem; height: 4.2rem; border-radius: 14px; display: flex; flex-direction: column; gap: 0.25rem; color: var(--mc); background: rgba(239, 228, 207, 0.05); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mc) 45%, transparent); font: 500 0.7rem/1 var(--sans); transition: background 0.14s, transform 0.14s, box-shadow 0.14s; }
+  .hang-pop .mm-cups button span { color: #d9ccb6; text-transform: lowercase; }
+  .hang-pop .mm-cups button.lit { background: color-mix(in srgb, var(--mc) 40%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--mc) 60%, transparent), inset 0 0 0 1.5px var(--mc); transform: scale(1.1); }
+  .hang-pop .mm-cups button.miss { background: rgba(255, 111, 97, 0.4); }
+  .mm-cups.watching button { pointer-events: none; }
+  .hang-card .tv-meta, .hang-juke .jk-credit { text-align: left; }
+  @media (prefers-reduced-motion: reduce) { .hang.playing .np-eq i { animation: none; transform: scaleY(0.7); } }
   @media (max-width: 420px) {
     .hb { width: 2.75rem; height: 2.75rem; }
     .hang-colours { flex-wrap: wrap; width: 12.5rem; justify-content: center; }
     .hang-keys button { width: 1.95rem; height: 5rem; }
+    .hang-pop .mm-cups button { width: 3.3rem; }
   }
   @media (max-height: 460px) { .hang-hint { bottom: 4.6rem; } .hang-bar { bottom: 0.6rem; } .hang-pop, .hang-keys { bottom: 4rem; } .hang-keys button { height: 4rem; } .hang-drinks { flex-direction: row; flex-wrap: wrap; max-width: 30rem; } }
 </style>
@@ -103,26 +179,33 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   import { Room, type Dot, type Bubble } from '../lib/hangout-room';
   import { COLOURS, SEATS, DOOR, DRINKS, PIANO_SEAT } from '../lib/hangout-art';
   import { Engine, type RecordId } from '../lib/calm-audio';
+  import { Jukebox } from '../lib/hangout-jukebox';
+  import { STATIONS, HOUSE, credit, trackUrl } from '../data/hangout-music';
+  import { TRIVIA, triviaAt } from '../data/hangout-trivia';
 
   const $ = (id: string) => document.getElementById(id)!;
   const stage = $('hang'); const canvas = $('hang-canvas') as HTMLCanvasElement;
   const countEl = $('hang-count'); const nEl = $('hang-n'); const hint = $('hang-hint');
   const bColour = $('hb-colour'); const bDrink = $('hb-drink'); const bReact = $('hb-react'); const bMusic = $('hb-music');
-  const pops = { drinks: $('pop-drinks'), reacts: $('pop-reacts'), colours: $('pop-colours'), person: $('pop-person') };
+  const bGames = $('hb-games');
+  const pops = { drinks: $('pop-drinks'), reacts: $('pop-reacts'), colours: $('pop-colours'), person: $('pop-person'), juke: $('pop-juke'), games: $('pop-games'), trivia: $('pop-trivia'), memory: $('pop-memory') };
   const keysEl = $('hang-keys');
   const api = document.querySelector<HTMLMetaElement>('meta[name="pw-hang-api"]')?.content || '';
   const audioBase = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-hang';
-  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number } = {};
+  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number; visits?: number; day?: string; tv?: number; mem?: number; darts?: number } = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
   if (typeof saved.c !== 'number' || saved.c < 0 || saved.c >= COLOURS.length) { saved.c = Math.floor(Math.random() * COLOURS.length); remember(); }
   if (saved.walked) hint.classList.add('gone');
+  // Nights visited: from the fifth, your light wears a faint gold ring that everyone sees.
+  const today = new Date().toISOString().slice(0, 10);
+  if (saved.day !== today) { saved.day = today; saved.visits = (saved.visits || 0) + 1; remember(); }
 
   const room = new Room(canvas);
   const spawn = { x: DOOR.x + 80 + Math.random() * 60, y: 540 + Math.random() * 90 };
-  const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true }, true);
+  const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true, v: saved.visits || 1 }, true);
   let myId = '';
   const paintSwatch = () => {
     stage.style.setProperty('--me', COLOURS[me.c]);
@@ -157,6 +240,15 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   const live = () => (eng && eng.ctx.state === 'running' ? eng : null);
   const out = (e: Engine, v: number) => { const g = e.gain(v); g.connect(e.master); g.connect(e.verbIn); return g; };
   const sfx = {
+    thunk(level = 0.5) {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, level);
+      e.burst(t, 0.06, 0.5, 'bandpass', 900, 1.5, g, 0, 'white', 0.002);
+      e.tone(t, 140, 0.14, 0.35, g);
+    },
+    chime(ok: boolean) {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, 0.25);
+      (ok ? [659, 880, 1319] : [330, 311]).forEach((f, i) => e.tone(t + i * 0.09, f, 0.5, 0.14, g));
+    },
     clink(level = 0.5) {
       const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, level * 0.5);
       [[2950, 0.05, 0.5], [4420, 0.03, 0.3], [6100, 0.015, 0.18]].forEach(([f, p, d]) => e.tone(t, f * (0.97 + Math.random() * 0.06), d, p, g));
@@ -184,23 +276,66 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     },
   };
   const NOTES = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
+  // ---------- The jukebox ----------
+  // Real records, shared by the room (see hangout-jukebox.ts). The house band is generated here.
+  const HOUSE_RECORDS: RecordId[] = ['club', 'lounge', 'bossa'];
+  const HOUSE_NAMES = ['Piano trio', 'Rhodes lounge', 'Bossa'];
+  const juke = new Jukebox();
+  const np = $('hang-np'); const npT = $('np-t'); const jkT = $('jk-t'); const jkBy = $('jk-by'); const jkCredit = $('jk-credit'); const jkSound = $('jk-sound');
+  juke.onTrack = (s, i, tr) => {
+    const title = tr ? tr.t : `House band: ${HOUSE_NAMES[i] ?? ''}`;
+    const by = tr ? (tr.year ? `${tr.by}, ${tr.year}` : tr.by) : 'Played live on your device';
+    npT.textContent = tr ? `${tr.t} · ${tr.by.split(',')[0]}` : title; np.hidden = false;
+    jkT.textContent = title; jkBy.textContent = by;
+    jkCredit.innerHTML = '';
+    if (tr) { const a = document.createElement('a'); a.href = 'https://archive.org/details/' + tr.src.split('/')[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = credit(tr); jkCredit.append(a); }
+    pops.juke.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.s) === s)));
+  };
+  juke.onHouse = async (k) => {
+    if (k === null) { if (eng) eng.set('lofi', false); return; }
+    const e = await engine(); const r = HOUSE_RECORDS[k] ?? 'club';
+    if (e.record !== r) e.setRecord(r);
+    if (room.music) e.set('lofi', true);
+  };
+  juke.set({ s: 0, k: 0, at: 0 }); // offline default: the room schedule from the epoch
+  if (import.meta.env.DEV) (window as any).__juke = juke; // for local testing only
   const setSound = async (on: boolean) => {
     const e = await engine();
-    e.set('lofi', on); e.set('rain', on);
+    e.set('rain', on); if (!on) e.set('lofi', false);
     room.music = on; saved.music = on; remember();
-    bMusic.setAttribute('aria-pressed', String(on)); bMusic.setAttribute('aria-label', on ? 'Sound off' : 'Sound on');
+    juke.setOn(on);
+    stage.classList.toggle('playing', on);
+    jkSound.setAttribute('aria-pressed', String(!on)); jkSound.textContent = on ? 'Sound off' : 'Sound on';
+    bMusic.setAttribute('aria-pressed', String(on));
   };
-  const nextRecord = async () => {
-    const e = await engine();
-    const r: RecordId = e.record === 'club' ? 'lounge' : 'club'; saved.record = r; remember();
-    if (!room.music) { e.record = r; await setSound(true); } else e.setRecord(r);
+  const pickStation = (s: number, k = 0) => {
+    juke.set({ s, k, at: juke.now() });
+    send({ t: 'jb', s, k });
+    room.bubble(me, 'note');
+    if (!room.music) setSound(true);
   };
-  bMusic.addEventListener('click', (ev) => { ev.stopPropagation(); setSound(!room.music); });
+  const nextSong = () => {
+    const { s, k } = juke.state;
+    if (s >= HOUSE) { pickStation(s, (k + 1) % HOUSE_RECORDS.length); return; }
+    const w = juke.where(); if (!w) return;
+    pickStation(s, (w.i + 1) % STATIONS[s].tracks.length);
+  };
+  const openJuke = () => { toggle(pops.juke, bMusic); };
+  bMusic.addEventListener('click', (ev) => { ev.stopPropagation(); openJuke(); });
+  np.addEventListener('click', (ev) => { ev.stopPropagation(); openJuke(); });
+  pops.juke.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;
+    if (b.dataset.s) pickStation(Number(b.dataset.s));
+    else if (b.id === 'jk-next') nextSong();
+    else if (b.id === 'jk-sound') setSound(!room.music);
+  });
+  // Warm the next song's connection a little: the browser may cache the first bytes.
+  void trackUrl;
   // Music starts with your first tap (browsers only allow sound after one), unless you turned it off before.
   let woke = false;
   stage.addEventListener('pointerdown', (ev) => {
     if (woke) return; woke = true;
-    if ((ev.target as HTMLElement).closest('#hb-music')) { engine(); return; }
+    if ((ev.target as HTMLElement).closest('#jk-sound')) { engine(); return; }
     if (saved.music !== false) setSound(true); else engine();
   }, { capture: true });
 
@@ -215,18 +350,29 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     const sock = ws;
     sock.onopen = () => {
       retry = 0; countEl.classList.remove('offline');
-      send({ t: 'hi', c: me.c, x: Math.round(me.tx), y: Math.round(me.ty) });
+      send({ t: 'hi', c: me.c, x: Math.round(me.tx), y: Math.round(me.ty), v: saved.visits || 1 });
       if (me.seat >= 0) send({ t: 'sit', s: me.seat });
       if (me.cup >= 0) send({ t: 'cup', k: me.cup });
-      clearInterval(pingT); pingT = window.setInterval(() => sock.readyState === 1 && sock.send('ping'), 30000);
+      clearInterval(pingT); pingT = window.setInterval(() => sock.readyState === 1 && sock.send('ping'), 25000);
     };
     sock.onmessage = (e) => {
       if (e.data === 'pong') return;
       let m: any; try { m = JSON.parse(e.data); } catch { return; }
       const d = m.id ? room.dots.get(m.id) : undefined;
       switch (m.t) {
-        case 'all': myId = m.me; clearOthers(); for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: typeof p.cup === 'number' ? p.cup : -1 }); break;
-        case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1 }, true); break;
+        case 'all':
+          myId = m.me; clearOthers();
+          for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: typeof p.cup === 'number' ? p.cup : -1, v: p.v || 0 });
+          if (m.jb) juke.set(m.jb, m.now);
+          break;
+        case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1, v: m.v || 0 }, true); break;
+        case 'jb': {
+          if (m.by === myId && juke.state.s === m.s && juke.state.k === m.k && Math.abs(juke.state.at - m.at) < 3000) { juke.skew = m.now - Date.now(); juke.state.at = m.at; break; }
+          juke.set(m, m.now);
+          const by = dotOf(m.by); if (by && by !== me) room.bubble(by, 'note');
+          break;
+        }
+        case 'dart': if (d) { room.dart(d, m.x / 40, m.y / 40, m.v); window.setTimeout(() => sfx.thunk(0.3), 450); } break;
         case 'go': if (d) room.walk(d, m.x, m.y); break;
         case 'sit': if (d) room.sit(d, m.s); break;
         case 'col': if (d) d.c = m.c; break;
@@ -254,7 +400,16 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   };
   countEl.classList.add('offline');
   connect();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1)) { retry = 0; connect(); } });
+  // Leave cleanly. A phone that locks or switches apps keeps its socket open for a long time, which
+  // used to leave a "ghost" in everyone's count; the server also clears quiet sockets after 90 s.
+  let hideT = 0;
+  const leave = () => { const s = ws; ws = null; clearInterval(pingT); if (s && s.readyState <= 1) try { s.close(1000, 'bye'); } catch {} clearOthers(); countEl.classList.add('offline'); };
+  addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hideT = window.setTimeout(leave, 20000); return; }
+    clearTimeout(hideT);
+    if (!ws || ws.readyState > 1) { retry = 0; connect(); }
+  });
 
   let pendingGo: { x: number; y: number } | null = null; let goT = 0;
   const sendGo = (x: number, y: number) => {
@@ -267,12 +422,13 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   // ---------- Doing things ----------
   const closePops = () => {
     for (const p of Object.values(pops)) p.hidden = true;
-    for (const b of [bColour, bDrink, bReact]) b.setAttribute('aria-expanded', 'false');
+    for (const b of [bColour, bDrink, bReact, bGames, bMusic]) b.setAttribute('aria-expanded', 'false');
+    stopMemory();
   };
   // A menu that opens under a finger must not catch that same tap's click (it would order a drink by accident).
   let openedAt = 0;
   stage.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('.hang-pop') && performance.now() - openedAt < 450) { e.stopPropagation(); e.preventDefault(); }
+    if ((e.target as HTMLElement).closest('.hang-pop') && performance.now() - openedAt < 350) { e.stopPropagation(); e.preventDefault(); }
   }, { capture: true });
   const toggle = (pop: HTMLElement, btn: HTMLElement) => { openedAt = performance.now(); const open = pop.hidden; closePops(); hint.classList.add('gone'); pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
   const walked = () => { if (!saved.walked) { saved.walked = true; remember(); hint.classList.add('gone'); } };
@@ -288,8 +444,112 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     else if (a === 'cheers') { room.cheers(d); room.bubble(d, 'cheers'); sfx.clink(mine ? 0.7 : 0.4); }
     else if (a === 'pet') { room.petCat(); if (mine) sfx.purr(); }
     else if (a === 'heart' || a === 'note' || a === 'zzz') room.bubble(d, a as Bubble);
+    else if (a === 'dance') { d.dance = 4; room.bubble(d, 'note'); }
+    else if (a === 'right') room.bubble(d, 'right');
+    if (a === 'cheers') groupCheers(d);
     if (mine) send({ t: 'act', a });
   }
+  // Two or more cheers within three seconds: the whole room lights up and the glasses ring together.
+  const cheered = new Map<Dot, number>();
+  function groupCheers(d: Dot) {
+    const now = performance.now(); cheered.set(d, now);
+    const with_ = [...cheered].filter(([o, at]) => o !== d && now - at < 3000 && !o.leaving).map(([o]) => o);
+    if (!with_.length) return;
+    const all = [d, ...with_]; const x = all.reduce((a, o) => a + o.x, 0) / all.length; const y = all.reduce((a, o) => a + room.orbAt(o).y, 0) / all.length;
+    room.toast(x, y - 10); sfx.clink(0.8); window.setTimeout(() => sfx.clink(0.6), 120); window.setTimeout(() => sfx.chime(true), 260);
+    cheered.clear();
+  }
+
+  // ---------- Games ----------
+  bGames.addEventListener('click', () => toggle(pops.games, bGames));
+  pops.games.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-g]'); if (!b) return;
+    const g = b.dataset.g; closePops();
+    if (g === 'trivia') openTrivia(); else if (g === 'memory') startMemory(); else throwDart();
+  });
+
+  // Darts: tap the board by the door (or pick Darts). Where it lands is luck with a little skill:
+  // most throws land near the middle. Scores follow a real board.
+  const SEGS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  let lastDart = 0;
+  function throwDart() {
+    const now = performance.now(); if (now - lastDart < 700) return; lastDart = now; walked();
+    const r = Math.min(1.12, Math.abs((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.4 + Math.random() * 0.12);
+    const ang = Math.random() * Math.PI * 2; const bx = Math.cos(ang) * r; const by = Math.sin(ang) * r;
+    let v = 0;
+    if (r < 0.07) v = 50; else if (r < 0.16) v = 25;
+    else if (r <= 1) {
+      const deg = (Math.atan2(bx, -by) * 180 / Math.PI + 360 + 9) % 360; const seg = SEGS[Math.floor(deg / 18)];
+      v = r > 0.9 ? seg * 2 : r > 0.55 && r < 0.62 ? seg * 3 : seg;
+    }
+    room.dart(me, bx, by, v); send({ t: 'dart', x: Math.round(bx * 40), y: Math.round(by * 40), v });
+    window.setTimeout(() => { sfx.thunk(0.55); if (v > (saved.darts || 0)) { saved.darts = v; remember(); } }, 450);
+  }
+
+  // Bar trivia: the chalkboard's question, the same for the whole room, new every three minutes.
+  const tvQ = $('tv-q'); const tvO = $('tv-o'); const tvWhy = $('tv-why'); const tvMeta = $('tv-meta');
+  let tvSlot = -1; let tvT = 0;
+  function renderTrivia() {
+    const { i, slot, ends } = triviaAt(juke.now());
+    const q = TRIVIA[i];
+    if (slot !== tvSlot) {
+      tvSlot = slot; tvQ.textContent = q.q; tvWhy.hidden = true; tvO.innerHTML = '';
+      q.o.forEach((o, j) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.dataset.j = String(j); tvO.append(b); });
+    }
+    const left = Math.max(0, Math.round((ends - juke.now()) / 1000));
+    tvMeta.textContent = `New question in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · ${saved.tv || 0} right so far`;
+  }
+  function openTrivia() {
+    walked(); renderTrivia();
+    if (pops.trivia.hidden) { closePops(); openedAt = performance.now(); pops.trivia.hidden = false; }
+    clearInterval(tvT); tvT = window.setInterval(() => { if (pops.trivia.hidden) { clearInterval(tvT); return; } renderTrivia(); }, 1000);
+  }
+  tvO.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-j]'); if (!b || tvO.dataset.done === String(tvSlot)) return;
+    const q = TRIVIA[triviaAt(juke.now()).i]; const j = Number(b.dataset.j); const ok = j === q.a;
+    tvO.dataset.done = String(tvSlot);
+    tvO.querySelectorAll<HTMLButtonElement>('button').forEach((x) => { if (Number(x.dataset.j) === q.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+    tvWhy.textContent = q.why; tvWhy.hidden = false;
+    sfx.chime(ok);
+    if (ok) { saved.tv = (saved.tv || 0) + 1; remember(); actOn(me, 'right', true); }
+    renderTrivia();
+  });
+
+  // Remember the order: the barista calls drinks; tap them back in the same order. One more each round.
+  const mmSay = $('mm-say'); const mmCups = $('mm-cups'); const mmMeta = $('mm-meta');
+  let seq: number[] = []; let pos = 0; let mmTimers: number[] = []; let mmOn = false;
+  const light = (k: number, ms = 380) => { const b = mmCups.querySelector<HTMLElement>(`[data-k="${k}"]`); if (!b) return; b.classList.add('lit'); mmTimers.push(window.setTimeout(() => b.classList.remove('lit'), ms)); };
+  function stopMemory() { mmOn = false; mmTimers.forEach(clearTimeout); mmTimers = []; mmCups.querySelectorAll('.lit,.miss').forEach((b) => b.classList.remove('lit', 'miss')); }
+  function playSeq() {
+    mmCups.classList.add('watching'); mmSay.textContent = 'Watch the order'; pos = 0;
+    const gap = Math.max(380, 720 - seq.length * 30);
+    seq.forEach((k, i) => mmTimers.push(window.setTimeout(() => { light(k, gap * 0.7); sfx.clink(0.35); }, 600 + i * gap)));
+    mmTimers.push(window.setTimeout(() => { mmCups.classList.remove('watching'); mmSay.textContent = 'Your turn'; }, 600 + seq.length * gap));
+  }
+  function startMemory() {
+    walked(); closePops(); openedAt = performance.now(); pops.memory.hidden = false; mmOn = true;
+    seq = [Math.floor(Math.random() * DRINKS.length), Math.floor(Math.random() * DRINKS.length)];
+    mmMeta.textContent = `Best: ${saved.mem || 0} drinks`;
+    playSeq();
+  }
+  mmCups.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]'); if (!b || !mmOn || mmCups.classList.contains('watching')) return;
+    const k = Number(b.dataset.k); light(k, 220);
+    if (k !== seq[pos]) {
+      b.classList.add('miss'); sfx.chime(false);
+      const got = seq.length - 1; if (got > (saved.mem || 0)) { saved.mem = got; remember(); }
+      mmSay.textContent = `${got} in a row`; mmMeta.textContent = `Best: ${saved.mem || 0} drinks`;
+      mmOn = false;
+      mmTimers.push(window.setTimeout(() => { b.classList.remove('miss'); mmOn = true; seq = [Math.floor(Math.random() * DRINKS.length), Math.floor(Math.random() * DRINKS.length)]; mmCups.classList.add('watching'); mmTimers.push(window.setTimeout(playSeq, 900)); }, 900));
+      return;
+    }
+    sfx.clink(0.4); pos++;
+    if (pos === seq.length) {
+      mmSay.textContent = 'Right'; if (seq.length > (saved.mem || 0)) { saved.mem = seq.length; remember(); mmMeta.textContent = `Best: ${saved.mem} drinks`; }
+      seq.push(Math.floor(Math.random() * DRINKS.length)); mmCups.classList.add('watching');
+      mmTimers.push(window.setTimeout(playSeq, 800));
+    }
+  });
   const order = (k: number) => {
     saved.drink = k; remember(); closePops();
     const p = room.barSpot(me.x);
@@ -357,9 +617,11 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     if (hit.kind === 'seat') {
       if (room.seatTaken(hit.seat, me)) return;
       room.sit(me, hit.seat); send({ t: 'sit', s: hit.seat });
-    } else if (hit.kind === 'jukebox') nextRecord();
-    else if (hit.kind === 'bar' || hit.kind === 'board') {
-      if (me.cup < 0 || hit.kind === 'board') toggle(pops.drinks, bDrink);
+    } else if (hit.kind === 'jukebox') openJuke();
+    else if (hit.kind === 'dart') throwDart();
+    else if (hit.kind === 'board') openTrivia();
+    else if (hit.kind === 'bar') {
+      if (me.cup < 0) toggle(pops.drinks, bDrink);
       else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
     } else if (hit.kind === 'cat') actOn(me, 'pet', true);
     else if (hit.kind === 'window') { room.lightning(); sfx.thunder(); }
