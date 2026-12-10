@@ -1,4 +1,5 @@
 ---
+import Light from './Light.astro';
 // Peace: a quiet tea room open onto a moss garden. Stone basin = water, wind chime on the eave =
 // chimes, maple = birds, singing bowl = one long ring, raked sand = five senses.
 ---
@@ -25,6 +26,8 @@
     <path class="pc-drip" d="M358 312v28" />
     <g class="pc-rings"><ellipse cx="358" cy="350" rx="10" ry="3" /><ellipse cx="358" cy="350" rx="10" ry="3" style="animation-delay:-1.2s" /></g>
   </g>
+  <!-- Maple leaves drifting down -->
+  <g class="pc-drift" pointer-events="none"><path class="pc-leaf" d="M0 0c6-6 14-6 16 0-2 6-10 8-16 0z" style="--x:330px;--d:-2s;--t:19s" /><path class="pc-leaf" d="M0 0c6-6 14-6 16 0-2 6-10 8-16 0z" style="--x:470px;--d:-9s;--t:23s" /><path class="pc-leaf" d="M0 0c6-6 14-6 16 0-2 6-10 8-16 0z" style="--x:620px;--d:-5s;--t:17s" /><path class="pc-leaf" d="M0 0c6-6 14-6 16 0-2 6-10 8-16 0z" style="--x:720px;--d:-14s;--t:21s" /><path class="pc-leaf" d="M0 0c6-6 14-6 16 0-2 6-10 8-16 0z" style="--x:410px;--d:-16s;--t:25s" /></g>
   <!-- Open shoji screens and the eave -->
   <path class="pc-eave" d="M160 40h640v24H160z" />
   <g class="pc-shoji"><rect x="60" y="64" width="140" height="330" /><rect x="760" y="64" width="140" height="330" />
@@ -52,10 +55,12 @@
     <path d="M684 460c0 22 16 28 36 28s36-6 36-28z" class="pc-bowlbody" /><ellipse cx="720" cy="460" rx="36" ry="7" class="pc-rim" />
     <g class="pc-waves"><ellipse cx="720" cy="460" rx="40" ry="10" /><ellipse cx="720" cy="460" rx="40" ry="10" style="animation-delay:.5s" /></g>
   </g>
-  <rect class="dim" width="960" height="540" pointer-events="none" />
+  <Light id="pc" x={480} y={260} r={720} pools={[{ x: 480, y: 300, r: 260, color: '#fff1c8' }]} />
 </svg>
 
 <style is:global>
+  .calm .pc-leaf { fill: #c8573a; opacity: 0; animation: pc-drift var(--t) linear var(--d) infinite; }
+  @keyframes pc-drift { 0% { transform: translate(var(--x), 70px) rotate(0); opacity: 0; } 8% { opacity: 0.9; } 50% { transform: translate(calc(var(--x) + 50px), 230px) rotate(200deg); } 90% { opacity: 0.85; } 100% { transform: translate(calc(var(--x) + 10px), 400px) rotate(420deg); opacity: 0; } }
   .calm .pc-wall { fill: #e9dcc8; } .calm .pc-hill { fill: #7d9a6a; } .calm .pc-moss { fill: #5c7d4c; }
   .calm[data-phase='night'] .pc-hill { fill: #33452e; } .calm[data-phase='night'] .pc-moss { fill: #26361f; }
   .calm .pc-trunk { fill: none; stroke: #4d3a2c; stroke-width: 9; stroke-linecap: round; }

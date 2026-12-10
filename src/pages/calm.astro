@@ -13,6 +13,8 @@ import Unwind from '../components/calm/Unwind.astro';
 import Peace from '../components/calm/Peace.astro';
 import Prayer from '../components/calm/Prayer.astro';
 import Train from '../components/calm/Train.astro';
+import Light from '../components/calm/Light.astro';
+import '../styles/quran-fonts.css';
 import { ROOMS, RECITERS, SURAHS, TRANSLATIONS, NOOK_ICON } from '../data/calm-rooms';
 import { getCollection } from 'astro:content';
 // Guides you can pull off the study shelf.
@@ -223,7 +225,7 @@ const calmLd = [
           </g>
 
           <!-- Dim overlay and the lamp's own pool of light -->
-          <rect class="dim" width="960" height="540" pointer-events="none" />
+          <Light id="c" x={170} y={160} r={720} pools={[{ x: 790, y: 380, r: 200, color: '#ff9a4a', fire: true }]} />
           <circle class="lamp-glow" cx="170" cy="150" r="190" fill="url(#c-lamp)" pointer-events="none" />
         </svg>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
@@ -357,6 +359,14 @@ const calmLd = [
 
 <style is:global>
   .calm-page { padding-top: 1.5rem; padding-bottom: 3rem; }
+  /* The page around the room takes on the room's mood. */
+  html[data-nook] { --nook-tint: #c98b5a; }
+  html[data-nook='study'] { --nook-tint: #8fa89a; } html[data-nook='calm'] { --nook-tint: #6f9cc0; }
+  html[data-nook='sleep'] { --nook-tint: #262842; } html[data-nook='unwind'] { --nook-tint: #b9783f; }
+  html[data-nook='peace'] { --nook-tint: #8fa86a; } html[data-nook='prayer'] { --nook-tint: #c9a45a; }
+  html[data-nook='train'] { --nook-tint: #3c2d27; }
+  html[data-nook] body, html[data-nook] .site-header { background-color: color-mix(in srgb, var(--paper) 86%, var(--nook-tint)); transition: background-color 1.2s ease; }
+  html[data-nook='sleep'] body, html[data-nook='sleep'] .site-header, html[data-nook='train'] body, html[data-nook='train'] .site-header { background-color: color-mix(in srgb, var(--paper) 78%, var(--nook-tint)); }
   .calm-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .calm-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
   .calm-hint { margin: 0; color: var(--muted); font: 500 1rem/1.4 var(--sans); }
@@ -432,9 +442,23 @@ const calmLd = [
   .calm .ctail { stroke-width: 7; }
   .calm .breath { transform-box: fill-box; transform-origin: 50% 100%; }
   .calm .purr-lines { fill: none; stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
-  .calm .dim { fill: #2a1a10; opacity: 0; transition: opacity 0.8s; }
+  /* Lighting. Each room is lit from its own lamp or window (see Light.astro). Warm, dim light for
+     winding down and sleep; brighter, cooler daylight for focus. At night, or with a lamp on, the
+     room falls into its lamp's light. Some rooms are evening rooms and start part-lit. */
+  .calm .room-shade { opacity: 0; transition: opacity 1.2s ease; }
+  .calm .scene[data-room='sleep'] .room-shade { opacity: 0.78; }
+  .calm .scene[data-room='train'] .room-shade { opacity: 0.5; }
+  .calm .scene[data-room='unwind'] .room-shade { opacity: 0.32; }
+  .calm .scene[data-room='prayer'] .room-shade { opacity: 0.18; }
+  .calm.dimmed .scene .room-shade { opacity: 1; }
+  .calm .pool { opacity: 0; transition: opacity 1.2s ease; }
+  .calm .pool.always { opacity: 0.75; }
+  .calm.dimmed .scene .pool { opacity: 1; }
+  .calm .scene .fire-pool, .calm.dimmed .scene .fire-pool { opacity: 0; }
+  .calm.on-fire .scene .fire-pool { opacity: 1; transform-box: fill-box; transform-origin: 50% 70%; animation: firecast 2.6s ease-in-out infinite; }
+  @keyframes firecast { 0%, 100% { opacity: 0.8; transform: scale(1); } 23% { opacity: 1; transform: scale(1.04); } 41% { opacity: 0.72; transform: scale(0.98); } 67% { opacity: 0.95; transform: scale(1.02); } 84% { opacity: 0.78; } }
   .calm .lamp-glow { opacity: 0; transition: opacity 0.8s; }
-  .calm.dimmed .dim { opacity: 0.2; } .calm.dimmed .lamp-glow { opacity: 1; }
+  .calm.dimmed .lamp-glow { opacity: 1; }
   .calm [role='button'] { cursor: pointer; outline: none; }
   .calm [role='button']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .calm [role='button']:hover { filter: brightness(1.06); }
@@ -655,10 +679,11 @@ const calmLd = [
   .q-top h2 { margin: 0 !important; }
   .q-times-btn { font: 600 0.88rem/1 var(--sans); min-height: 36px; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
   .q-reader { text-align: center; padding: 1.2rem 0.5rem 0.8rem; min-height: 9rem; display: grid; align-content: center; gap: 0.6rem; }
-  .q-basmala { margin: 0; font: 400 1.3rem/1.8 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', 'Traditional Arabic', serif; color: var(--muted); }
-  .q-ar { margin: 0; font: 400 clamp(1.6rem, 4.4vw, 2.3rem)/2 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', 'Traditional Arabic', serif; color: var(--ink); transition: opacity 0.4s; }
+  .q-basmala { margin: 0; font: 400 1.3rem/1.8 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif; font-synthesis: none; color: var(--muted); }
+  .q-ar { margin: 0; font: 400 clamp(1.6rem, 4.4vw, 2.3rem)/2 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif; font-synthesis: none; color: var(--ink); transition: opacity 0.4s; }
   .q-tr { margin: 0 auto; max-width: 40rem; font: 400 1.02rem/1.55 var(--serif, Georgia, serif); color: var(--ink-2); transition: opacity 0.4s; }
   .q-tr:empty { display: none; }
+  .q-tr:lang(ur) { font-family: 'Amiri', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif; font-size: 1.2rem; line-height: 2; }
   .q-reader.swap .q-ar, .q-reader.swap .q-tr { opacity: 0; }
   .q-ref { margin: 0; font: 500 0.82rem/1 var(--sans); color: var(--muted); }
   .q-bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 0.2rem auto 0; width: min(18rem, 80%); }
@@ -934,14 +959,16 @@ const calmLd = [
 
 
   // ---------- Rooms ----------
-  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean };
+  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
   const ROOMS = JSON.parse(document.getElementById('rooms-data')!.textContent!) as Room[];
   const scenes = [...document.querySelectorAll<SVGSVGElement>('.scene')];
   const goBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
   const roomName = document.getElementById('room-name')!; const roomHint = document.getElementById('room-hint')!;
   const quranPanel = document.getElementById('quran-panel')!;
   let current = 0;
-  const applyMix = async (r: Room) => {
+  const applyMix = async (room0: Room) => {
+    // After dark, birdsong gives way to crickets and frogs where the room is outdoors.
+    const r = room.dataset.phase === 'night' && room0.night ? { ...room0, ...room0.night } : room0;
     await engine();
     for (const [id, v] of Object.entries(r.variants || {})) setVariant(id as SoundId, v);
     if (r.record) setRecord(r.record);
@@ -973,7 +1000,7 @@ const calmLd = [
   let hintT = 0;
   const settle = (i: number, quiet = false) => {
     const r = ROOMS[i]; current = i;
-    room.dataset.room = r.id; roomName.textContent = r.name;
+    room.dataset.room = r.id; roomName.textContent = r.name; document.documentElement.dataset.nook = r.id;
     roomHint.textContent = r.hint; roomHint.classList.remove('gone'); clearTimeout(hintT); hintT = window.setTimeout(() => roomHint.classList.add('gone'), 6000);
     goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));
     goBtns.find((b) => b.dataset.go === r.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: quiet ? 'auto' : 'smooth' });
