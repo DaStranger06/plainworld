@@ -51,7 +51,7 @@ import Light from './Light.astro';
     <g class="lk-rods">{[-10, -4, 2, 8].map((dx, i) => <rect x={560 + dx} y="384" width="3" height={26 + i * 6} rx="1.5" style={`--d:${-i * 0.4}s`} />)}</g>
   </g>
   <path class="lk-chair" d="M420 470l14-50h70l14 50M434 420l-8-46h70l8 46M440 450h72" />
-  <Light id="lk" x={660} y={150} r={760} pools={[{ x: 660, y: 330, r: 160, color: '#fff1c8' }]} />
+  <Light id="lk" tint="#0a1226" x={660} y={150} r={760} pools={[{ x: 660, y: 330, r: 160, color: '#fff1c8' }]} />
 </svg>
 
 <style is:global>
