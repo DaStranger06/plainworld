@@ -1,5 +1,5 @@
 // Sources and licences for every recording and instrument sample used on /calm/.
-// Nature recordings come from the open-source Blanket app's curated set (many edited for looping
+// Nature recordings come from the open-source Blanket and Moodist apps' curated sets (many edited for looping
 // by Porrumentzio); instrument samples were trimmed by the tonejs-instruments project.
 export const CALM_CREDITS: { what: string; who: string; licence: string; url: string }[] = [
   { what: 'Rain', who: 'alex36917 (Freesound)', licence: 'CC BY', url: 'https://freesound.org/people/alex36917/sounds/524605/' },
@@ -10,6 +10,7 @@ export const CALM_CREDITS: { what: string; who: string; licence: string; url: st
   { what: 'Stream', who: 'gluckose (Freesound)', licence: 'CC0', url: 'https://freesound.org/people/gluckose/sounds/333987/' },
   { what: 'Fire', who: 'ezwa (SoundBible)', licence: 'Public domain', url: 'https://soundbible.com/1543-Fireplace.html' },
   { what: 'Crickets', who: 'Lisa Redfern (SoundBible)', licence: 'Public domain', url: 'https://soundbible.com/2083-Crickets-Chirping-At-Night.html' },
+  { what: 'Light, heavy, tent, leaf and umbrella rain; campfire; dawn chorus, jungle, seagulls; gentle and underwater waves; steady, tree, howling wind and wind chimes; crickets, frogs, village; river, waterfall, dripping cave; storm overhead; real cat', who: 'the Moodist project (Pixabay Content License or CC0)', licence: 'Free to use', url: 'https://github.com/remvze/moodist' },
   { what: 'Piano', who: 'Salamander Grand Piano, Alexander Holm', licence: 'CC BY 3.0', url: 'https://github.com/Tonejs/audio' },
   { what: 'Flute, harp, xylophone, double bass', who: 'VSCO 2 Community Edition, Versilian Studios', licence: 'CC0', url: 'https://github.com/nbrosowsky/tonejs-instruments' },
   { what: 'Acoustic guitar', who: 'University of Iowa Electronic Music Studios', licence: 'Free to use', url: 'https://theremin.music.uiowa.edu/MIS.html' },
