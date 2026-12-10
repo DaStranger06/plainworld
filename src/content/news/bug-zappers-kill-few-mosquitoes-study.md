@@ -35,7 +35,7 @@ basics: ["read-a-scientific-study", "spot-misinformation"]
 
 On a warm evening, the crackle of a bug zapper sounds like it is doing its job. A new study suggests the job it is doing is mostly not the one you bought it for.
 
-## What happened
+## How the zappers were tested
 
 Researchers from **Tel-Hai University** (University of Kiryat Shmona Tel-Hai) and the **University of Haifa** in Israel tested two commercial outdoor electric bug zappers: one lit with fluorescent bulbs and one with LEDs. These devices use light to lure flying insects into an electrified grid.
 
@@ -57,7 +57,7 @@ This is not the first warning. In 1994, University of Delaware entomologist **Do
 
 Three decades and a switch to LED lights later, the Israeli study points the same way.
 
-## Why it matters
+## Fewer moths, less food for birds
 
 Insects are the base of many food chains. Dr **Moshe Gish** of the University of Haifa pointed out that every moth killed may never lay the eggs that would have become caterpillars, and caterpillars feed birds.
 

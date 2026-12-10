@@ -26,7 +26,7 @@ basics: ["how-copyright-works", "photography-basics"]
 
 Open the camera on many phones, point it at a friend, and a little box appears around their face. That small box is at the centre of a legal fight that could keep one of the world's best-selling phone ranges out of American shops.
 
-## What happened
+## The trade commission's ruling
 
 On 24 November 2026, the **US International Trade Commission** (ITC), a federal body that rules on unfair trade practices such as importing goods that copy a patented invention, decided that Samsung had broken US trade law. According to Yonhap news agency, the commission found that Samsung infringed one patent held by **Maxell**, a Japanese electronics company. The commission found no violation involving four other patents it examined. The notice was published in the US government's Federal Register on 30 November.
 
@@ -34,7 +34,7 @@ The patent, US Patent No. 11,490,004, covers a way of showing a frame or guide a
 
 The commission issued two orders: a **limited exclusion order**, which tells US customs to stop infringing products at the border, and a **cease-and-desist order**, which stops Samsung selling infringing stock it already holds in the US. The official notice does not list models, but GSMArena reported that the Galaxy S25, S25+ and S25 Ultra and some Galaxy Tab tablets are affected, according to both Yonhap and TechRepublic.
 
-## Why it matters
+## Nothing changes during a 60-day review
 
 For most people, nothing changes today. Every ITC ban goes through a **60-day presidential review**, a window in which the US government can overturn the decision for policy reasons. TechRepublic reports that this period began on 25 November and ends in late January 2027. Until then, Samsung can keep importing and selling the phones.
 

@@ -40,12 +40,12 @@ The team, led by **Kelley Meehan** of the University of Queensland, with senior 
 
 Two patterns stood out:
 
-1. **Social life gets bigger and steadier with age.** As dolphins got older, they tended to be seen in larger groups, and the make-up of those groups became more predictable. In other words, older dolphins hung out with the same companions more consistently.
+1. **Social life gets bigger and steadier with age.** As dolphins got older, they tended to be seen in larger groups, and the make-up of those groups became more predictable, meaning older dolphins hung out with the same companions more consistently.
 2. **An early decline is a warning sign.** Dolphins whose group sizes started falling earlier in life tended to disappear from the study population sooner. In a closely watched population like this, a dolphin that vanishes has usually died.
 
 Asked whether dolphins with good friends live longer, Meehan told the ABC: "The answer is kind of yes."
 
-## Why it matters
+## Ageing is hard to study in the wild
 
 Studying ageing in wild animals is hard because you need data across whole lifetimes. Shark Bay's oldest known dolphin is 53, so even a decades-long project only just covers a full lifespan. Marine biologist **Vanessa Pirotta** of Macquarie University, who was not involved, described it as "truly one of the world's best population studies of these animals".
 

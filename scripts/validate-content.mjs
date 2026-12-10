@@ -4,7 +4,7 @@ import { loadAll, words, shingles, jaccard, titleWords } from './lib.mjs';
 
 const NEWS_CATS = ['world', 'politics', 'economy', 'technology', 'gadgets', 'science', 'research', 'curious', 'climate', 'health', 'culture', 'sport'];
 const BASICS_CATS = ['tech-and-coding', 'money', 'health-and-safety', 'home-and-practical', 'science-and-nature', 'society-and-world', 'life-and-work'];
-const BANNED = [/example\.(com|org)\//i, /ONE OR TWO SENTENCES/, /lorem ipsum/i, /\bTODO\b/, /\bTBD\b/, /as an ai (language )?model/i, /\[insert/i, /I cannot browse/i];
+const BANNED = [/example\.(com|org)\//i, /ONE OR TWO SENTENCES/, /NAME THE (EVENT|CONSEQUENCE)|Background: NAME IT/, /lorem ipsum/i, /\bTODO\b/, /\bTBD\b/, /as an ai (language )?model/i, /\[insert/i, /I cannot browse/i];
 const MAX_BODY_SIMILARITY = 0.25; // share of identical 5-word phrases
 const MAX_TITLE_SIMILARITY = 0.75;
 

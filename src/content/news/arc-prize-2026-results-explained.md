@@ -38,7 +38,7 @@ The **ARC Prize**, run by a non-profit foundation, offers money to teams that ca
 - **Scale:** 8,466 teams made 98,208 submissions, and the paper track received 708 research papers.
 - **Money:** Nearly **$1 million** was awarded, including about $450,000 to Fields Model.
 
-## Why this matters
+## What ARC is meant to measure
 
 ARC was designed to measure something closer to general intelligence: learning a new skill from very few examples. Big jumps on ARC-AGI-2 suggest AI systems are getting better at adapting at "test time", working through a new problem rather than relying only on patterns learned in advance.
 

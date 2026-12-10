@@ -25,7 +25,7 @@ related: ["how-the-heart-works", "sleep-better-basics", "mental-health-basics"]
 safetyNote: "If you have a heart condition, chest pain, dizziness, a long-term health condition or have been inactive for a long time, talk to a doctor before starting a new exercise programme."
 ---
 
-Running is one of the cheapest, simplest ways to get fitter. You need no gym and little equipment. But many beginners quit in the first few weeks because they start too fast. The secret is to start slower than feels necessary.
+Running is one of the cheapest, simplest ways to get fitter. You need no gym and little equipment. But many beginners quit in the first few weeks because they start too fast. Start slower than feels necessary.
 
 ## Why run?
 

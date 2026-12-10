@@ -1,5 +1,5 @@
 ---
-title: "Velociraptor was never just one dinosaur: a new study splits it into four species"
+title: "Velociraptor splits into four species in a new fossil study"
 seoTitle: "Velociraptor split into four species, new study says"
 illustration: raptor-skull
 description: "A PNAS study says fossils long filed as Velociraptor mongoliensis belong to four species, one in a new genus. How the method works and why some experts want more tests."
@@ -26,11 +26,11 @@ basics: ["what-is-a-species-and-how-are-new-ones-named", "read-a-scientific-stud
 
 *Velociraptor* is probably the most famous small dinosaur in the world. Yet according to a new study, the fossils that made it famous were never one animal at all. They come from at least four different kinds of feathered predator, living side by side in what is now Mongolia's Gobi Desert.
 
-## What happened
+## The new study
 
 On Monday 7 December, a team led by palaeontologist **James Napoli** of Stony Brook University in the US, working with the **American Museum of Natural History (AMNH)** in New York, published a study in the *Proceedings of the National Academy of Sciences* (PNAS).
 
-The team re-examined fossils filed for decades as *Velociraptor mongoliensis*, many of them collected by joint AMNH and Mongolian Academy of Sciences expeditions in the 1990s. Their conclusion: these specimens represent **four species**, three of them new to science.
+The team re-examined fossils filed for decades as *Velociraptor mongoliensis*, many of them collected by joint AMNH and Mongolian Academy of Sciences expeditions in the 1990s. They concluded that these specimens represent **four species**, three of them new to science.
 
 - ***Velociraptor mongoliensis*** keeps its name. It includes the original "type" fossil and the famous "Fighting Dinosaurs" specimen, which preserves a *Velociraptor* locked in combat with its prey.
 - ***Velociraptor galtuul***, named after the Mongolian word for volcano.
@@ -54,13 +54,13 @@ National Geographic describes these as "anatomical fingerprints". The approach b
 
 "It was almost like a jump scare when you run the results," Napoli told National Geographic.
 
-## Why it matters
+## What the split changes
 
 **A richer ancient world.** The new *Velociraptor* species come from two sites of similar late Cretaceous age, so they probably lived at the same time. That suggests the Gobi supported more small predators than anyone realised, perhaps each with its own way of hunting.
 
 **A better test for everyone.** If the method holds up, it could help sort out many other dinosaurs whose fossils have been lumped together or split apart by eye. Co-author Mark Powers of the University of Alberta said these methods "will only become sharper, more powerful, and perhaps even a standard test".
 
-**Names follow rules.** Naming a new species is not just a matter of choosing a word. There are international rules about type specimens, publication and which name wins. Our new guide, [what a species is and how new ones are named](/basics/what-is-a-species-and-how-are-new-ones-named/), explains how it works.
+**Names follow rules.** Naming a new species involves international rules about type specimens, publication and which name wins. Our new guide, [what a species is and how new ones are named](/basics/what-is-a-species-and-how-are-new-ones-named/), explains how it works.
 
 ## What experts are less sure about
 

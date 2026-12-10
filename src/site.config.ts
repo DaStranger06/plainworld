@@ -39,7 +39,7 @@ export const NEWS_CATEGORIES = {
 
 // Meta descriptions for news section pages (search snippets).
 export const NEWS_CATEGORY_DESC: Record<string, string> = {
-  world: 'World news explained in plain English: what happened, why it matters and what comes next, with named sources.',
+  world: 'World news explained in plain English, with the background, named sources and what comes next.',
   politics: 'Elections, governments and the laws they pass, explained plainly with key points and named sources.',
   economy: 'Prices, markets, jobs and trade explained in plain English, with what each story means for your money.',
   technology: 'Tech news explained plainly: AI, security, the internet and the companies behind them, with sources.',
@@ -53,11 +53,11 @@ export const NEWS_CATEGORY_DESC: Record<string, string> = {
 };
 
 export const BASICS_CATEGORIES = {
-  'tech-and-coding': { label: 'Tech and coding', blurb: 'How computers, the internet and code really work, and how to make them work for you.' },
+  'tech-and-coding': { label: 'Tech and coding', blurb: 'How computers, the internet and code work, and how to use them.' },
   money: { label: 'Money', blurb: 'Budgets, saving, borrowing, investing and how the economy touches your wallet.' },
   'health-and-safety': { label: 'Health and safety', blurb: 'First aid, your body, sleep, food and staying safe at home.' },
   'home-and-practical': { label: 'Home and everyday skills', blurb: 'Knots, cooking, repairs, laundry and the small skills that make life easier.' },
-  'science-and-nature': { label: 'Science and nature', blurb: 'The big ideas that explain electricity, weather, the climate and the living world.' },
+  'science-and-nature': { label: 'Science and nature', blurb: 'Electricity, weather, the climate, space and the living world.' },
   'society-and-world': { label: 'Society and the world', blurb: 'Elections, laws, institutions and how to make sense of the news.' },
   'life-and-work': { label: 'Life and work', blurb: 'Learning, time, writing, speaking and getting the job you want.' },
 } as const;

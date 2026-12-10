@@ -38,7 +38,7 @@ basics: ["how-encryption-works", "how-generative-ai-works", "how-the-internet-wo
 
 For decades the main long-term worry about encryption was the quantum computer: a machine that, once big enough, could break the maths protecting most of the internet. This month a different worry jumped the queue. AI models, it turns out, may be able to find cracks on their own.
 
-## What happened
+## The NSA's warning
 
 On **2 December**, the US National Security Agency (NSA) said that frontier AI companies had reported discoveries amounting to "a significant threat to cryptographic systems protecting sensitive information". It advised owners and operators of US national security systems "to immediately accelerate the transition to post-quantum cryptography", according to Reuters.
 

@@ -26,7 +26,7 @@ basics: ["what-is-a-species-and-how-are-new-ones-named", "read-a-scientific-stud
 
 Natural history museums hold millions of preserved animals in jars, drawers and cabinets. Most were identified long ago and never looked at closely again. Every so often, someone looks again. This week, one of those second looks gave the world a new snake.
 
-## What happened
+## From a 1965 jar to a new species
 
 In 1965, someone collected a dark garter snake near the **Río Metlac** in the state of Veracruz, eastern Mexico. The specimen ended up at Southern Illinois University in the US, and later moved to the herpetology (reptile and amphibian) collection of the **Illinois Natural History Survey**, part of the University of Illinois Urbana-Champaign. The university's account does not name the original collector.
 
@@ -43,7 +43,7 @@ Calling something a new species needs evidence, not a hunch. The team used two k
 
 Kutok later found **six more snakes** of the species in the field, according to the university, and its known range now stretches about **150 km (93 miles)** north-west into the state of Hidalgo, on both sides of the Trans-Mexican Volcanic Belt, a chain of volcanoes across central Mexico.
 
-## Why it matters
+## Unnamed species cannot be protected
 
 **You cannot protect what you have not named.** "We can't successfully conserve biodiversity if we don't know what it is and what it does," Davis said. A species without a name does not appear in conservation lists or environmental assessments.
 

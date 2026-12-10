@@ -43,7 +43,7 @@ The heart has four rooms:
 - Two upper chambers called **atria** (singular: atrium) receive blood coming in.
 - Two lower chambers called **ventricles** pump blood out.
 
-The journey of blood:
+The path blood takes:
 
 1. Oxygen-poor blood from the body enters the **right atrium**.
 2. It passes into the **right ventricle**, which pumps it to the lungs.

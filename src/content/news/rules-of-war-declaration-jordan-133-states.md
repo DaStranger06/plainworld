@@ -29,7 +29,7 @@ basics: ["rules-of-war-explained"]
 
 The rules of war are more than 160 years old, and every country in the world has signed the Geneva Conventions. So why did leaders and ministers from more than 100 countries travel to the Dead Sea this week to promise, again, to follow them?
 
-## What happened
+## The Dead Sea declaration
 
 On **7 December 2026**, Jordan hosted the **High-Level Conference on Humanity in War** at the King Hussein Bin Talal Convention Centre on the Dead Sea coast. Representatives there adopted the **Declaration on Preserving Humanity in War**, Al Jazeera reported.
 

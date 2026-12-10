@@ -52,7 +52,7 @@ const total = (await getBasics()).length;
       document.getElementById('learned-n')!.textContent = String(n);
       document.getElementById('meter-fill')!.style.width = `${Math.min(100, (n / total) * 100)}%`;
       page.querySelector('[role=progressbar]')!.setAttribute('aria-valuenow', String(n));
-      if (n > 0) document.getElementById('prog-tip')!.textContent = n >= total ? 'You have learned every guide. New ones arrive daily!' : 'Keep going. A new guide is added every day.';
+      if (n > 0) document.getElementById('prog-tip')!.textContent = n >= total ? 'You have learned every guide. A new one comes out every day.' : 'Keep going. A new guide is added every day.';
     }
     render('saved'); render('learned'); meter();
   </script>

@@ -2,7 +2,7 @@
 title: "How to cook eggs four ways: boiled, scrambled, fried and poached"
 seoTitle: "How to cook eggs: boiled, scrambled, fried, poached"
 illustration: egg-pan
-description: "Boiled, scrambled, fried and poached: timings for soft and hard-boiled eggs, the low-heat secret to creamy scrambled eggs, and egg safety basics."
+description: "Boiled, scrambled, fried and poached: timings for soft and hard-boiled eggs, low heat for creamy scrambled eggs, and egg safety basics."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Cooking", "Food", "Breakfast", "Practical skills"]
@@ -49,7 +49,7 @@ A grey-green ring around a hard-boiled yolk means it was overcooked. It is harml
 
 ## 2. Scrambled eggs
 
-The secret is **low heat and patience**. High heat makes scrambled eggs rubbery and watery.
+Use **low heat and be patient**. High heat makes scrambled eggs rubbery and watery.
 
 1. Crack 2 or 3 eggs into a bowl, add a pinch of salt, and beat with a fork until evenly yellow.
 2. Melt a knob of butter in a non-stick pan over **low to medium-low** heat.

@@ -30,10 +30,10 @@ Saving energy at home lowers your bills and your carbon footprint at the same ti
 
 In most homes, the biggest users are:
 
-1. **Heating and cooling** — usually the largest share in cold or hot climates.
-2. **Hot water** — showers, baths, washing.
-3. **Appliances** — fridges, washing machines, dryers, ovens, electronics.
-4. **Lighting** — smaller than it used to be, thanks to LEDs.
+1. **Heating and cooling**: usually the largest share in cold or hot climates.
+2. **Hot water**: showers, baths, washing.
+3. **Appliances**: fridges, washing machines, dryers, ovens, electronics.
+4. **Lighting**: smaller than it used to be, thanks to LEDs.
 
 Exact shares vary a lot by country, climate and home.
 
@@ -87,7 +87,7 @@ Check the **energy label**. In the EU and UK, labels rate appliances from A (bes
 
 If you own your home, consider:
 
-- **Loft/attic and wall insulation** — heat rises, and an uninsulated roof loses a lot.
+- **Loft/attic and wall insulation**: heat rises, and an uninsulated roof loses a lot.
 - **Double or triple glazing.**
 - **Heat pumps**, which move heat rather than generate it and can be several times more efficient than electric heaters.
 - **Solar panels** and home batteries.

@@ -37,7 +37,7 @@ Meta's head of global safety, **Antigone Davis**, said: "This work is ongoing, a
 
 When the early figures came out, eSafety Commissioner **Julie Inman Grant** said: "I am very pleased with these preliminary results." She has said success should be measured by a "reduction in harm and in re-setting cultural norms", not by whether every teen disappears from social media.
 
-## The catch: most teens are still online
+## Most teens are still online
 
 Reuters reports that the regulator's own research found **most teenagers were still using platforms** in some form. Some lie about their age, some use a parent's account, and some move to services not covered by the law. Age checks based on estimating age from a face or from behaviour are imperfect, and errors happen both ways: some adults get blocked, and some children get through.
 

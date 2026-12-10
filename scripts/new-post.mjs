@@ -40,13 +40,13 @@ basics: [] # slugs of related guides in src/content/basics
 draft: true
 ---
 
-Opening paragraph: the hook. Why should a reader anywhere in the world care?
+Opening paragraph: the news itself, with the one fact a reader anywhere needs first. No preview of the sections.
 
-## What happened
+## NAME THE EVENT (e.g. "Elected on the second ballot")
 
-## Why it matters
+## NAME THE CONSEQUENCE (e.g. "Nothing changes during a 60-day review")
 
-## Background
+## Background: NAME IT
 
 ## What to watch next
 `;
@@ -71,7 +71,7 @@ related: []
 draft: true
 ---
 
-Opening paragraph: what this is and why it is worth knowing.
+Opening paragraph: what this is and what the reader will be able to do.
 
 ## The core idea
 

@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "npm run validate && astro build && node scripts/apply-base.mjs && pagefind --site dist",
     "preview": "astro preview",
-    "validate": "node scripts/validate-content.mjs",
+    "validate": "node scripts/validate-content.mjs && node scripts/check-slop.mjs",
     "new:news": "node scripts/new-post.mjs news",
     "new:basics": "node scripts/new-post.mjs basics",
     "check:site": "node scripts/check-site.mjs"

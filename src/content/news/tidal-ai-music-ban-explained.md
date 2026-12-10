@@ -27,13 +27,13 @@ sources:
 basics: ["how-generative-ai-works"]
 ---
 
-On 9 December, one of the world's best-known music streaming services starts deleting millions of songs. Not because of a copyright dispute, but because no human made them.
+On 9 December, one of the world's best-known music streaming services starts deleting millions of songs because no human made them.
 
 ## What is happening
 
 Tidal announced on 24 November that, from **9 December 2026**, it will remove tracks that were generated **wholly by AI** from its catalogue and reject new ones, Engadget and DJ Mag reported. It says it is the first major digital service provider (the industry's term for streaming platforms) to do so.
 
-The numbers are large. Tidal platform lead Robert Anderson put the removal at about **29 million songs**; DJ Mag's report cited about 27 million, or **6.3% of the catalogue**. The company expects to turn away **80,000 to 85,000** AI-generated uploads every day.
+Tidal platform lead Robert Anderson put the removal at about **29 million songs**; DJ Mag's report cited about 27 million, or **6.3% of the catalogue**. The company expects to turn away **80,000 to 85,000** AI-generated uploads every day.
 
 Tidal will still accept music made **with** AI assistance, but not songs that are "the sole outputs" of AI tools, according to DJ Mag. It has separately removed 65,000 tracks suspected of impersonating real artists' names.
 
@@ -45,7 +45,7 @@ Modern AI music generators can produce a polished song, vocals included, from a 
 - On one day, 6 November, the figure reached **60%**.
 - Yet Anderson said **96%** of AI-generated songs receive **zero plays**.
 
-That last number explains the economics. Most of these tracks are not made for anyone to enjoy. They exist to game the system: to collect tiny royalty payments from automated or accidental plays, to fill playlists with cheap "background" music, or to ride on the names of real artists. Every one of them still costs money to store and process, and makes it harder for real musicians to be found.
+Most of these tracks are not made for anyone to enjoy. They exist to game the system: to collect tiny royalty payments from automated or accidental plays, to fill playlists with cheap "background" music, or to ride on the names of real artists. Every one of them still costs money to store and process, and makes it harder for real musicians to be found.
 
 Earlier this year Tidal had tried a softer approach, demonetising fully AI tracks and labelling songs as AI-generated or AI-assisted. Anderson said that was not enough.
 
@@ -69,7 +69,7 @@ A Deezer/Ipsos survey found that 80% of listeners want AI music to be labelled m
 
 Neither Tidal nor the reports we used explain exactly how it detects AI-generated tracks. That matters, because detection is genuinely difficult. Tools look for statistical fingerprints in the audio, upload patterns (one account sending thousands of songs a day is a giveaway) and metadata. But they can misfire in both directions, and the line between "AI-assisted" and "AI-generated" is blurry. A human who writes lyrics and lets AI sing them, or who uses AI to generate a backing track and then edits it heavily, sits somewhere in between.
 
-Expect disputes. Some independent artists who use AI tools may find tracks wrongly removed, and an appeals process will be tested quickly.
+Some independent artists who use AI tools may find tracks wrongly removed, and an appeals process will be tested quickly.
 
 ## Why it matters beyond music
 

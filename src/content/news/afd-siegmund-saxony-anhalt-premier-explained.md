@@ -35,7 +35,7 @@ basics: ["how-elections-work", "spot-misinformation"]
 
 For almost 80 years, Germany's main parties kept one promise to each other: whatever their differences, they would not help the far right into power. On Tuesday 8 December that promise broke, quietly, in a secret ballot in the eastern state of Saxony-Anhalt.
 
-## What happened
+## Elected on the second ballot
 
 The state parliament in Magdeburg elected **Ulrich Siegmund**, 36, of the **Alternative for Germany (AfD)** party, as **minister-president**, the head of the state government.
 
@@ -43,7 +43,7 @@ It took two rounds. In the first, Siegmund got 41 of the 83 votes, one short of 
 
 The candidate backed by the other parties, Tamara Zieschang of the centre-right Christian Democratic Union (CDU), got 25 votes; Eva von Angern of the Left Party got 9; five members abstained, Al Jazeera reported. Siegmund was sworn in after a delay caused by a fire alarm, according to RTÉ.
 
-## Why it matters
+## The first far-right state leader since the war
 
 This is the first time a far-right party has led a German state government since the Second World War. Al Jazeera's correspondent noted that the last time a far-right politician took power in a German state was when the Nazi party did so in 1932, in the old state of Anhalt.
 

@@ -100,9 +100,9 @@ People are sometimes annoyed when a familiar name changes. It happens for good r
 
 Each of these is science working as it should: updating labels as the evidence improves.
 
-## Why it matters
+## Without a name, no protection
 
-Naming is not just tidy filing. A species without a name cannot be listed as endangered, counted in surveys or protected by law. Many species may disappear before anyone describes them. That is why museums keep millions of specimens, and why a student looking twice at an old jar can make a real difference.
+A species without a name cannot be listed as endangered, counted in surveys or protected by law. Many species may disappear before anyone describes them. That is why museums keep millions of specimens, and why a student looking twice at an old jar can make a real difference.
 
 ## Key words to remember
 

@@ -89,7 +89,7 @@ There is also a sneaky threat called **"harvest now, decrypt later"**. An attack
 
 ### Post-quantum cryptography
 
-The answer is **post-quantum cryptography (PQC)**: new public-key algorithms built on different maths problems (many use structures called *lattices*) that neither ordinary nor quantum computers are known to solve efficiently. After an eight-year public competition, the US National Institute of Standards and Technology (NIST) published its first three post-quantum standards in August 2024:
+**Post-quantum cryptography (PQC)** uses new public-key algorithms built on different maths problems (many use structures called *lattices*) that neither ordinary nor quantum computers are known to solve efficiently. After an eight-year public competition, the US National Institute of Standards and Technology (NIST) published its first three post-quantum standards in August 2024:
 
 - **ML-KEM** (FIPS 203), for agreeing on keys.
 - **ML-DSA** (FIPS 204), for digital signatures.
