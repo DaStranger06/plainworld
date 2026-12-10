@@ -688,6 +688,67 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M100 160c30 20 120 26 196 0-14 24-56 38-100 38-54 0-86-14-96-38z" fill="${CREAM}" ${thin}/>
     <circle cx="146" cy="136" r="6" fill="${INK}"/><path d="M180 152c14 8 30 8 42 2" fill="none" ${thin}/>
     <path d="M20 206c20-10 40-10 60 0s40 10 60 0 40-10 60 0 40 10 60 0 40-10 60 0 40 10 60 0v34H20z" fill="${SKY}" ${thin}/>`,
+
+  // A supermarket trolley with a padlock and a crossed-out signal: a shop's online store shut by a cyber attack.
+  'cart-offline': (p) => `${shadow(190, 120)}
+    <path d="M70 70h34l26 96h120l22-70H118" fill="none" ${o}/>
+    <path d="M118 96h154l-22 70H130z" fill="${p.l}" ${o}/>
+    <path d="M150 96l8 70M190 96v70M230 96l-6 70M124 120h140M132 144h124" fill="none" stroke="${INK}" stroke-width="2.5" opacity=".6"/>
+    <path d="M130 166l-6 18h134" fill="none" ${o}/><circle cx="142" cy="200" r="12" fill="${p.d}" ${o}/><circle cx="240" cy="200" r="12" fill="${p.d}" ${o}/>
+    <g transform="translate(300 58)"><path d="M-18 0v-14a18 18 0 0 1 36 0V0" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="-28" y="0" width="56" height="44" rx="8" fill="${SUN}" ${o}/><circle cx="0" cy="18" r="6" fill="${INK}"/><path d="M0 22v10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(66 34)" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"><path d="M-22 4a32 32 0 0 1 44 0M-12 14a16 16 0 0 1 24 0"/><circle cx="0" cy="24" r="3" fill="${INK}"/><path d="M-24-8l48 40" stroke="#c4472d" stroke-width="5"/></g>`,
+
+  // A raptor skull with its sickle claw beside it, under a magnifying glass: telling dinosaur species apart.
+  'raptor-skull': (p) => `${shadow(200, 130)}
+    <path d="M70 150c0-34 30-58 80-62l120-10c26-2 46 8 50 22-16 6-40 8-62 8l-30 4c-10 28-40 52-84 56-46 4-74-6-74-18z" fill="${CREAM}" ${o}/>
+    <ellipse cx="150" cy="120" rx="20" ry="16" fill="${p.d}" ${thin}/><ellipse cx="208" cy="108" rx="16" ry="10" fill="${p.d}" ${thin}/><ellipse cx="286" cy="94" rx="8" ry="5" fill="${INK}"/>
+    <path d="M94 168c40 4 100-2 160-28" fill="none" ${thin}/>
+    ${[0,1,2,3,4,5,6,7].map((i) => `<path d="M${120 + i * 22} ${160 - i * 5}l4 12 6-13" fill="${W}" ${thin}/>`).join('')}
+    <path d="M330 196c-6-40 10-74 40-86-14 24-18 54-10 86z" fill="${p.m}" ${o}/>
+    <circle cx="112" cy="70" r="34" fill="${SKY}" fill-opacity=".45" ${o}/><path d="M86 94l-30 30" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`,
+
+  // A coiled snake preserved in a labelled museum jar: a new species found in an old collection.
+  'snake-jar': (p) => `${shadow(200, 90)}
+    <rect x="140" y="44" width="120" height="22" rx="6" fill="${p.d}" ${o}/>
+    <path d="M146 66h108v130c0 10-8 18-18 18h-72c-10 0-18-8-18-18z" fill="${SKY}" fill-opacity=".55" ${o}/>
+    <path d="M200 190c-34 0-42-22-24-30 18-8 52-2 52-22s-40-18-48-34c-6-12 8-22 24-18" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>
+    <path d="M200 190c-34 0-42-22-24-30 18-8 52-2 52-22s-40-18-48-34c-6-12 8-22 24-18" fill="none" stroke="${p.m}" stroke-width="13" stroke-linecap="round"/>
+    <path d="M200 190c-34 0-42-22-24-30 18-8 52-2 52-22s-40-18-48-34c-6-12 8-22 24-18" fill="none" stroke="${SUN}" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <circle cx="210" cy="86" r="3" fill="${INK}"/>
+    <path d="M160 74c-4 30-4 80 0 110" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+    <g transform="translate(272 132) rotate(8)"><path d="M0 0h64v40H0z" fill="${CREAM}" ${o}/><path d="M10 14h40M10 26h26" ${thin}/></g>
+    <path d="M254 128l18 8" ${thin}/>`,
+
+  // A semicircular parliament chamber with one bloc of seats coloured in: who controls a state assembly.
+  'parliament-seats': (p) => `${shadow(200, 150)}
+    ${[60, 90, 120].map((r, ri) => Array.from({ length: 7 + ri * 3 }, (_, i) => {
+      const t = Math.PI - (i * Math.PI) / (6 + ri * 3);
+      const x = 200 + r * Math.cos(t); const y = 196 - r * Math.sin(t);
+      const fill = t > Math.PI * 0.47 ? p.d : (t > Math.PI * 0.42 ? SUN : CREAM);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${fill}" ${thin}/>`;
+    }).join('')).join('')}
+    <rect x="176" y="176" width="48" height="26" rx="4" fill="${p.m}" ${o}/><path d="M190 176v-16h20v16" fill="${W}" ${thin}/>
+    <path d="M40 204h320" ${o}/>`,
+
+  // A phone whose screen is one huge battery with a charging bolt: battery-first flagship phones.
+  'phone-battery': (p) => `${shadow(200, 70)}
+    <rect x="148" y="28" width="104" height="186" rx="20" fill="${p.d}" ${o}/>
+    <rect x="158" y="40" width="84" height="162" rx="12" fill="${CREAM}" ${thin}/>
+    <rect x="186" y="56" width="28" height="10" rx="3" fill="${INK}"/>
+    <rect x="172" y="66" width="56" height="120" rx="8" fill="${W}" ${o}/>
+    <rect x="178" y="86" width="44" height="94" rx="4" fill="${LEAF}"/>
+    <path d="M206 96l-18 40h16l-8 34 24-46h-16z" fill="${SUN}" ${thin}/>
+    <path d="M110 80l-16-8M108 120h-20M110 160l-16 8M290 80l16-8M292 120h20M290 160l16 8" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // A beetle pinned to a card beside a handwritten name label: describing and naming a species.
+  'specimen-label': (p) => `${shadow(200, 130)}
+    <rect x="70" y="40" width="260" height="168" rx="6" fill="${CREAM}" ${o}/>
+    <g transform="translate(160 118)"><ellipse cx="0" cy="8" rx="30" ry="40" fill="${p.d}" ${o}/><path d="M0-32v80" ${thin}/>
+      <circle cx="0" cy="-40" r="14" fill="${p.m}" ${o}/><path d="M-8-52l-12-16M8-52l12-16" ${thin}/>
+      <path d="M-30-6l-22-10M-30 14l-24 0M-28 34l-20 12M30-6l22-10M30 14l24 0M28 34l20 12" ${thin}/>
+      <path d="M0-58v-24" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-84" r="6" fill="#c4472d" ${thin}/></g>
+    <g transform="translate(228 134) rotate(-4)"><rect x="0" y="0" width="86" height="48" fill="${W}" ${thin}/><path d="M10 16h60M10 30h40" ${thin}/></g>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
