@@ -1,6 +1,6 @@
 // Scores: rendering shared by the build (snapshot in src/data/scores.json) and the browser (live refresh
 // from the Worker every minute). Both produce the same HTML from the same functions.
-export type Team = { name: string; abbr: string; score: string; winner: boolean; home: boolean };
+export type Team = { name: string; abbr: string; logo?: string; score: string; winner: boolean; home: boolean };
 export type Match = { id: string; sport: string; league: string; date: string; state: 'pre' | 'in' | 'post'; detail: string; note: string; teams: Team[]; link: string };
 export type Scores = { updated: string | null; matches: Match[] };
 
@@ -16,6 +16,26 @@ export function headlineMatches(all: Match[], n = 4): Match[] {
   return [...live, ...done].slice(0, n);
 }
 
+// Team crest: ESPN's logo, shrunk by ESPN's image resizer. If that fails, the full-size file; if that fails
+// too (or there is no logo), the team's short code in a small circle.
+export function initials(t: Pick<Team, 'name' | 'abbr'>): string {
+  if (t.abbr && t.abbr.length <= 3) return t.abbr.toUpperCase();
+  const words = t.name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)).toUpperCase();
+}
+const small = (u: string) => {
+  const m = /^https:\/\/a\d?\.espncdn\.com(\/i\/[\w\-./]+\.png)$/i.exec(u);
+  return m ? `https://a.espncdn.com/combiner/i?img=${m[1]}&w=48&h=48` : u;
+};
+const FALLBACK = "if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=''}else{this.parentNode.classList.add('no-logo');this.remove()}";
+export function crestHTML(t: Team): string {
+  const code = esc(initials(t));
+  if (!t.logo || !/^https:\/\//.test(t.logo)) return `<span class="crest no-logo" aria-hidden="true">${code}</span>`;
+  const s = small(t.logo);
+  const full = s !== t.logo ? ` data-full="${esc(t.logo)}"` : '';
+  return `<span class="crest" aria-hidden="true" data-code="${code}"><img src="${esc(s)}"${full} alt="" width="20" height="20" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${FALLBACK}"></span>`;
+}
+
 // One match: status on the left (Live 63' / FT / kick-off time), the two teams with scores on the right.
 export function matchHTML(m: Match, showLeague = false): string {
   const status = m.state === 'pre'
@@ -24,7 +44,7 @@ export function matchHTML(m: Match, showLeague = false): string {
       ? `<span class="st-live"><span class="live-dot" aria-hidden="true"></span>${esc(m.detail && m.detail.length <= 6 && !/^live$/i.test(m.detail) ? m.detail : 'Live')}</span>`
       : `<span>${esc(/^(final|result)$/i.test(m.detail) || !m.detail ? 'FT' : m.detail)}</span>`;
   const teams = m.teams
-    .map((t) => `<span class="team${t.winner ? ' won' : ''}"><span class="team-name">${esc(t.name)}</span><span class="team-score">${m.state === 'pre' ? '' : esc(t.score)}</span></span>`)
+    .map((t) => `<span class="team${t.winner ? ' won' : ''}"><span class="team-id">${crestHTML(t)}<span class="team-name">${esc(t.name)}</span></span><span class="team-score">${m.state === 'pre' ? '' : esc(t.score)}</span></span>`)
     .join('');
   const note = m.note && m.state !== 'pre' && !/^(live|result|final)$/i.test(m.note) ? `<span class="match-note">${esc(m.note)}</span>` : '';
   const league = showLeague ? `<span class="match-league">${esc(m.league)}</span>` : '';
