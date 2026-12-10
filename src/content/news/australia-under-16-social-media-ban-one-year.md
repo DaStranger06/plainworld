@@ -1,7 +1,7 @@
 ---
 title: "One year of Australia's under-16 social media ban: what the numbers show"
 seoTitle: "Australia's under-16 social media ban after one year"
-illustration: globe-network
+illustration: teen-phone
 description: "Meta says it removed about 1.5 million teen accounts in the first year of Australia's world-first ban. What the law does, what has worked and what has not."
 pubDate: 2026-12-08T08:00:00Z
 category: technology

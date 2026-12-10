@@ -1,7 +1,7 @@
 ---
 title: "Dolphins with steady social lives live longer, 37-year study suggests"
 seoTitle: "Shark Bay dolphins: steady friendships linked to longer life"
-illustration: magnifier-chart
+illustration: dolphins
 description: "A study of 457 wild dolphins in Shark Bay, Australia, found those with larger, more predictable social groups tended to live longer. What it shows and what it does not."
 pubDate: 2026-12-08T10:00:00Z
 category: research

@@ -1,38 +1,49 @@
-// Calm room sound engine. Every sound is made live in the browser with the Web Audio API:
-// no audio files, so nothing to license or host, and it never repeats exactly.
-// Each sound is a "channel" with its own volume, mixed into one master with a soft reverb.
+// Calm room sound engine (Web Audio API).
+// Nature sounds are real field recordings (public/calm/nature, credits in src/data/calm-credits.ts).
+// A short recording looped end to end soon sounds like a loop, so each one is played as a stream of
+// overlapping slices taken from random points, crossfaded, so the same stretch never comes round
+// in the same order. Music is composed live from sampled instruments (public/calm/inst): chords,
+// bass lines and melodies are generated bar by bar, so no two minutes are the same.
 
 type Sched = (t: number) => number; // schedules one event at time t, returns the gap until the next
 
-export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr';
+export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr' | 'stream' | 'thunder';
+export type RecordId = 'lofi' | 'piano' | 'guitar' | 'lullaby';
 
-const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-const pickOne = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const pickOne = <T>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+const chance = (p: number) => Math.random() < p;
 
 class Channel {
   out: GainNode;
   vol = 0.7;
   on = false;
+  gen = 0; // bumps on every start/stop, so a slow-loading build can tell it is stale
   nodes: AudioScheduledSourceNode[] = [];
   scheds: { fn: Sched; next: number }[] = [];
-  constructor(public eng: Engine, public build: (c: Channel) => void) {
+  constructor(public eng: Engine, public build: (c: Channel, gen: number) => unknown) {
     this.out = eng.ctx.createGain();
     this.out.gain.value = 0;
     this.out.connect(eng.master);
   }
+  live(gen: number) { return this.on && this.gen === gen; }
   start() {
     if (this.on) return;
     this.on = true;
-    this.build(this);
-    const t = this.eng.ctx.currentTime;
-    this.out.gain.cancelScheduledValues(t);
-    this.out.gain.setValueAtTime(this.out.gain.value, t);
-    this.out.gain.linearRampToValueAtTime(this.vol, t + 2.5);
+    const gen = ++this.gen;
+    Promise.resolve(this.build(this, gen)).then(() => {
+      if (!this.live(gen)) return;
+      const t = this.eng.ctx.currentTime;
+      this.out.gain.cancelScheduledValues(t);
+      this.out.gain.setValueAtTime(this.out.gain.value, t);
+      this.out.gain.linearRampToValueAtTime(this.vol, t + 2.5);
+      this.eng.tick();
+    }).catch((e) => { console.warn('calm: could not start sound', e); this.on = false; this.eng.onError?.(); });
   }
   stop() {
     if (!this.on) return;
     this.on = false;
+    this.gen++;
     const t = this.eng.ctx.currentTime;
     this.out.gain.cancelScheduledValues(t);
     this.out.gain.setValueAtTime(this.out.gain.value, t);
@@ -50,7 +61,47 @@ class Channel {
     this.out.gain.setTargetAtTime(v, t, 0.15);
   }
   every(fn: Sched, delay = 0.05) { this.scheds.push({ fn, next: this.eng.ctx.currentTime + delay }); }
-  keep<T extends AudioScheduledSourceNode>(n: T) { this.nodes.push(n); return n; }
+  keep<T extends AudioScheduledSourceNode>(n: T) {
+    this.nodes.push(n);
+    n.addEventListener('ended', () => { const i = this.nodes.indexOf(n); if (i >= 0) this.nodes.splice(i, 1); });
+    return n;
+  }
+}
+
+const NOTE_PC: Record<string, number> = { C: 0, Cs: 1, D: 2, Ds: 3, E: 4, F: 5, Fs: 6, G: 7, Gs: 8, A: 9, As: 10, B: 11 };
+const noteToMidi = (n: string) => { const m = n.match(/^([A-G]s?)(\d)$/)!; return (+m[2] + 1) * 12 + NOTE_PC[m[1]]; };
+
+/** A sampled instrument: a handful of recorded notes, re-pitched to reach the ones in between. */
+class Sampler {
+  samples: { midi: number; buf: AudioBuffer }[] = [];
+  ready: Promise<void>;
+  constructor(public eng: Engine, name: string, notes: string[], public trim = 1) {
+    this.ready = Promise.all(notes.map(async (n) => {
+      const buf = await eng.load(`inst/${name}/${n}.mp3`);
+      this.samples.push({ midi: noteToMidi(n), buf });
+    })).then(() => { this.samples.sort((a, b) => a.midi - b.midi); });
+  }
+  /** Play `note` (MIDI number) at time t. Returns the time the note has fully died away. */
+  play(c: Channel, t: number, note: number, dur: number, vel: number, dest: AudioNode, o: { release?: number; attack?: number; pan?: number; detune?: number } = {}) {
+    if (!this.samples.length) return t;
+    let s = this.samples[0];
+    for (const x of this.samples) if (Math.abs(x.midi - note) < Math.abs(s.midi - note)) s = x;
+    const e = this.eng; const ctx = e.ctx;
+    const src = ctx.createBufferSource(); src.buffer = s.buf;
+    src.playbackRate.value = Math.pow(2, (note - s.midi) / 12);
+    if (o.detune) src.detune.value = o.detune;
+    const g = ctx.createGain(); const peak = vel * this.trim;
+    const a = o.attack ?? 0.004; const rel = o.release ?? 0.6;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a);
+    g.gain.setValueAtTime(peak, t + Math.max(a, dur)); g.gain.setTargetAtTime(0, t + Math.max(a, dur), rel / 4);
+    let node: AudioNode = src.connect(g);
+    if (o.pan) { const p = e.pan(o.pan); node = node.connect(p); }
+    node.connect(dest);
+    const end = t + Math.max(a, dur) + rel;
+    src.start(t); src.stop(Math.min(end, t + s.buf.duration / src.playbackRate.value));
+    c.keep(src);
+    return end;
+  }
 }
 
 export class Engine {
@@ -60,35 +111,61 @@ export class Engine {
   verbIn: GainNode;
   noise: Record<'white' | 'pink' | 'brown', AudioBuffer>;
   ch: Record<SoundId, Channel>;
+  record: RecordId = 'lofi';
+  bufs = new Map<string, Promise<AudioBuffer>>();
+  inst: Record<string, Sampler> = {};
+  onThunder?: () => void;
+  onError?: () => void;
   timer = 0;
 
-  constructor() {
+  constructor(public base: string) {
     const AC = window.AudioContext || (window as any).webkitAudioContext;
     this.ctx = new AC();
     const ctx = this.ctx;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.ratio.value = 3;
+    comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
     this.master = ctx.createGain();
     this.master.gain.value = 0.9;
     this.master.connect(comp).connect(ctx.destination);
-    // Small room reverb from a decaying noise impulse.
+    // A warm room reverb: decorrelated stereo tail, darker as it fades, with a short pre-delay.
     this.verb = ctx.createConvolver();
-    const len = ctx.sampleRate * 2.6;
+    const len = Math.floor(ctx.sampleRate * 3.2); const pre = Math.floor(ctx.sampleRate * 0.02);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c); let lp = 0;
+      for (let i = pre; i < len; i++) {
+        const k = (i - pre) / (len - pre);
+        const a = 0.25 + 0.7 * k; // smoothing grows with time, so high frequencies die first
+        lp = lp * a + (Math.random() * 2 - 1) * (1 - a);
+        d[i] = lp * Math.pow(1 - k, 2.2) * 1.8;
+      }
+    }
     this.verb.buffer = ir;
-    this.verbIn = ctx.createGain(); this.verbIn.gain.value = 0.5;
+    this.verbIn = ctx.createGain(); this.verbIn.gain.value = 0.45;
     this.verbIn.connect(this.verb).connect(this.master);
     this.noise = { white: this.makeNoise('white'), pink: this.makeNoise('pink'), brown: this.makeNoise('brown') };
+    const C = (f: (c: Channel, gen: number) => unknown) => new Channel(this, f);
     this.ch = {
-      rain: new Channel(this, rain), fire: new Channel(this, fire), lofi: new Channel(this, lofi), birds: new Channel(this, birds),
-      waves: new Channel(this, waves), wind: new Channel(this, wind), night: new Channel(this, night), purr: new Channel(this, purr),
+      rain: C(rain), fire: C(fire), lofi: C(music), birds: C(birds), waves: C(waves), wind: C(wind),
+      night: C(night), purr: C(purr), stream: C(stream), thunder: C(thunder),
     };
-    this.ch.lofi.vol = 0.55; this.ch.night.vol = 0.4; this.ch.purr.vol = 0.8;
+    this.ch.lofi.vol = 0.6; this.ch.night.vol = 0.5; this.ch.purr.vol = 0.8; this.ch.thunder.vol = 0.6;
     // One look-ahead scheduler for every event-based sound. Looks 1.5 s ahead so background tabs
     // (where timers slow to once a second) keep playing smoothly.
     this.timer = window.setInterval(() => this.tick(), 100);
   }
+
+  load(path: string) {
+    let p = this.bufs.get(path);
+    if (!p) {
+      p = fetch(this.base + path).then((r) => { if (!r.ok) throw new Error(`${r.status} ${path}`); return r.arrayBuffer(); })
+        .then((a) => this.ctx.decodeAudioData(a));
+      p.catch(() => this.bufs.delete(path));
+      this.bufs.set(path, p);
+    }
+    return p;
+  }
+  sampler(name: string, notes: string, trim: number) { return (this.inst[name] ??= new Sampler(this, name, notes.split(' '), trim)); }
 
   makeNoise(kind: 'white' | 'pink' | 'brown') {
     const len = this.ctx.sampleRate * 7;
@@ -118,23 +195,52 @@ export class Engine {
   }
   filter(type: BiquadFilterType, f: number, q = 0.7) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
   gain(v: number) { const g = this.ctx.createGain(); g.gain.value = v; return g; }
-  pan(p: number) { const s = this.ctx.createStereoPanner(); s.pan.value = p; return s; }
+  pan(p: number) { const s = this.ctx.createStereoPanner(); s.pan.value = Math.max(-1, Math.min(1, p)); return s; }
 
-  /** A short burst of noise (drops, crackles, hats, snares). */
-  burst(c: Channel, t: number, dur: number, peak: number, type: BiquadFilterType, f: number, q: number, dest: AudioNode, pan = 0, kind: 'white' | 'pink' = 'white') {
+  /**
+   * Play a recording as an endless, never-repeating bed: slices of `seg` seconds from random points,
+   * each crossfaded into the next with an equal-power curve over `xf` seconds.
+   */
+  bed(c: Channel, buf: AudioBuffer, dest: AudioNode, seg: [number, number], xf = 3, rate = 0.015) {
+    const fadeIn = new Float32Array(32).map((_, i) => Math.sin((i / 31) * Math.PI / 2));
+    const fadeOut = new Float32Array(32).map((_, i) => Math.cos((i / 31) * Math.PI / 2));
+    const maxLen = buf.duration - 0.2;
+    c.every((t) => {
+      const len = Math.min(maxLen, rnd(seg[0], seg[1]));
+      const f = Math.min(xf, len / 3);
+      const off = Math.random() * Math.max(0, buf.duration - len - 0.1);
+      const s = this.ctx.createBufferSource(); s.buffer = buf;
+      s.playbackRate.value = 1 + rnd(-rate, rate);
+      const g = this.gain(0);
+      g.gain.setValueCurveAtTime(fadeIn, t, f);
+      g.gain.setValueCurveAtTime(fadeOut, t + len - f, f);
+      s.connect(g).connect(dest);
+      s.start(t, off); s.stop(t + len + 0.05);
+      c.keep(s);
+      return len - f;
+    }, 0.05);
+  }
+
+  /** A short burst of noise (crackles, hats, snares, brushes). */
+  burst(t: number, dur: number, peak: number, type: BiquadFilterType, f: number, q: number, dest: AudioNode, pan = 0, kind: 'white' | 'pink' = 'white', attack = 0.002) {
     const s = this.ctx.createBufferSource(); s.buffer = this.noise[kind];
     const bf = this.filter(type, f, q); const g = this.gain(0); const p = this.pan(pan);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + dur);
     s.connect(bf).connect(g).connect(p).connect(dest);
-    s.start(t, Math.random() * 6); s.stop(t + dur + 0.05);
+    s.start(t, Math.random() * 6); s.stop(t + attack + dur + 0.05);
   }
   /** A short tone with an envelope. */
   tone(t: number, f: number, dur: number, peak: number, dest: AudioNode, type: OscillatorType = 'sine', attack = 0.005) {
     const o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
     const g = this.gain(0);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + dur);
+    o.connect(g).connect(dest); o.start(t); o.stop(t + attack + dur + 0.05);
     return o;
+  }
+  /** A soft bell, used as a cue by the breathing guide and focus timer. */
+  chime(f = 528, peak = 0.12) {
+    const t = this.ctx.currentTime + 0.02; const g = this.gain(1); g.connect(this.master); g.connect(this.verbIn);
+    [[1, 1, 4], [2.76, 0.35, 1.6], [5.4, 0.12, 0.8]].forEach(([m, a, d]) => this.tone(t, f * m, d, peak * a, g, 'sine', 0.01));
   }
 
   tick() {
@@ -147,6 +253,16 @@ export class Engine {
 
   async resume() { if (this.ctx.state !== 'running') await this.ctx.resume(); }
   set(id: SoundId, on: boolean) { on ? this.ch[id].start() : this.ch[id].stop(); }
+  /** Change the record. If music is playing, the old one fades out as the new one starts. */
+  setRecord(r: RecordId) {
+    if (r === this.record) return;
+    this.record = r;
+    const c = this.ch.lofi;
+    if (!c.on) return;
+    c.stop();
+    const fresh = new Channel(this, music); fresh.vol = c.vol;
+    this.ch.lofi = fresh; fresh.start();
+  }
   /** Fade everything out over `secs`, then stop. */
   fadeOut(secs: number, done: () => void) {
     const t = this.ctx.currentTime;
@@ -156,179 +272,376 @@ export class Engine {
   }
 }
 
-// ---------- Sounds ----------
+// ---------- Nature ----------
 
-function rain(c: Channel) {
+const recording = (file: string, seg: [number, number], xf = 3, level = 1) => async (c: Channel, gen: number) => {
+  const e = c.eng; const buf = await e.load(`nature/${file}.mp3`);
+  if (!c.live(gen)) return;
+  const g = e.gain(level); g.connect(c.out);
+  e.bed(c, buf, g, seg, xf);
+  return g;
+};
+
+const birds = recording('birds', [25, 50], 4, 1.5);
+const waves = recording('waves', [30, 60], 5, 1.3);
+const stream = recording('stream', [30, 60], 4);
+
+async function rain(c: Channel, gen: number) {
   const e = c.eng;
-  e.loop(c, 'pink').connect(e.filter('highpass', 450)).connect(e.filter('lowpass', 6500)).connect(e.gain(0.55)).connect(c.out);
-  e.loop(c, 'brown').connect(e.filter('lowpass', 380)).connect(e.gain(0.5)).connect(c.out);
-  // Single drops tapping the glass and sill.
-  c.every((t) => {
-    e.burst(c, t, rnd(0.015, 0.05), rnd(0.03, 0.16), 'bandpass', rnd(1800, 5200), 6, c.out, rnd(-0.8, 0.8));
-    return rnd(0.02, 0.16);
-  });
-  // An occasional heavier drip from the gutter.
-  c.every((t) => { e.tone(t, rnd(900, 1400), 0.09, 0.05, c.out, 'sine', 0.002).frequency.exponentialRampToValueAtTime(rnd(1800, 2600), t + 0.06); return rnd(1.2, 3.5); }, 1);
+  if (!(await recording('rain', [20, 45], 4)(c, gen))) return;
+  // A few drops landing on the glass, close and to the sides, over the recording.
+  c.every((t) => { e.burst(t, rnd(0.01, 0.03), rnd(0.01, 0.04), 'bandpass', rnd(2500, 5000), 5, c.out, rnd(-0.9, 0.9)); return rnd(0.4, 2.2); }, 2);
 }
 
-function fire(c: Channel) {
+async function fire(c: Channel, gen: number) {
   const e = c.eng;
-  const roarG = e.gain(0.6);
-  e.loop(c, 'brown').connect(e.filter('lowpass', 260)).connect(roarG).connect(c.out);
-  e.loop(c, 'white').connect(e.filter('highpass', 3500)).connect(e.gain(0.025)).connect(c.out);
-  c.every((t) => { roarG.gain.setTargetAtTime(rnd(0.35, 0.8), t, 0.6); return rnd(0.6, 1.6); });
-  // Crackles: mostly single pops, sometimes a quick cluster.
+  if (!(await recording('fire', [8, 18], 3)(c, gen))) return;
+  // Extra pops and the odd shifting log, so the stove has its own life on top of the recording.
   c.every((t) => {
-    const n = Math.random() < 0.2 ? Math.floor(rnd(3, 7)) : 1;
-    const p = rnd(-0.4, 0.4);
-    for (let i = 0; i < n; i++) e.burst(c, t + i * rnd(0.01, 0.05), rnd(0.004, 0.03), rnd(0.15, 0.6), 'bandpass', rnd(900, 4500), 1.2, c.out, p);
-    return -Math.log(Math.random()) * 0.22 + 0.03;
-  });
+    const n = chance(0.15) ? Math.floor(rnd(3, 6)) : 1; const p = rnd(-0.35, 0.35);
+    for (let i = 0; i < n; i++) e.burst(t + i * rnd(0.01, 0.05), rnd(0.004, 0.02), rnd(0.05, 0.22), 'bandpass', rnd(1200, 4200), 1.2, c.out, p);
+    return rnd(0.8, 4);
+  }, 1);
+  c.every((t) => { e.burst(t, 0.5, 0.12, 'lowpass', 500, 0.8, c.out, rnd(-0.3, 0.3), 'pink', 0.05); return rnd(30, 90); }, rnd(20, 50));
 }
 
-function waves(c: Channel) {
+async function wind(c: Channel, gen: number) {
   const e = c.eng;
-  const lp = e.filter('lowpass', 500); const g = e.gain(0.1);
-  e.loop(c, 'pink').connect(lp).connect(g).connect(c.out);
-  e.loop(c, 'brown').connect(e.filter('lowpass', 300)).connect(e.gain(0.25)).connect(c.out);
+  const g = await recording('wind', [6, 12], 3, 0.6)(c, gen);
+  if (!g) return;
+  // Gusts: a band of noise that swells, moves and changes colour, layered over the recording.
+  const bp = e.filter('bandpass', 500, 0.9); const gg = e.gain(0.4); const p = e.pan(0);
+  e.loop(c, 'pink').connect(bp).connect(gg).connect(p).connect(c.out);
   c.every((t) => {
-    const p = rnd(6.5, 11); const peak = rnd(0.55, 0.95);
-    g.gain.setTargetAtTime(peak, t, p * 0.16); g.gain.setTargetAtTime(0.08, t + p * 0.45, p * 0.18);
-    lp.frequency.setTargetAtTime(rnd(1400, 2400), t, p * 0.16); lp.frequency.setTargetAtTime(420, t + p * 0.45, p * 0.2);
-    return p;
-  });
-}
-
-function wind(c: Channel) {
-  const e = c.eng;
-  const bp = e.filter('bandpass', 500, 0.9); const g = e.gain(0.8); const p = e.pan(0);
-  e.loop(c, 'pink').connect(bp).connect(g).connect(p).connect(c.out);
-  c.every((t) => {
-    bp.frequency.setTargetAtTime(rnd(220, 950), t, 1.6); bp.Q.setTargetAtTime(rnd(0.6, 3), t, 1.6);
-    g.gain.setTargetAtTime(rnd(0.35, 1.6), t, 1.4); p.pan.setTargetAtTime(rnd(-0.6, 0.6), t, 2);
-    return rnd(1.5, 3.5);
+    bp.frequency.setTargetAtTime(rnd(220, 900), t, 1.8); bp.Q.setTargetAtTime(rnd(0.6, 2.5), t, 1.8);
+    gg.gain.setTargetAtTime(rnd(0.1, 0.9), t, 1.6); p.pan.setTargetAtTime(rnd(-0.6, 0.6), t, 2);
+    g.gain.setTargetAtTime(rnd(0.35, 0.8), t, 2.5);
+    return rnd(2, 4.5);
   });
 }
 
-function birds(c: Channel) {
+async function night(c: Channel, gen: number) {
   const e = c.eng;
-  const wet = e.gain(0.6); wet.connect(e.verbIn);
-  const sing = (t: number) => {
-    const p = e.pan(rnd(-0.8, 0.8)); p.connect(c.out); p.connect(wet);
-    const kind = pickOne(['tweet', 'trill', 'whistle', 'tweet']);
-    if (kind === 'tweet') {
-      const n = Math.floor(rnd(2, 6)); const base = rnd(2600, 3800); const up = Math.random() < 0.5;
-      for (let i = 0; i < n; i++) {
-        const s = t + i * rnd(0.1, 0.16);
-        const o = e.tone(s, base, 0.09, 0.17, p);
-        o.frequency.exponentialRampToValueAtTime(base * (up ? 1.45 : 0.7), s + 0.07);
-      }
-      return n * 0.15;
-    }
-    if (kind === 'trill') {
-      const n = Math.floor(rnd(8, 16)); const f = rnd(4200, 5400);
-      for (let i = 0; i < n; i++) e.tone(t + i * 0.045, f * (i % 2 ? 1 : 1.08), 0.035, 0.1, p);
-      return n * 0.045;
-    }
-    const f = rnd(1900, 2500);
-    e.tone(t, f, 0.32, 0.13, p, 'sine', 0.03);
-    e.tone(t + 0.36, f * 0.84, 0.36, 0.11, p, 'sine', 0.03);
-    return 0.8;
-  };
-  c.every((t) => sing(t) + rnd(1.2, 5), 0.3);
-  c.every((t) => sing(t) + rnd(3, 9), 2.5);
-}
-
-function night(c: Channel) {
-  const e = c.eng;
-  e.loop(c, 'brown').connect(e.filter('lowpass', 200)).connect(e.gain(0.15)).connect(c.out);
-  const cricket = (pan: number, f: number, gap: [number, number]) => {
-    const p = e.pan(pan); p.connect(c.out);
-    c.every((t) => {
-      const n = Math.floor(rnd(3, 5));
-      for (let i = 0; i < n; i++) e.tone(t + i * 0.038, f, 0.025, 0.035, p, 'sine', 0.003);
-      return rnd(gap[0], gap[1]);
-    }, rnd(0, 1));
-  };
-  cricket(-0.6, 4300, [0.55, 0.8]);
-  cricket(0.5, 4700, [0.7, 1.2]);
+  if (!(await recording('night', [15, 35], 4)(c, gen))) return;
   // A far-off owl now and then.
   c.every((t) => {
-    const p = e.pan(rnd(-0.7, 0.7)); p.connect(e.verbIn);
-    e.tone(t, 420, 0.45, 0.05, p, 'sine', 0.06); e.tone(t + 0.6, 400, 0.9, 0.04, p, 'sine', 0.08);
-    return rnd(12, 30);
-  }, 6);
+    const p = e.pan(rnd(-0.7, 0.7)); p.connect(e.verbIn); const lp = e.filter('lowpass', 900); lp.connect(p);
+    const hoot = (s: number, f: number, d: number, a: number) => { const o = e.tone(s, f, d, a, lp, 'sine', 0.07); o.frequency.linearRampToValueAtTime(f * 0.94, s + d); };
+    hoot(t, 410, 0.4, 0.05); hoot(t + 0.55, 395, 0.25, 0.035); hoot(t + 0.85, 390, 0.8, 0.045);
+    return rnd(25, 60);
+  }, rnd(10, 25));
+}
+
+async function thunder(c: Channel, gen: number) {
+  const e = c.eng; const buf = await e.load('nature/storm.mp3');
+  if (!c.live(gen)) return;
+  // A distant low rumble underneath, then rolls of thunder at uneven gaps.
+  e.loop(c, 'brown').connect(e.filter('lowpass', 120)).connect(e.gain(0.25)).connect(c.out);
+  c.every((t) => {
+    const len = rnd(8, 16); const off = Math.random() * (buf.duration - len);
+    const s = e.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rnd(0.85, 1.02);
+    const g = e.gain(0); const near = chance(0.3);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(near ? 1 : rnd(0.35, 0.7), t + 0.4); g.gain.setTargetAtTime(0, t + len - 3, 1);
+    const lp = e.filter('lowpass', near ? 6000 : rnd(900, 2000));
+    s.connect(lp).connect(g).connect(e.pan(rnd(-0.6, 0.6))).connect(c.out);
+    s.start(t, off); s.stop(t + len); c.keep(s);
+    const wait = (t - e.ctx.currentTime) * 1000;
+    setTimeout(() => { if (c.live(gen)) e.onThunder?.(); }, Math.max(0, wait - (near ? 0 : 900)));
+    return rnd(18, 55);
+  }, rnd(3, 8));
 }
 
 function purr(c: Channel) {
   const e = c.eng;
   const am = e.gain(0); const g = e.gain(0.9);
-  e.loop(c, 'brown').connect(e.filter('lowpass', 160)).connect(am).connect(g).connect(c.out);
+  e.loop(c, 'brown').connect(e.filter('lowpass', 170)).connect(am).connect(g).connect(c.out);
+  e.loop(c, 'pink').connect(e.filter('bandpass', 600, 1.2)).connect(e.gain(0.02)).connect(am);
   const lfo = c.keep(e.ctx.createOscillator()); lfo.frequency.value = 25; lfo.type = 'triangle';
   const depth = e.gain(0.5); lfo.connect(depth).connect(am.gain); am.gain.value = 0.5;
   lfo.start();
   // Breathing in and out: a little quieter and faster on the in-breath.
   c.every((t) => {
-    g.gain.setTargetAtTime(0.45, t, 0.25); lfo.frequency.setTargetAtTime(28, t, 0.2);
-    g.gain.setTargetAtTime(1, t + 1.3, 0.25); lfo.frequency.setTargetAtTime(23, t + 1.3, 0.2);
-    return rnd(3, 3.6);
+    const r = rnd(24, 27);
+    g.gain.setTargetAtTime(0.45, t, 0.25); lfo.frequency.setTargetAtTime(r + 3, t, 0.2);
+    g.gain.setTargetAtTime(1, t + 1.3, 0.25); lfo.frequency.setTargetAtTime(r - 2, t + 1.3, 0.2);
+    return rnd(3, 3.8);
   });
 }
 
-// A slow lofi loop: jazzy seventh chords on a soft electric piano, round bass, dusty drums and vinyl crackle.
-// Each bar is generated fresh, so it never repeats exactly.
-const PROG = [
-  { keys: [53, 57, 60, 64, 67], bass: 41 }, // Fmaj9
-  { keys: [52, 55, 59, 62, 66], bass: 40 }, // Em9
-  { keys: [50, 53, 57, 60, 64], bass: 38 }, // Dm9
-  { keys: [48, 52, 55, 59, 62], bass: 36 }, // Cmaj9
+// ---------- Music ----------
+// Four records. Each one is composed as it plays from the same small music-theory kit:
+// a key, a chord progression (picked from many, voiced smoothly), a bass line and a melody that
+// develops a short motif. The key, progression, tempo and arrangement keep changing.
+
+const midiHz = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
+const CHORD: Record<string, number[]> = {
+  maj7: [0, 4, 7, 11], maj9: [0, 4, 7, 11, 14], m7: [0, 3, 7, 10], m9: [0, 3, 7, 10, 14], dom9: [0, 4, 7, 10, 14],
+  sus: [0, 5, 7, 10, 14], add9: [0, 4, 7, 14], six9: [0, 4, 7, 9, 14], m6: [0, 3, 7, 9], maj: [0, 4, 7], min: [0, 3, 7], m11: [0, 3, 7, 10, 17],
+};
+type Chord = [number, string]; // [root in semitones above the key, chord type]
+const JAZZY: Chord[][] = [
+  [[5, 'maj9'], [4, 'm9'], [2, 'm9'], [0, 'maj9']],
+  [[2, 'm9'], [7, 'dom9'], [0, 'maj9'], [9, 'm7']],
+  [[0, 'maj7'], [9, 'm9'], [2, 'm7'], [7, 'sus']],
+  [[9, 'm9'], [5, 'maj7'], [0, 'six9'], [7, 'sus']],
+  [[0, 'maj9'], [4, 'm7'], [5, 'maj7'], [5, 'm6']],
+  [[2, 'm11'], [4, 'm7'], [5, 'maj9'], [7, 'sus']],
+  [[5, 'maj7'], [7, 'sus'], [4, 'm7'], [9, 'm9']],
+  [[9, 'm11'], [2, 'm9'], [7, 'dom9'], [0, 'maj9']],
 ];
-const SCALE = [72, 74, 76, 79, 81, 84];
+const FOLK: Chord[][] = [
+  [[0, 'add9'], [7, 'maj'], [9, 'min'], [5, 'add9']],
+  [[0, 'maj'], [5, 'add9'], [0, 'maj'], [7, 'sus']],
+  [[9, 'min'], [5, 'maj7'], [0, 'add9'], [7, 'maj']],
+  [[0, 'add9'], [4, 'min'], [5, 'maj7'], [7, 'sus']],
+  [[5, 'maj7'], [0, 'add9'], [2, 'm7'], [7, 'sus']],
+];
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const PENTA = [0, 2, 4, 7, 9];
 
-function lofi(c: Channel) {
+/** Voice a chord near the previous voicing so the hands move as little as possible. */
+const voice = (key: number, [root, type]: Chord, centre: number, rootless = true) => {
+  const iv = CHORD[type].filter((x, i) => !(rootless && i === 0 && CHORD[type].length > 3));
+  return iv.map((x) => {
+    const pc = (key + root + x) % 12;
+    let n = pc + 12 * Math.round((centre - pc) / 12);
+    if (n - centre > 6) n -= 12; if (centre - n > 6) n += 12;
+    return n;
+  }).sort((a, b) => a - b);
+};
+const chordTones = (key: number, [root, type]: Chord) => CHORD[type].map((x) => (key + root + x) % 12);
+const inScale = (key: number, scale: number[], lo: number, hi: number) => {
+  const out: number[] = []; for (let n = lo; n <= hi; n++) if (scale.includes(((n - key) % 12 + 12) % 12)) out.push(n); return out;
+};
+
+/** Melody that states a motif, then answers it, shifts it or rests, always landing on chord tones. */
+class Melody {
+  motif: { step: number; dur: number; move: number }[] = [];
+  last = 76;
+  constructor(public lo: number, public hi: number, public steps = 16) { this.fresh(); }
+  fresh() {
+    const n = Math.floor(rnd(3, 6)); let at = pickOne([0, 2, 4]); this.motif = [];
+    for (let i = 0; i < n && at < this.steps * 0.75; i++) {
+      const dur = pickOne([2, 2, 3, 4, 6]);
+      this.motif.push({ step: at, dur, move: pickOne([-2, -1, -1, 1, 1, 2, 0, 3, -3]) });
+      at += dur;
+    }
+  }
+  /** Notes for one bar: [step, note, length in steps]. */
+  bar(key: number, chord: Chord, scale: number[], mood: 'state' | 'vary' | 'answer' | 'rest') {
+    if (mood === 'rest') return [];
+    const pool = inScale(key, scale, this.lo, this.hi); const tones = chordTones(key, chord);
+    const nearestTone = (n: number) => pool.filter((p) => tones.includes(p % 12)).reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a), pool[0]);
+    let idx = pool.indexOf(nearestTone(this.last));
+    const out: [number, number, number][] = [];
+    this.motif.forEach((m, i) => {
+      let move = m.move;
+      if (mood === 'vary') move = -move;
+      if (mood === 'answer' && i === this.motif.length - 1) move = pickOne([-2, -1, 1]);
+      idx = Math.max(0, Math.min(pool.length - 1, idx + move));
+      let n = pool[idx];
+      if (m.step % 4 === 0 || i === this.motif.length - 1) { n = nearestTone(n); idx = pool.indexOf(n); }
+      out.push([m.step, n, m.dur]);
+    });
+    if (out.length) this.last = out[out.length - 1][1];
+    return out;
+  }
+}
+
+/** Shared buses for one record: a dry bus through gentle tape wobble, and a reverb send. */
+function buses(c: Channel, wet: number, tone = 9000, wobble = 0.0012) {
   const e = c.eng;
-  // Tape wow: a slowly wobbling delay bends the pitch of everything a little, like a worn cassette.
   const tape = e.ctx.createDelay(0.1); tape.delayTime.value = 0.012;
-  const wow = c.keep(e.ctx.createOscillator()); wow.frequency.value = 0.5; const wowD = e.gain(0.0018); wow.connect(wowD).connect(tape.delayTime); wow.start();
-  tape.connect(e.filter('lowpass', 3200)).connect(c.out);
-  const keysBus = e.gain(0.9); const keysLp = e.filter('lowpass', 1700); keysBus.connect(keysLp).connect(tape);
-  const send = e.gain(0.35); keysLp.connect(send).connect(e.verbIn);
-  const drums = e.gain(0.8); drums.connect(e.filter('lowpass', 5000)).connect(tape);
-  // Vinyl hiss and crackle.
-  e.loop(c, 'pink').connect(e.filter('bandpass', 3000, 0.5)).connect(e.gain(0.025)).connect(c.out);
-  c.every((t) => { e.burst(c, t, 0.004, rnd(0.04, 0.2), 'highpass', 2000, 0.7, c.out, rnd(-0.5, 0.5)); return -Math.log(Math.random()) * 0.35; });
+  const wow = c.keep(e.ctx.createOscillator()); wow.frequency.value = rnd(0.35, 0.6);
+  wow.connect(e.gain(wobble)).connect(tape.delayTime); wow.start();
+  const lp = e.filter('lowpass', tone); tape.connect(lp).connect(c.out);
+  const send = e.gain(wet); send.connect(e.verbIn);
+  const bus = e.gain(1); bus.connect(tape); bus.connect(send);
+  return bus;
+}
 
-  const bpm = 72; const step = 60 / bpm / 4; const swing = step * 0.18;
-  let i = 0;
-  const note = (t: number, n: number, dur: number, peak: number) => {
-    for (const [type, mult, g] of [['sine', 1, 1], ['triangle', 2, 0.12]] as const) {
-      const o = e.ctx.createOscillator(); o.type = type; o.frequency.value = midi(n) * mult;
-      const env = e.gain(0);
-      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(peak * g, t + 0.012);
-      env.gain.setTargetAtTime(peak * g * 0.35, t + 0.05, 0.5); env.gain.setTargetAtTime(0, t + dur, 0.25);
-      o.connect(env).connect(keysBus); o.start(t); o.stop(t + dur + 1.5);
-    }
+const ins = (e: Engine) => ({
+  piano: e.sampler('piano', 'C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6 Ds6 Fs6 A6 C7', 1),
+  bass: e.sampler('bass', 'G1 As1 C2 D2 E2 Fs2 Gs2 A2 Cs3 E3 Gs3 B3', 0.22),
+  guitar: e.sampler('guitar', 'E2 A2 D3 Fs3 A3 Cs4 E4 Gs4 B4 D5', 0.5),
+  flute: e.sampler('flute', 'C4 E4 A4 C5 E5 A5 C6 E6', 0.2),
+  harp: e.sampler('harp', 'C3 E3 G3 B3 D4 F4 A4 C5 E5 G5 B5 D6 F6 A6', 0.42),
+  xylo: e.sampler('xylo', 'G4 C5 G5 C6 G6 C7', 0.6),
+});
+
+async function music(c: Channel, gen: number) {
+  const e = c.eng; const I = ins(e);
+  const need: Record<RecordId, Sampler[]> = {
+    lofi: [I.piano, I.flute, I.guitar, I.xylo],
+    piano: [I.piano, I.bass, I.harp],
+    guitar: [I.guitar, I.flute, I.bass],
+    lullaby: [I.harp, I.xylo, I.flute],
   };
+  const rec = e.record;
+  await Promise.all(need[rec].map((s) => s.ready));
+  if (!c.live(gen)) return;
+  ({ lofi: lofiRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord })[rec](c, I);
+}
+
+/** Vinyl hiss and the odd crackle, shared by the records. */
+function vinyl(c: Channel, level = 1) {
+  const e = c.eng;
+  e.loop(c, 'pink').connect(e.filter('bandpass', 3200, 0.5)).connect(e.gain(0.018 * level)).connect(c.out);
+  c.every((t) => { e.burst(t, 0.003, rnd(0.03, 0.14) * level, 'highpass', 2200, 0.7, c.out, rnd(-0.5, 0.5)); return -Math.log(Math.random()) * 0.4; });
+}
+
+function lofiRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng; vinyl(c);
+  const keys = buses(c, 0.3, 2600, 0.0016);
+  const lead = buses(c, 0.45, 5200, 0.0012);
+  const low = buses(c, 0.05, 900, 0.0008);
+  const drums = e.gain(0.75); drums.connect(e.filter('lowpass', 6500)).connect(c.out);
+
+  let key = Math.floor(rnd(0, 12)); let prog = pickOne(JAZZY); let bpm = Math.round(rnd(68, 80));
+  let step = 60 / bpm / 4; let swing = step * rnd(0.12, 0.22);
+  let centre = 64; let voicing: number[] = [];
+  const mel = new Melody(67, 86);
+  let leadIns = pickOne(['flute', 'xylo', 'piano', 'guitar'] as const);
+  let section = { drums: true, melody: false, guitar: false, half: false };
+  let bar = 0; let s = 0; let pattern = 0;
+  const KICKS = [[0, 7, 10], [0, 6, 10], [0, 3, 10], [0, 8, 11]];
+
+  const newSection = () => {
+    if (bar % 32 === 0 && bar > 0) { // a new key and tempo every 32 bars, through a short breath
+      key = (key + pickOne([5, 7, 2, 10, 3, 9])) % 12; bpm = Math.round(rnd(66, 82)); step = 60 / bpm / 4; swing = step * rnd(0.12, 0.22);
+    }
+    if (bar % 16 === 0) { prog = pickOne(JAZZY); mel.fresh(); leadIns = pickOne(['flute', 'xylo', 'piano', 'guitar'] as const); pattern = Math.floor(rnd(0, KICKS.length)); }
+    const breakdown = bar % 32 === 24 && chance(0.7);
+    section = { drums: !breakdown && !(bar % 32 < 4 && bar > 0 && chance(0.5)), melody: bar % 16 >= 8 || chance(0.3), guitar: chance(0.35), half: chance(0.2) };
+  };
+
   c.every((t) => {
-    const s = i % 16; const bar = Math.floor(i / 16); const chord = PROG[bar % 4];
-    const at = t + (s % 2 ? swing : 0);
-    // Keys: the chord on the downbeat, sometimes pushed early, with a gentle strum.
-    if (s === 0 || (s === 10 && Math.random() < 0.35)) {
-      chord.keys.forEach((n, k) => note(at + k * rnd(0.008, 0.025), n, s === 0 ? step * 9 : step * 5, s === 0 ? 0.085 : 0.06));
+    if (s === 0 && bar % 8 === 0) newSection();
+    const chord = prog[bar % 4]; const at = t + (s % 2 ? swing : 0);
+    // Keys: a soft piano chord, sometimes pushed or repeated, with a light strum.
+    if (s === 0) {
+      voicing = voice(key, chord, centre); centre = Math.max(58, Math.min(68, Math.round(voicing.reduce((a, b) => a + b, 0) / voicing.length) + pickOne([-1, 0, 1])));
+      voicing.forEach((n, k) => I.piano.play(c, at + k * rnd(0.01, 0.03), n, step * rnd(10, 14), rnd(0.2, 0.28), keys, { release: 1.2, pan: rnd(-0.15, 0.15) }));
+    } else if ((s === 10 && chance(0.3)) || (s === 14 && chance(0.15))) {
+      voicing.slice(-3).forEach((n, k) => I.piano.play(c, at + k * 0.015, n, step * 3, 0.14, keys, { release: 0.8 }));
     }
-    // Melody: a few soft notes from the pentatonic scale in half the bars.
-    if (bar % 4 >= 2 && s % 2 === 0 && Math.random() < 0.22) note(at, pickOne(SCALE), step * 3, 0.06);
-    // Bass.
-    if (s === 0 || (s === 8 && Math.random() < 0.6) || (s === 14 && Math.random() < 0.3)) {
-      e.tone(at, midi(chord.bass + (s === 14 ? 7 : 0)), step * (s === 0 ? 7 : 3), 0.32, tape, 'sine', 0.01);
+    // Guitar: muted plucks from the chord in some sections.
+    if (section.guitar && (s === 6 || s === 12) && chance(0.6)) I.guitar.play(c, at, pickOne(voicing) + 12, step * 2, 0.22, lead, { release: 0.4, pan: 0.4 });
+    // Bass: a round, plucked synth bass that walks to the next root.
+    const root = 36 + ((key + chord[0]) % 12); const next = 36 + ((key + prog[(bar + 1) % 4][0]) % 12);
+    const bassAt = (n: number, len: number, v: number) => {
+      e.tone(at, midiHz(n), step * len, v, low, 'triangle', 0.01); e.tone(at, midiHz(n), step * len, v * 1.3, low, 'sine', 0.008);
+    };
+    if (s === 0) bassAt(root, 6, 0.3);
+    else if (s === 8 && chance(0.7)) bassAt(root + pickOne([7, 12, 0, 3, 4].filter((x) => chordTones(key, chord).includes((root + x) % 12))), 3, 0.24);
+    else if (s === 14 && chance(0.4)) bassAt(next + pickOne([-1, 1, 2, -2]), 2, 0.2);
+    // Melody.
+    if (section.melody && s === 0) {
+      const notes = mel.bar(key, chord, chance(0.6) ? PENTA : MAJOR, pickOne(['state', 'state', 'vary', 'answer', 'rest']));
+      const inst = I[leadIns]; const v = leadIns === 'flute' ? 0.5 : leadIns === 'xylo' ? 0.35 : leadIns === 'guitar' ? 0.35 : 0.24;
+      notes.forEach(([st, n, len]) => inst.play(c, t + st * step + (st % 2 ? swing : 0), leadIns === 'guitar' ? n - 12 : n, step * len * 0.9, v * rnd(0.8, 1.1), lead, { attack: leadIns === 'flute' ? 0.06 : 0.004, release: leadIns === 'flute' ? 0.35 : 0.9, pan: rnd(-0.3, 0.3) }));
     }
-    // Drums.
-    if (s === 0 || s === 7 || (s === 10 && Math.random() < 0.7)) {
-      const o = e.tone(at, 115, 0.38, 0.75, drums, 'sine', 0.002); o.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+    // Drums: soft kick, a brushed snare with a woody body, and hats that breathe.
+    if (section.drums) {
+      const kicks = KICKS[pattern];
+      if (kicks.includes(s) && !(section.half && s !== 0) && (s === 0 || chance(0.85))) {
+        const o = e.tone(at, 110, 0.32, 0.7, drums, 'sine', 0.002); o.frequency.exponentialRampToValueAtTime(44, at + 0.11);
+        e.burst(at, 0.01, 0.06, 'bandpass', 1800, 1, drums);
+      }
+      if ((s === 4 || s === 12) && !(section.half && s === 4)) {
+        e.burst(at, rnd(0.16, 0.24), 0.28, 'bandpass', rnd(1500, 2100), 0.7, drums, 0, 'pink');
+        e.tone(at, 185, 0.07, 0.14, drums, 'triangle', 0.002);
+      }
+      if (s === 15 && chance(0.15)) e.burst(at, 0.05, 0.12, 'bandpass', 3000, 2, drums, -0.2); // ghost note
+      if (s % 2 === 0 || chance(0.2)) e.burst(at, s % 4 === 2 ? 0.07 : 0.025, (s % 4 === 2 ? 0.09 : 0.045) * rnd(0.6, 1.2), 'highpass', rnd(6500, 8500), 0.7, drums, 0.25);
     }
-    if (s === 4 || s === 12) { e.burst(c, at, 0.2, 0.35, 'bandpass', 1700, 0.8, drums); e.tone(at, 190, 0.08, 0.15, drums, 'triangle', 0.002); }
-    if (s % 2 === 0 || Math.random() < 0.15) e.burst(c, at, s % 4 === 2 ? 0.06 : 0.03, s % 4 === 2 ? 0.1 : 0.05, 'highpass', 7500, 0.7, drums, 0.25);
-    i++;
+    s++; if (s === 16) { s = 0; bar++; }
     return step;
-  }, 0.2);
+  }, 0.3);
+}
+
+/** Night piano: slow, overlapping piano phrases of different lengths that drift in and out of
+ * phase (an idea from ambient music), over a bowed bass and the odd harp. Nothing lines up the
+ * same way twice. */
+function pianoRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng; vinyl(c, 0.4);
+  const bus = buses(c, 0.75, 5000, 0.0006); bus.gain.value = 0.75;
+  const low = buses(c, 0.5, 1200, 0.0003);
+  let key = Math.floor(rnd(0, 12)); const scale = chance(0.5) ? MAJOR : PENTA;
+  const pool = () => inScale(key, scale, 55, 84);
+  // Five voices, each repeating its own short figure on its own cycle.
+  const voices = [17.3, 21.1, 25.7, 29.3, 34.9].map((len) => ({ len, notes: [] as number[] }));
+  const refill = (v: { notes: number[] }) => { const p = pool(); const a = pickOne(p); v.notes = chance(0.5) ? [a] : [a, p[Math.max(0, Math.min(p.length - 1, p.indexOf(a) + pickOne([-2, -1, 1, 2])))]]; };
+  voices.forEach(refill);
+  voices.forEach((v, i) => c.every((t) => {
+    if (chance(0.15)) refill(v); // slowly mutate
+    v.notes.forEach((n, k) => I.piano.play(c, t + k * rnd(0.6, 1.2), n, rnd(3, 5), rnd(0.18, 0.3), bus, { release: 3, pan: rnd(-0.5, 0.5) }));
+    return v.len + rnd(-0.4, 0.4);
+  }, 1 + i * rnd(2, 5)));
+  // Bowed bass on the key note, and a move to a new key every few minutes.
+  c.every((t) => { I.bass.play(c, t, 24 + 12 + (key % 12) + (chance(0.3) ? 7 : 0), rnd(5, 7), 0.5, low, { attack: 2, release: 3 }); return rnd(16, 30); }, 4);
+  c.every(() => { key = (key + pickOne([5, 7])) % 12; voices.forEach((v) => chance(0.5) && refill(v)); return rnd(150, 240); }, 150);
+  // Harp, rarely: a slow rising arpeggio.
+  c.every((t) => {
+    const p = inScale(key, PENTA, 55, 81); const startI = Math.floor(rnd(0, p.length - 6));
+    for (let i = 0; i < 5; i++) I.harp.play(c, t + i * 0.28, p[startI + i], 3, 0.25, bus, { release: 2, pan: -0.3 + i * 0.15 });
+    return rnd(40, 90);
+  }, rnd(20, 40));
+}
+
+/** Slow guitar: fingerpicked acoustic guitar with a bowed bass now and then and a flute that comes and goes. */
+function guitarRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng; vinyl(c, 0.5);
+  const bus = buses(c, 0.35, 7000, 0.0008);
+  const fl = buses(c, 0.6, 6000, 0.001);
+  let key = pickOne([0, 2, 4, 7, 9]); let prog = pickOne(FOLK); const bpm = rnd(64, 76); const step = 60 / bpm / 4;
+  const mel = new Melody(69, 88); let bar = 0; let s = 0; let tones: number[] = []; let flute = false;
+  // Picking patterns over 16 steps: 'b' = bass note, number = index into the upper chord tones.
+  const PATTERNS = [
+    ['b', '', 1, '', 'b5', '', 2, '', 'b', '', 1, 2, 'b5', '', 0, ''],
+    ['b', '', 0, 1, 2, '', 1, '', 'b5', '', 0, 1, 2, '', 1, ''],
+    ['b', '', '', 2, '', '', 'b5', '', 1, '', '', 2, '', '', 0, ''],
+  ];
+  let pat = pickOne(PATTERNS);
+  c.every((t) => {
+    if (s === 0) {
+      if (bar % 8 === 0) { if (bar % 16 === 0 && bar) { prog = pickOne(FOLK); if (chance(0.4)) key = (key + 5) % 12; } pat = pickOne(PATTERNS); flute = bar % 16 >= 8 && chance(0.7); mel.fresh(); }
+      tones = voice(key, prog[bar % 4], 62, false);
+      if (flute) mel.bar(key, prog[bar % 4], MAJOR, pickOne(['state', 'vary', 'answer', 'rest'])).forEach(([st, n, len]) => I.flute.play(c, t + st * step, n, step * len, 0.45, fl, { attack: 0.08, release: 0.4 }));
+      if (bar % 4 === 0 && chance(0.5)) I.bass.play(c, t, 36 + ((key + prog[bar % 4][0]) % 12), step * 14, 0.35, bus, { attack: 0.6, release: 1.5 });
+    }
+    const root = 40 + ((key + prog[bar % 4][0] - 4 + 12) % 12);
+    const x = pat[s]; const human = rnd(-0.01, 0.015);
+    if (x === 'b') I.guitar.play(c, t + human, root, step * 6, 0.5, bus, { release: 0.8, pan: -0.15 });
+    else if (x === 'b5') I.guitar.play(c, t + human, root + 7, step * 5, 0.42, bus, { release: 0.8, pan: -0.1 });
+    else if (typeof x === 'number') { const up = tones.filter((n) => n > root + 9); const n = up[Math.min(x, up.length - 1)] ?? tones[tones.length - 1]; I.guitar.play(c, t + human, n, step * 5, rnd(0.3, 0.42), bus, { release: 0.8, pan: 0.15 }); }
+    if (s % 4 === 2 && bar % 8 >= 4) e.burst(t, 0.06, 0.03, 'highpass', 5000, 0.7, bus, 0.4, 'white', 0.02); // a soft shaker in the second half of each section
+    s++; if (s === 16) { s = 0; bar++; }
+    return step;
+  }, 0.3);
+}
+
+/** Lullaby: a music box tune in three-four time over harp, with a flute that hums along. */
+function lullabyRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng;
+  const box = buses(c, 0.55, 3800, 0.0009); box.gain.value = 0.8;
+  const bed = buses(c, 0.5, 5000, 0.0006);
+  let key = pickOne([0, 2, 5, 7]); let prog = pickOne(FOLK); const beat = 60 / rnd(76, 88);
+  const mel = new Melody(76, 91, 12); let bar = 0; let b = 0;
+  c.every((t) => {
+    const chord = prog[bar % 4];
+    if (b === 0) {
+      if (bar % 8 === 0) { if (bar && bar % 16 === 0) { prog = pickOne(FOLK); key = (key + pickOne([5, 7, 0])) % 12; } mel.fresh(); }
+      // The tune: notes on the beat or the half beat.
+      mel.bar(key, chord, chance(0.5) ? PENTA : MAJOR, bar % 8 === 7 ? 'answer' : pickOne(['state', 'state', 'vary'])).forEach(([st, n, len]) =>
+        I.xylo.play(c, t + (st / 4) * beat, n, beat * (len / 4), 0.5, box, { release: 1.2, pan: rnd(-0.2, 0.2) }));
+      if (bar % 8 >= 4 && chance(0.5)) { const n = voice(key, chord, 76)[0]; I.flute.play(c, t, n, beat * 3, 0.25, bed, { attack: 0.4, release: 1 }); }
+    }
+    // Harp: root on beat one, then the chord broken upward.
+    const v = voice(key, chord, 60, false);
+    if (b === 0) I.harp.play(c, t, 48 + ((key + chord[0]) % 12), beat * 3, 0.5, bed, { release: 2, pan: -0.2 });
+    else v.slice(b === 1 ? 0 : 1, b === 1 ? 2 : 3).forEach((n, k) => I.harp.play(c, t + k * beat * 0.5, n, beat, 0.32, bed, { release: 1.5, pan: 0.1 * k }));
+    b++; if (b === 3) { b = 0; bar++; }
+    return beat;
+  }, 0.3);
 }

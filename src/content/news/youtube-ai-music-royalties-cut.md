@@ -1,7 +1,7 @@
 ---
 title: "YouTube stops paying subscription royalties on fully AI-made music"
 seoTitle: "YouTube cuts subscription payouts for fully AI music"
-illustration: music-wave
+illustration: royalty-cut
 description: "YouTube will no longer share subscription money with tracks made entirely by AI. What changes, what does not, and why streaming services are drawing this line."
 pubDate: 2026-12-08T06:10:00Z
 category: technology

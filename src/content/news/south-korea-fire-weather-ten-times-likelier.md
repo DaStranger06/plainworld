@@ -1,7 +1,7 @@
 ---
 title: "South Korea's worst wildfire weather has become about ten times more likely, study finds"
 seoTitle: "South Korea fire weather now 10 times more likely, study says"
-illustration: earth-heat
+illustration: wildfire
 description: "A new study finds the extreme fire weather behind South Korea's record March 2025 wildfires became roughly ten times more likely in recent decades. What it means."
 pubDate: 2026-12-08T12:00:00Z
 category: climate

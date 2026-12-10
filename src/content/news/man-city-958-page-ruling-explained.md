@@ -1,7 +1,7 @@
 ---
 title: "Manchester City ruling published: what the 958 pages say and what happens next"
 seoTitle: "Man City 958-page ruling explained: findings and appeal"
-illustration: trophy
+illustration: football-ruling
 description: "The Premier League has published the full decision finding Manchester City guilty of most of its 115 charges. Here is what the panel found and why no sanction exists yet."
 pubDate: 2026-12-08T07:00:00Z
 category: sport
