@@ -25,6 +25,23 @@ sources:
     publisher: "TeleGeography"
     url: "https://www.submarinecablemap.com/"
 related: ["how-encryption-works", "start-coding-from-zero"]
+quiz:
+  - q: "What does DNS do?"
+    options: ["Encrypts your connection", "Turns names like wikipedia.org into IP addresses", "Speeds up Wi-Fi"]
+    answer: 1
+    why: "DNS is the internet's phone book: it translates names people remember into the numbers computers use."
+  - q: "How does most data travel between continents?"
+    options: ["Undersea fibre-optic cables", "Satellites", "Radio towers"]
+    answer: 0
+    why: "More than 500 undersea cables carry the vast majority of international traffic."
+  - q: "Are the internet and the World Wide Web the same thing?"
+    options: ["Yes, two names for one thing", "No, the internet runs on the web", "No, the web is one service that runs on the internet"]
+    answer: 2
+    why: "The internet is the network. The web is pages and links on top of it, like email and video calls are."
+  - q: "When you send a photo, how does it travel?"
+    options: ["Chopped into small packets that can take different routes", "In one piece, along one fixed path", "As a single radio signal"]
+    answer: 0
+    why: "Packet switching means no single broken path can take the whole network down."
 ---
 
 The internet feels like a cloud, but it is a very physical thing: billions of devices joined by copper, fibre-optic glass and radio waves, all following the same set of rules. Once you know those rules, a lot of tech news suddenly makes sense.

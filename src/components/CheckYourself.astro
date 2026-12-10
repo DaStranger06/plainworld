@@ -1,0 +1,157 @@
+---
+// "Check yourself": a short multiple-choice quiz after a basics guide.
+// Answering from memory (retrieval practice) makes what you read stick far better than re-reading.
+// Works in the browser only; the best score is kept in localStorage (pw-quiz). Hidden without JavaScript.
+interface Q { q: string; options: string[]; answer: number; why: string }
+interface Props { quiz: Q[] }
+const { quiz } = Astro.props;
+const letters = ['A', 'B', 'C', 'D'];
+---
+<section class="quiz" data-quiz aria-labelledby="quiz-h" data-pagefind-ignore hidden>
+  <div class="quiz-head">
+    <h2 id="quiz-h">Check yourself</h2>
+    <span class="quiz-count" data-quiz-best>{quiz.length} questions</span>
+  </div>
+  <ol class="quiz-list">
+    {quiz.map((item, i) => (
+      <li class="quiz-q" data-q data-answer={item.answer}>
+        <p class="quiz-text" id={`q${i}`}>{item.q}</p>
+        <div class="quiz-opts" role="group" aria-labelledby={`q${i}`}>
+          {item.options.map((o, j) => (
+            <button type="button" class="quiz-opt" data-opt={j}>
+              <span class="quiz-letter" aria-hidden="true">{letters[j]}</span>
+              <span class="quiz-label">{o}</span>
+              <span class="quiz-mark" data-mark></span>
+            </button>
+          ))}
+        </div>
+        <p class="quiz-why" data-why hidden>{item.why}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="quiz-foot" data-quiz-foot hidden>
+    <p class="quiz-score" data-score></p>
+    <button type="button" class="btn btn-line" data-retry>Try again</button>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" data-quiz-live></p>
+</section>
+
+<script>
+  const KEY = 'pw-quiz';
+  const readBest = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { return {}; } };
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    box.hidden = false;
+    const qs = [...box.querySelectorAll<HTMLElement>('[data-q]')];
+    const foot = box.querySelector<HTMLElement>('[data-quiz-foot]')!;
+    const score = box.querySelector<HTMLElement>('[data-score]')!;
+    const live = box.querySelector<HTMLElement>('[data-quiz-live]')!;
+    const bestEl = box.querySelector<HTMLElement>('[data-quiz-best]')!;
+    const path = location.pathname;
+    let right = 0, done = 0;
+
+    const showBest = () => {
+      const b = readBest()[path];
+      if (b !== undefined) bestEl.textContent = `Your best is ${b} of ${qs.length}`;
+    };
+    showBest();
+
+    for (const q of qs) {
+      const answer = Number(q.dataset.answer);
+      const opts = [...q.querySelectorAll<HTMLButtonElement>('[data-opt]')];
+      for (const btn of opts) {
+        btn.addEventListener('click', () => {
+          if (q.dataset.done) return;
+          q.dataset.done = '1';
+          const chosen = Number(btn.dataset.opt);
+          const ok = chosen === answer;
+          for (const o of opts) {
+            o.setAttribute('aria-disabled', 'true');
+            const j = Number(o.dataset.opt);
+            if (j === answer) { o.classList.add('is-right'); o.querySelector('[data-mark]')!.textContent = 'Right answer'; }
+            else if (j === chosen) { o.classList.add('is-wrong'); o.querySelector('[data-mark]')!.textContent = 'Your answer'; }
+          }
+          btn.setAttribute('aria-pressed', 'true');
+          q.classList.add(ok ? 'got-it' : 'missed');
+          const why = q.querySelector<HTMLElement>('[data-why]')!;
+          why.hidden = false;
+          if (ok) right++;
+          done++;
+          live.textContent = `${ok ? 'Right.' : 'Not quite.'} ${why.textContent}`;
+          if (done === qs.length) finish();
+        });
+      }
+    }
+
+    function finish() {
+      const n = qs.length;
+      const line = right === n ? `All ${n} right. It's yours now.` : right === 0 ? `0 of ${n} this time. Skim the guide and try again.` : `${right} of ${n} right.`;
+      score.textContent = line;
+      foot.hidden = false;
+      const best = readBest();
+      if (best[path] === undefined || right > best[path]) {
+        best[path] = right;
+        try { localStorage.setItem(KEY, JSON.stringify(best)); } catch {}
+      }
+      showBest();
+      setTimeout(() => { live.textContent = line; }, 900);
+    }
+
+    box.querySelector('[data-retry]')!.addEventListener('click', () => {
+      right = 0; done = 0;
+      foot.hidden = true;
+      for (const q of qs) {
+        delete q.dataset.done;
+        q.classList.remove('got-it', 'missed');
+        q.querySelector<HTMLElement>('[data-why]')!.hidden = true;
+        for (const o of q.querySelectorAll<HTMLButtonElement>('[data-opt]')) {
+          o.classList.remove('is-right', 'is-wrong');
+          o.removeAttribute('aria-disabled');
+          o.removeAttribute('aria-pressed');
+          o.querySelector('[data-mark]')!.textContent = '';
+        }
+      }
+      qs[0]?.querySelector<HTMLButtonElement>('[data-opt]')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .quiz { --miss: #a8482a; margin: 3rem 0 0; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  :global(:root[data-theme='dark']) .quiz { --miss: #f0a07a; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .quiz { --miss: #f0a07a; } }
+  .quiz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+  .quiz-head h2 { margin: 0; font: 650 1.35rem/1.2 var(--sans); color: var(--ink); }
+  .quiz-count { font: 500 0.9rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .quiz-list { list-style: none; margin: 0; padding: 0; counter-reset: q; }
+  .quiz-q { counter-increment: q; padding: 1.3rem 0; border-bottom: 1px dashed var(--line); }
+  .quiz-q:last-child { border-bottom: 0; }
+  .quiz-text { margin: 0 0 0.85rem; font: 500 1.14rem/1.45 var(--serif); color: var(--ink); }
+  .quiz-text::before { content: counter(q) '.'; display: inline-block; min-width: 1.6rem; font: 600 0.95rem/1 var(--sans); color: var(--accent); }
+  .quiz-opts { display: grid; gap: 0.5rem; }
+  .quiz-opt {
+    display: grid; grid-template-columns: 1.9rem 1fr auto; align-items: center; gap: 0.7rem;
+    width: 100%; min-height: 48px; padding: 0.6rem 0.9rem 0.6rem 0.6rem; text-align: left;
+    font: 450 1rem/1.4 var(--sans); color: var(--ink);
+    background: transparent; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .quiz-opt:hover:not([aria-disabled]) { border-color: var(--ink-2); background: var(--paper-2); }
+  .quiz-opt:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+  .quiz-opt[aria-disabled] { cursor: default; }
+  .quiz-letter { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--paper-2); font: 650 0.82rem/1 var(--sans); color: var(--ink-2); }
+  .quiz-mark { font: 600 0.8rem/1 var(--sans); white-space: nowrap; }
+  .quiz-opt.is-right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+  .quiz-opt.is-right .quiz-letter { background: var(--ok); color: var(--paper); }
+  .quiz-opt.is-right .quiz-mark { color: var(--ok); }
+  .quiz-opt.is-wrong { border-color: var(--miss); }
+  .quiz-opt.is-wrong .quiz-letter { background: var(--miss); color: var(--paper); }
+  .quiz-opt.is-wrong .quiz-mark { color: var(--miss); }
+  .quiz-q[data-done] .quiz-opt:not(.is-right):not(.is-wrong) { opacity: 0.55; }
+  .quiz-why { margin: 0.8rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--line); font: 400 1rem/1.55 var(--serif); color: var(--ink-2); }
+  .quiz-q.got-it .quiz-why { border-left-color: var(--ok); }
+  .quiz-q.missed .quiz-why { border-left-color: var(--miss); }
+  .quiz-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; }
+  .quiz-score { margin: 0; font: 600 1.1rem/1.3 var(--sans); color: var(--ink); }
+  @media (max-width: 480px) { .quiz-opt { grid-template-columns: 1.9rem 1fr; } .quiz-mark { grid-column: 2; } .quiz-mark:empty { display: none; } }
+</style>

@@ -7,6 +7,7 @@ import Sources from '../../components/Sources.astro';
 import BasicCard from '../../components/BasicCard.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
+import CheckYourself from '../../components/CheckYourself.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getBasics, getNews, formatDate, slugify, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
@@ -73,6 +74,7 @@ const jsonLd = [
         <article class="prose" data-pagefind-body>
           <Content />
         </article>
+        {d.quiz && d.quiz.length > 0 && <CheckYourself quiz={d.quiz} />}
         <div class="finish-box">
           <p><strong>Finished the guide?</strong> Mark it as learned to track your progress.</p>
           <button type="button" class="btn" data-finish aria-pressed="false">I've learned this</button>

@@ -26,6 +26,23 @@ sources:
     url: "https://en.wikipedia.org/wiki/Inflation"
 related: ["how-stock-markets-work", "reading-numbers-in-the-news"]
 safetyNote: "General education only, not personal financial advice. Rules, taxes and products differ by country; check with a qualified, regulated adviser for big decisions."
+quiz:
+  - q: "In the 50/30/20 rule, what is the 20% for?"
+    options: ["Savings, investing and paying off debt", "Rent and bills", "Eating out and fun"]
+    answer: 0
+    why: "50% needs, 30% wants, 20% for \"future you\"."
+  - q: "By the rule of 72, roughly how long does money take to double at 6% a year?"
+    options: ["6 years", "72 years", "12 years"]
+    answer: 2
+    why: "72 divided by 6 is 12. The same maths works against you with debt."
+  - q: "Which debt is usually best to pay off first with spare money?"
+    options: ["A low-rate mortgage", "A credit card charging 20% or more", "Whichever debt is oldest"]
+    answer: 1
+    why: "Paying off high-cost debt is a guaranteed return equal to the rate you stop paying. That is the avalanche method."
+  - q: "Your savings earn 4% and inflation is 3%. Your buying power grows by about..."
+    options: ["4%", "7%", "1%"]
+    answer: 2
+    why: "The real return is the interest rate minus inflation."
 ---
 
 Money skills are rarely taught at school, yet they shape almost every part of adult life. The good news: the basics are simple, and they work in any country and any currency.
