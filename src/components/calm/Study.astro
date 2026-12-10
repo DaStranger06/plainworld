@@ -1,4 +1,5 @@
 ---
+import Light from './Light.astro';
 // Study: a desk under a big window onto the city. Window = rain, radio = music,
 // clock = start a focus session, desk lamp = dim the room, mug = a sip.
 import Rain from './Rain.astro';
@@ -26,6 +27,9 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   <path class="frame thin" d="M265 70v230M120 185h290" />
   <path class="sill" d="M104 298h322l4 14H100z" />
 
+  <!-- Cool daylight falling from the window: for focus -->
+  <defs><linearGradient id="st-beam" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#f2f7ff" stop-opacity=".7" /><stop offset="1" stop-color="#f2f7ff" stop-opacity="0" /></linearGradient></defs>
+  <path class="st-beam" d="M150 300h260l250 240H330z" fill="url(#st-beam)" pointer-events="none" />
   <!-- Shelf of books: tap to pull out something to read -->
   <g class="st-shelf" data-toy="book" role="button" tabindex="0" aria-label="Pull a book: a guide to read">
     <path class="st-board" d="M690 120h220v10H690zM690 230h220v10H690zM690 340h220v10H690z" />
@@ -76,10 +80,13 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   </g>
   <!-- Chair -->
   <path class="st-chair" d="M500 452l6-70h70l6 70M500 382h82M520 382l-6-64h54l-6 64" />
-  <rect class="dim" width="960" height="540" pointer-events="none" />
+  <Light id="st" x={610} y={250} r={680} pools={[{ x: 610, y: 290, r: 190 }]} />
 </svg>
 
 <style is:global>
+  .calm .st-beam { opacity: 0; transition: opacity 1.2s; }
+  .calm[data-phase='day'] .st-beam, .calm[data-phase='dawn'] .st-beam { opacity: 0.55; }
+  .calm.dimmed .st-beam { opacity: 0; }
   .calm .st-note-p { fill: #f4d77a; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; } .calm .st-note-t { fill: #fff8e0; opacity: 0.8; }
   .calm .st-note-l { stroke: #8a6a2a; stroke-width: 2; stroke-linecap: round; } .calm .st-note, .calm .st-shelf { cursor: pointer; }
   .calm .st-book.out { transform: translateY(-14px); transition: transform 0.4s cubic-bezier(.2,.8,.3,1.3); }

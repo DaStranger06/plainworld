@@ -1,4 +1,5 @@
 ---
+import Light from './Light.astro';
 // Night train: a sleeper compartment, the land sliding past the window. Every moving layer of the
 // view repeats exactly, so it scrolls forever without a jump. Compartment = the train itself,
 // window = rain, radio = music, reading light = dim, tea glass = a sip.
@@ -39,6 +40,9 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
     <path class="tr-frame" d="M250 90h460v220H250z" />
     <rect x="250" y="90" width="460" height="220" rx="28" class="tr-frame" />
     <path class="tr-blind" d="M262 90h436v22H262z" />
+    <!-- Lights from a passing station sweep through the compartment -->
+    <defs><linearGradient id="tr-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd59a" stop-opacity="0" /><stop offset=".5" stop-color="#ffd59a" stop-opacity=".28" /><stop offset="1" stop-color="#ffd59a" stop-opacity="0" /></linearGradient></defs>
+    <rect class="tr-sweep" x="-260" y="0" width="240" height="540" fill="url(#tr-sweep)" pointer-events="none" />
     <!-- Table under the window with a tea glass -->
     <path class="tr-table" d="M330 330h300v12H330zM480 342v80" />
     <g class="mug tr-tea" data-action="sip" role="button" tabindex="0" aria-label="Have a sip">
@@ -60,10 +64,12 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
     <circle class="lamp-glow" cx="135" cy="240" r="150" fill="url(#tr-lamp)" pointer-events="none" />
     <g class="tr-passing" pointer-events="none"><rect x="250" y="90" width="460" height="220" /></g>
   </g>
-  <rect class="dim" width="960" height="540" pointer-events="none" />
+  <Light id="tr" x={135} y={240} r={760} pools={[{ x: 135, y: 250, r: 180, always: true }]} />
 </svg>
 
 <style is:global>
+  .calm .tr-sweep { animation: sweep 11s linear infinite; }
+  @keyframes sweep { 0% { transform: translateX(0); } 18% { transform: translateX(1480px); } 18.01%, 100% { transform: translateX(1480px); opacity: 0; } }
   .calm .tr-fog { cursor: crosshair; touch-action: none; }
   #tr-fog-lines path { fill: none; stroke: #000; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
   .calm .tr-wall { fill: #5a3f35; } .calm .tr-floor { fill: #3b2a24; }
