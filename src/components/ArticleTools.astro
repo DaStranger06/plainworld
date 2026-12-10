@@ -33,13 +33,15 @@ const { kind, title, description, category } = Astro.props;
     const path = location.pathname;
     const item = { url: path, title: box.dataset.title ?? document.title, desc: box.dataset.desc ?? '', kind: box.dataset.kind ?? '', cat: box.dataset.cat ?? '' };
     const status = box.querySelector<HTMLElement>('.tools-status')!;
+    // A short "mark made" animation when a tool is switched on by a tap (not on page load).
+    const mark = (btn: Element | null | undefined, on: boolean) => { if (!btn) return; btn.classList.remove('just'); if (on) { void (btn as HTMLElement).offsetWidth; btn.classList.add('just'); } };
     const say = (t: string) => { status.textContent = t; setTimeout(() => { if (status.textContent === t) status.textContent = ''; }, 2500); };
 
     // Save for later
     const save = box.querySelector<HTMLButtonElement>('[data-save]')!;
     const paintSave = () => { const on = hasItem('saved', path); save.setAttribute('aria-pressed', String(on)); save.querySelector('[data-label]')!.textContent = on ? 'Saved' : 'Save'; };
     paintSave();
-    save.addEventListener('click', () => { const on = toggleItem('saved', item); paintSave(); say(on ? 'Saved. Find it under the bookmark icon.' : 'Removed from saved.'); });
+    save.addEventListener('click', () => { const on = toggleItem('saved', item); paintSave(); mark(save, on); say(on ? 'Saved. Find it under the bookmark icon.' : 'Removed from saved.'); });
 
     // Mark as learned (guides)
     const learned = box.querySelector<HTMLButtonElement>('[data-learned]');
@@ -50,7 +52,7 @@ const { kind, title, description, category } = Astro.props;
       if (finish) { finish.setAttribute('aria-pressed', String(on)); finish.textContent = on ? '✓ You learned this' : "I've learned this"; }
     };
     paintLearned();
-    const toggleLearned = () => { const on = toggleItem('learned', item); paintLearned(); { const n = getList("learned").length; say(on ? `Nice! ${n} ${n === 1 ? "guide" : "guides"} learned so far.` : "Unmarked."); } };
+    const toggleLearned = () => { const on = toggleItem('learned', item); paintLearned(); mark(learned, on); { const n = getList("learned").length; say(on ? `Nice! ${n} ${n === 1 ? "guide" : "guides"} learned so far.` : "Unmarked."); } };
     learned?.addEventListener('click', toggleLearned);
     finish?.addEventListener('click', toggleLearned);
 

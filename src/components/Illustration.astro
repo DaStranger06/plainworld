@@ -1,7 +1,15 @@
 ---
 import { illustrationSvg } from '../lib/illustrations';
-interface Props { motif?: string; category: string; seed?: string; title?: string; class?: string; compact?: boolean }
-const { motif, category, seed, title, class: cls, compact } = Astro.props;
+// `ink`: the picture draws itself the first time it is seen (src/lib/ink.ts). Use it for an article's main picture only.
+interface Props { motif?: string; category: string; seed?: string; title?: string; class?: string; compact?: boolean; ink?: boolean }
+const { motif, category, seed, title, class: cls, compact, ink } = Astro.props;
 const svg = illustrationSvg({ motif, category, seed, title, compact });
 ---
 <div class:list={['illo', cls]} set:html={svg} />
+{ink && (
+  <script is:inline>(function (s) { try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) s.previousElementSibling.classList.add('ink-pending'); } catch (e) {} })(document.currentScript);</script>
+)}
+<script>
+  import { inkWhenSeen } from '../lib/ink';
+  inkWhenSeen();
+</script>

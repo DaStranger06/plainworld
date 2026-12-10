@@ -5,6 +5,7 @@ import '@fontsource-variable/schibsted-grotesk/wght.css';
 import literataUrl from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
 import groteskUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LearnedMarks from '../components/LearnedMarks.astro';
@@ -132,6 +133,49 @@ const siteLd = {
         } catch (e) {}
       })();
     </script>
+    <script is:inline>
+      // Page transitions: the picture you tap travels into the article, and back again.
+      // Names are given only at the moment of leaving/arriving, only to pictures on screen, then removed.
+      (function () {
+        if (!('onpagereveal' in window)) return;
+        var NAME = 'pw-illo', KEY = 'pw-morph';
+        var key = function (u) { try { var x = new URL(u, location.href); return x.origin + x.pathname; } catch (e) { return ''; } };
+        var seen = function (el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+        var picFor = function (url) {
+          var cards = document.querySelectorAll('.story');
+          for (var i = 0; i < cards.length; i++) {
+            var a = cards[i].querySelector('a[href]'), p = cards[i].querySelector('.illo');
+            if (a && p && key(a.href) === url && seen(p)) return p;
+          }
+          var hero = document.querySelector('.article-illo');
+          return seen(hero) ? hero : null;
+        };
+        var clear = function () { var n = document.querySelectorAll('[data-vt]'); for (var i = 0; i < n.length; i++) { n[i].style.viewTransitionName = ''; n[i].removeAttribute('data-vt'); } };
+        var name = function (el) { el.style.viewTransitionName = NAME; el.setAttribute('data-vt', ''); };
+        addEventListener('pageswap', function (e) {
+          clear();
+          try { sessionStorage.removeItem(KEY); } catch (x) {}
+          if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+          var to = key(e.activation.entry.url), el = picFor(to);
+          if (!el) return;
+          name(el);
+          try { sessionStorage.setItem(KEY, to + '|' + key(location.href)); } catch (x) {}
+        });
+        addEventListener('pagereveal', function (e) {
+          clear();
+          var m = ''; try { m = sessionStorage.getItem(KEY) || ''; sessionStorage.removeItem(KEY); } catch (x) {}
+          if (!e.viewTransition) return;
+          var parts = m.split('|');
+          if (parts[0] !== key(location.href)) return;
+          var el = picFor(parts[1]);
+          if (!el) return;
+          el.classList.remove('ink-pending');
+          name(el);
+          e.viewTransition.finished.then(clear, clear);
+        });
+      })();
+    </script>
+    <script is:inline type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target], [download], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
     <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />
     {jsonLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
     <slot name="head" />

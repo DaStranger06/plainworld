@@ -11,6 +11,24 @@ const letters = ['A', 'B', 'C', 'D'];
   <div class="quiz-head">
     <h2 id="quiz-h">Check yourself</h2>
     <span class="quiz-count" data-quiz-best>{quiz.length} questions</span>
+    <svg class="qcat" data-qcat viewBox="0 0 120 104" width="66" height="57" aria-hidden="true">
+      <ellipse class="qc-shadow" cx="60" cy="99" rx="32" ry="3.6" />
+      <g class="qc-all">
+        <g class="qc-tail"><path class="qc-tail-o" d="M80 94c16 1 26-6 24-18-1-6-6-8-9-5" /><path class="qc-tail-i" d="M80 94c16 1 26-6 24-18-1-6-6-8-9-5" /></g>
+        <path class="qc-body" d="M38 97c-5-20 2-42 22-44 20 2 27 24 22 44z" />
+        <path class="qc-line" d="M50 97v-9M70 97v-9" />
+        <g class="qc-head">
+          <path class="qc-ear qc-ear-l" d="M38 30 37 9l17 11" />
+          <path class="qc-ear qc-ear-r" d="M82 30l1-21-17 11" />
+          <ellipse class="qc-face" cx="60" cy="35" rx="25" ry="20.5" />
+          <g class="qc-eyes qc-open"><g class="qc-pupils"><ellipse cx="51" cy="33" rx="3.1" ry="3.6" /><ellipse cx="69" cy="33" rx="3.1" ry="3.6" /></g></g>
+          <path class="qc-eyes qc-happy qc-line" d="M47 34.5q4-5 8 0M65 34.5q4-5 8 0" />
+          <path class="qc-eyes qc-flat qc-line" d="M47 33.5h8M65 33.5h8" />
+          <path class="qc-nose" d="M58 40.5h4l-2 2.6z" />
+          <path class="qc-line qc-mouth" d="M60 43.2c-.8 2-3 2.6-4.6 1.4M60 43.2c.8 2 3 2.6 4.6 1.4" />
+        </g>
+      </g>
+    </svg>
   </div>
   <ol class="quiz-list">
     {quiz.map((item, i) => (
@@ -40,8 +58,79 @@ const letters = ['A', 'B', 'C', 'D'];
   const KEY = 'pw-quiz';
   const readBest = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}; } catch { return {}; } };
 
+  // The quiz cat: watches the option under your pointer or focus, hops when you are right,
+  // tilts its head when you are not. Poses still change with reduced motion; only the movement is dropped.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function quizCat(box: HTMLElement) {
+    const svg = box.querySelector<SVGSVGElement>('[data-qcat]');
+    if (!svg) return { react() {}, finish() {}, reset() {} };
+    const all = svg.querySelector<SVGGElement>('.qc-all')!;
+    const head = svg.querySelector<SVGGElement>('.qc-head')!;
+    const tail = svg.querySelector<SVGGElement>('.qc-tail')!;
+    const shadow = svg.querySelector<SVGEllipseElement>('.qc-shadow')!;
+    const pupils = svg.querySelector<SVGGElement>('.qc-pupils')!;
+    let poseTimer = 0;
+    const pose = (p: string, ms = 0) => {
+      clearTimeout(poseTimer);
+      svg.dataset.pose = p;
+      if (ms) poseTimer = window.setTimeout(() => { svg.dataset.pose = ''; }, ms);
+    };
+    // Look toward a point on the page (pupils move at most 3.2 units).
+    let raf = 0, tx = 0, ty = 0;
+    const look = (x: number, y: number) => {
+      tx = x; ty = y;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = svg.getBoundingClientRect();
+        const dx = tx - (r.left + r.width / 2), dy = ty - (r.top + r.height * 0.33);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 140) * 3.2;
+        pupils.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`;
+      });
+    };
+    box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') look(e.clientX, e.clientY); });
+    box.addEventListener('pointerleave', () => { pupils.style.transform = ''; });
+    box.addEventListener('focusin', (e) => {
+      const t = (e.target as HTMLElement).getBoundingClientRect();
+      look(t.left + t.width / 2, t.top + t.height / 2);
+    });
+    // Blink only while the quiz is on screen.
+    new IntersectionObserver(([e]) => svg.classList.toggle('qc-live', e.isIntersecting)).observe(svg);
+
+    const hop = (times = 1) => {
+      if (still.matches) return;
+      const H = [
+        { transform: 'translateY(0) scale(1, 1)' },
+        { transform: 'translateY(0) scale(1.07, 0.9)', offset: 0.2 },
+        { transform: 'translateY(-11px) scale(0.95, 1.06)', offset: 0.48, easing: 'cubic-bezier(.3,0,.7,1)' },
+        { transform: 'translateY(0) scale(1.05, 0.94)', offset: 0.78 },
+        { transform: 'translateY(0) scale(1, 1)' },
+      ];
+      all.animate(H, { duration: 520, iterations: times, easing: 'ease-out' });
+      shadow.animate([{ transform: 'scale(1)' }, { transform: 'scale(.72)', offset: 0.48 }, { transform: 'scale(1)' }], { duration: 520, iterations: times });
+      tail.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0)' }], { duration: 640, delay: 120, easing: 'ease-in-out' });
+    };
+    const tilt = () => {
+      if (still.matches) return;
+      head.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-11deg)', offset: 0.25 }, { transform: 'rotate(-11deg)', offset: 0.75 }, { transform: 'rotate(0)' }], { duration: 1300, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    };
+    return {
+      react(ok: boolean, at: HTMLElement) {
+        const r = at.getBoundingClientRect();
+        look(r.left + r.width / 2, r.top + r.height / 2);
+        if (ok) { pose('happy', 1300); hop(); } else { pose('unsure', 1300); tilt(); }
+      },
+      finish(right: number, n: number) {
+        if (right === n) { pose('happy'); hop(2); }
+        else if (right === 0) { pose('unsure', 1600); tilt(); }
+      },
+      reset() { pose(''); pupils.style.transform = ''; },
+    };
+  }
+
   for (const box of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     box.hidden = false;
+    const cat = quizCat(box);
     const qs = [...box.querySelectorAll<HTMLElement>('[data-q]')];
     const foot = box.querySelector<HTMLElement>('[data-quiz-foot]')!;
     const score = box.querySelector<HTMLElement>('[data-score]')!;
@@ -78,6 +167,7 @@ const letters = ['A', 'B', 'C', 'D'];
           if (ok) right++;
           done++;
           live.textContent = `${ok ? 'Right.' : 'Not quite.'} ${why.textContent}`;
+          cat.react(ok, btn);
           if (done === qs.length) finish();
         });
       }
@@ -88,6 +178,7 @@ const letters = ['A', 'B', 'C', 'D'];
       const line = right === n ? `All ${n} right. It's yours now.` : right === 0 ? `0 of ${n} this time. Skim the guide and try again.` : `${right} of ${n} right.`;
       score.textContent = line;
       foot.hidden = false;
+      setTimeout(() => cat.finish(right, n), 560);
       const best = readBest();
       if (best[path] === undefined || right > best[path]) {
         best[path] = right;
@@ -100,6 +191,7 @@ const letters = ['A', 'B', 'C', 'D'];
     box.querySelector('[data-retry]')!.addEventListener('click', () => {
       right = 0; done = 0;
       foot.hidden = true;
+      cat.reset();
       for (const q of qs) {
         delete q.dataset.done;
         q.classList.remove('got-it', 'missed');
@@ -122,7 +214,39 @@ const letters = ['A', 'B', 'C', 'D'];
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .quiz { --miss: #f0a07a; } }
   .quiz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
   .quiz-head h2 { margin: 0; font: 650 1.35rem/1.2 var(--sans); color: var(--ink); }
-  .quiz-count { font: 500 0.9rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .quiz-count { font: 500 0.9rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+  .quiz-head { align-items: flex-end; }
+  .quiz-head h2 { align-self: center; }
+
+  /* The quiz cat (same cat as the window on the front page). */
+  .qcat { flex: none; display: block; margin: -0.6rem -0.2rem -0.15rem 0; overflow: visible; }
+  .qcat :is(path, ellipse) { stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .qc-shadow { fill: currentColor; color: var(--ink); stroke: none !important; opacity: 0.12; transform-box: fill-box; transform-origin: center; }
+  .qc-body, .qc-face, .qc-ear { fill: #e0a35f; }
+  .qc-tail { transform-box: fill-box; transform-origin: 0% 90%; }
+  .qc-tail path { fill: none; }
+  .qc-tail-o { stroke-width: 9.5 !important; }
+  .qc-tail-i { stroke: #e0a35f !important; stroke-width: 4 !important; }
+  .qc-line { fill: none; stroke-width: 2.2 !important; }
+  .qc-pupils ellipse { fill: #2b2520; stroke: none !important; }
+  .qc-pupils { transition: transform 0.18s var(--ease-out); }
+  .qc-nose { fill: #c8734f; stroke: none !important; }
+  .qc-all { transform-box: fill-box; transform-origin: 50% 100%; }
+  .qc-head { transform-box: fill-box; transform-origin: 50% 90%; }
+  .qc-ear { transform-box: fill-box; transition: transform 0.25s var(--ease-out); }
+  .qc-ear-l { transform-origin: 100% 100%; } .qc-ear-r { transform-origin: 0% 100%; }
+  .qc-happy, .qc-flat { display: none; }
+  .qcat[data-pose='happy'] .qc-open, .qcat[data-pose='unsure'] .qc-open { display: none; }
+  .qcat[data-pose='happy'] .qc-happy, .qcat[data-pose='unsure'] .qc-flat { display: inline; }
+  .qcat[data-pose='happy'] .qc-ear-l { transform: rotate(6deg); } .qcat[data-pose='happy'] .qc-ear-r { transform: rotate(-6deg); }
+  .qcat[data-pose='unsure'] .qc-ear-l { transform: rotate(-9deg); } .qcat[data-pose='unsure'] .qc-ear-r { transform: rotate(10deg); }
+  .qc-open { transform-box: fill-box; transform-origin: center; }
+  .qcat.qc-live:not([data-pose='happy']):not([data-pose='unsure']) .qc-open { animation: qc-blink 5.2s 1.5s infinite; }
+  @keyframes qc-blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.1); } }
+  :global(:root[data-theme='dark']) .qc-body, :global(:root[data-theme='dark']) .qc-face, :global(:root[data-theme='dark']) .qc-ear { fill: #c98d4e; }
+  :global(:root[data-theme='dark']) .qc-tail-i { stroke: #c98d4e !important; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) :is(.qc-body, .qc-face, .qc-ear) { fill: #c98d4e; } :global(:root:not([data-theme='light'])) .qc-tail-i { stroke: #c98d4e !important; } }
+  @media (prefers-reduced-motion: reduce) { .qcat .qc-open { animation: none !important; } .qc-ear, .qc-pupils { transition: none; } }
   .quiz-list { list-style: none; margin: 0; padding: 0; counter-reset: q; }
   .quiz-q { counter-increment: q; padding: 1.3rem 0; border-bottom: 1px dashed var(--line); }
   .quiz-q:last-child { border-bottom: 0; }

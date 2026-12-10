@@ -139,7 +139,7 @@ a.kicker:hover { text-decoration: underline; }
 .story :is(h2, h3) a::after { content: ''; position: absolute; inset: 0; }
 .story:hover :is(h2, h3) a { color: var(--accent); }
 .story :is(h2, h3) a:focus-visible { outline: none; }
-.story:focus-within { outline: 2px solid var(--focus); outline-offset: 6px; }
+.story:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 6px; }
 .story p { margin: 0; color: var(--ink-2); font: 400 1.02rem/1.5 var(--serif); }
 .story .illo { aspect-ratio: 3 / 2; border-radius: 2px; margin-bottom: 0.4rem; }
 .story-lead :is(h2, h3) { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; }
