@@ -1,0 +1,94 @@
+---
+// Prayer room: light through a lattice window, a prayer rug, a lantern and an open Qur'an on a
+// stand. Qur'an = recitation, lantern = dim, prayer beads = a quiet tasbih counter,
+// window = soft rain, the garden outside = birds.
+import Rain from './Rain.astro';
+// An eight-pointed star lattice for the window: two overlapping squares, repeated.
+const STARS: [number, number][] = [];
+for (let y = 112; y <= 292; y += 36) for (let x = 402 + ((y - 112) / 36 % 2) * 18; x <= 558; x += 36) STARS.push([x, y]);
+const star = (x: number, y: number, r = 11) => `M${x - r} ${y - r}h${2 * r}v${2 * r}h${-2 * r}zM${x} ${y - r * 1.41}l${r * 1.41} ${r * 1.41}-${r * 1.41} ${r * 1.41}-${r * 1.41}-${r * 1.41}z`;
+---
+<svg class="scene" data-room="prayer" viewBox="0 0 960 540" role="group" aria-label="A prayer room with a lattice window, a prayer rug, a lantern and an open Qur'an on a stand">
+  <defs>
+    <linearGradient id="pr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+    <linearGradient id="pr-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45" /><stop offset="1" stop-color="#fff3d6" stop-opacity="0" /></linearGradient>
+    <radialGradient id="pr-lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".6" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
+    <clipPath id="pr-pane"><path d="M390 310V150c0-50 40-90 90-96 50 6 90 46 90 96v160z" /></clipPath>
+  </defs>
+  <rect class="pr-wall" width="960" height="452" />
+  <path class="pr-arch-wall" d="M340 452V150c0-80 60-130 140-140 80 10 140 60 140 140v302z" />
+  <!-- Window: rain on the glass, birds in the garden beyond -->
+  <g clip-path="url(#pr-pane)">
+    <rect data-sound="rain" x="390" y="40" width="180" height="270" fill="url(#pr-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+    <path class="pr-palm" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false" d="M520 310c4-50 2-90-6-120M514 190c-30-14-54-4-64 10M514 190c26-18 50-12 60 2M514 190c-10-24-32-30-46-26M514 190c14-22 36-24 48-14M514 190c-2 26-18 40-34 44" />
+    <Rain x={390} y={40} w={180} h={270} seed={31} />
+    <path class="pr-lattice" d={STARS.map(([x, y]) => star(x, y)).join('')} pointer-events="none" />
+  </g>
+  <path class="frame" d="M390 310V150c0-50 40-90 90-96 50 6 90 46 90 96v160z" />
+  <path class="sill" d="M374 308h212l4 12H370z" />
+  <!-- Light falling into the room -->
+  <path class="pr-rays" d="M400 320L300 520h360L560 320z" fill="url(#pr-ray)" pointer-events="none" />
+  <g class="pr-motes" pointer-events="none">{[[430, 380], [500, 420], [540, 360], [460, 470], [600, 470]].map(([x, y], i) => <circle cx={x} cy={y} r="1.8" style={`--d:${-i * 2.2}s`} />)}</g>
+  <!-- Lantern: tap to dim -->
+  <g class="pr-lantern" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
+    <path class="pr-chain" d="M180 0v90" />
+    <path class="pr-cap" d="M164 90h32l-6 12h-20z" />
+    <path class="pr-body" d="M160 102h40l10 30-10 40h-40l-10-40z" /><path class="pr-glass" d="M166 110h28l6 22-6 32h-28l-6-32z" />
+    <path class="pr-foot" d="M168 172h24l-4 10h-16z" />
+  </g>
+  <circle class="lamp-glow pr-lampglow" cx="180" cy="138" r="150" fill="url(#pr-lamp)" pointer-events="none" />
+  <rect class="pr-floor" y="452" width="960" height="88" />
+  <!-- Prayer rug -->
+  <g class="pr-rug">
+    <path class="pr-rug-body" d="M380 520l30-120h140l30 120z" />
+    <path class="pr-rug-border" d="M394 510l24-98h124l24 98z" />
+    <path class="pr-rug-arch" d="M440 500l10-50c4-16 16-24 30-24s26 8 30 24l10 50z" />
+    <path class="pr-rug-fringe" d="M384 524v8M396 524v8M408 524v8M552 524v8M564 524v8M576 524v8" />
+  </g>
+  <!-- Qur'an on a stand: tap for recitation -->
+  <g class="pr-quran" data-action="quran" role="button" tabindex="0" aria-label="Play Qur'an recitation" aria-pressed="false">
+    <path class="pr-rehal" d="M650 470l70-60M790 470l-70-60M660 470h20M760 470h20" />
+    <path class="pr-page l" d="M672 418c16-10 32-10 48-2v-30c-16-8-32-8-48 2z" /><path class="pr-page r" d="M720 416c16-8 32-8 48 2v-30c-16-10-32-10-48-2z" />
+    <path class="pr-lines" d="M678 400c12-6 24-6 36 0M678 408c12-6 24-6 36 0M726 400c12-6 24-6 36 0M726 408c12-6 24-6 36 0" />
+    <path class="pr-cover" d="M670 420c16-10 34-10 50-2 16-8 34-8 50 2" />
+    <circle cx="720" cy="350" r="30" class="pr-aura" />
+  </g>
+  <!-- Prayer beads: tap to count -->
+  <g class="pr-beads" data-action="tasbih" role="button" tabindex="0" aria-label="Prayer beads: count one">
+    <path class="pr-shelf" d="M150 330h100v10H150z" />
+    <g class="pr-loop">{Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * Math.PI * 2; return <circle cx={200 + Math.cos(a) * 22} cy={318 + Math.sin(a) * 9} r="4" />; })}</g>
+    <path class="pr-tassel" d="M200 327v10l-4 8M200 337l4 8" />
+  </g>
+  <path class="pr-plant" d="M820 452h40l-6-34h-28zM840 418c-12-30-6-50 0-56 6 6 12 26 0 56zM840 418c-24-8-30-24-28-30 8 0 24 8 28 30zM840 418c22-8 28-22 28-30-8-2-24 8-28 30z" />
+  <rect class="dim" width="960" height="540" pointer-events="none" />
+</svg>
+
+<style is:global>
+  .calm .pr-wall { fill: #ece3d3; } .calm .pr-arch-wall { fill: #e2d5bf; }
+  .calm .pr-palm { fill: none; stroke: #3f5a44; stroke-width: 6; stroke-linecap: round; }
+  .calm .pr-lattice { fill: none; stroke: #8a5a3c; stroke-width: 3; opacity: 0.9; }
+  .calm .pr-rays { mix-blend-mode: screen; animation: rays 10s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+  .calm[data-phase='night'] .pr-rays { opacity: 0.25; }
+  @keyframes rays { 0%, 100% { opacity: 0.85; transform: skewX(0deg); } 50% { opacity: 1; transform: skewX(-3deg); } }
+  .calm .pr-motes circle { fill: #fff3d6; opacity: 0; animation: mote 9s ease-in-out var(--d) infinite; }
+  @keyframes mote { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 0.8; } 100% { opacity: 0; transform: translate(14px, -50px); } }
+  .calm .pr-chain { stroke: #6d4630; stroke-width: 2.5; stroke-dasharray: 5 3; }
+  .calm .pr-cap, .calm .pr-body, .calm .pr-foot { fill: #b08a3a; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; }
+  .calm .pr-glass { fill: #ffd98a; } .calm .pr-lampglow { opacity: 0.6; } .calm.dimmed .pr-lampglow { opacity: 1; }
+  .calm .pr-lantern { transform-box: fill-box; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+  .calm .pr-floor { fill: #b9a184; }
+  .calm .pr-rug-body { fill: #8a2f35; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
+  .calm .pr-rug-border { fill: none; stroke: #e0a35f; stroke-width: 3; stroke-dasharray: 8 4; }
+  .calm .pr-rug-arch { fill: #2f6b5a; stroke: #e0a35f; stroke-width: 2.5; } .calm .pr-rug-fringe { stroke: #e9dcc8; stroke-width: 2; }
+  .calm .pr-rehal { fill: none; stroke: #6d4630; stroke-width: 8; stroke-linecap: round; }
+  .calm .pr-page { fill: #fbf7ee; stroke: #2b2520; stroke-width: 2.5; } .calm .pr-lines { fill: none; stroke: #8a857c; stroke-width: 1.6; }
+  .calm .pr-cover { fill: none; stroke: #2f6b5a; stroke-width: 5; stroke-linecap: round; }
+  .calm .pr-aura { fill: #fff3d6; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm.on-quran .pr-aura { animation: halo 6s ease-in-out infinite; opacity: 0.35; }
+  .calm .pr-shelf { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .pr-loop circle { fill: #2f6b5a; stroke: #2b2520; stroke-width: 1.2; } .calm .pr-tassel { fill: none; stroke: #e0a35f; stroke-width: 2.5; stroke-linecap: round; }
+  .calm .pr-beads.tick .pr-loop { animation: bead 0.35s ease-out; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes bead { 40% { transform: rotate(12deg); } }
+  .calm .pr-plant { fill: #4f7a3f; stroke: #2b2520; stroke-width: 2; }
+</style>

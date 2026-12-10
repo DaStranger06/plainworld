@@ -1,0 +1,86 @@
+---
+// Night train: a sleeper compartment, the land sliding past the window. Every moving layer of the
+// view repeats exactly, so it scrolls forever without a jump. Compartment = the train itself,
+// window = rain, radio = music, reading light = dim, tea glass = a sip.
+import Rain from './Rain.astro';
+// Hills are drawn twice side by side; each layer moves left by exactly one copy's width.
+const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
+  let d = `M0 ${base}`;
+  for (let i = 0; i <= n * 2; i++) d += `Q${(i - 0.5) * (w / n)} ${base - amp * (0.6 + 0.4 * Math.sin((i % n) * 2.1 + phase))} ${i * (w / n)} ${base}`;
+  return d + `V320H0z`;
+};
+---
+<svg class="scene" data-room="train" viewBox="0 0 960 540" role="group" aria-label="A sleeper compartment on a night train, the countryside sliding past">
+  <defs>
+    <linearGradient id="tr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+    <radialGradient id="tr-lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
+    <clipPath id="tr-pane"><rect x="250" y="90" width="460" height="220" rx="28" /></clipPath>
+  </defs>
+  <!-- The whole compartment sways gently when the train is running -->
+  <g class="tr-car">
+    <rect class="tr-wall" width="960" height="540" data-sound="train" role="button" tabindex="-1" aria-label="Train" />
+    <g clip-path="url(#tr-pane)">
+      <rect x="250" y="90" width="460" height="220" fill="url(#tr-sky)" data-sound="rain" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+      <g class="stars"><circle cx="300" cy="120" r="1.4" /><circle cx="420" cy="110" r="1.2" /><circle cx="560" cy="130" r="1.5" /><circle cx="660" cy="112" r="1.1" /></g>
+      <circle class="sun tr-moon" cx="620" cy="150" r="18" />
+      <g class="tr-layer far"><path d={hills(480, 250, 50, 4)} transform="translate(250 0)" /></g>
+      <g class="tr-layer mid"><path d={hills(460, 280, 36, 5, 1)} transform="translate(250 0)" />
+        <g class="tr-houses" transform="translate(250 0)">{[60, 300].map((x) => <g><rect x={x} y="248" width="20" height="16" /><path d={`M${x - 3} 249l13-10 13 10z`} /><rect x={x + 6} y="252" width="5" height="5" class="tr-win" /><rect x={x + 460} y="248" width="20" height="16" /><path d={`M${x + 457} 249l13-10 13 10z`} /><rect x={x + 466} y="252" width="5" height="5" class="tr-win" /></g>)}</g>
+      </g>
+      <g class="tr-layer near"><path d="M250 300h920v20H250z" class="tr-embank" />
+        {[0, 1, 2, 3].map((i) => <g transform={`translate(${250 + i * 230} 0)`}><path class="tr-pole" d="M60 310V196M48 204h24" /><path class="tr-wire" d="M60 206q115 24 230 0" /></g>)}
+      </g>
+      <Rain x={250} y={90} w={460} h={220} seed={43} />
+    </g>
+    <path class="tr-frame" d="M250 90h460v220H250z" />
+    <rect x="250" y="90" width="460" height="220" rx="28" class="tr-frame" />
+    <path class="tr-blind" d="M262 90h436v22H262z" />
+    <!-- Table under the window with a tea glass -->
+    <path class="tr-table" d="M330 330h300v12H330zM480 342v80" />
+    <g class="mug tr-tea" data-action="sip" role="button" tabindex="0" aria-label="Have a sip">
+      <path class="tr-glass" d="M400 330l-4-34h24l-4 34z" /><path class="tr-holder" d="M394 314h28M396 330h24M420 304c8 0 8 14 0 14" />
+      <path class="steam" d="M404 292c-5-7 5-10 0-17M414 292c-5-7 5-10 0-17" />
+    </g>
+    <g class="st-radio tr-radio" data-sound="lofi" data-record="piano" role="button" tabindex="0" aria-label="Music" aria-pressed="false">
+      <rect x="540" y="296" width="64" height="34" rx="7" /><circle cx="558" cy="313" r="10" class="st-cone" /><path class="st-dial" d="M576 304h20M576 313h20M576 322h12" />
+      <g class="notes"><path d="M560 282v-14l8-3v12" /><circle cx="558" cy="283" r="3" /><circle cx="566" cy="279" r="3" /></g>
+    </g>
+    <!-- Berths -->
+    <path class="tr-berth" d="M0 360h220v100H0zM740 360h220v100H740z" /><path class="tr-pillow" d="M20 340c0-10 10-14 30-14h60c16 0 24 6 24 14s-8 18-24 18H50c-20 0-30-6-30-18z" />
+    <path class="tr-blanket" d="M760 352c50-8 130-8 190 0l10 30H750z" />
+    <path class="tr-floor" d="M0 460h960v80H0z" />
+    <!-- Reading light: tap to dim -->
+    <g class="tr-lamp" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
+      <path class="tr-lampbase" d="M120 200h30v14h-30z" /><path class="tr-lampshade" d="M114 214h42l-8 18h-26z" />
+    </g>
+    <circle class="lamp-glow" cx="135" cy="240" r="150" fill="url(#tr-lamp)" pointer-events="none" />
+    <g class="tr-passing" pointer-events="none"><rect x="250" y="90" width="460" height="220" /></g>
+  </g>
+  <rect class="dim" width="960" height="540" pointer-events="none" />
+</svg>
+
+<style is:global>
+  .calm .tr-wall { fill: #5a3f35; } .calm .tr-floor { fill: #3b2a24; }
+  .calm .tr-layer.far path { fill: #4d587a; } .calm .tr-layer.mid > path { fill: #36405f; }
+  .calm[data-phase='day'] .tr-layer.far path { fill: #9db0c4; } .calm[data-phase='day'] .tr-layer.mid > path { fill: #6f8f78; }
+  .calm .tr-houses rect, .calm .tr-houses path { fill: #2b2520; } .calm .tr-houses .tr-win { fill: #ffd98a; }
+  .calm .tr-embank { fill: #2b2520; } .calm .tr-pole { fill: none; stroke: #2b2520; stroke-width: 4; } .calm .tr-wire { fill: none; stroke: #2b2520; stroke-width: 1.5; }
+  /* Parallax: each layer is exactly two copies wide and moves left by one copy. Slow until the train is running. */
+  .calm .tr-layer { animation: slide-far 90s linear infinite; will-change: transform; }
+  .calm .tr-layer.far { --w: -480px; } .calm .tr-layer.mid { --w: -460px; animation-duration: 40s; } .calm .tr-layer.near { --w: -230px; animation-duration: 6s; }
+  .calm.on-train .tr-layer.far { animation-duration: 45s; } .calm.on-train .tr-layer.mid { animation-duration: 16s; } .calm.on-train .tr-layer.near { animation-duration: 1.6s; }
+  @keyframes slide-far { from { transform: translateX(0); } to { transform: translateX(var(--w)); } }
+  .calm:not(.on-train) .tr-layer { animation-play-state: paused; }
+  .calm .tr-frame { fill: none; stroke: #2b2520; stroke-width: 10; } .calm .tr-blind { fill: #c8734f; stroke: #2b2520; stroke-width: 3; }
+  .calm .tr-table { fill: #8a5a3c; stroke: #2b2520; stroke-width: 3; }
+  .calm .tr-glass { fill: #c8734f; fill-opacity: 0.6; stroke: #2b2520; stroke-width: 2; } .calm .tr-holder { fill: none; stroke: #b9b2a6; stroke-width: 3; stroke-linecap: round; }
+  .calm .tr-berth { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; } .calm .tr-pillow { fill: #f3ede4; stroke: #2b2520; stroke-width: 3; } .calm .tr-blanket { fill: #e0a35f; stroke: #2b2520; stroke-width: 3; }
+  .calm .tr-lampbase, .calm .tr-lampshade { fill: #b08a3a; stroke: #2b2520; stroke-width: 2.5; }
+  .calm.on-train .tr-car { animation: rock 1.1s ease-in-out infinite; }
+  @keyframes rock { 0%, 100% { transform: translateY(0); } 15% { transform: translateY(1.5px); } 30% { transform: translateY(0); } 45% { transform: translateY(1px); } }
+  .calm.on-train .tr-glass { animation: rattle 1.1s steps(2) infinite; }
+  @keyframes rattle { 15% { transform: translateX(0.6px); } 45% { transform: translateX(-0.4px); } }
+  .calm .tr-passing rect { fill: #ffd98a; opacity: 0; }
+  .calm.on-train[data-phase='night'] .tr-passing rect, .calm.on-train[data-phase='dusk'] .tr-passing rect { animation: passing 23s linear infinite; }
+  @keyframes passing { 0%, 90%, 100% { opacity: 0; } 92% { opacity: 0.18; } 94% { opacity: 0; } 95% { opacity: 0.14; } 97% { opacity: 0; } }
+</style>

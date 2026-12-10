@@ -7,11 +7,11 @@
 
 type Sched = (t: number) => number; // schedules one event at time t, returns the gap until the next
 
-export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr' | 'stream' | 'thunder';
-export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'guitar' | 'lullaby';
+export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr' | 'stream' | 'thunder' | 'train';
+export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'strings' | 'guitar' | 'lullaby';
 
 /** Every nature sound comes in several versions. The first is the default. */
-export const VARIANTS: Record<Exclude<SoundId, 'lofi'>, { id: string; name: string }[]> = {
+export const VARIANTS: Record<Exclude<SoundId, 'lofi' | 'train'>, { id: string; name: string }[]> = {
   rain: [{ id: 'window', name: 'On the window' }, { id: 'light', name: 'Light' }, { id: 'heavy', name: 'Heavy' }, { id: 'tent', name: 'On a tent' }, { id: 'leaves', name: 'On leaves' }, { id: 'umbrella', name: 'On an umbrella' }],
   fire: [{ id: 'stove', name: 'Stove' }, { id: 'camp', name: 'Campfire' }],
   birds: [{ id: 'garden', name: 'Garden' }, { id: 'morning', name: 'Dawn chorus' }, { id: 'jungle', name: 'Jungle' }, { id: 'gulls', name: 'Seagulls' }],
@@ -173,9 +173,9 @@ export class Engine {
     const C = (f: (c: Channel, gen: number) => unknown) => new Channel(this, f);
     this.ch = {
       rain: C(rain), fire: C(fire), lofi: C(music), birds: C(birds), waves: C(waves), wind: C(wind),
-      night: C(night), purr: C(purr), stream: C(stream), thunder: C(thunder),
+      night: C(night), purr: C(purr), stream: C(stream), thunder: C(thunder), train: C(train),
     };
-    this.ch.lofi.vol = 0.6; this.ch.night.vol = 0.5; this.ch.purr.vol = 0.8; this.ch.thunder.vol = 0.6;
+    this.ch.lofi.vol = 0.6; this.ch.night.vol = 0.5; this.ch.purr.vol = 0.8; this.ch.thunder.vol = 0.6; this.ch.train.vol = 0.6;
     // One look-ahead scheduler for every event-based sound. Looks 1.5 s ahead so background tabs
     // (where timers slow to once a second) keep playing smoothly.
     this.timer = window.setInterval(() => this.tick(), 100);
@@ -264,6 +264,12 @@ export class Engine {
     return o;
   }
   /** A soft bell, used as a cue by the breathing guide and focus timer. */
+  /** A struck singing bowl: a slow-beating pair of partials that rings for a long time. */
+  bowl(f = 196, peak = 0.16) {
+    const t = this.ctx.currentTime + 0.02; const g = this.gain(1); g.connect(this.master); g.connect(this.verbIn);
+    [[1, 1, 12], [1.004, 0.6, 12], [2.71, 0.35, 7], [2.716, 0.25, 7], [5.15, 0.12, 4], [8.2, 0.05, 2]].forEach(([m, a, d]) => this.tone(t, f * m, d, peak * a, g, 'sine', 0.004));
+    this.burst(t, 0.03, peak * 0.5, 'bandpass', f * 6, 2, g);
+  }
   chime(f = 528, peak = 0.12) {
     const t = this.ctx.currentTime + 0.02; const g = this.gain(1); g.connect(this.master); g.connect(this.verbIn);
     [[1, 1, 4], [2.76, 0.35, 1.6], [5.4, 0.12, 0.8]].forEach(([m, a, d]) => this.tone(t, f * m, d, peak * a, g, 'sine', 0.01));
@@ -414,7 +420,7 @@ function purr(c: Channel, gen: number) {
 }
 
 // ---------- Music ----------
-// Seven records. Each one is composed as it plays from the same small music-theory kit:
+// Eight records. Each one is composed as it plays from the same small music-theory kit:
 // a key, a chord progression (picked from many, voiced smoothly), a bass line and a melody that
 // develops a short motif. The key, progression, tempo and arrangement keep changing.
 
@@ -512,6 +518,8 @@ const ins = (e: Engine) => ({
   flute: e.sampler('flute', 'C4 E4 A4 C5 E5 A5 C6 E6', 0.2),
   harp: e.sampler('harp', 'C3 E3 G3 B3 D4 F4 A4 C5 E5 G5 B5 D6 F6 A6', 0.42),
   xylo: e.sampler('xylo', 'G4 C5 G5 C6 G6 C7', 0.6),
+  violin: e.sampler('violin', 'G3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6', 0.28),
+  horn: e.sampler('horn', 'A1 C2 D3 F3 A3 C4 D5 F5', 0.2),
 });
 
 async function music(c: Channel, gen: number) {
@@ -521,18 +529,19 @@ async function music(c: Channel, gen: number) {
     chillhop: [I.piano, I.guitar, I.xylo],
     rainy: [I.piano, I.flute],
     bossa: [I.guitar, I.flute, I.piano],
-    piano: [I.piano, I.bass, I.harp],
+    piano: [I.piano, I.bass, I.harp, I.violin],
+    strings: [I.violin, I.bass, I.harp, I.horn],
     guitar: [I.guitar, I.flute, I.bass],
-    lullaby: [I.harp, I.xylo, I.flute],
+    lullaby: [I.harp, I.xylo, I.flute, I.violin],
   };
   const rec = e.record;
   await Promise.all(need[rec].map((s) => s.ready));
   if (!c.live(gen)) return;
   // Even out loudness between records (measured in a browser), so switching never jumps or vanishes.
-  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1 };
+  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1, strings: 1.6 };
   const trim = e.gain(TRIM[rec]); c.out.disconnect(); c.out.connect(trim).connect(e.master);
   if (rec === 'lofi' || rec === 'chillhop' || rec === 'rainy') lofiRecord(c, I, STYLES[rec]);
-  else ({ bossa: bossaRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord })[rec](c, I);
+  else ({ bossa: bossaRecord, strings: stringsRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord })[rec](c, I);
 }
 
 /** Vinyl hiss and the odd crackle, shared by the records. */
@@ -687,6 +696,62 @@ function pianoRecord(c: Channel, I: ReturnType<typeof ins>) {
     for (let i = 0; i < 5; i++) I.harp.play(c, t + i * 0.28, p[startI + i], 3, 0.25, bus, { release: 2, pan: -0.3 + i * 0.15 });
     return rnd(40, 90);
   }, rnd(20, 40));
+  // A soft violin line that swells in and out, like a slow breath.
+  const vb = buses(c, 0.8, 4200, 0.0008);
+  c.every((t) => {
+    const p = inScale(key, PENTA, 67, 81); let n = pickOne(p);
+    for (let i = 0; i < 3; i++) { I.violin.play(c, t + i * 4.5, n, 4.2, 0.35, vb, { attack: 1.6, release: 2.5, pan: 0.25, detune: rnd(-5, 5) }); n = p[Math.max(0, Math.min(p.length - 1, p.indexOf(n) + pickOne([-1, 1, -2])))]; }
+    return rnd(45, 80);
+  }, rnd(25, 45));
+}
+
+/** Strings: a slow chorale for a small string section. Two violin parts hold the chord, a bowed
+ * bass holds the root, a solo violin sings above, and a horn or harp joins now and then. */
+function stringsRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng;
+  const sect = buses(c, 0.85, 4800, 0.0009); sect.gain.value = 0.8;
+  const solo = buses(c, 0.7, 6500, 0.0012);
+  const low = buses(c, 0.6, 1400, 0.0004);
+  let key = pickOne([0, 2, 5, 7, 9]); let prog = pickOne(chance(0.5) ? FOLK : JAZZY);
+  const len = rnd(6.5, 8.5); // seconds per chord
+  const mel = new Melody(71, 88, 16); let bar = 0; let centre = 62;
+  c.every((t) => {
+    if (bar % 8 === 0 && bar) { prog = pickOne(chance(0.5) ? FOLK : JAZZY); if (chance(0.5)) key = (key + pickOne([5, 7, 2])) % 12; }
+    if (bar % 4 === 0) mel.fresh();
+    const chord = prog[bar % 4];
+    const v = voice(key, chord, centre, true).slice(0, 4); centre = Math.max(58, Math.min(66, Math.round(v.reduce((a, b) => a + b, 0) / v.length)));
+    // Section: each note slightly late and slightly out of tune, like real players.
+    v.forEach((n, k) => I.violin.play(c, t + rnd(0, 0.25), n, len, 0.32, sect, { attack: rnd(1.2, 2), release: 2.5, pan: -0.5 + k * 0.33, detune: rnd(-7, 7) }));
+    I.bass.play(c, t, 36 + ((key + chord[0]) % 12), len, 0.55, low, { attack: 1.2, release: 2.5 });
+    if (chance(0.35)) I.horn.play(c, t + 0.4, v[1] - 12, len * 0.9, 0.45, sect, { attack: 1.8, release: 2.5, pan: -0.2 });
+    // Solo line: a few long notes from the motif.
+    if (bar % 8 >= 2) mel.bar(key, chord, MAJOR, pickOne(['state', 'vary', 'answer', 'rest'])).forEach(([st, n, l]) =>
+      I.violin.play(c, t + (st / 16) * len, n, (l / 16) * len * 1.1, 0.42, solo, { attack: 0.5, release: 1.8, pan: 0.2 }));
+    if (bar % 4 === 3 && chance(0.6)) { const p = voice(key, prog[(bar + 1) % 4], 72, false); p.forEach((n, i) => I.harp.play(c, t + len - 1.6 + i * 0.22, n, 2.5, 0.3, sect, { release: 2, pan: 0.3 })); }
+    bar++;
+    return len;
+  }, 0.5);
+}
+
+/** A night train: the low rumble of the carriage, the clack of wheels over rail joints, and the
+ * odd passing signal bell. */
+function train(c: Channel) {
+  const e = c.eng;
+  const rum = e.gain(0.5); e.loop(c, 'brown').connect(e.filter('lowpass', 160)).connect(rum).connect(c.out);
+  e.loop(c, 'pink').connect(e.filter('bandpass', 900, 0.6)).connect(e.gain(0.05)).connect(c.out);
+  const clack = (t: number, v: number) => { e.burst(t, 0.05, v, 'bandpass', rnd(380, 520), 2.5, c.out, rnd(-0.2, 0.2), 'pink'); e.tone(t, 70, 0.12, v * 0.8, c.out, 'sine', 0.003); };
+  let speed = 1;
+  c.every((t) => { // a pair of clacks per rail joint: front wheels, then back wheels
+    clack(t, rnd(0.35, 0.5)); clack(t + 0.16 / speed, rnd(0.28, 0.42));
+    return (1.1 + rnd(-0.03, 0.03)) / speed;
+  }, 0.5);
+  c.every((t) => { speed = rnd(0.9, 1.08); rum.gain.setTargetAtTime(rnd(0.4, 0.6), t, 3); return rnd(20, 40); }, 20);
+  c.every((t) => { // a crossing bell going past, Doppler-bent
+    const g = e.gain(0); g.connect(e.verbIn); g.connect(c.out);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 1.5); g.gain.linearRampToValueAtTime(0, t + 3.5);
+    for (let i = 0; i < 12; i++) { const o = e.tone(t + i * 0.28, 980, 0.25, 0.5, g, 'triangle', 0.003); o.frequency.setValueAtTime(i < 6 ? 1010 : 930, t + i * 0.28); }
+    return rnd(60, 150);
+  }, rnd(25, 60));
 }
 
 /** Slow guitar: fingerpicked acoustic guitar with a bowed bass now and then and a flute that comes and goes. */
@@ -736,6 +801,7 @@ function lullabyRecord(c: Channel, I: ReturnType<typeof ins>) {
       mel.bar(key, chord, chance(0.5) ? PENTA : MAJOR, bar % 8 === 7 ? 'answer' : pickOne(['state', 'state', 'vary'])).forEach(([st, n, len]) =>
         I.xylo.play(c, t + (st / 4) * beat, n, beat * (len / 4), 0.5, box, { release: 1.2, pan: rnd(-0.2, 0.2) }));
       if (bar % 8 >= 4 && chance(0.5)) { const n = voice(key, chord, 76)[0]; I.flute.play(c, t, n, beat * 3, 0.25, bed, { attack: 0.4, release: 1 }); }
+      if (bar % 4 === 0 && chance(0.5)) voice(key, chord, 64).slice(0, 2).forEach((n) => I.violin.play(c, t, n, beat * 11, 0.2, bed, { attack: 2, release: 2.5, detune: rnd(-5, 5) }));
     }
     // Harp: root on beat one, then the chord broken upward.
     const v = voice(key, chord, 60, false);

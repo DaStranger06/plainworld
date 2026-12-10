@@ -1,0 +1,70 @@
+---
+// Calm: a wooden deck over a still lake, mountains behind. Lake = gentle water, reeds = wind in
+// the trees, wind chime = chimes, flying birds = dawn chorus, sun or moon = breathe with me.
+---
+<svg class="scene" data-room="calm" viewBox="0 0 960 540" role="group" aria-label="A wooden deck over a still lake with mountains">
+  <defs>
+    <linearGradient id="lk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+    <linearGradient id="lk-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-bottom" /><stop offset="1" class="lk-deep" /></linearGradient>
+  </defs>
+  <rect width="960" height="300" fill="url(#lk-sky)" class="lk-sky-hit" />
+  <g class="stars"><circle cx="120" cy="60" r="1.6" /><circle cx="260" cy="40" r="1.2" /><circle cx="420" cy="80" r="1.4" /><circle cx="700" cy="50" r="1.6" /><circle cx="820" cy="96" r="1.1" /><circle cx="560" cy="30" r="1.2" /></g>
+  <!-- Sun or moon: tap to breathe -->
+  <g class="lk-sun" data-action="breathe" role="button" tabindex="0" aria-label="Breathe with me">
+    <circle cx="660" cy="150" r="40" class="lk-halo" /><circle cx="660" cy="150" r="26" class="sun" />
+  </g>
+  <path class="lk-mtn far" d="M0 250l120-90 70 40 110-100 130 120 90-60 150 110 110-80 180 120v40H0z" />
+  <path class="lk-mtn near" d="M0 270l90-40 90 30 120-60 140 70 100-30 160 50 130-40 130 40v30H0z" />
+  <!-- Lake: tap for water -->
+  <g data-sound="waves" role="button" tabindex="0" aria-label="Water lapping" aria-pressed="false" class="lk-lake">
+    <rect y="290" width="960" height="250" fill="url(#lk-water)" />
+    <ellipse class="lk-reflect" cx="660" cy="320" rx="60" ry="6" />
+    <g class="lk-ripples">{[[180, 350], [420, 400], [760, 380], [300, 460], [620, 470]].map(([x, y], i) => <ellipse cx={x} cy={y} rx="40" ry="5" style={`--d:${-i * 1.3}s`} />)}</g>
+  </g>
+  <!-- Birds crossing: tap for birdsong -->
+  <g class="lk-birds" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
+    <rect x="80" y="70" width="300" height="110" fill="transparent" />
+    <g class="lk-flock"><path d="M150 120q8-8 16 0q8-8 16 0M196 104q6-6 12 0q6-6 12 0M230 128q6-6 12 0q6-6 12 0" /></g>
+  </g>
+  <!-- Reeds: tap for wind -->
+  <g class="lk-reeds" data-sound="wind" role="button" tabindex="0" aria-label="Wind" aria-pressed="false">
+    {[40, 58, 70, 88, 104, 860, 876, 890, 906, 922].map((x, i) => <g class="reed" style={`--d:${-i * 0.37}s`}><path d={`M${x} 470q${i % 2 ? 6 : -6}-60 ${i % 2 ? 2 : -2}-${110 + (i * 7) % 40}`} /><ellipse cx={x + (i % 2 ? 2 : -2)} cy={470 - 110 - ((i * 7) % 40) + 14} rx="4" ry="14" /></g>)}
+  </g>
+  <!-- Deck and chair -->
+  <path class="lk-deck" d="M260 540l60-120h320l60 120z" />
+  <path class="lk-plank" d="M300 460h360M280 500h400M380 420l-30 120M480 420v120M580 420l30 120" />
+  <path class="lk-post" d="M330 420v-60M630 420v-60M330 360h300" />
+  <!-- Wind chime hanging from the rail: tap for chimes -->
+  <g class="lk-chime" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
+    <path class="lk-string" d="M560 360v18" /><ellipse cx="560" cy="380" rx="16" ry="4" class="lk-top" />
+    <g class="lk-rods">{[-10, -4, 2, 8].map((dx, i) => <rect x={560 + dx} y="384" width="3" height={26 + i * 6} rx="1.5" style={`--d:${-i * 0.4}s`} />)}</g>
+  </g>
+  <path class="lk-chair" d="M420 470l14-50h70l14 50M434 420l-8-46h70l8 46M440 450h72" />
+  <rect class="dim" width="960" height="540" pointer-events="none" />
+</svg>
+
+<style is:global>
+  .calm .lk-deep { stop-color: #2c4a6b; } .calm[data-phase='day'] .lk-deep { stop-color: #3f7ca6; }
+  .calm .lk-halo { fill: var(--sun); opacity: 0.18; transform-box: fill-box; transform-origin: 50% 50%; animation: halo 8s ease-in-out infinite; }
+  @keyframes halo { 50% { transform: scale(1.15); opacity: 0.3; } }
+  .calm .lk-mtn.far { fill: #6f7a9a; opacity: 0.8; } .calm .lk-mtn.near { fill: #4d587a; }
+  .calm[data-phase='day'] .lk-mtn.far { fill: #9db0c4; } .calm[data-phase='day'] .lk-mtn.near { fill: #6f8f78; }
+  .calm .lk-reflect { fill: var(--sun); opacity: 0.35; }
+  .calm .lk-ripples ellipse { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: lkrip 7s ease-out var(--d) infinite; }
+  .calm.on-waves .lk-ripples ellipse { animation-duration: 4s; }
+  @keyframes lkrip { 0% { opacity: 0; transform: scale(0.3); } 20% { opacity: 0.45; } 100% { opacity: 0; transform: scale(1.6); } }
+  .calm .lk-flock path { fill: none; stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; opacity: 0.25; }
+  .calm.on-birds .lk-flock { animation: flock 18s linear infinite; } .calm.on-birds .lk-flock path { opacity: 0.8; }
+  @keyframes flock { from { transform: translateX(-200px); } to { transform: translateX(980px); } }
+  .calm .reed path { fill: none; stroke: #4f6b3a; stroke-width: 3; stroke-linecap: round; } .calm .reed ellipse { fill: #6d4630; }
+  .calm .reed { transform-box: fill-box; transform-origin: 50% 100%; animation: reed 6s ease-in-out var(--d) infinite alternate; }
+  .calm.on-wind .reed { animation-duration: 2.4s; }
+  @keyframes reed { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+  .calm .lk-deck { fill: #a87650; stroke: #2b2520; stroke-width: 3; } .calm .lk-plank, .calm .lk-post { fill: none; stroke: #6d4630; stroke-width: 3; stroke-linecap: round; }
+  .calm .lk-post { stroke: #5d4636; stroke-width: 7; }
+  .calm .lk-chair { fill: none; stroke: #f3ede4; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .calm .lk-string { stroke: #2b2520; stroke-width: 2; } .calm .lk-top { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2; }
+  .calm .lk-rods rect { fill: #d8d0c4; stroke: #2b2520; stroke-width: 1; transform-box: fill-box; transform-origin: 50% 0; animation: rod 3.2s ease-in-out var(--d) infinite alternate; }
+  .calm.on-wind .lk-rods rect { animation-duration: 0.9s; }
+  @keyframes rod { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+</style>
