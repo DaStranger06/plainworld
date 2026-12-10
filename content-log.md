@@ -28,3 +28,9 @@
 | 2026-12-09 | basics | how-tap-water-is-made-safe | 2 sources (CDC, WHO) |
 | 2026-12-09 | news (gadgets) | galaxy-s25-us-import-ban-maxell-patent | 2 sources (Yonhap/Korea Times, TechRepublic) |
 | 2026-12-09 | news (gadgets) | motorola-signature-27-india-launch | 6 sources (PhoneArena, 91mobiles, Digit, Deccan Herald, Business Today, Android Authority) |
+| 2026-12-10 | news | afd-siegmund-saxony-anhalt-premier-explained | 4 sources (RTÉ, Al Jazeera x2, Times of Israel) |
+| 2026-12-10 | news | woolworths-cyber-attacks-what-customers-should-know | 5 sources (Woolworths Group, BleepingComputer, The Nightly/AAP, ABC News, The Next Web) |
+| 2026-12-10 | news | velociraptor-four-species-study | 2 sources (AMNH, National Geographic) |
+| 2026-12-10 | news | garter-snake-1965-specimen-new-species | 2 sources (UIUC release via ScienceDaily, ZooKeys paper) |
+| 2026-12-10 | news (gadgets) | iqoo-16-malaysia-launch-battery-phones | 4 sources (SoyaCincau, PhoneBunch, My Mobile India, Beebom) |
+| 2026-12-10 | basics | what-is-a-species-and-how-are-new-ones-named | 3 sources (ICZN, Royal Belgian Institute of Natural Sciences, Britannica) |
