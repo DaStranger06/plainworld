@@ -68,6 +68,15 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
   const t = status.querySelector('time');
   if (t) showTime(new Date(t.dateTime));
   if (sport !== cfg.first || view !== 'scores') ctl.rerender();
-  tabs.forEach((b) => b.addEventListener('click', () => { sport = b.dataset.sport!; chosen = true; remember(); ctl.rerender(); }));
-  views.forEach((b) => b.addEventListener('click', () => { view = b.dataset.view as typeof view; remember(); ctl.rerender(); }));
+  // Light the tapped button at once, then rebuild the list on the next frame, so a slow phone never feels the tap was missed.
+  let pending = 0;
+  const choose = () => {
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.sport === sport)));
+    views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.view === view)));
+    remember();
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => { pending = requestAnimationFrame(() => ctl.rerender()); });
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => { if (sport === b.dataset.sport) return; sport = b.dataset.sport!; chosen = true; choose(); }));
+  views.forEach((b) => b.addEventListener('click', () => { if (view === b.dataset.view) return; view = b.dataset.view as typeof view; choose(); }));
 </script>
