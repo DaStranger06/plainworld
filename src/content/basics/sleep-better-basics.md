@@ -23,6 +23,23 @@ sources:
     url: "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/how-to-fall-asleep-faster-and-sleep-better/"
 related: ["first-aid-basics", "read-food-labels", "learn-faster-with-spaced-repetition"]
 safetyNote: "If you regularly snore loudly and wake gasping, feel very sleepy during the day, or have had trouble sleeping for more than a few weeks, talk to a doctor. Never drive when you feel drowsy."
+quiz:
+  - q: "Which single habit do the CDC and NHS call the most powerful for better sleep?"
+    options: ["A big meal before bed", "Keeping regular bed and wake times, even at weekends", "A long afternoon nap"]
+    answer: 1
+    why: "A steady schedule keeps your body clock, the circadian rhythm, in time."
+  - q: "You have been lying awake for about 20 minutes. What does the NHS suggest?"
+    options: ["Stay in bed and keep trying", "Check the clock to see how long is left", "Get up and do something relaxing in dim light"]
+    answer: 2
+    why: "Go back to bed when you feel sleepy. It teaches your brain that bed is for sleep."
+  - q: "How does caffeine keep you awake?"
+    options: ["It blocks the signal for sleep pressure", "It raises melatonin", "It warms the body"]
+    answer: 0
+    why: "Sleep pressure builds the longer you are awake. Caffeine masks it, which is why late coffee keeps you up."
+  - q: "How much sleep do adults aged 18 to 60 need, according to the CDC?"
+    options: ["5 hours", "10 or more hours", "7 or more hours"]
+    answer: 2
+    why: "7 or more hours a night, and quality matters as much as quantity."
 ---
 
 Sleep is not wasted time. While you sleep, your brain stores memories, your body repairs tissue, and hormones that control appetite, mood and immunity are rebalanced. Short sleep over weeks and months is linked to a higher risk of heart disease, diabetes, depression and accidents. The good news is that small, consistent habits make a real difference.

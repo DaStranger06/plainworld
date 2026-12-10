@@ -25,6 +25,23 @@ sources:
     publisher: "International Monetary Fund, Finance & Development"
     url: "https://www.imf.org/en/publications/fandd/topics/inflation"
 related: ["how-loans-and-interest-work", "money-basics-budget-save-grow", "reading-numbers-in-the-news"]
+quiz:
+  - q: "What inflation target do most central banks in advanced economies aim for?"
+    options: ["0%", "10% a year", "2% a year"]
+    answer: 2
+    why: "2% a year is the most common target. A small, steady amount of inflation is considered healthy."
+  - q: "Why does raising interest rates tend to slow inflation?"
+    options: ["It prints more money", "It makes borrowing dearer, so people spend less", "It cuts taxes"]
+    answer: 1
+    why: "Less borrowing and spending makes it harder for businesses to raise prices."
+  - q: "What does core inflation leave out?"
+    options: ["Food and energy prices", "Rent", "Wages"]
+    answer: 0
+    why: "Food and energy prices jump around, so core inflation drops them to show the underlying trend."
+  - q: "How long can a rate change take to have its full effect, according to the Bank of England?"
+    options: ["A few days", "Up to two years", "About a month"]
+    answer: 1
+    why: "That is why central banks try to look ahead rather than react to today's numbers."
 ---
 
 If a loaf of bread cost 1.00 last year and 1.05 today, its price rose 5%. **Inflation** is that kind of rise happening across the economy: the general increase in prices over time, which means each unit of money buys a little less than before.

@@ -25,6 +25,23 @@ sources:
     publisher: "UK National Cyber Security Centre"
     url: "https://ncsc.gov.uk/collection/top-tips-for-staying-secure-online/three-random-words"
 related: ["strong-passwords-and-two-factor", "how-encryption-works", "spot-misinformation"]
+quiz:
+  - q: "A text says your bank account will be locked today unless you tap a link. Best move?"
+    options: ["Tap the link quickly before it expires", "Open your bank's app or call the number on your card", "Reply asking if it is real"]
+    answer: 1
+    why: "Never use the contact details in the message. Reach the company through a channel you already trust."
+  - q: "A caller says they are from your bank and asks for the code just sent to your phone. What do you do?"
+    options: ["Read it out, since it proves who you are", "Share only the first half", "Never share it, and hang up"]
+    answer: 2
+    why: "A one-time code is only ever for you to type into the real website, never to read out to anyone."
+  - q: "Is perfect spelling and grammar a sign that a message is genuine?"
+    options: ["No, AI tools now write scams well", "Yes, scammers always make mistakes", "Only in emails, not texts"]
+    answer: 0
+    why: "Bad grammar used to be a giveaway. Many scams are now well written, so do not rely on it."
+  - q: "Why do scammers ask to be paid in gift cards or crypto?"
+    options: ["They are cheaper for you", "Banks recommend them", "They are hard to reverse"]
+    answer: 2
+    why: "Gift cards, crypto and wire transfers are hard to trace and almost impossible to get back."
 ---
 
 **Phishing** is when a criminal pretends to be someone you trust to trick you into handing over passwords, bank details or money, or into installing malicious software. It arrives by email, text message ("smishing"), phone call ("vishing"), social media and messaging apps. It works not because people are foolish, but because the messages are designed to rush you and to look exactly like the real thing.

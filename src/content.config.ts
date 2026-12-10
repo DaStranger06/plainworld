@@ -47,6 +47,13 @@ const basics = defineCollection({
     sources: z.array(source).default([]),
     related: z.array(z.string()).default([]),
     safetyNote: z.string().optional(),
+    // "Check yourself": 3-5 multiple-choice questions shown after the guide. answer = index of the right option.
+    quiz: z.array(z.object({
+      q: z.string().min(8),
+      options: z.array(z.string().min(1)).min(2).max(4),
+      answer: z.number().int().min(0),
+      why: z.string().min(8),
+    })).max(5).optional(),
     author: z.string().default('Plainworld Desk'),
     draft: z.boolean().default(false),
   }),

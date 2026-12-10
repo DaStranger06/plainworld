@@ -26,6 +26,23 @@ sources:
     url: "https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html"
 related: ["first-aid-basics", "spot-misinformation", "sleep-better-basics"]
 safetyNote: "This guide explains the science in general terms. For advice about which vaccines you or your children need, and any medical conditions, speak to a doctor, nurse or pharmacist."
+quiz:
+  - q: "What lets your body fight a germ faster the second time it meets it?"
+    options: ["Antigens", "Memory cells", "A mild fever"]
+    answer: 1
+    why: "Memory cells recognise the germ at once and launch a faster, stronger response."
+  - q: "What happens to the mRNA in an mRNA vaccine?"
+    options: ["It breaks down naturally within days", "It changes your DNA", "It stays in your cells for life"]
+    answer: 0
+    why: "It tells your cells to make a harmless antigen for a short time, then breaks down. It does not change your DNA."
+  - q: "A sore arm and tiredness for a day after a vaccine usually mean..."
+    options: ["You have caught the disease", "The vaccine did not work", "Your immune system is responding"]
+    answer: 2
+    why: "Mild side effects are a sign of the immune system responding, not of infection."
+  - q: "Who does herd immunity protect most?"
+    options: ["People who cannot be vaccinated, like newborn babies", "Only people who are vaccinated", "Only older adults"]
+    answer: 0
+    why: "When enough people are immune, a germ struggles to spread, so people who cannot be vaccinated are protected too."
 ---
 
 Vaccines are one of the most effective health tools ever developed. They work by giving your immune system a safe preview of a germ, so that if the real thing ever arrives, your body already knows how to fight it.
