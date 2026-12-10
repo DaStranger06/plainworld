@@ -8,7 +8,7 @@
 type Sched = (t: number) => number; // schedules one event at time t, returns the gap until the next
 
 export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr' | 'stream' | 'thunder' | 'train';
-export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'strings' | 'guitar' | 'lullaby';
+export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'strings' | 'guitar' | 'lullaby' | 'club';
 
 /** Every nature sound comes in several versions. The first is the default. */
 export const VARIANTS: Record<Exclude<SoundId, 'lofi' | 'train'>, { id: string; name: string }[]> = {
@@ -427,6 +427,7 @@ function purr(c: Channel, gen: number) {
 const midiHz = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 const CHORD: Record<string, number[]> = {
   maj7: [0, 4, 7, 11], maj9: [0, 4, 7, 11, 14], m7: [0, 3, 7, 10], m9: [0, 3, 7, 10, 14], dom9: [0, 4, 7, 10, 14],
+  dom7: [0, 4, 7, 10], dom13: [0, 4, 10, 14, 21], alt: [0, 4, 10, 15, 20], m7b5: [0, 3, 6, 10],
   sus: [0, 5, 7, 10, 14], add9: [0, 4, 7, 14], six9: [0, 4, 7, 9, 14], m6: [0, 3, 7, 9], maj: [0, 4, 7], min: [0, 3, 7], m11: [0, 3, 7, 10, 17],
 };
 type Chord = [number, string]; // [root in semitones above the key, chord type]
@@ -533,15 +534,16 @@ async function music(c: Channel, gen: number) {
     strings: [I.violin, I.bass, I.harp, I.horn],
     guitar: [I.guitar, I.flute, I.bass],
     lullaby: [I.harp, I.xylo, I.flute, I.violin],
+    club: [I.piano, I.horn],
   };
   const rec = e.record;
   await Promise.all(need[rec].map((s) => s.ready));
   if (!c.live(gen)) return;
   // Even out loudness between records (measured in a browser), so switching never jumps or vanishes.
-  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1, strings: 1.6 };
+  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1, strings: 1.6, club: 2.2 };
   const trim = e.gain(TRIM[rec]); c.out.disconnect(); c.out.connect(trim).connect(e.master);
   if (rec === 'lofi' || rec === 'chillhop' || rec === 'rainy') lofiRecord(c, I, STYLES[rec]);
-  else ({ bossa: bossaRecord, strings: stringsRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord })[rec](c, I);
+  else ({ bossa: bossaRecord, strings: stringsRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord, club: clubRecord })[rec](c, I);
 }
 
 /** Vinyl hiss and the odd crackle, shared by the records. */
@@ -808,6 +810,153 @@ function lullabyRecord(c: Channel, I: ReturnType<typeof ins>) {
     if (b === 0) I.harp.play(c, t, 48 + ((key + chord[0]) % 12), beat * 3, 0.5, bed, { release: 2, pan: -0.2 });
     else v.slice(b === 1 ? 0 : 1, b === 1 ? 2 : 3).forEach((n, k) => I.harp.play(c, t + k * beat * 0.5, n, beat, 0.32, bed, { release: 1.5, pan: 0.1 * k }));
     b++; if (b === 3) { b = 0; bar++; }
+    return beat;
+  }, 0.3);
+}
+
+// ---------- Late-night jazz ----------
+// A piano trio in a small club after midnight: a walking upright bass, brushes and a ride cymbal
+// in swing time, piano comping in rootless voicings, and solo lines built from each chord's own
+// scale. A muted horn takes the tune now and then. Every few choruses a new tune starts: new
+// key, form and tempo. The forms are common jazz harmony (ii-V-I turnarounds, a minor blues
+// shape, a ballad, a modal vamp), not any particular song.
+
+type Bar = Chord[]; // one chord for the whole bar, or two for two beats each
+const FORMS: Bar[][] = [
+  [[[2, 'm9'], [7, 'dom13']], [[0, 'maj9'], [9, 'alt']], [[2, 'm9'], [7, 'dom13']], [[0, 'six9']], [[4, 'm7'], [9, 'alt']], [[2, 'm9'], [7, 'dom13']], [[4, 'm7'], [3, 'dom9']], [[2, 'm9'], [1, 'dom9']]],
+  [[[0, 'm9']], [[0, 'm9']], [[5, 'm9']], [[5, 'm9']], [[0, 'm9']], [[8, 'dom9'], [7, 'alt']], [[0, 'm9']], [[2, 'm7b5'], [7, 'alt']]],
+  [[[0, 'maj9']], [[4, 'm7b5'], [9, 'alt']], [[2, 'm9']], [[7, 'dom13']], [[5, 'maj9']], [[5, 'm6']], [[4, 'm7'], [9, 'alt']], [[2, 'm9'], [7, 'alt']]],
+  [[[2, 'm11']], [[2, 'm11']], [[2, 'm11']], [[2, 'm11']], [[3, 'm11']], [[3, 'm11']], [[2, 'm11']], [[7, 'dom13']]],
+  [[[5, 'maj9']], [[5, 'm6']], [[4, 'm7']], [[9, 'alt']], [[2, 'm9']], [[7, 'dom13']], [[0, 'maj9'], [9, 'm7']], [[2, 'm9'], [7, 'alt']]],
+];
+const CHORD_SCALE: Record<string, number[]> = {
+  maj7: [0, 2, 4, 7, 9, 11], maj9: [0, 2, 4, 7, 9, 11], six9: [0, 2, 4, 7, 9], maj: [0, 2, 4, 7, 9],
+  m7: [0, 2, 3, 5, 7, 9, 10], m9: [0, 2, 3, 5, 7, 9, 10], m11: [0, 2, 3, 5, 7, 9, 10], m6: [0, 2, 3, 5, 7, 9, 11],
+  dom7: [0, 2, 4, 7, 9, 10], dom9: [0, 2, 4, 7, 9, 10], dom13: [0, 2, 4, 7, 9, 10], alt: [0, 1, 3, 4, 6, 8, 10], m7b5: [0, 1, 3, 5, 6, 8, 10],
+};
+
+function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng; vinyl(c, 0.35);
+  const keys = buses(c, 0.32, 5200, 0.0007);
+  const solo = buses(c, 0.4, 5600, 0.0008);
+  const horn = buses(c, 0.55, 3200, 0.0009); horn.gain.value = 0.9;
+  const low = buses(c, 0.08, 1600, 0.0003);
+  const kit = e.gain(0.7); kit.connect(e.filter('lowpass', 9000)).connect(c.out); kit.connect(e.gain(0.12)).connect(e.verbIn);
+
+  let key = 0; let form = FORMS[0]; let bpm = 84; let beat = 60 / bpm; let swing = 0.64;
+  let chorus = 0; let bar = 0; let b = 0; let choruses = 4; let ballad = false;
+  let lead: 'piano' | 'horn' | 'none' = 'none';
+  let centre = 62; let voicing: number[] = []; let line = 74; let bassNote = 40;
+
+  const newTune = () => {
+    key = pickOne([0, 2, 3, 5, 7, 8, 10]); form = pickOne(FORMS);
+    ballad = chance(0.3); bpm = ballad ? Math.round(rnd(56, 66)) : Math.round(rnd(76, 108));
+    beat = 60 / bpm; swing = ballad ? 0.6 : rnd(0.62, 0.67); choruses = Math.round(rnd(4, 7)); chorus = 0;
+  };
+  newTune();
+  const chordAt = (barI: number, beatI: number): Chord => { const bb = form[barI % form.length]; return bb.length > 1 && beatI >= 2 ? bb[1] : bb[0]; };
+  const eighth = (t: number, n: number) => t + Math.floor(n / 2) * beat + (n % 2 ? beat * swing : 0);
+  const near = (pc: number, to: number, lo: number, hi: number) => {
+    let n = pc + 12 * Math.round((to - pc) / 12); while (n < lo) n += 12; while (n > hi) n -= 12; return n;
+  };
+
+  // The upright bass: a round, plucked note with a soft finger thump. Synthesised, so it can walk anywhere.
+  const pluck = (t: number, n: number, len: number, v: number) => {
+    const f = midiHz(n);
+    const o1 = e.tone(t, f, len, v, low, 'sine', 0.006);
+    // Overtones carry the line on small speakers, which can't play the low fundamental.
+    e.tone(t, f, len * 0.7, v * 0.55, low, 'triangle', 0.005);
+    e.tone(t, f * 2, len * 0.45, v * 0.3, low, 'sine', 0.004);
+    e.burst(t, 0.03, v * 0.22, 'bandpass', 700, 1.2, low);
+    o1.frequency.setValueAtTime(f * 1.012, t); o1.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+  };
+  // Brushes and ride.
+  const ride = (t: number, v: number) => {
+    e.burst(t, rnd(0.35, 0.55), 0.035 * v, 'highpass', 6500, 0.6, kit, 0.25);
+    [3150, 4720, 5930].forEach((f, i) => e.tone(t, f * rnd(0.995, 1.005), 0.5 - i * 0.1, 0.006 * v, kit, 'sine', 0.002));
+  };
+  const swish = (t: number, v: number) => e.burst(t, rnd(0.16, 0.24), 0.07 * v, 'bandpass', rnd(2600, 3600), 0.6, kit, rnd(-0.2, 0), 'pink', 0.03);
+  const stir = (t: number) => e.burst(t, beat * 0.9, 0.035, 'bandpass', 2400, 0.5, kit, -0.15, 'pink', beat * 0.35);
+
+  // Comping: Charleston and friends, in eighth-note slots (odd slots are the swung offbeats).
+  const COMP = [[0, 3], [3], [1, 6], [0, 5], [3, 6], [2, 7], [0], [5], [1, 4]];
+  // Solo line for one bar: a phrase of eighths and quarters that leans on chord tones on the beat.
+  const soloBar = (t: number, barI: number, sparse: boolean) => {
+    if (chance(sparse ? 0.55 : 0.25)) return; // breathe
+    let n = Math.floor(rnd(0, 4)); const end = Math.min(8, n + Math.floor(rnd(sparse ? 3 : 4, 9)));
+    while (n < end) {
+      const ch = chordAt(barI, Math.floor(n / 2)); const root = (key + ch[0]) % 12;
+      const pool = inScale(root, CHORD_SCALE[ch[1]] || MAJOR, 64, 86); const tones = chordTones(key, ch);
+      let idx = pool.indexOf(pool.reduce((a, x) => (Math.abs(x - line) < Math.abs(a - line) ? x : a), pool[0]));
+      idx = Math.max(0, Math.min(pool.length - 1, idx + pickOne([-1, -1, 1, 1, -2, 2, 1, -1, 3, -3])));
+      let note = pool[idx];
+      if (n % 2 === 0) { const ct = pool.filter((x) => tones.includes(x % 12)); note = ct.reduce((a, x) => (Math.abs(x - note) < Math.abs(a - note) ? x : a), ct[0] ?? note); }
+      if (n % 2 === 1 && chance(0.12)) note += pickOne([-1, 1]); // chromatic passing note
+      line = note;
+      const last = n === end - 1; const len = last ? beat * rnd(0.8, 1.6) : beat * (n % 2 ? 1 - swing : swing) * 1.05;
+      I.piano.play(c, eighth(t, n), note, len, (n % 2 ? 0.34 : 0.27) * rnd(0.85, 1.1), solo, { release: 0.35, pan: 0.18 });
+      n += sparse && chance(0.4) ? 2 : 1;
+    }
+  };
+  // The horn: the tune, in long, soft notes.
+  const mel = new Melody(55, 72, 8);
+  const hornBar = (t: number, barI: number, mood: 'state' | 'vary' | 'answer' | 'rest') => {
+    const ch = chordAt(barI, 0);
+    mel.bar(key, ch, CHORD_SCALE[ch[1]] || MAJOR, mood).forEach(([st, n, l]) =>
+      I.horn.play(c, eighth(t, st), n, beat * l * 0.5 * 0.95, 0.5 * rnd(0.85, 1.05), horn, { attack: 0.09, release: 0.5, pan: -0.22 }));
+  };
+
+  c.every((t) => {
+    const ch = chordAt(bar, b); const root = (key + ch[0]) % 12;
+    const nextCh = b === 3 || (b === 1 && form[bar % form.length].length > 1) ? chordAt(b === 3 ? bar + 1 : bar, b === 3 ? 0 : 2) : ch;
+    const intro = chorus === 0 && bar < 4;
+    // Section plan at the top of each chorus.
+    if (b === 0 && bar === 0) {
+      lead = chorus === 0 ? 'none' : chorus === 1 || chorus === choruses - 1 ? 'horn' : 'piano';
+      if (chorus === 1 || chorus === choruses - 1) mel.fresh();
+    }
+    // Bass: two-feel in the intro and in ballads, walking otherwise.
+    const walk = !intro && !ballad;
+    if (walk || b % 2 === 0) {
+      let n: number;
+      const nextRoot = (key + nextCh[0]) % 12;
+      if (b === 0 || (b === 2 && form[bar % form.length].length > 1)) n = near(root, bassNote, 31, 50);
+      else if ((walk && b === 3) || (walk && b === 1 && nextCh !== ch)) n = near(nextRoot, bassNote, 31, 50) + pickOne([-1, 1, -1, 7 - 12]);
+      else n = near(pickOne(chordTones(key, ch).concat([(root + 2) % 12])), bassNote, 31, 50);
+      bassNote = n;
+      pluck(t, n, walk ? beat * 0.92 : beat * 1.85, (b === 0 ? 0.15 : 0.13) * rnd(0.9, 1.05));
+    }
+    // Drums: no drums in the intro; brushes on 2 and 4, a ride pattern, a light stir.
+    if (!intro) {
+      const v = ballad ? 0.7 : 1;
+      if (ballad) stir(t); else ride(t, b % 2 ? 1 : 0.8);
+      if (!ballad && b % 2 === 1 && chance(0.85)) ride(t + beat * swing, 0.55);
+      if (b % 2 === 1) { swish(t, v); e.burst(t, 0.03, 0.035, 'bandpass', 5800, 1.5, kit, 0.3); }
+      if (b === 0 && chance(0.25)) { const k = e.tone(t, 70, 0.25, 0.18, kit, 'sine', 0.004); k.frequency.exponentialRampToValueAtTime(45, t + 0.1); }
+    }
+    // Piano: comp each bar, and take a solo in its choruses.
+    if (b === 0) {
+      const bb = form[bar % form.length];
+      const slots = ballad ? pickOne([[0], [0, 5], [0, 4]]) : pickOne(COMP);
+      slots.forEach((s) => {
+        const chs = chordAt(bar, Math.floor(s / 2));
+        voicing = voice(key, chs, centre); centre = Math.max(57, Math.min(66, Math.round(voicing.reduce((a, x) => a + x, 0) / voicing.length) + pickOne([-1, 0, 1])));
+        const long = ballad || chance(0.25);
+        voicing.forEach((n, k) => I.piano.play(c, eighth(t, s) + k * rnd(0.004, ballad ? 0.04 : 0.012), n, long ? beat * 1.6 : beat * 0.45, (lead === 'piano' ? 0.17 : 0.24) * rnd(0.85, 1.1), keys, { release: 0.5, pan: -0.12 }));
+      });
+      if (bb.length > 1 && !slots.some((s) => s >= 4) && chance(0.7)) {
+        const v2 = voice(key, bb[1], centre); v2.forEach((n) => I.piano.play(c, eighth(t, 4), n, beat * 0.6, 0.15, keys, { release: 0.5, pan: -0.12 }));
+      }
+      if (lead === 'piano') soloBar(t, bar, ballad);
+      if (lead === 'horn') hornBar(t, bar, (['state', 'state', 'vary', 'answer', 'state', 'vary', 'answer', 'rest'] as const)[bar % 8]);
+      if (intro && bar === 0) soloBar(t, bar, true);
+    }
+    // Advance.
+    b++;
+    if (b === 4) {
+      b = 0; bar++;
+      if (bar >= form.length) { bar = 0; chorus++; if (chorus >= choruses) newTune(); }
+    }
     return beat;
   }, 0.3);
 }

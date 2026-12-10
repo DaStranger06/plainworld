@@ -1,0 +1,276 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { COLOURS } from '../lib/hangout-art';
+
+// Hangout: a shared late-night cafe. Everyone on the page is a glowing light; you can walk about,
+// take a seat, get a coffee, sip it and wave. Presence runs through the site's free Cloudflare
+// Worker (worker/src/hangout.js). There is no chat, so there is nothing to moderate.
+const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
+---
+
+<Base title="Hangout" description="A late-night jazz cafe you can sit in with whoever else is here. Everyone is a glowing light: walk about, take a seat, get a coffee.">
+  <meta name="pw-calm-base" content="/calm/" slot="head" />
+  <meta name="pw-hang-api" content={wss} slot="head" />
+  <section class="hang" id="hang" aria-label="The Hangout cafe">
+    <h1 class="sr-only">Hangout</h1>
+    <canvas id="hang-canvas" role="img" aria-label="A dim jazz cafe at night with a bar, small tables, a jukebox, a piano on a little stage and rain on the window. Each visitor is a glowing light."></canvas>
+    <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
+    <p class="hang-hint" id="hang-hint">Tap to walk. Tap a seat to sit.</p>
+    <div class="hang-bar" role="toolbar" aria-label="What to do">
+      <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-expanded="false" title="Your colour"><span class="hb-swatch" id="hb-swatch"></span></button>
+      <button type="button" class="hb" id="hb-coffee" aria-label="Get a coffee" title="Coffee">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h11v5.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5z M16 10.5h1.6a2.4 2.4 0 0 1 0 4.8H15.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="hb-steam" d="M9 6.5c-.8-1 .8-2 0-3M12.5 6.5c-.8-1 .8-2 0-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="hb" id="hb-wave" aria-label="Wave" title="Wave">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="hb" id="hb-music" aria-label="Play music" aria-pressed="false" title="Music">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.8" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.6" r="2.4" fill="currentColor"/></svg>
+      </button>
+      <div class="hang-colours" id="hang-colours" hidden>
+        {COLOURS.map((c, i) => <button type="button" data-c={i} style={`--c:${c}`} aria-label={`Colour ${i + 1}`}></button>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #0d0910; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .hang canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+  .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); color: #efe4cf; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+  .hang-pip { width: 8px; height: 8px; border-radius: 50%; background: #ffb44d; box-shadow: 0 0 10px 2px #ffb44d88; }
+  .hang-count.offline .hang-pip { background: #7d7466; box-shadow: none; }
+  .hang-hint { position: absolute; left: 50%; bottom: 5.4rem; transform: translateX(-50%); margin: 0; font: 500 0.95rem/1.3 var(--sans); color: #efe4cf; opacity: 0.82; transition: opacity 1.2s ease; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 8px #000; }
+  .hang-hint.gone { opacity: 0; }
+  .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(18, 12, 16, 0.72); border: 1px solid rgba(239, 228, 207, 0.12); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .hb { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0; background: transparent; color: #efe4cf; display: grid; place-items: center; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
+  .hb:hover { background: rgba(239, 228, 207, 0.08); }
+  .hb:active { transform: scale(0.92); }
+  .hb:focus-visible { outline: 2px solid #ffd38a; outline-offset: 2px; }
+  .hb[aria-pressed='true'] { color: #ffd38a; background: rgba(255, 211, 138, 0.12); }
+  .hb-swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--me, #ffb44d); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--me, #ffb44d) 55%, transparent); }
+  .hb .hb-steam { opacity: 0; transition: opacity 0.3s; }
+  .hb.has-cup .hb-steam { opacity: 1; }
+  .hang-colours { position: absolute; bottom: calc(100% + 0.6rem); left: 0; display: flex; gap: 0.35rem; padding: 0.45rem; border-radius: 26px; background: rgba(18, 12, 16, 0.85); border: 1px solid rgba(239, 228, 207, 0.12); }
+  .hang-colours[hidden] { display: none; }
+  .hang-colours button { width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle, #fffaf0 0 18%, var(--c) 30%, transparent 70%); }
+  .hang-colours button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.7); }
+  .hang + * { margin-top: 0; }
+  @media (max-width: 420px) { .hb { width: 2.75rem; height: 2.75rem; } .hang-colours { left: 50%; transform: translateX(-50%); flex-wrap: wrap; width: 12.5rem; justify-content: center; } }
+  @media (max-height: 460px) { .hang-hint { bottom: 4.6rem; } .hang-bar { bottom: 0.6rem; } }
+</style>
+
+<script>
+  import { Room, type Dot } from '../lib/hangout-room';
+  import { COLOURS, SEATS, DOOR } from '../lib/hangout-art';
+  import { Engine } from '../lib/calm-audio';
+
+  const stage = document.getElementById('hang')!;
+  const canvas = document.getElementById('hang-canvas') as HTMLCanvasElement;
+  const countEl = document.getElementById('hang-count')!;
+  const nEl = document.getElementById('hang-n')!;
+  const hint = document.getElementById('hang-hint')!;
+  const bColour = document.getElementById('hb-colour')!;
+  const bCoffee = document.getElementById('hb-coffee')!;
+  const bWave = document.getElementById('hb-wave')!;
+  const bMusic = document.getElementById('hb-music')!;
+  const palette = document.getElementById('hang-colours')!;
+  const api = document.querySelector<HTMLMetaElement>('meta[name="pw-hang-api"]')?.content || '';
+  const audioBase = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
+
+  const KEY = 'pw-hang';
+  let saved: { c?: number; music?: boolean; walked?: boolean } = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+  if (typeof saved.c !== 'number' || saved.c < 0 || saved.c >= COLOURS.length) { saved.c = Math.floor(Math.random() * COLOURS.length); remember(); }
+  if (saved.walked) hint.classList.add('gone');
+
+  const room = new Room(canvas);
+  const spawn = { x: DOOR.x + 80 + Math.random() * 60, y: 540 + Math.random() * 90 };
+  const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true }, true);
+  const paintSwatch = () => {
+    stage.style.setProperty('--me', COLOURS[me.c]);
+    palette.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.c) === me.c)));
+  };
+  paintSwatch();
+
+  // ---------- Size ----------
+  const fit = () => {
+    const top = stage.getBoundingClientRect().top + window.scrollY;
+    // Short screens (a phone on its side) give the room the whole height; the header scrolls away.
+    const h = window.innerHeight < 500 ? window.innerHeight : Math.max(340, Math.round(window.innerHeight - Math.min(top, window.innerHeight * 0.3)));
+    stage.style.height = Math.floor(h) + "px";
+    room.resize(stage.clientWidth, h);
+  };
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(fit, 120); });
+  fit();
+  document.fonts?.load('italic 600 46px "Literata Variable"').then(() => { room.neon = []; }).catch(() => {});
+  room.start();
+
+  // ---------- Network ----------
+  let ws: WebSocket | null = null; let roomNo = 1; let retry = 0; let online = false; let pingT = 0;
+  const send = (m: object) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  const clearOthers = () => { for (const d of room.dots.values()) if (!d.me) room.dots.delete(d.id); };
+  const connect = () => {
+    if (!api || document.hidden) return;
+    try { ws = new WebSocket(`${api}?room=${roomNo}`); } catch { return; }
+    const sock = ws;
+    sock.onopen = () => {
+      retry = 0; online = true; countEl.classList.remove('offline');
+      send({ t: 'hi', c: me.c, x: Math.round(me.tx), y: Math.round(me.ty) });
+      if (me.seat >= 0) send({ t: 'sit', s: me.seat });
+      if (me.cup) send({ t: 'cup', on: true });
+      clearInterval(pingT); pingT = window.setInterval(() => sock.readyState === 1 && sock.send('ping'), 30000);
+    };
+    sock.onmessage = (e) => {
+      if (e.data === 'pong') return;
+      let m: any; try { m = JSON.parse(e.data); } catch { return; }
+      const d = m.id ? room.dots.get(m.id) : undefined;
+      switch (m.t) {
+        case 'all': clearOthers(); for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: p.cup }); break;
+        case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: m.cup }, true); break;
+        case 'go': if (d) room.walk(d, m.x, m.y); break;
+        case 'sit': if (d) room.sit(d, m.s); break;
+        case 'col': if (d) d.c = m.c; break;
+        case 'cup': if (d) d.cup = m.on; break;
+        case 'act': if (d) { if (m.a === 'sip') { d.sip = 1; clink(0.25); } else if (m.a === 'wave') d.wave = 1; else if (m.a === 'nod') d.nod = 1; } break;
+        case 'bye': room.remove(m.id); break;
+        case 'taken': if (me.seat === m.s) room.walk(me, SEATS[m.s].x, SEATS[m.s].base + 24); break;
+        case 'full': if (roomNo < 6) { roomNo++; retry = -1; } break;
+      }
+    };
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      online = false; countEl.classList.add('offline'); clearInterval(pingT); clearOthers();
+      const wait = retry < 0 ? 100 : Math.min(30000, 1500 * 2 ** retry); retry = Math.max(0, retry) + 1;
+      window.setTimeout(connect, wait);
+    };
+  };
+  connect();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && (!ws || ws.readyState > 1)) { retry = 0; connect(); }
+  });
+
+  // Moves are sent as destinations, a few times a second at most.
+  let pendingGo: { x: number; y: number } | null = null; let goT = 0;
+  const sendGo = (x: number, y: number) => {
+    pendingGo = { x: Math.round(x), y: Math.round(y) };
+    if (goT) return;
+    const flush = () => { if (pendingGo) { send({ t: 'go', ...pendingGo }); pendingGo = null; goT = window.setTimeout(flush, 180); } else goT = 0; };
+    flush();
+  };
+
+  // ---------- Sound ----------
+  let eng: Engine | null = null;
+  const engine = async () => { if (!eng) { eng = new Engine(audioBase); eng.record = 'club'; eng.variant = { rain: 'window' }; eng.ch.rain.vol = 0.16; eng.ch.lofi.vol = 0.7; } await eng.resume(); return eng; };
+  function clink(level = 0.5) {
+    if (!eng || eng.ctx.state !== 'running') return;
+    const t = eng.ctx.currentTime + 0.01; const g = eng.gain(level * 0.5); g.connect(eng.master); g.connect(eng.verbIn);
+    [[2950, 0.05, 0.5], [4420, 0.03, 0.3], [6100, 0.015, 0.18]].forEach(([f, p, d]) => eng!.tone(t, f * (0.97 + Math.random() * 0.06), d, p, g));
+  }
+  const setMusic = async (on: boolean) => {
+    const e = await engine();
+    e.set('lofi', on); e.set('rain', on);
+    room.music = on; saved.music = on; remember();
+    bMusic.setAttribute('aria-pressed', String(on)); bMusic.setAttribute('aria-label', on ? 'Stop music' : 'Play music');
+  };
+  bMusic.addEventListener('click', () => setMusic(!room.music));
+
+  // ---------- Doing things ----------
+  const walked = () => { if (!saved.walked) { saved.walked = true; remember(); hint.classList.add('gone'); } };
+  const setCup = (on: boolean) => {
+    me.cup = on; bCoffee.classList.toggle('has-cup', on);
+    bCoffee.setAttribute('aria-label', on ? 'Sip your coffee' : 'Get a coffee');
+  };
+  const getCoffee = () => {
+    const p = room.barSpot(me.x);
+    room.walk(me, p.x, p.y, () => { setCup(true); room.puff(12); clink(0.6); send({ t: 'cup', on: true }); });
+    sendGo(p.x, p.y);
+  };
+  const sip = () => { me.sip = 1; clink(0.5); send({ t: 'act', a: 'sip' }); };
+  bCoffee.addEventListener('click', () => { engine(); me.cup ? sip() : getCoffee(); walked(); });
+  bWave.addEventListener('click', () => { me.wave = 1; send({ t: 'act', a: 'wave' }); });
+  bColour.addEventListener('click', () => { const open = palette.hidden; palette.hidden = !open; bColour.setAttribute('aria-expanded', String(open)); });
+  palette.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-c]'); if (!b) return;
+    me.c = Number(b.dataset.c); saved.c = me.c; remember(); paintSwatch(); send({ t: 'col', c: me.c });
+    palette.hidden = true; bColour.setAttribute('aria-expanded', 'false');
+  });
+
+  // A tap walks or acts; a drag looks around the room (on screens too narrow to show all of it).
+  let drag: { id: number; x: number; y: number; look: number; moved: boolean } | null = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!palette.hidden) { palette.hidden = true; bColour.setAttribute('aria-expanded', 'false'); }
+    const viewW = room.vw / room.scale;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, look: room.camX + viewW / 2, moved: false };
+  });
+  addEventListener('pointerup', (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const d = drag; drag = null;
+    if (d.moved) { room.lookUntil = room.t + 6; return; }
+    const r = canvas.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return;
+    tap(e.clientX - r.left, e.clientY - r.top);
+  });
+  addEventListener('pointercancel', () => { if (drag?.moved) room.lookUntil = room.t + 6; drag = null; });
+  const tap = (px: number, py: number) => {
+    room.look = null;
+    const p = room.toRoom(px, py);
+    const hit = room.hit(p.x, p.y);
+    walked();
+    if (hit.kind === 'seat') {
+      if (room.seatTaken(hit.seat, me)) return;
+      room.sit(me, hit.seat); send({ t: 'sit', s: hit.seat });
+    } else if (hit.kind === 'jukebox') {
+      setMusic(!room.music);
+    } else if (hit.kind === 'bar') {
+      if (!me.cup) getCoffee(); else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
+    } else {
+      const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y);
+    }
+  };
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag && drag.id === e.pointerId) {
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 10 && room.canPan()) { drag.moved = true; walked(); }
+      if (drag.moved) { room.look = drag.look - dx / room.scale; room.lookUntil = room.t + 60; }
+      return;
+    }
+    if (e.pointerType !== 'mouse') return;
+    const r = canvas.getBoundingClientRect(); const p = room.toRoom(e.clientX - r.left, e.clientY - r.top);
+    const hit = room.hit(p.x, p.y);
+    canvas.style.cursor = hit.kind === 'floor' ? 'default' : 'pointer';
+  });
+
+  // Keyboard: arrows or WASD walk, Space gets or sips a coffee, H waves.
+  const keys = new Set<string>();
+  const DIRS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
+  addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement)?.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (DIRS[k]) { keys.add(k); e.preventDefault(); walked(); }
+    else if (k === ' ' && document.activeElement === document.body) { e.preventDefault(); me.cup ? sip() : getCoffee(); }
+    else if (k === 'h') { me.wave = 1; send({ t: 'act', a: 'wave' }); }
+  });
+  addEventListener('keyup', (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (keys.delete(k) && !keys.size) sendGo(me.tx, me.ty);
+  });
+  let keySent = 0;
+  room.onFrame = () => {
+    if (keys.size) {
+      let dx = 0; let dy = 0; keys.forEach((k) => { dx += DIRS[k][0]; dy += DIRS[k][1]; });
+      if (dx || dy) {
+        const n = Math.hypot(dx, dy); const q = room.walk(me, me.x + (dx / n) * 22, me.y + (dy / n) * 16);
+        if (performance.now() - keySent > 200) { keySent = performance.now(); const a = room.clampFloor(me.x + (dx / n) * 60, me.y + (dy / n) * 44); sendGo(a.x, a.y); }
+        void q;
+      }
+    }
+    let n = 0; for (const d of room.dots.values()) if (!d.leaving) n++;
+    if (nEl.textContent !== String(n)) nEl.textContent = String(n);
+  };
+  countEl.classList.toggle('offline', !online);
+</script>
