@@ -44,7 +44,8 @@ export function articleLd(opts: {
     isAccessibleForFree: true,
     wordCount: opts.wordCount,
     author: { '@type': 'Organization', name: opts.author, url: new URL('/about/', site).toString() },
-    publisher: { '@id': `${site}#organization` },
+    publisher: { '@id': new URL('/#organization', site).toString() },
+    isPartOf: { '@id': new URL('/#website', site).toString() },
     ...(opts.citations?.length ? { citation: opts.citations } : {}),
   };
 }

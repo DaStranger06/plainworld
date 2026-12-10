@@ -5,12 +5,13 @@ export const SITE = {
   tagline: 'The news, and the basics behind it, explained plainly.',
   description:
     'Plainworld explains world news in plain English and pairs every story with beginner guides to the basics behind it, from encryption to tying a knot.',
-  url: process.env.SITE_URL ?? 'https://plainworld.org',
+  url: process.env.SITE_URL ?? 'https://dastranger06.github.io/plainworld',
   locale: 'en',
   ogLocale: 'en_GB',
   author: 'Plainworld Desk',
   publisher: 'Plainworld',
-  email: 'hello@plainworld.org',
+  // No site mailbox exists yet, so readers write through the public repo's issues.
+  contactUrl: 'https://github.com/DaStranger06/plainworld/issues/new',
   twitter: '', // e.g. '@plainworld' once an account exists
   postsPerPage: 12,
   // Ask page AI answers. Empty = AI answers off, Wikipedia answers only. Set via repo variables at build time.
@@ -35,6 +36,21 @@ export const NEWS_CATEGORIES = {
   culture: 'Culture',
   sport: 'Sport',
 } as const;
+
+// Meta descriptions for news section pages (search snippets).
+export const NEWS_CATEGORY_DESC: Record<string, string> = {
+  world: 'World news explained in plain English: what happened, why it matters and what comes next, with named sources.',
+  politics: 'Elections, governments and the laws they pass, explained plainly with key points and named sources.',
+  economy: 'Prices, markets, jobs and trade explained in plain English, with what each story means for your money.',
+  technology: 'Tech news explained plainly: AI, security, the internet and the companies behind them, with sources.',
+  science: 'New science explained in plain English: what was found, how sure researchers are and why it matters.',
+  research: 'New studies explained plainly: what researchers found, how they found it and what it does not prove.',
+  curious: 'Strange, surprising and overlooked stories from around the world, explained in plain English.',
+  climate: 'Climate and environment news explained plainly: emissions, extreme weather, energy and what is changing.',
+  health: 'Health and medicine news explained in plain English, with what a finding means for ordinary people.',
+  culture: 'Music, film, books, the internet and the arts, with the news behind them explained in plain English.',
+  sport: 'Sport news explained plainly: rulings, records and the business of the game, beyond the score.',
+};
 
 export const BASICS_CATEGORIES = {
   'tech-and-coding': { label: 'Tech and coding', blurb: 'How computers, the internet and code really work, and how to make them work for you.' },

@@ -51,24 +51,26 @@ const withBrand = `${title} | ${SITE.name}`;
 const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : withBrand.length <= 65 ? withBrand : title;
 const imageUrl = new URL(image, Astro.site).toString();
 
+// Root-relative so scripts/apply-base.mjs adds the sub-path once (Astro.site already carries it).
+const home = new URL('/', Astro.site).toString();
 const siteLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': `${Astro.site}#organization`,
+      '@id': `${home}#organization`,
       name: SITE.publisher,
-      url: Astro.site?.toString(),
+      url: home,
       logo: { '@type': 'ImageObject', url: new URL('/logo-512.png', Astro.site).toString(), width: 512, height: 512 },
     },
     {
       '@type': 'WebSite',
-      '@id': `${Astro.site}#website`,
-      url: Astro.site?.toString(),
+      '@id': `${home}#website`,
+      url: home,
       name: SITE.name,
       description: SITE.description,
       inLanguage: SITE.locale,
-      publisher: { '@id': `${Astro.site}#organization` },
+      publisher: { '@id': `${home}#organization` },
       potentialAction: {
         '@type': 'SearchAction',
         target: { '@type': 'EntryPoint', urlTemplate: `${new URL('/ask/', Astro.site)}?q={search_term_string}` },
