@@ -5,7 +5,7 @@
 // visitors. Movement is time-based, so a dropped frame never changes speed.
 
 import {
-  W, H, FLOOR, DOOR, BAR, JUKEBOX, WINDOW, SPOT, LAMPS, FAN, NEON, CAT, PIANO, BOARD, BARISTA_HOME,
+  W, H, FLOOR, DOOR, BAR, JUKEBOX, WINDOW, SPOT, LAMPS, FAN, NEON, CAT, PIANO, BOARD, BARISTA_HOME, DART, RUG,
   COLOURS, DRINKS, SEATS, PIANO_SEAT, OBSTACLES, PROPS, CANDLES, LIGHTS, AMBIENT, backgroundSvg, propSvg,
 } from './hangout-art';
 
@@ -15,13 +15,15 @@ export type Dot = {
   seat: number; h: number;
   cup: number; // drink index, or -1 for none
   sip: number; wave: number; cheer: number; born: number; leaving: number; phase: number;
+  v?: number; // nights visited: regulars (5+) wear a faint gold ring
+  dance?: number; // seconds left of a dance move
   bubbles: { kind: Bubble; at: number }[];
   onArrive?: () => void;
 };
-export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave';
+export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave' | 'right';
 export type Hit =
   | { kind: 'dot'; dot: Dot } | { kind: 'seat'; seat: number } | { kind: 'bar' } | { kind: 'jukebox' } | { kind: 'cat' }
-  | { kind: 'window' } | { kind: 'neon' } | { kind: 'candle'; i: number } | { kind: 'board' } | { kind: 'floor' };
+  | { kind: 'window' } | { kind: 'neon' } | { kind: 'candle'; i: number } | { kind: 'board' } | { kind: 'dart' } | { kind: 'floor' };
 
 const SPEED = 170;
 const STAND_H = 28;
@@ -51,6 +53,10 @@ export class Room {
   /** Dots and their tap targets grow on small screens so you can always find yourself. */
   dotK = 1;
   taps: { x: number; y: number; at: number }[] = [];
+  /** Darts: in flight, then stuck in the board until the round of three is over. */
+  darts: { x0: number; y0: number; bx: number; by: number; at: number; v: number; col: string }[] = [];
+  toasts: { x: number; y: number; at: number }[] = [];
+  dancers = 0;
   bg?: HTMLCanvasElement; haze?: HTMLCanvasElement;
   props: { p: (typeof PROPS)[number]; img: HTMLCanvasElement }[] = [];
   glows = new Map<string, HTMLCanvasElement>();
@@ -229,6 +235,7 @@ export class Room {
     if (seat >= 0) return { kind: 'seat', seat };
     for (let i = 0; i < CANDLES.length; i++) if (Math.hypot(x - CANDLES[i].x, y - CANDLES[i].y) < 12) return { kind: 'candle', i };
     if (Math.hypot(x - CAT.x, (y - CAT.y) * 1.4) < 26) return { kind: 'cat' };
+    if (Math.hypot(x - DART.x, y - DART.y) < DART.r + 8) return { kind: 'dart' };
     if (x >= JUKEBOX.x0 - 4 && x <= JUKEBOX.x1 + 4 && y >= JUKEBOX.y0 && y <= JUKEBOX.y1 + 6) return { kind: 'jukebox' };
     if (x >= BOARD.x0 - 6 && x <= BOARD.x1 + 6 && y >= BOARD.y0 - 6 && y <= BOARD.y1 + 6) return { kind: 'board' };
     if (x >= WINDOW.x0 && x <= WINDOW.x1 && y >= WINDOW.y0 && y <= WINDOW.y1) return { kind: 'window' };
@@ -257,6 +264,18 @@ export class Room {
     this.notes.push({ x: PIANO.x0 + 10 + (n % 22) * 4.6, y: PIANO.keysY - 8, vx: (Math.random() - 0.5) * 10, age: 0, col });
   }
   lightning() { this.flash = 1; }
+  onRug(d: Dot) { return Math.hypot((d.x - RUG.x) / RUG.rx, (d.y - RUG.y) / (RUG.ry + 14)) < 1; }
+  /** Throw a dart from someone's light; bx, by is where it lands on the board (board radius = 1). */
+  dart(from: Dot, bx: number, by: number, v: number) {
+    const o = this.orbAt(from);
+    if (this.darts.length >= 3) this.darts = [];
+    this.darts.push({ x0: o.x, y0: o.y, bx, by, at: this.t, v, col: COLOURS[from.c] });
+  }
+  /** Two or more people said cheers together: a burst over the room. */
+  toast(x: number, y: number) {
+    this.toasts.push({ x, y, at: this.t });
+    for (let i = 0; i < 28; i++) this.sparks.push({ x: x + (Math.random() - 0.5) * 60, y: y - 10 + (Math.random() - 0.5) * 30, at: this.t + i * 0.025, col: COLOURS[i % COLOURS.length] });
+  }
   petCat() { this.cat.pet = 1; this.cat.wake = this.t; }
 
   update(dt: number) {
@@ -274,9 +293,13 @@ export class Room {
       if (d.sip) d.sip = Math.max(0, d.sip - dt / 1.6);
       if (d.wave) d.wave = Math.max(0, d.wave - dt / 1.8);
       if (d.cheer) d.cheer = Math.max(0, d.cheer - dt / 1.2);
+      if (d.dance) d.dance = Math.max(0, d.dance - dt);
       d.bubbles = d.bubbles.filter((b) => t - b.at < 2.6);
       if (d.leaving && t - d.leaving > 1) this.dots.delete(d.id);
     }
+    let n = 0; for (const d of this.dots.values()) if (!d.leaving && d.seat < 0 && (d.dance || (this.music && this.onRug(d)))) n++;
+    this.dancers = n;
+    this.toasts = this.toasts.filter((p) => t - p.at < 1.4);
     // The barista: idles polishing a glass; brews orders one at a time.
     const b = this.barista;
     if (!b.making && b.queue.length) { const o = b.queue.shift()!; b.making = { ...o, until: Infinity }; b.tx = 600; }
@@ -336,6 +359,7 @@ export class Room {
     for (const d of this.dots.values()) items.push({ y: d.y + 0.5, draw: () => this.drawDot(g, d) });
     items.sort((a, b) => a.y - b.y).forEach((i) => i.draw());
 
+    this.drawDarts(g, t);
     this.drawLights(g, t);
     this.drawSteam(g);
     this.drawFlying(g, t);
@@ -396,7 +420,10 @@ export class Room {
     const sway = this.music && !moving ? Math.sin(t * 2 * Math.PI * 0.75 + d.phase * 0.3) : 0;
     const bob = d.seat >= 0 ? Math.abs(sway) * 1.6 : Math.sin(t * (moving ? 9 : 1.6) + d.phase) * (moving ? 2.2 : 1.6) + Math.abs(sway) * 2;
     const breathe = 1 + Math.sin(t * 1.2 + d.phase) * 0.06 + d.sip * 0.3 + d.cheer * 0.25;
-    const x = d.x + sway * 1.5; const y = d.y - d.h * s - bob;
+    const dancing = d.seat < 0 && !moving && (d.dance || (this.music && this.onRug(d)));
+    const beat = dancing ? Math.abs(Math.sin(t * Math.PI * 2.1 + d.phase)) : 0;
+    const x = d.x + sway * 1.5 + (dancing ? Math.sin(t * Math.PI * 1.05 + d.phase) * 5 * s : 0);
+    const y = d.y - d.h * s - bob - beat * 7 * s;
     g.globalAlpha = a;
     if (d.me) {
       g.strokeStyle = col; g.globalAlpha = a * 0.5; g.lineWidth = 1.2;
@@ -407,6 +434,13 @@ export class Room {
     g.drawImage(sp, x - R, y - R, R * 2, R * 2);
     g.globalCompositeOperation = 'source-over';
     g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, 4.6 * s * (0.95 + d.sip * 0.2), 0, Math.PI * 2); g.fill();
+    if ((d.v || 0) >= 5) {
+      g.strokeStyle = '#ffd98a'; g.lineWidth = 1; g.globalAlpha = a * 0.55;
+      g.beginPath(); g.ellipse(x, y - 11 * s, 6.5 * s, 1.8 * s, 0, 0, Math.PI * 2); g.stroke();
+      const ang = t * 1.4 + d.phase; g.globalAlpha = a * 0.9; g.fillStyle = '#fff1c9';
+      g.beginPath(); g.arc(x + Math.cos(ang) * 6.5 * s, y - 11 * s + Math.sin(ang) * 1.8 * s, 1.1 * s, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = a;
+    }
     if (d.wave) {
       const k = 1 - d.wave; g.strokeStyle = col; g.globalAlpha = a * d.wave * 0.9; g.lineWidth = 1.6;
       for (const off of [0, 0.25]) { const kk = Math.max(0, k - off); g.beginPath(); g.arc(x, y, 8 + kk * 34 * s, 0, Math.PI * 2); g.stroke(); }
@@ -431,6 +465,7 @@ export class Room {
       if (b.kind === 'heart') { g.beginPath(); g.moveTo(0, 4); g.bezierCurveTo(-8, -2, -4, -8, 0, -3); g.bezierCurveTo(4, -8, 8, -2, 0, 4); g.fill(); }
       else if (b.kind === 'note') { g.beginPath(); g.ellipse(-2, 3, 3, 2.2, -0.4, 0, Math.PI * 2); g.fill(); g.fillRect(0.4, -7, 1.4, 10); g.beginPath(); g.moveTo(1.8, -7); g.quadraticCurveTo(6, -5, 5, -1); g.stroke(); }
       else if (b.kind === 'zzz') { g.font = 'italic 700 9px Georgia, serif'; g.fillText('z', -4, 2); g.font = 'italic 700 7px Georgia, serif'; g.fillText('z', 2, -4); }
+      else if (b.kind === 'right') { g.lineWidth = 2.2; g.strokeStyle = '#ffd98a'; g.beginPath(); g.moveTo(-5, -1); g.lineTo(-1.5, 3); g.lineTo(6, -6); g.stroke(); }
       else if (b.kind === 'cheers') { g.beginPath(); g.moveTo(-6, -5); g.lineTo(-1, 4); g.moveTo(6, -5); g.lineTo(1, 4); g.stroke(); g.beginPath(); g.arc(0, -7, 1.4, 0, Math.PI * 2); g.fill(); }
       g.restore();
     });
@@ -610,7 +645,13 @@ export class Room {
       g.beginPath(); g.moveTo(c.x - 1.4, c.y - 1); g.quadraticCurveTo(c.x + sway, c.y - 7 * f, c.x + 1.4, c.y - 1); g.fill();
     });
     const grd = g.createLinearGradient(0, SPOT.y, 0, 470);
-    grd.addColorStop(0, 'rgba(190,214,255,0.16)'); grd.addColorStop(1, 'rgba(190,214,255,0.04)');
+    let sc = '190,214,255';
+    if (this.dancers > 0 && !this.reduced) {
+      // Someone is dancing: the stage light drifts through the neon colours.
+      const h = (t * 24) % 360; const c = (n: number) => { const k = (n + h / 30) % 12; return Math.round(255 * (0.75 - 0.25 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      sc = `${c(0)},${c(8)},${c(4)}`;
+    }
+    grd.addColorStop(0, `rgba(${sc},0.17)`); grd.addColorStop(1, `rgba(${sc},0.04)`);
     g.fillStyle = grd; g.beginPath(); g.moveTo(SPOT.x - 6, SPOT.y + 14); g.lineTo(SPOT.x + 8, SPOT.y + 14); g.lineTo(SPOT.x + 70, 465); g.lineTo(SPOT.x - 90, 465); g.closePath(); g.fill();
     if (!this.reduced) {
       g.fillStyle = '#e8f0ff';
@@ -641,6 +682,39 @@ export class Room {
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; this.drawCup(g, x, y, 1.3, f.k, false);
     }
   }
+  drawDarts(g: CanvasRenderingContext2D, t: number) {
+    const { x, y, r } = DART;
+    // The board: a dim sisal face with the usual rings, picked out by the door light.
+    g.fillStyle = '#1b1310'; g.beginPath(); g.arc(x, y, r + 3, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 20; i++) {
+      const a0 = (i - 0.5) * (Math.PI / 10) - Math.PI / 2; const a1 = a0 + Math.PI / 10;
+      g.fillStyle = i % 2 ? '#5a4a38' : '#221a15';
+      g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0, a1); g.closePath(); g.fill();
+    }
+    g.lineWidth = 2.2;
+    for (const [rr, cols] of [[r * 0.97, ['#6e2a26', '#2f5a3e']], [r * 0.6, ['#6e2a26', '#2f5a3e']]] as [number, string[]][]) {
+      for (let i = 0; i < 20; i++) { const a0 = (i - 0.5) * (Math.PI / 10) - Math.PI / 2; g.strokeStyle = cols[i % 2]; g.beginPath(); g.arc(x, y, rr - 1.1, a0, a0 + Math.PI / 10); g.stroke(); }
+    }
+    g.fillStyle = '#2f5a3e'; g.beginPath(); g.arc(x, y, r * 0.16, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7a2a26'; g.beginPath(); g.arc(x, y, r * 0.07, 0, Math.PI * 2); g.fill();
+    // Darts: fly in an arc for 0.45 s, then stay put; the score floats up from the board.
+    for (const d of this.darts) {
+      const k = Math.min(1, (t - d.at) / 0.45);
+      const tx = x + d.bx * r; const ty = y + d.by * r;
+      const px = d.x0 + (tx - d.x0) * k; const py = d.y0 + (ty - d.y0) * k - Math.sin(k * Math.PI) * 60;
+      const ang = k < 1 ? Math.atan2((ty - d.y0) - Math.cos(k * Math.PI) * 60 * Math.PI, tx - d.x0) : Math.PI * 0.9;
+      g.save(); g.translate(px, py); g.rotate(ang);
+      g.strokeStyle = '#d8d2c4'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, 0); g.stroke();
+      g.fillStyle = d.col; g.beginPath(); g.moveTo(-9, 0); g.lineTo(-13, -2.6); g.lineTo(-12, 0); g.lineTo(-13, 2.6); g.closePath(); g.fill();
+      g.restore();
+      if (k >= 1 && t - d.at < 2.2) {
+        const age = t - d.at - 0.45; g.globalAlpha = Math.max(0, 1 - age / 1.75);
+        g.fillStyle = d.v >= 50 ? '#ffd98a' : d.col; g.font = `600 ${d.v >= 50 ? 15 : 12}px system-ui, sans-serif`; g.textAlign = 'center';
+        g.fillText(d.v ? String(d.v) : '0', x + 34, y - 6 - age * 14); g.globalAlpha = 1;
+      }
+    }
+  }
+
   drawSparks(g: CanvasRenderingContext2D, t: number) {
     g.globalCompositeOperation = 'lighter';
     this.sparks.forEach((s, i) => {

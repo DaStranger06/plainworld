@@ -21,6 +21,10 @@ export const CAT = { x: 900, y: 316 };
 export const PIANO = { x0: 846, x1: 958, keysY: 394 };
 export const BOARD = { x0: 852, x1: 960, y0: 150, y1: 268 };
 export const BARISTA_HOME = 690;
+/** The dartboard on the wall above the door. */
+export const DART = { x: 74, y: 176, r: 24 };
+/** The worn rug in front of the stage: the dance floor. */
+export const RUG = { x: 760, y: 580, rx: 150, ry: 34 };
 
 export const COLOURS = ['#ffb44d', '#ff6f61', '#ff7ab8', '#b98cff', '#6fa8ff', '#57e3ff', '#5cf2a6', '#d8ff6a'];
 export const DRINKS = [
