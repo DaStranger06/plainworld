@@ -1,87 +1,118 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config';
-import { COLOURS } from '../lib/hangout-art';
+import { COLOURS, DRINKS } from '../lib/hangout-art';
 
-// Hangout: a shared late-night cafe. Everyone on the page is a glowing light; you can walk about,
-// take a seat, get a coffee, sip it and wave. Presence runs through the site's free Cloudflare
-// Worker (worker/src/hangout.js). There is no chat, so there is nothing to moderate.
+// Hangout: a shared late-night jazz cafe. Everyone on the page is a glowing light. Walk about,
+// sit down, order a drink from the barista, send one to someone, play the piano for the room,
+// pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
+// There is no chat, so there is nothing to moderate.
 const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
+const cup = (fill: string, tall = false) => tall
+  ? `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5h8l-1 15H9z" fill="rgba(200,220,255,0.25)" stroke="currentColor" stroke-width="1.4"/><path d="M8.6 9h6.8l-.8 10.4H9.3z" fill="${fill}"/></svg>`
+  : `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h11v5.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 10.5h1.6a2.4 2.4 0 0 1 0 4.8H15.6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10.5" cy="9.6" rx="4.6" ry="1.2" fill="${fill}"/></svg>`;
+const REACTS = [
+  { id: 'heart', label: 'Heart', svg: '<path d="M12 19s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 7.6a3.8 3.8 0 0 1 7 2.2C19 14.6 12 19 12 19z" fill="currentColor"/>' },
+  { id: 'note', label: 'Enjoying the music', svg: '<ellipse cx="8.5" cy="16.5" rx="3" ry="2.3" fill="currentColor"/><path d="M11 16V5l7 2v3l-7-2" fill="none" stroke="currentColor" stroke-width="1.6"/>' },
+  { id: 'cheers', label: 'Cheers', svg: '<path d="M6 5l3 9 3-1-1-9zM18 5l-3 9-3-1 1-9zM9 14v5M15 14v5M7 19h4M13 19h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' },
+  { id: 'zzz', label: 'Sleepy', svg: '<path d="M5 8h6l-6 7h6M13 5h5l-5 6h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
+  { id: 'wave', label: 'Wave', svg: '<circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' },
+];
+const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 ---
 
-<Base title="Hangout" description="A late-night jazz cafe you can sit in with whoever else is here. Everyone is a glowing light: walk about, take a seat, get a coffee.">
+<Base title="Hangout" description="A dim late-night jazz cafe you share with whoever else is here. Everyone is a glowing light: order a coffee, send one to someone, play the piano, pet the cat.">
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
     <h1 class="sr-only">Hangout</h1>
-    <canvas id="hang-canvas" role="img" aria-label="A dim jazz cafe at night with a bar, small tables, a jukebox, a piano on a little stage and rain on the window. Each visitor is a glowing light."></canvas>
+    <canvas id="hang-canvas" role="img" aria-label="A dim jazz cafe at night: a neon sign over a backlit bar, a barista, candlelit tables, a jukebox, a piano with a sleeping cat, and rain on the window. Each visitor is a glowing light."></canvas>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
-    <p class="hang-hint" id="hang-hint">Tap to walk. Tap a seat to sit.</p>
+    <p class="hang-hint" id="hang-hint">Tap around. Everything does something.</p>
+
+    <div class="hang-pop hang-drinks" id="pop-drinks" hidden role="menu" aria-label="Drinks">
+      {DRINKS.map((d, i) => <button type="button" role="menuitem" data-k={i}><Fragment set:html={cup(d.fill, d.id === 'soda')} /><span>{d.name}</span></button>)}
+    </div>
+    <div class="hang-pop hang-reacts" id="pop-reacts" hidden role="menu" aria-label="Reactions">
+      {REACTS.map((r) => <button type="button" role="menuitem" data-r={r.id} aria-label={r.label} title={r.label}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={r.svg} /></svg></button>)}
+    </div>
+    <div class="hang-pop hang-colours" id="pop-colours" hidden role="menu" aria-label="Your colour">
+      {COLOURS.map((c, i) => <button type="button" role="menuitem" data-c={i} style={`--c:${c}`} aria-label={`Colour ${i + 1}`}></button>)}
+    </div>
+    <div class="hang-pop hang-person" id="pop-person" hidden role="menu" aria-label="Someone here">
+      <button type="button" role="menuitem" data-p="wave" aria-label="Wave at them" title="Wave"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[4].svg} /></svg></button>
+      <button type="button" role="menuitem" data-p="gift" aria-label="Send them a drink" title="Send a drink"><Fragment set:html={cup('#c99a6b')} /></button>
+      <button type="button" role="menuitem" data-p="cheers" aria-label="Go over and say cheers" title="Cheers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[2].svg} /></svg></button>
+    </div>
+    <div class="hang-keys" id="hang-keys" hidden role="group" aria-label="Piano">
+      {KEYS.map((k, i) => <button type="button" data-n={i} aria-label={`${k}${i < 5 ? 4 : 5}`}><span>{i < 9 ? i + 1 : 0}</span></button>)}
+    </div>
+
     <div class="hang-bar" role="toolbar" aria-label="What to do">
-      <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-expanded="false" title="Your colour"><span class="hb-swatch" id="hb-swatch"></span></button>
-      <button type="button" class="hb" id="hb-coffee" aria-label="Get a coffee" title="Coffee">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h11v5.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5z M16 10.5h1.6a2.4 2.4 0 0 1 0 4.8H15.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="hb-steam" d="M9 6.5c-.8-1 .8-2 0-3M12.5 6.5c-.8-1 .8-2 0-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-      </button>
-      <button type="button" class="hb" id="hb-wave" aria-label="Wave" title="Wave">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-      </button>
-      <button type="button" class="hb" id="hb-music" aria-label="Play music" aria-pressed="false" title="Music">
+      <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span></button>
+      <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /></button>
+      <button type="button" class="hb" id="hb-react" aria-label="React" aria-haspopup="menu" title="React"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[0].svg} /></svg></button>
+      <button type="button" class="hb" id="hb-music" aria-label="Sound on" aria-pressed="false" title="Sound">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.8" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.6" r="2.4" fill="currentColor"/></svg>
       </button>
-      <div class="hang-colours" id="hang-colours" hidden>
-        {COLOURS.map((c, i) => <button type="button" data-c={i} style={`--c:${c}`} aria-label={`Colour ${i + 1}`}></button>)}
-      </div>
     </div>
   </section>
 </Base>
 
 <style is:global>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #0d0910; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  .hang canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
-  .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); color: #efe4cf; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+  .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #07050a; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; color: #efe4cf; }
+  .hang canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
   .hang-pip { width: 8px; height: 8px; border-radius: 50%; background: #ffb44d; box-shadow: 0 0 10px 2px #ffb44d88; }
   .hang-count.offline .hang-pip { background: #7d7466; box-shadow: none; }
-  .hang-hint { position: absolute; left: 50%; bottom: 5.4rem; transform: translateX(-50%); margin: 0; font: 500 0.95rem/1.3 var(--sans); color: #efe4cf; opacity: 0.82; transition: opacity 1.2s ease; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 8px #000; }
+  .hang-hint { position: absolute; left: 50%; bottom: 5.4rem; transform: translateX(-50%); margin: 0; font: 500 0.95rem/1.3 var(--sans); opacity: 0.85; transition: opacity 1.2s ease; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 8px #000; }
   .hang-hint.gone { opacity: 0; }
-  .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(18, 12, 16, 0.72); border: 1px solid rgba(239, 228, 207, 0.12); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(14, 9, 14, 0.78); border: 1px solid rgba(255, 122, 184, 0.18); box-shadow: 0 0 24px rgba(255, 79, 163, 0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .hb { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0; background: transparent; color: #efe4cf; display: grid; place-items: center; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
-  .hb:hover { background: rgba(239, 228, 207, 0.08); }
+  .hb:hover, .hb[aria-expanded='true'] { background: rgba(239, 228, 207, 0.1); }
   .hb:active { transform: scale(0.92); }
-  .hb:focus-visible { outline: 2px solid #ffd38a; outline-offset: 2px; }
+  .hang button:focus-visible { outline: 2px solid #ffd38a; outline-offset: 2px; }
   .hb[aria-pressed='true'] { color: #ffd38a; background: rgba(255, 211, 138, 0.12); }
+  .hb.has-cup { color: #ffd38a; }
   .hb-swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--me, #ffb44d); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--me, #ffb44d) 55%, transparent); }
-  .hb .hb-steam { opacity: 0; transition: opacity 0.3s; }
-  .hb.has-cup .hb-steam { opacity: 1; }
-  .hang-colours { position: absolute; bottom: calc(100% + 0.6rem); left: 0; display: flex; gap: 0.35rem; padding: 0.45rem; border-radius: 26px; background: rgba(18, 12, 16, 0.85); border: 1px solid rgba(239, 228, 207, 0.12); }
-  .hang-colours[hidden] { display: none; }
-  .hang-colours button { width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle, #fffaf0 0 18%, var(--c) 30%, transparent 70%); }
+  .hang-pop { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 0.3rem; padding: 0.4rem; border-radius: 22px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 122, 184, 0.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: pop-in 0.18s ease-out; }
+  .hang-pop[hidden], .hang-keys[hidden] { display: none; }
+  @keyframes pop-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .hang-pop button { border: 0; background: transparent; color: #efe4cf; cursor: pointer; border-radius: 16px; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+  .hang-pop button:hover { background: rgba(239, 228, 207, 0.1); }
+  .hang-drinks { flex-direction: column; gap: 0; padding: 0.35rem; border-radius: 18px; }
+  .hang-drinks button { display: flex; gap: 0.6rem; justify-content: flex-start; padding: 0.35rem 0.9rem 0.35rem 0.6rem; font: 500 0.95rem/1 var(--sans); white-space: nowrap; }
+  .hang-colours button { width: 2.3rem; height: 2.3rem; min-width: 0; min-height: 0; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 18%, var(--c) 30%, transparent 70%); }
   .hang-colours button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.7); }
-  .hang + * { margin-top: 0; }
-  @media (max-width: 420px) { .hb { width: 2.75rem; height: 2.75rem; } .hang-colours { left: 50%; transform: translateX(-50%); flex-wrap: wrap; width: 12.5rem; justify-content: center; } }
-  @media (max-height: 460px) { .hang-hint { bottom: 4.6rem; } .hang-bar { bottom: 0.6rem; } }
+  .hang-person { bottom: auto; animation: none; }
+  .hang-keys { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 12px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 211, 138, 0.25); }
+  .hang-keys button { width: 2.4rem; height: 6rem; border: 0; border-radius: 0 0 6px 6px; background: linear-gradient(#f4ede0, #ddd3c0); color: #6a5a48; font: 600 0.7rem/1 var(--sans); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.4rem; cursor: pointer; touch-action: none; }
+  .hang-keys button.on, .hang-keys button:active { background: linear-gradient(#ffd38a, #f2b85a); }
+  @media (max-width: 420px) {
+    .hb { width: 2.75rem; height: 2.75rem; }
+    .hang-colours { flex-wrap: wrap; width: 12.5rem; justify-content: center; }
+    .hang-keys button { width: 1.95rem; height: 5rem; }
+  }
+  @media (max-height: 460px) { .hang-hint { bottom: 4.6rem; } .hang-bar { bottom: 0.6rem; } .hang-pop, .hang-keys { bottom: 4rem; } .hang-keys button { height: 4rem; } .hang-drinks { flex-direction: row; flex-wrap: wrap; max-width: 30rem; } }
 </style>
 
 <script>
-  import { Room, type Dot } from '../lib/hangout-room';
-  import { COLOURS, SEATS, DOOR } from '../lib/hangout-art';
-  import { Engine } from '../lib/calm-audio';
+  import { Room, type Dot, type Bubble } from '../lib/hangout-room';
+  import { COLOURS, SEATS, DOOR, DRINKS, PIANO_SEAT } from '../lib/hangout-art';
+  import { Engine, type RecordId } from '../lib/calm-audio';
 
-  const stage = document.getElementById('hang')!;
-  const canvas = document.getElementById('hang-canvas') as HTMLCanvasElement;
-  const countEl = document.getElementById('hang-count')!;
-  const nEl = document.getElementById('hang-n')!;
-  const hint = document.getElementById('hang-hint')!;
-  const bColour = document.getElementById('hb-colour')!;
-  const bCoffee = document.getElementById('hb-coffee')!;
-  const bWave = document.getElementById('hb-wave')!;
-  const bMusic = document.getElementById('hb-music')!;
-  const palette = document.getElementById('hang-colours')!;
+  const $ = (id: string) => document.getElementById(id)!;
+  const stage = $('hang'); const canvas = $('hang-canvas') as HTMLCanvasElement;
+  const countEl = $('hang-count'); const nEl = $('hang-n'); const hint = $('hang-hint');
+  const bColour = $('hb-colour'); const bDrink = $('hb-drink'); const bReact = $('hb-react'); const bMusic = $('hb-music');
+  const pops = { drinks: $('pop-drinks'), reacts: $('pop-reacts'), colours: $('pop-colours'), person: $('pop-person') };
+  const keysEl = $('hang-keys');
   const api = document.querySelector<HTMLMetaElement>('meta[name="pw-hang-api"]')?.content || '';
   const audioBase = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-hang';
-  let saved: { c?: number; music?: boolean; walked?: boolean } = {};
+  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number } = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
   if (typeof saved.c !== 'number' || saved.c < 0 || saved.c >= COLOURS.length) { saved.c = Math.floor(Math.random() * COLOURS.length); remember(); }
@@ -90,18 +121,18 @@ const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
   const room = new Room(canvas);
   const spawn = { x: DOOR.x + 80 + Math.random() * 60, y: 540 + Math.random() * 90 };
   const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true }, true);
+  let myId = '';
   const paintSwatch = () => {
     stage.style.setProperty('--me', COLOURS[me.c]);
-    palette.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.c) === me.c)));
+    pops.colours.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.c) === me.c)));
   };
   paintSwatch();
 
   // ---------- Size ----------
   const fit = () => {
     const top = stage.getBoundingClientRect().top + window.scrollY;
-    // Short screens (a phone on its side) give the room the whole height; the header scrolls away.
-    const h = window.innerHeight < 500 ? window.innerHeight : Math.max(340, Math.round(window.innerHeight - Math.min(top, window.innerHeight * 0.3)));
-    stage.style.height = Math.floor(h) + "px";
+    const h = window.innerHeight < 500 ? window.innerHeight : Math.max(340, Math.floor(window.innerHeight - Math.min(top, window.innerHeight * 0.3)));
+    stage.style.height = h + 'px';
     room.resize(stage.clientWidth, h);
   };
   let rt = 0;
@@ -109,20 +140,78 @@ const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
   fit();
   document.fonts?.load('italic 600 46px "Literata Variable"').then(() => { room.neon = []; }).catch(() => {});
   room.start();
+  if (import.meta.env.DEV) (window as any).__hang = room; // for local testing only
+
+  // ---------- Sound ----------
+  let eng: Engine | null = null;
+  const engine = async () => {
+    if (!eng) { eng = new Engine(audioBase); eng.record = saved.record || 'club'; eng.variant = { rain: 'window' }; eng.ch.rain.vol = 0.14; eng.ch.lofi.vol = 0.75; }
+    await eng.resume(); return eng;
+  };
+  const live = () => (eng && eng.ctx.state === 'running' ? eng : null);
+  const out = (e: Engine, v: number) => { const g = e.gain(v); g.connect(e.master); g.connect(e.verbIn); return g; };
+  const sfx = {
+    clink(level = 0.5) {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, level * 0.5);
+      [[2950, 0.05, 0.5], [4420, 0.03, 0.3], [6100, 0.015, 0.18]].forEach(([f, p, d]) => e.tone(t, f * (0.97 + Math.random() * 0.06), d, p, g));
+    },
+    hiss() {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.05; const g = out(e, 0.6);
+      e.burst(t, 2, 0.05, 'bandpass', 3200, 0.6, g, -0.3, 'pink', 0.25);
+      for (let i = 0; i < 9; i++) e.burst(t + 0.4 + Math.random() * 1.6, 0.06, 0.03, 'bandpass', 500 + Math.random() * 500, 3, g, -0.3);
+    },
+    purr() {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime; const s = e.ctx.createBufferSource(); s.buffer = e.noise.brown;
+      const lp = e.filter('lowpass', 380); const am = e.gain(0); const lfo = e.ctx.createOscillator(); lfo.frequency.value = 24; const depth = e.gain(0.5);
+      lfo.connect(depth).connect(am.gain); const env = e.gain(0); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.7, t + 0.5); env.gain.setTargetAtTime(0, t + 3, 0.4);
+      s.connect(lp).connect(am).connect(env).connect(e.master); s.start(t); lfo.start(t); s.stop(t + 4.5); lfo.stop(t + 4.5);
+    },
+    thunder() {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.8; const s = e.ctx.createBufferSource(); s.buffer = e.noise.brown;
+      const lp = e.filter('lowpass', 160); const env = e.gain(0); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.9, t + 0.35); env.gain.setTargetAtTime(0, t + 0.6, 1.2);
+      s.connect(lp).connect(env).connect(e.master); s.start(t, Math.random() * 3); s.stop(t + 6);
+    },
+    buzz() {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime; const o = e.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 120;
+      const bp = e.filter('bandpass', 240, 3); const env = e.gain(0); env.gain.setValueAtTime(0.03, t); env.gain.setTargetAtTime(0, t + 0.4, 0.08);
+      o.connect(bp).connect(env).connect(e.master); o.start(t); o.stop(t + 0.9);
+    },
+  };
+  const NOTES = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
+  const setSound = async (on: boolean) => {
+    const e = await engine();
+    e.set('lofi', on); e.set('rain', on);
+    room.music = on; saved.music = on; remember();
+    bMusic.setAttribute('aria-pressed', String(on)); bMusic.setAttribute('aria-label', on ? 'Sound off' : 'Sound on');
+  };
+  const nextRecord = async () => {
+    const e = await engine();
+    const r: RecordId = e.record === 'club' ? 'lounge' : 'club'; saved.record = r; remember();
+    if (!room.music) { e.record = r; await setSound(true); } else e.setRecord(r);
+  };
+  bMusic.addEventListener('click', (ev) => { ev.stopPropagation(); setSound(!room.music); });
+  // Music starts with your first tap (browsers only allow sound after one), unless you turned it off before.
+  let woke = false;
+  stage.addEventListener('pointerdown', (ev) => {
+    if (woke) return; woke = true;
+    if ((ev.target as HTMLElement).closest('#hb-music')) { engine(); return; }
+    if (saved.music !== false) setSound(true); else engine();
+  }, { capture: true });
 
   // ---------- Network ----------
-  let ws: WebSocket | null = null; let roomNo = 1; let retry = 0; let online = false; let pingT = 0;
+  let ws: WebSocket | null = null; let roomNo = 1; let retry = 0; let pingT = 0;
   const send = (m: object) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
   const clearOthers = () => { for (const d of room.dots.values()) if (!d.me) room.dots.delete(d.id); };
+  const dotOf = (id: string) => (id === myId ? me : room.dots.get(id));
   const connect = () => {
     if (!api || document.hidden) return;
     try { ws = new WebSocket(`${api}?room=${roomNo}`); } catch { return; }
     const sock = ws;
     sock.onopen = () => {
-      retry = 0; online = true; countEl.classList.remove('offline');
+      retry = 0; countEl.classList.remove('offline');
       send({ t: 'hi', c: me.c, x: Math.round(me.tx), y: Math.round(me.ty) });
       if (me.seat >= 0) send({ t: 'sit', s: me.seat });
-      if (me.cup) send({ t: 'cup', on: true });
+      if (me.cup >= 0) send({ t: 'cup', k: me.cup });
       clearInterval(pingT); pingT = window.setInterval(() => sock.readyState === 1 && sock.send('ping'), 30000);
     };
     sock.onmessage = (e) => {
@@ -130,13 +219,21 @@ const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
       let m: any; try { m = JSON.parse(e.data); } catch { return; }
       const d = m.id ? room.dots.get(m.id) : undefined;
       switch (m.t) {
-        case 'all': clearOthers(); for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: p.cup }); break;
-        case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: m.cup }, true); break;
+        case 'all': myId = m.me; clearOthers(); for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: typeof p.cup === 'number' ? p.cup : -1 }); break;
+        case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1 }, true); break;
         case 'go': if (d) room.walk(d, m.x, m.y); break;
         case 'sit': if (d) room.sit(d, m.s); break;
         case 'col': if (d) d.c = m.c; break;
-        case 'cup': if (d) d.cup = m.on; break;
-        case 'act': if (d) { if (m.a === 'sip') { d.sip = 1; clink(0.25); } else if (m.a === 'wave') d.wave = 1; else if (m.a === 'nod') d.nod = 1; } break;
+        case 'cup': if (d) d.cup = m.k; break;
+        case 'key': if (d) { room.pianoKey(m.n, d); live()?.key(NOTES[m.n % NOTES.length] ?? 60, 0.35); } break;
+        case 'gift': {
+          if (m.from === myId) break; // already shown when we sent it
+          const to = dotOf(m.to); if (!to) break;
+          room.send(m.k, { x: 600, y: 380 }, to, () => { to.cup = m.k; if (to === me) { setCup(m.k); room.bubble(me, 'heart'); } sfx.clink(0.5); });
+          const from = dotOf(m.from); if (from) room.bubble(from, 'heart');
+          break;
+        }
+        case 'act': if (d) actOn(d, m.a, false); break;
         case 'bye': room.remove(m.id); break;
         case 'taken': if (me.seat === m.s) room.walk(me, SEATS[m.s].x, SEATS[m.s].base + 24); break;
         case 'full': if (roomNo < 6) { roomNo++; retry = -1; } break;
@@ -144,17 +241,15 @@ const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
     };
     sock.onclose = () => {
       if (ws !== sock) return;
-      online = false; countEl.classList.add('offline'); clearInterval(pingT); clearOthers();
+      countEl.classList.add('offline'); clearInterval(pingT); clearOthers();
       const wait = retry < 0 ? 100 : Math.min(30000, 1500 * 2 ** retry); retry = Math.max(0, retry) + 1;
       window.setTimeout(connect, wait);
     };
   };
+  countEl.classList.add('offline');
   connect();
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && (!ws || ws.readyState > 1)) { retry = 0; connect(); }
-  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1)) { retry = 0; connect(); } });
 
-  // Moves are sent as destinations, a few times a second at most.
   let pendingGo: { x: number; y: number } | null = null; let goT = 0;
   const sendGo = (x: number, y: number) => {
     pendingGo = { x: Math.round(x), y: Math.round(y) };
@@ -163,114 +258,153 @@ const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
     flush();
   };
 
-  // ---------- Sound ----------
-  let eng: Engine | null = null;
-  const engine = async () => { if (!eng) { eng = new Engine(audioBase); eng.record = 'club'; eng.variant = { rain: 'window' }; eng.ch.rain.vol = 0.16; eng.ch.lofi.vol = 0.7; } await eng.resume(); return eng; };
-  function clink(level = 0.5) {
-    if (!eng || eng.ctx.state !== 'running') return;
-    const t = eng.ctx.currentTime + 0.01; const g = eng.gain(level * 0.5); g.connect(eng.master); g.connect(eng.verbIn);
-    [[2950, 0.05, 0.5], [4420, 0.03, 0.3], [6100, 0.015, 0.18]].forEach(([f, p, d]) => eng!.tone(t, f * (0.97 + Math.random() * 0.06), d, p, g));
-  }
-  const setMusic = async (on: boolean) => {
-    const e = await engine();
-    e.set('lofi', on); e.set('rain', on);
-    room.music = on; saved.music = on; remember();
-    bMusic.setAttribute('aria-pressed', String(on)); bMusic.setAttribute('aria-label', on ? 'Stop music' : 'Play music');
-  };
-  bMusic.addEventListener('click', () => setMusic(!room.music));
-
   // ---------- Doing things ----------
+  const closePops = () => {
+    for (const p of Object.values(pops)) p.hidden = true;
+    for (const b of [bColour, bDrink, bReact]) b.setAttribute('aria-expanded', 'false');
+  };
+  const toggle = (pop: HTMLElement, btn: HTMLElement) => { const open = pop.hidden; closePops(); pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
   const walked = () => { if (!saved.walked) { saved.walked = true; remember(); hint.classList.add('gone'); } };
-  const setCup = (on: boolean) => {
-    me.cup = on; bCoffee.classList.toggle('has-cup', on);
-    bCoffee.setAttribute('aria-label', on ? 'Sip your coffee' : 'Get a coffee');
+  const setCup = (k: number) => {
+    me.cup = k; bDrink.classList.toggle('has-cup', k >= 0);
+    bDrink.setAttribute('aria-label', k >= 0 ? `Sip your ${DRINKS[k].name.toLowerCase()}` : 'Order a drink');
   };
-  const getCoffee = () => {
+  // What a gesture looks and sounds like, for you and for others.
+  function actOn(d: Dot, a: string, mine: boolean) {
+    if (a === 'sip') { d.sip = 1; sfx.clink(mine ? 0.5 : 0.25); }
+    else if (a === 'wave') d.wave = 1;
+    else if (a === 'cheers') { room.cheers(d); room.bubble(d, 'cheers'); sfx.clink(mine ? 0.7 : 0.4); }
+    else if (a === 'pet') { room.petCat(); if (mine) sfx.purr(); }
+    else if (a === 'heart' || a === 'note' || a === 'zzz') room.bubble(d, a as Bubble);
+    if (mine) send({ t: 'act', a });
+  }
+  const order = (k: number) => {
+    saved.drink = k; remember(); closePops();
     const p = room.barSpot(me.x);
-    room.walk(me, p.x, p.y, () => { setCup(true); room.puff(12); clink(0.6); send({ t: 'cup', on: true }); });
-    sendGo(p.x, p.y);
+    let ready = false; let there = false;
+    const give = () => { if (ready && there) { setCup(k); room.puff(6, { x: me.x, y: 470 }); sfx.clink(0.6); send({ t: 'cup', k }); } };
+    room.order(k, () => { ready = true; give(); });
+    room.walk(me, p.x, p.y, () => { there = true; give(); }); sendGo(p.x, p.y);
+    window.setTimeout(() => sfx.hiss(), 900);
   };
-  const sip = () => { me.sip = 1; clink(0.5); send({ t: 'act', a: 'sip' }); };
-  bCoffee.addEventListener('click', () => { engine(); me.cup ? sip() : getCoffee(); walked(); });
-  bWave.addEventListener('click', () => { me.wave = 1; send({ t: 'act', a: 'wave' }); });
-  bColour.addEventListener('click', () => { const open = palette.hidden; palette.hidden = !open; bColour.setAttribute('aria-expanded', String(open)); });
-  palette.addEventListener('click', (e) => {
+  const sip = () => actOn(me, 'sip', true);
+  bDrink.addEventListener('click', () => { if (me.cup >= 0 && pops.drinks.hidden) { sip(); return; } toggle(pops.drinks, bDrink); });
+  bDrink.addEventListener('contextmenu', (e) => { e.preventDefault(); toggle(pops.drinks, bDrink); });
+  pops.drinks.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]'); if (b) order(Number(b.dataset.k)); });
+  bReact.addEventListener('click', () => toggle(pops.reacts, bReact));
+  pops.reacts.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-r]'); if (!b) return;
+    actOn(me, b.dataset.r!, true); closePops();
+  });
+  bColour.addEventListener('click', () => toggle(pops.colours, bColour));
+  pops.colours.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-c]'); if (!b) return;
-    me.c = Number(b.dataset.c); saved.c = me.c; remember(); paintSwatch(); send({ t: 'col', c: me.c });
-    palette.hidden = true; bColour.setAttribute('aria-expanded', 'false');
+    me.c = Number(b.dataset.c); saved.c = me.c; remember(); paintSwatch(); send({ t: 'col', c: me.c }); closePops();
   });
 
-  // A tap walks or acts; a drag looks around the room (on screens too narrow to show all of it).
-  let drag: { id: number; x: number; y: number; look: number; moved: boolean } | null = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!palette.hidden) { palette.hidden = true; bColour.setAttribute('aria-expanded', 'false'); }
-    const viewW = room.vw / room.scale;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, look: room.camX + viewW / 2, moved: false };
+  // Someone else: wave at them, send them a drink, or go over and say cheers.
+  let target: Dot | null = null;
+  const openPerson = (d: Dot) => {
+    target = d; closePops();
+    const o = room.orbAt(d); const s = room.toScreen(o.x, o.y);
+    const pop = pops.person; pop.hidden = false;
+    const w = pop.offsetWidth; const x = Math.max(w / 2 + 8, Math.min(stage.clientWidth - w / 2 - 8, s.x));
+    pop.style.left = x + 'px'; pop.style.top = Math.max(8, s.y - 70) + 'px';
+  };
+  pops.person.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-p]'); if (!b || !target) return;
+    const d = target; closePops();
+    if (!room.dots.has(d.id)) return;
+    if (b.dataset.p === 'wave') actOn(me, 'wave', true);
+    else if (b.dataset.p === 'gift') {
+      const k = saved.drink ?? 1;
+      room.order(k, () => room.send(k, { x: 600, y: 380 }, d, () => { d.cup = k; sfx.clink(0.5); }));
+      room.bubble(me, 'heart'); sfx.hiss(); send({ t: 'gift', to: d.id, k });
+    } else if (b.dataset.p === 'cheers') {
+      const near = room.clampFloor(d.x + (me.x < d.x ? -36 : 36), d.y + 4);
+      room.walk(me, near.x, near.y, () => actOn(me, 'cheers', true)); sendGo(near.x, near.y);
+    }
   });
-  addEventListener('pointerup', (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
-    const d = drag; drag = null;
-    if (d.moved) { room.lookUntil = room.t + 6; return; }
-    const r = canvas.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) return;
-    tap(e.clientX - r.left, e.clientY - r.top);
-  });
-  addEventListener('pointercancel', () => { if (drag?.moved) room.lookUntil = room.t + 6; drag = null; });
+
+  // The piano: sit on the bench and the keys appear; everyone in the room hears what you play.
+  const play = (n: number) => {
+    if (me.seat !== PIANO_SEAT) return;
+    room.pianoKey(n, me); live()?.key(NOTES[n], 0.55); send({ t: 'key', n });
+    const b = keysEl.querySelector<HTMLElement>(`[data-n="${n}"]`); if (b) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); }
+  };
+  keysEl.addEventListener('pointerdown', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-n]'); if (b) { e.preventDefault(); play(Number(b.dataset.n)); } });
+
   const tap = (px: number, py: number) => {
     room.look = null;
     const p = room.toRoom(px, py);
     const hit = room.hit(p.x, p.y);
     walked();
+    if (hit.kind === 'dot') { openPerson(hit.dot); return; }
+    closePops();
     if (hit.kind === 'seat') {
       if (room.seatTaken(hit.seat, me)) return;
       room.sit(me, hit.seat); send({ t: 'sit', s: hit.seat });
-    } else if (hit.kind === 'jukebox') {
-      setMusic(!room.music);
-    } else if (hit.kind === 'bar') {
-      if (!me.cup) getCoffee(); else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
-    } else {
-      const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y);
-    }
+    } else if (hit.kind === 'jukebox') nextRecord();
+    else if (hit.kind === 'bar' || hit.kind === 'board') {
+      if (me.cup < 0 || hit.kind === 'board') toggle(pops.drinks, bDrink);
+      else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
+    } else if (hit.kind === 'cat') actOn(me, 'pet', true);
+    else if (hit.kind === 'window') { room.lightning(); sfx.thunder(); }
+    else if (hit.kind === 'neon') { room.neonBurst = 0.7; sfx.buzz(); }
+    else if (hit.kind === 'candle') { room.candles[hit.i] = !room.candles[hit.i]; }
+    else { const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y); }
   };
+
+  // A tap acts; a drag looks around the room on screens too narrow to show all of it.
+  let drag: { id: number; x: number; look: number; moved: boolean } | null = null;
+  canvas.addEventListener('pointerdown', (e) => { drag = { id: e.pointerId, x: e.clientX, look: room.camX + room.vw / room.scale / 2, moved: false }; });
   canvas.addEventListener('pointermove', (e) => {
     if (drag && drag.id === e.pointerId) {
       const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) > 10 && room.canPan()) { drag.moved = true; walked(); }
+      if (!drag.moved && Math.abs(dx) > 10 && room.canPan()) { drag.moved = true; walked(); closePops(); }
       if (drag.moved) { room.look = drag.look - dx / room.scale; room.lookUntil = room.t + 60; }
       return;
     }
     if (e.pointerType !== 'mouse') return;
     const r = canvas.getBoundingClientRect(); const p = room.toRoom(e.clientX - r.left, e.clientY - r.top);
-    const hit = room.hit(p.x, p.y);
-    canvas.style.cursor = hit.kind === 'floor' ? 'default' : 'pointer';
+    canvas.style.cursor = room.hit(p.x, p.y).kind === 'floor' ? 'default' : 'pointer';
   });
+  addEventListener('pointerup', (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const d = drag; drag = null;
+    if (d.moved) { room.lookUntil = room.t + 6; return; }
+    if (e.target !== canvas) return;
+    const r = canvas.getBoundingClientRect();
+    tap(e.clientX - r.left, e.clientY - r.top);
+  });
+  addEventListener('pointercancel', () => { if (drag?.moved) room.lookUntil = room.t + 6; drag = null; });
 
-  // Keyboard: arrows or WASD walk, Space gets or sips a coffee, H waves.
+  // Keyboard: arrows or WASD walk, Space sips or orders, H waves, 1 to 0 play the piano when seated.
   const keys = new Set<string>();
   const DIRS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
   addEventListener('keydown', (e) => {
     const tag = (e.target as HTMLElement)?.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'Escape') { closePops(); return; }
+    if (/^[0-9]$/.test(k) && me.seat === PIANO_SEAT) { play((Number(k) + 9) % 10); e.preventDefault(); return; }
     if (DIRS[k]) { keys.add(k); e.preventDefault(); walked(); }
-    else if (k === ' ' && document.activeElement === document.body) { e.preventDefault(); me.cup ? sip() : getCoffee(); }
-    else if (k === 'h') { me.wave = 1; send({ t: 'act', a: 'wave' }); }
+    else if (k === ' ' && document.activeElement === document.body) { e.preventDefault(); me.cup >= 0 ? sip() : order(saved.drink ?? 1); }
+    else if (k === 'h') actOn(me, 'wave', true);
   });
-  addEventListener('keyup', (e) => {
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (keys.delete(k) && !keys.size) sendGo(me.tx, me.ty);
-  });
+  addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (keys.delete(k) && !keys.size) sendGo(me.tx, me.ty); });
   let keySent = 0;
   room.onFrame = () => {
     if (keys.size) {
       let dx = 0; let dy = 0; keys.forEach((k) => { dx += DIRS[k][0]; dy += DIRS[k][1]; });
       if (dx || dy) {
-        const n = Math.hypot(dx, dy); const q = room.walk(me, me.x + (dx / n) * 22, me.y + (dy / n) * 16);
+        const n = Math.hypot(dx, dy); room.walk(me, me.x + (dx / n) * 22, me.y + (dy / n) * 16);
         if (performance.now() - keySent > 200) { keySent = performance.now(); const a = room.clampFloor(me.x + (dx / n) * 60, me.y + (dy / n) * 44); sendGo(a.x, a.y); }
-        void q;
       }
     }
+    const atPiano = me.seat === PIANO_SEAT && Math.hypot(me.tx - me.x, me.ty - me.y) < 2;
+    if (keysEl.hidden === atPiano) keysEl.hidden = !atPiano;
     let n = 0; for (const d of room.dots.values()) if (!d.leaving) n++;
     if (nEl.textContent !== String(n)) nEl.textContent = String(n);
+    if (target && !pops.person.hidden && !room.dots.has(target.id)) closePops();
   };
-  countEl.classList.toggle('offline', !online);
 </script>
