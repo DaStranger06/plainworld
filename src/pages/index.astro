@@ -7,6 +7,8 @@ import { QUOTES, FACTS, pick } from '../data/daily';
 import { homeHTML, type Match } from '../lib/scores';
 import scores from '../data/scores.json';
 import wire from '../data/wire.json';
+import Illustration from '../components/Illustration.astro';
+import { headlineArt } from '../lib/headline-motif';
 
 // The front page holds four things only: a quote, a fact, 3 scores and 3 latest news items.
 const quote = pick(QUOTES);
@@ -14,11 +16,11 @@ const fact = pick(FACTS);
 const matches = (scores.matches ?? []) as Match[];
 // Latest news: the hourly headlines from major outlets; our own explainers if the feed is empty.
 const ours = (await getNews()).filter((p) => p.data.category !== 'gadgets')
-  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString() }));
+  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString(), art: { motif: p.data.illustration ?? '', category: p.data.category } }));
 // One headline per outlet, so a single busy source can't fill all three slots.
 const seen = new Set<string>();
 const mixed = (wire.items ?? []).filter((i) => (seen.has(i.source) ? false : (seen.add(i.source), true)));
-const latest = [...mixed, ...ours].slice(0, 3);
+const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours].slice(0, 3);
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 ---
 <Base title={SITE.name} description={SITE.description}>
@@ -62,9 +64,12 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
       <div class="row-body">
         <ul class="brief brief-tight">
           {latest.map((n) => (
-            <li>
+            <li class="brief-illo">
+              <Illustration class="wire-illo" compact motif={n.art.motif} category={n.art.category} seed={n.url} />
+              <div>
               <a class="brief-title" href={n.url} rel={n.url.startsWith('http') ? 'noopener' : undefined}>{n.title}</a>
               {n.source && <span class="brief-source">{n.source}, <time class="ago" datetime={n.date}>{n.date.slice(11, 16)} UTC</time></span>}
+              </div>
             </li>
           ))}
         </ul>

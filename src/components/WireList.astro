@@ -1,8 +1,11 @@
 ---
 // Headlines pulled hourly from outlets' public RSS feeds (scripts/fetch-wire.mjs). Links go to the original outlet.
 interface Item { title: string; url: string; source: string; date: string }
-interface Props { title: string; intro?: string; items: Item[]; updated?: string | null; limit?: number }
-const { title, intro, items, updated, limit = 12 } = Astro.props;
+// Each headline gets a hand-drawn illustration chosen from its words (src/lib/headline-motif.ts).
+import Illustration from './Illustration.astro';
+import { headlineArt } from '../lib/headline-motif';
+interface Props { title: string; intro?: string; items: Item[]; updated?: string | null; limit?: number; kind?: 'world' | 'gadgets' }
+const { title, intro, items, updated, limit = 12, kind = 'world' } = Astro.props;
 const id = 'wire-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
 ---
 {items.length > 0 && (
@@ -10,12 +13,18 @@ const id = 'wire-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
     <h2 id={id}>{title}</h2>
     {intro && <p class="muted small">{intro}</p>}
     <ul class="wire-list">
-      {items.slice(0, limit).map((h) => (
-        <li>
-          <a href={h.url} rel="noopener">{h.title}</a>
-          <span class="wire-meta">{h.source}, <time class="ago" datetime={h.date}>{h.date.slice(0, 10)}</time></span>
-        </li>
-      ))}
+      {items.slice(0, limit).map((h) => {
+        const art = headlineArt(h.title, kind);
+        return (
+          <li class="wire-item">
+            <Illustration class="wire-illo" compact motif={art.motif} category={art.category} />
+            <div>
+              <a href={h.url} rel="noopener">{h.title}</a>
+              <span class="wire-meta">{h.source}, <time class="ago" datetime={h.date}>{h.date.slice(0, 10)}</time></span>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   </section>
 )}

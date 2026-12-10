@@ -67,6 +67,7 @@ The front page shows one quote, one strange-but-true fact and one basics guide e
 
 - `scripts/fetch-wire.mjs` runs hourly in GitHub Actions and pulls headlines from public RSS feeds into `src/data/wire.json` (world: BBC, Al Jazeera, The Guardian, NPR, DW; shown on /news/) and `src/data/gadgets.json` (GSMArena, The Verge, Android Authority, 9to5Mac, Notebookcheck, Wired; shown on /gadgets/ and the front page).
 - `scripts/fetch-scores.mjs` bakes a scores snapshot into `src/data/scores.json` at every build. Readers' browsers then refresh scores every minute from the Worker's `/scores` endpoint (`worker/src/scores.js`, ESPN's free public data). The same script writes `src/data/fixtures.json` (next 7 days, every competition) for the Fixtures view. To add a league or cup, add it to `SOURCES` in `worker/src/scores.js` (keep the Worker under 50 outbound requests: 2 per scoreboard source + 1).
+- Every feed headline gets a small hand-drawn illustration picked from its words by `src/lib/headline-motif.ts` (we never reuse an outlet's photo: those are licensed to the outlet). When you notice a headline with a poor picture, add the missing word to the right rule there.
 - Never commit fetched headlines or scores by hand; keep those files (wire, gadgets, scores, fixtures) as empty placeholders in git.
 
 ## Front page rule
