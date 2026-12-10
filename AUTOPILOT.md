@@ -27,6 +27,8 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - Neutral tone. Attribute claims ("according to...", "X said"). Label analysis.
    - 3 to 5 `takeaways`, each a full sentence.
    - `description` 50 to 170 characters; `seoTitle` of 65 characters or fewer if the headline is over 60.
+   - Search: put the words people would type (the name, place, product or thing) early in the headline, `seoTitle`, slug and description. Every title and description must be unique. Keep slugs short (3 to 7 keywords).
+   - Link the body to at least one earlier Plainworld article or guide (`/news/<slug>/` or `/basics/<slug>/`) with descriptive link text, never "click here". Every image needs alt text that says what it shows.
    - Link at least one basics guide in `basics:` and in the body. If no suitable guide exists, write one (see below) in the same run.
    - Unique angle: say something useful that a reader would not get from the wire headline (the explainer, the numbers in context, the "what it means for you").
    - Set `illustration:` to a motif from src/lib/illustrations.ts that shows *this* story (dolphins for a dolphin study, not a generic chart). If no existing motif fits, draw a new one in the same flat style (ink outline, palette colours, 400x240) and use it. Never reuse a motif for two stories in the same week.

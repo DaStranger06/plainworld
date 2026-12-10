@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config';
+import { breadcrumbLd } from '../lib/schema';
 const aiOn = Boolean(SITE.askApi && SITE.turnstileSiteKey);
 const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How do I tie a bowline?', 'What is a black hole?', 'How does Wi-Fi work?'];
 ---
-<Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia.">
+<Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia." image="/og/section/ask.png" jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Ask', href: '/ask/' }])]}>
   <div class="wrap ask">
     <header class="page-head"><h1>Ask anything</h1>
       </header>

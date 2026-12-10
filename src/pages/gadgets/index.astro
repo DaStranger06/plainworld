@@ -9,7 +9,7 @@ import gadgetWire from '../../data/gadgets.json';
 const posts = (await getNews()).filter((p) => p.data.category === 'gadgets');
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Gadgets', href: '/gadgets/' }];
 ---
-<Base title="Gadgets: phones, laptops and accessories" description="New phones, laptops, earbuds, watches and other gadgets, explained in plain words: what is new, what it costs and who it is for." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title="Gadgets: phones, laptops and accessories" description="New phones, laptops, earbuds, watches and other gadgets, explained in plain words: what is new, what it costs and who it is for." image="/og/section/gadgets.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">

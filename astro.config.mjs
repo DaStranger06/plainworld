@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { loadAll } from './scripts/lib.mjs';
 
-const site = process.env.SITE_URL ?? 'https://plainworld.org';
+const site = process.env.SITE_URL ?? 'https://dastranger06.github.io/plainworld';
 
 const all = loadAll();
 const lastmod = new Map();

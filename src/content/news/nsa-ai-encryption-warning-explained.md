@@ -68,7 +68,7 @@ The UK's National Cyber Security Centre, quoted by The Next Web, said the discov
 
 ## Why AI changes the picture
 
-Modern public-key encryption rests on maths problems that are believed to be extremely hard. "Believed" is the key word: there is no proof that a clever shortcut does not exist. Human mathematicians have hunted for such shortcuts for decades. The news suggests AI systems can now search that space too, and quickly.
+Modern [public-key encryption](/basics/how-encryption-works/) rests on maths problems that are believed to be extremely hard. "Believed" is the key word: there is no proof that a clever shortcut does not exist. Human mathematicians have hunted for such shortcuts for decades. The news suggests AI systems can now search that space too, and quickly.
 
 That has two consequences. First, a weakness found by one lab could be found by others, including hostile governments or criminals using their own models. Second, it changes the politics of AI research. According to Reuters, as reported by CoinDesk, the NSA asked Google, OpenAI and Anthropic to pause AI work on finding holes in encryption, and all three complied. The agency is reportedly weighing broader rules, such as requiring security clearances for staff on sensitive work and getting first look at major code-breaking discoveries.
 

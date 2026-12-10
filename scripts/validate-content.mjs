@@ -68,6 +68,21 @@ for (const e of [...all.news, ...all.basics]) {
   }
 }
 
+// Search snippets: titles and descriptions must be unique site-wide.
+const seen = new Map();
+for (const e of [...all.news, ...all.basics]) {
+  if (e.error || e.data?.draft) continue;
+  for (const [k, v] of [['title', e.data.seoTitle ?? e.data.title], ['description', e.data.description]]) {
+    const key = `${k}:${String(v ?? '').trim().toLowerCase()}`;
+    if (seen.has(key)) err(e, `same ${k} as ${seen.get(key)}`);
+    else seen.set(key, `${e.kind}/${e.slug}`);
+  }
+  for (const m of e.body.matchAll(/<img\b[^>]*>/g)) if (!/\salt="[^"]{3,}"/.test(m[0])) err(e, `image without useful alt text: ${m[0].slice(0, 60)}`);
+  for (const m of e.body.matchAll(/!\[([^\]]*)\]\(/g)) if (m[1].trim().length < 3) err(e, 'markdown image without alt text');
+  const linksOut = /\]\(\/(news|basics)\/[a-z0-9-]+\/?\)/.test(e.body) || (e.kind === 'basics' && (e.data.related ?? []).length > 0);
+  if (!linksOut) warn(e, 'no internal link to another Plainworld article');
+}
+
 // Uniqueness: no near-duplicate titles or bodies anywhere on the site.
 const entries = [...all.news, ...all.basics].filter((e) => !e.error);
 const sh = new Map(entries.map((e) => [e, shingles(e.body)]));

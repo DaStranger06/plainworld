@@ -3,6 +3,6 @@ import Page from '../layouts/Page.astro';
 import { SITE } from '../site.config';
 ---
 <Page title="Contact" description="How to contact Plainworld with corrections, tips and questions.">
-  <p>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <p><a href={SITE.contactUrl} rel="noopener">Write to us on GitHub</a></p>
   <p>Please include the link to the page you are writing about. We read every message about errors and aim to respond to corrections within two working days.</p>
 </Page>

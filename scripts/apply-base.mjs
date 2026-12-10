@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const url = new URL(process.env.SITE_URL ?? 'https://plainworld.org');
+const url = new URL(process.env.SITE_URL ?? 'https://dastranger06.github.io/plainworld');
 const base = url.pathname.replace(/\/+$/, '');
 if (!base) { console.log('apply-base: site is at the domain root, nothing to do.'); process.exit(0); }
 

@@ -20,7 +20,7 @@ const title = page.currentPage === 1 ? 'Latest news, explained' : `Latest news, 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }];
 ---
 <Base title={title} description={page.currentPage === 1 ? "Plain-English explainers on the biggest world news stories, with key points and named sources for every article." : `Page ${page.currentPage} of plain-English explainers on world news, tech, research and curious finds, with named sources.`}
-  prev={page.url.prev} next={page.url.next} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  image="/og/section/news.png" prev={page.url.prev} next={page.url.next} jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="page-head">
