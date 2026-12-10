@@ -1,4 +1,4 @@
-# Plainworld "Ask" AI answer service. Runs free on Cloudflare Workers + Workers AI.
+# Plainworld "Ask" AI answer service, live scores and the Hangout room. Runs free on Cloudflare Workers + Workers AI.
 # Deployed by .github/workflows/deploy-worker.yml. Secret needed: TURNSTILE_SECRET.
 name = "plainworld-ask"
 main = "src/index.js"
@@ -24,3 +24,12 @@ namespace_id = "4711"
   [ratelimits.simple]
   limit = 4
   period = 60
+
+# Hangout: one Durable Object per cafe room (SQLite-backed classes are the free-plan kind).
+[[durable_objects.bindings]]
+name = "HANGOUT"
+class_name = "Hangout"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hangout"]
