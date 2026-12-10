@@ -1,6 +1,8 @@
 import { collectScores } from './scores.js';
 import { wikiContext } from './passages.js';
 
+export { Hangout } from './hangout.js';
+
 // Plainworld Ask: turns a visitor's question into a short, plain-English beginner answer.
 // Protections: origin allow-list, Turnstile human check, per-visitor rate limit, input size cap.
 // Answers are grounded in Wikipedia passages fetched per question (worker/src/passages.js).
@@ -91,6 +93,19 @@ async function scores(request, env, ctx) {
   return out;
 }
 
+// GET /hangout (WebSocket): the shared cafe. Rooms 1 to 6 hold up to 32 visitors each; the page
+// tries the next room when one is full. Only the site's own pages may connect.
+async function hangout(request, env, url) {
+  const origin = request.headers.get('Origin') || '';
+  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!allowed.includes(origin)) return new Response('Forbidden', { status: 403 });
+  if (!env.HANGOUT) return new Response('Hangout is not set up', { status: 503 });
+  if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
+  const room = Math.max(1, Math.min(6, Number(url.searchParams.get('room')) || 1));
+  const stub = env.HANGOUT.get(env.HANGOUT.idFromName(`cafe-${room}`));
+  return stub.fetch(request);
+}
+
 function userMessage(q, notes) {
   if (!notes.length) return q;
   const ref = notes.map((n) => `[${n.title}] ${n.text}`).join('\n\n').slice(0, 7000);
@@ -146,6 +161,7 @@ export default {
     if (url.pathname === '/health') return new Response('ok');
     if (url.pathname === '/scores') return scores(request, env, ctx);
     if (url.pathname === '/check') return selfCheck(ctx, env);
+    if (url.pathname === '/hangout') return hangout(request, env, url);
     if (url.pathname !== '/answer') return new Response('Not found', { status: 404 });
     if (!cors) return new Response('Forbidden', { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
