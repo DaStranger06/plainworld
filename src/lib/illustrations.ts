@@ -516,6 +516,115 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <rect x="150" y="54" width="34" height="14" rx="6" fill="${p.d}" ${o}/><path d="M167 68v10" ${o}/>
     <path d="M222 136c8 12 12 18 12 24a12 12 0 0 1-24 0c0-6 4-12 12-24z" fill="${SKY}" ${thin}/>
     <path d="M190 176h64l-8 40h-48z" fill="${W}" ${o}/><path d="M194 192h56l-5 22h-46z" fill="${SKY}" opacity=".8"/>`,
+
+  // News motifs, used to illustrate hourly headlines from other outlets (src/lib/headline-motif.ts).
+  // A judge's gavel and its sound block: courts, trials, rulings.
+  gavel: (p) => `${shadow(200, 110)}
+    <rect x="112" y="188" width="176" height="22" rx="8" fill="${p.d}" ${o}/>
+    <rect x="136" y="172" width="128" height="20" rx="6" fill="${p.m}" ${o}/>
+    <g transform="rotate(-28 196 112)">
+    <rect x="196" y="104" width="150" height="16" rx="8" fill="${CREAM}" ${o}/>
+    <rect x="148" y="66" width="56" height="92" rx="12" fill="${p.m}" ${o}/>
+    <rect x="140" y="78" width="72" height="14" rx="5" fill="${p.d}" ${o}/><rect x="140" y="132" width="72" height="14" rx="5" fill="${p.d}" ${o}/>
+    <rect x="158" y="98" width="10" height="28" rx="5" fill="${W}" opacity=".3"/></g>
+    <path d="M108 160l-18-8M116 142l-20-18M300 166l20-6" fill="none" stroke="${SUN}" stroke-width="6" stroke-linecap="round"/>`,
+
+  // Two hands meeting in a handshake: talks, deals, ceasefires, summits.
+  handshake: (p) => `${shadow(200, 130)}
+    <path d="M24 94h92l14 44-18 36H24z" fill="${p.m}" ${o}/>
+    <path d="M376 94h-92l-14 44 18 36h88z" fill="${p.d}" ${o}/>
+    <rect x="104" y="92" width="22" height="84" rx="7" fill="${W}" ${o}/>
+    <rect x="274" y="92" width="22" height="84" rx="7" fill="${W}" ${o}/>
+    <path d="M126 106c34-14 70-14 104-4l44 4v60l-38 12c-34 8-74 6-110-8z" fill="${CREAM}" ${o}/>
+    <path d="M184 120c16 0 34 4 50 14M176 140c20 0 40 4 56 14M180 160c16 2 30 5 42 10" fill="none" ${thin}/>
+    <path d="M228 104c-12 12-30 16-50 12" fill="none" ${thin}/>`,
+
+  // A megaphone with sound lines: protests, strikes, rallies.
+  megaphone: (p) => `${shadow(200, 110)}
+    <path d="M150 168l12 40h24l-8-40z" fill="${p.d}" ${o}/>
+    <path d="M136 98l110-50v152l-110-50z" fill="${p.m}" ${o}/>
+    <rect x="100" y="94" width="40" height="60" rx="10" fill="${p.d}" ${o}/>
+    <ellipse cx="246" cy="124" rx="18" ry="76" fill="${p.l}" ${o}/>
+    <path d="M160 108l60-26" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+    <path d="M288 84l30-18M296 124h36M288 164l30 18" fill="none" stroke="${SUN}" stroke-width="8" stroke-linecap="round"/>`,
+
+  // A passenger plane climbing: flights, airlines, travel.
+  plane: (p) => `${shadow(200, 120)}
+    <g transform="rotate(-10 200 120)">
+    <path d="M176 112l-46-64h26l72 64z" fill="${p.d}" ${o}/>
+    <path d="M60 122c0-14 12-22 28-22h196c30 0 52 10 52 22s-22 22-52 22H88c-16 0-28-8-28-22z" fill="${W}" ${o}/>
+    <path d="M74 106l-18-40h20l32 38z" fill="${p.m}" ${o}/>
+    <path d="M300 104c12 0 24 6 30 14h-30z" fill="${SKY}" ${thin}/>
+    ${[150, 172, 194, 216, 238, 260].map((x) => `<circle cx="${x}" cy="116" r="5" fill="${SKY}" ${thin}/>`).join('')}
+    <path d="M70 126h250" stroke="${p.m}" stroke-width="5" opacity=".7"/>
+    <path d="M176 132l-46 64h26l72-64z" fill="${p.m}" ${o}/></g>
+    <path d="M318 46c12-12 34-8 38 6 14 0 18 16 6 20h-48c-12-6-8-24 4-26z" fill="${CREAM}" ${thin}/>`,
+
+  // A container ship on the water: trade, tariffs, shipping lanes.
+  ship: (p) => `
+    <rect x="84" y="112" width="44" height="32" fill="${p.m}" ${o}/><rect x="128" y="112" width="44" height="32" fill="${SUN}" ${o}/>
+    <rect x="172" y="112" width="44" height="32" fill="${p.l}" ${o}/><rect x="216" y="112" width="44" height="32" fill="${p.m}" ${o}/>
+    <rect x="106" y="80" width="44" height="32" fill="${p.l}" ${o}/><rect x="150" y="80" width="44" height="32" fill="${p.d}" ${o}/>
+    <rect x="194" y="80" width="44" height="32" fill="${SUN}" ${o}/>
+    <rect x="274" y="72" width="40" height="72" rx="4" fill="${W}" ${o}/><path d="M282 88h24M282 104h24" stroke="${SKY}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M286 72v-18h16v18" fill="${p.d}" ${o}/>
+    <path d="M52 144h300l-26 50H82z" fill="${p.d}" ${o}/><path d="M66 160h276" stroke="${W}" stroke-width="5" opacity=".35"/>
+    <path d="M20 204c20-10 40-10 60 0s40 10 60 0 40-10 60 0 40 10 60 0 40-10 60 0 40 10 60 0v36H20z" fill="${SKY}" ${thin}/>`,
+
+  // A rocket lifting off: launches, space agencies, satellites.
+  rocket: (p) => `
+    ${[[96, 54], [306, 70], [330, 170], [78, 160], [250, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${SUN}"/>`).join('')}
+    <path d="M168 118l-30 34v30l32-16zM232 118l30 34v30l-32-16z" fill="${p.d}" ${o}/>
+    <path d="M200 22c32 26 42 68 36 128h-72c-6-60 4-102 36-128z" fill="${W}" ${o}/>
+    <path d="M200 22c15 12 25 28 31 46h-62c6-18 16-34 31-46z" fill="${p.m}" ${o}/>
+    <circle cx="200" cy="100" r="16" fill="${SKY}" ${o}/>
+    <path d="M180 150h40l-6 16h-28z" fill="${GREY}" ${o}/>
+    <path d="M186 168c-6 22 6 38 14 50 8-12 20-28 14-50z" fill="${SUN}" ${o}/>
+    <path d="M194 170c-2 12 2 20 6 26 4-6 8-14 6-26z" fill="${CREAM}"/>`,
+
+  // A soldier's helmet: armies, conflict, defence.
+  helmet: (p) => `${shadow(200, 120)}
+    <path d="M98 176c0-70 46-118 102-118s102 48 102 118z" fill="${p.m}" ${o}/>
+    <path d="M128 112c32 10 112 10 144 0M110 146c40 12 140 12 180 0M168 64c-12 32-14 74-10 112M232 64c12 32 14 74 10 112" fill="none" ${thin} opacity=".45"/>
+    <path d="M136 92c10-14 24-22 40-26" stroke="${W}" stroke-width="7" stroke-linecap="round" opacity=".3"/>
+    <path d="M82 176h236c8 0 12 6 12 12s-4 12-12 12H82c-8 0-12-6-12-12s4-12 12-12z" fill="${p.d}" ${o}/>`,
+
+  // A fuel pump and nozzle: oil, gas, energy prices.
+  'fuel-pump': (p) => `${shadow(190, 100)}
+    <path d="M232 92h20c14 0 22 8 22 22v62c0 10 6 16 16 16s16-6 16-16v-74" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M232 92h20c14 0 22 8 22 22v62c0 10 6 16 16 16s16-6 16-16v-74" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M292 110l10-34h20l-4 38z" fill="${GREY}" ${o}/>
+    <rect x="128" y="46" width="104" height="160" rx="12" fill="${p.m}" ${o}/>
+    <rect x="144" y="64" width="72" height="46" rx="6" fill="${CREAM}" ${thin}/>
+    <path d="M156 80h24M156 96h46" stroke="${p.d}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M180 132c10 14 14 22 14 28a14 14 0 0 1-28 0c0-6 4-14 14-28z" fill="${INK}" opacity=".8"/>
+    <rect x="116" y="198" width="128" height="16" rx="6" fill="${p.d}" ${o}/>`,
+
+  // A shelter tent with a small aid crate: refugees, aid, humanitarian crises.
+  tent: (p) => `${shadow(200, 140)}
+    <path d="M118 150l-56 54M282 150l56 54" ${thin}/>
+    <path d="M78 204L200 58l122 146z" fill="${p.m}" ${o}/>
+    <path d="M200 58l-30 146h60z" fill="${p.d}" ${o}/>
+    <path d="M200 58V30" ${o}/><path d="M200 30l28 9-28 9z" fill="${SUN}" ${thin}/>
+    <path d="M150 120l26-30" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".3"/>
+    <rect x="312" y="170" width="52" height="40" rx="4" fill="${CREAM}" ${o}/><path d="M338 178v24M326 190h24" stroke="${p.d}" stroke-width="7" stroke-linecap="round"/>`,
+
+  // A game controller: consoles, PC gaming.
+  gamepad: (p) => `${shadow(200, 120)}
+    <path d="M120 76h160c34 0 50 30 56 70 6 40-8 62-30 62-18 0-28-14-38-34H132c-10 20-20 34-38 34-22 0-36-22-30-62 6-40 22-70 56-70z" fill="${p.m}" ${o}/>
+    <path d="M128 112v40M108 132h40" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="262" cy="116" r="9" fill="${SUN}" ${thin}/><circle cx="286" cy="136" r="9" fill="${p.l}" ${thin}/>
+    <circle cx="238" cy="136" r="9" fill="${p.l}" ${thin}/><circle cx="262" cy="156" r="9" fill="${W}" ${thin}/>
+    <rect x="182" y="110" width="36" height="10" rx="5" fill="${p.d}"/><path d="M140 88h120" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".3"/>`,
+
+
+  // A whale breaching the surface with a spout: sea life, oceans, animals in the news.
+  whale: (p) => `
+    <path d="M200 66c-6-14-18-20-30-18M200 66c6-14 18-20 30-18M200 66v-22" fill="none" stroke="${SKY}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M96 150c0-44 46-76 110-76 58 0 96 30 100 70l30-30c8-8 22-2 18 10l-12 30 12 30c4 12-10 18-18 10l-30-30c-12 22-50 36-100 36-64 0-110-18-110-50z" fill="${p.m}" ${o}/>
+    <path d="M100 160c30 20 120 26 196 0-14 24-56 38-100 38-54 0-86-14-96-38z" fill="${CREAM}" ${thin}/>
+    <circle cx="146" cy="136" r="6" fill="${INK}"/><path d="M180 152c14 8 30 8 42 2" fill="none" ${thin}/>
+    <path d="M20 206c20-10 40-10 60 0s40 10 60 0 40-10 60 0 40 10 60 0 40-10 60 0 40 10 60 0v34H20z" fill="${SKY}" ${thin}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
@@ -533,5 +642,7 @@ export function illustrationSvg(opts: { motif?: string; category: string; seed?:
   const p = { m, d, l };
   const name = opts.motif && MOTIFS[opts.motif] ? opts.motif : DEFAULT_MOTIF[opts.category] ?? 'globe-network';
   const label = opts.title ? ` role="img" aria-label="Illustration: ${opts.title.replace(/"/g, '&quot;')}"` : ' aria-hidden="true"';
-  return `<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg"${label} preserveAspectRatio="xMidYMid slice"><rect width="400" height="240" fill="${l}"/>${MOTIFS[name](p)}</svg>`;
+  // Compact = thumbnail crop: zoom in on the motif so it still reads at small sizes.
+  const box = opts.compact ? '50 22 300 180' : '0 0 400 240';
+  return `<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg"${label} preserveAspectRatio="xMidYMid slice"><rect width="400" height="240" fill="${l}"/>${MOTIFS[name](p)}</svg>`;
 }

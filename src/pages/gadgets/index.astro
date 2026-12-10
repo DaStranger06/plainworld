@@ -16,6 +16,6 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Gadgets', href: '/gadget
       <h1>Gadgets</h1>
     </header>
     {posts.length > 0 && <div class="list-2">{posts.map((p) => <NewsCard post={p} variant="row" />)}</div>}
-    <WireList title="Latest gadget news" items={gadgetWire.items ?? []} updated={gadgetWire.updated} limit={15} />
+    <WireList title="Latest gadget news" items={gadgetWire.items ?? []} updated={gadgetWire.updated} limit={15} kind="gadgets" />
   </div>
 </Base>

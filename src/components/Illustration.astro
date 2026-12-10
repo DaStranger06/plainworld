@@ -1,7 +1,7 @@
 ---
 import { illustrationSvg } from '../lib/illustrations';
-interface Props { motif?: string; category: string; seed?: string; title?: string; class?: string }
-const { motif, category, seed, title, class: cls } = Astro.props;
-const svg = illustrationSvg({ motif, category, seed, title });
+interface Props { motif?: string; category: string; seed?: string; title?: string; class?: string; compact?: boolean }
+const { motif, category, seed, title, class: cls, compact } = Astro.props;
+const svg = illustrationSvg({ motif, category, seed, title, compact });
 ---
 <div class:list={['illo', cls]} set:html={svg} />
