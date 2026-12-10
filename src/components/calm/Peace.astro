@@ -1,0 +1,84 @@
+---
+// Peace: a quiet tea room open onto a moss garden. Stone basin = water, wind chime on the eave =
+// chimes, maple = birds, singing bowl = one long ring, raked sand = five senses.
+---
+<svg class="scene" data-room="peace" viewBox="0 0 960 540" role="group" aria-label="A quiet tea room open onto a moss garden with a stone water basin">
+  <defs>
+    <linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+  </defs>
+  <rect width="960" height="540" class="pc-wall" />
+  <!-- The garden, seen through the open screens -->
+  <rect x="200" y="60" width="560" height="320" fill="url(#pc-sky)" />
+  <path class="pc-hill" d="M200 300c80-40 160-50 240-30s160-30 320 0v80H200z" />
+  <path class="pc-moss" d="M200 330c120-20 240-10 360 0s140-10 200 0v50H200z" />
+  <!-- Maple: tap for birds -->
+  <g class="pc-maple" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
+    <path class="pc-trunk" d="M640 340c-4-50 6-90 30-130M652 260c-30-20-60-24-90-20" />
+    <g class="pc-leaves"><circle cx="680" cy="190" r="46" /><circle cx="620" cy="214" r="34" /><circle cx="560" cy="236" r="24" /><circle cx="720" cy="232" r="30" /></g>
+    <g class="pc-fall">{[[600, 250], [660, 240], [700, 262]].map(([x, y], i) => <path d={`M${x} ${y}l6 -4 2 6-6 2z`} style={`--d:${-i * 2.6}s`} />)}</g>
+  </g>
+  <!-- Stone basin with a bamboo spout: tap for water -->
+  <g class="pc-basin" data-sound="stream" data-variant="drops" role="button" tabindex="0" aria-label="Water" aria-pressed="false">
+    <path class="pc-bamboo" d="M290 300h70v10h-70z" /><path class="pc-post" d="M300 310v60" />
+    <ellipse cx="360" cy="352" rx="44" ry="14" class="pc-stone" /><path class="pc-stone" d="M316 352c0 24 20 30 44 30s44-6 44-30" />
+    <ellipse cx="360" cy="350" rx="34" ry="9" class="pc-water" />
+    <path class="pc-drip" d="M358 312v28" />
+    <g class="pc-rings"><ellipse cx="358" cy="350" rx="10" ry="3" /><ellipse cx="358" cy="350" rx="10" ry="3" style="animation-delay:-1.2s" /></g>
+  </g>
+  <!-- Open shoji screens and the eave -->
+  <path class="pc-eave" d="M160 40h640v24H160z" />
+  <g class="pc-shoji"><rect x="60" y="64" width="140" height="330" /><rect x="760" y="64" width="140" height="330" />
+    <path d="M60 130h140M60 196h140M60 262h140M60 328h140M106 64v330M152 64v330M760 130h140M760 196h140M760 262h140M760 328h140M806 64v330M852 64v330" /></g>
+  <!-- Wind chime under the eave: tap for chimes -->
+  <g class="lk-chime pc-chime" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
+    <path class="lk-string" d="M260 64v18" /><circle cx="260" cy="92" r="11" class="pc-bell" /><path class="lk-string" d="M260 103v16" /><rect x="252" y="119" width="16" height="22" rx="2" class="pc-tag" />
+  </g>
+  <!-- Floor: tatami and a low table -->
+  <path class="pc-floor" d="M0 394h960v146H0z" /><path class="pc-tatami" d="M0 430h960M320 394v146M640 394v146" />
+  <!-- Raked sand tray: tap for five senses -->
+  <g class="pc-sand" data-action="ground" role="button" tabindex="0" aria-label="Five senses">
+    <rect x="150" y="440" width="150" height="60" rx="6" class="pc-tray" /><path class="pc-rake" d="M160 456c40-8 90-8 130 0M160 470c40-8 90-8 130 0M160 484c40-8 90-8 130 0" /><circle cx="250" cy="468" r="10" class="pc-rock" />
+  </g>
+  <path class="pc-table" d="M400 440h200v14H400zM414 454v30M586 454v30" />
+  <path class="pc-teapot" d="M450 440c-4-26 50-26 46 0zM496 424l14-6M462 418h22" /><path class="pc-cupj" d="M530 440l4-14h18l4 14z" />
+  <path class="steam" d="M540 420c-5-7 5-10 0-17M546 420c-5-7 5-10 0-17" />
+  <!-- Singing bowl on a cushion: tap to ring -->
+  <g class="pc-bowl" data-action="bowl" role="button" tabindex="0" aria-label="Ring the singing bowl">
+    <ellipse cx="720" cy="476" rx="54" ry="14" class="pc-cushion" />
+    <path d="M684 460c0 22 16 28 36 28s36-6 36-28z" class="pc-bowlbody" /><ellipse cx="720" cy="460" rx="36" ry="7" class="pc-rim" />
+    <g class="pc-waves"><ellipse cx="720" cy="460" rx="40" ry="10" /><ellipse cx="720" cy="460" rx="40" ry="10" style="animation-delay:.5s" /></g>
+  </g>
+  <rect class="dim" width="960" height="540" pointer-events="none" />
+</svg>
+
+<style is:global>
+  .calm .pc-wall { fill: #e9dcc8; } .calm .pc-hill { fill: #7d9a6a; } .calm .pc-moss { fill: #5c7d4c; }
+  .calm[data-phase='night'] .pc-hill { fill: #33452e; } .calm[data-phase='night'] .pc-moss { fill: #26361f; }
+  .calm .pc-trunk { fill: none; stroke: #4d3a2c; stroke-width: 9; stroke-linecap: round; }
+  .calm .pc-leaves { fill: #c8573a; } .calm[data-phase='night'] .pc-leaves { fill: #7a3a2a; }
+  .calm .pc-leaves { transform-box: fill-box; transform-origin: 50% 100%; animation: rustle 5s ease-in-out infinite alternate; }
+  .calm .pc-fall path { fill: #d9683f; opacity: 0; animation: leaf 8s ease-in var(--d) infinite; }
+  @keyframes leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: 1; } 50% { transform: translate(-18px, 60px) rotate(140deg); } 100% { opacity: 0; transform: translate(6px, 120px) rotate(300deg); } }
+  .calm .pc-bamboo { fill: #9bb36a; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-post { stroke: #6d4630; stroke-width: 6; }
+  .calm .pc-stone { fill: #9a958c; stroke: #2b2520; stroke-width: 3; } .calm .pc-water { fill: #5f8fa8; }
+  .calm .pc-drip { stroke: #bcd7e6; stroke-width: 2.5; stroke-dasharray: 4 10; opacity: 0; }
+  .calm.on-stream .pc-drip { opacity: 0.9; animation: drip-run 0.6s linear infinite; }
+  @keyframes drip-run { to { stroke-dashoffset: -14; } }
+  .calm .pc-rings ellipse { fill: none; stroke: #e8f2f6; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm.on-stream .pc-rings ellipse { animation: ring 2.4s ease-out infinite; }
+  @keyframes ring { 0% { opacity: 0.8; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.6); } }
+  .calm .pc-eave { fill: #4d3a2c; } .calm .pc-shoji rect { fill: #f6f0e2; stroke: #4d3a2c; stroke-width: 5; } .calm .pc-shoji path { stroke: #4d3a2c; stroke-width: 3; }
+  .calm .pc-bell { fill: #8a9a8c; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-tag { fill: #f6f0e2; stroke: #2b2520; stroke-width: 2; }
+  .calm .pc-chime { transform-box: fill-box; transform-origin: 50% 0; animation: rod 4s ease-in-out infinite alternate; }
+  .calm.on-wind .pc-chime { animation-duration: 1.3s; }
+  .calm .pc-floor { fill: #d6c48f; } .calm .pc-tatami { stroke: #b5a26e; stroke-width: 3; }
+  .calm .pc-tray { fill: #e9dcc0; stroke: #4d3a2c; stroke-width: 4; } .calm .pc-rake { fill: none; stroke: #c4b38a; stroke-width: 2.5; } .calm .pc-rock { fill: #8a857c; stroke: #2b2520; stroke-width: 2; }
+  .calm .pc-table { fill: #6d4630; stroke: #2b2520; stroke-width: 3; }
+  .calm .pc-teapot { fill: #4f6b5a; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-cupj { fill: #f6f0e2; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .pc-cushion { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; }
+  .calm .pc-bowlbody { fill: #c9a24a; stroke: #2b2520; stroke-width: 3; } .calm .pc-rim { fill: #8a6a2a; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .pc-waves ellipse { fill: none; stroke: #c9a24a; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm .pc-bowl.ringing .pc-waves ellipse { animation: ring 3s ease-out 2; }
+  .calm .pc-bowl.ringing .pc-bowlbody { animation: hum 0.12s linear 20; }
+  @keyframes hum { 50% { transform: translateX(0.6px); } }
+</style>

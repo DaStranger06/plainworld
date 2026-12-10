@@ -1,0 +1,87 @@
+---
+// Sleep: a bedroom at night. Window = soft rain, moon = fade out in 30 minutes, music box = the
+// lullaby record, cat on the quilt = purring, string lights = dim, jar of crickets on the sill.
+---
+<svg class="scene" data-room="sleep" viewBox="0 0 960 540" role="group" aria-label="A bedroom at night with a moonlit window">
+  <defs>
+    <linearGradient id="sl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1430" /><stop offset="1" stop-color="#27305a" /></linearGradient>
+    <radialGradient id="sl-moonglow"><stop offset="0" stop-color="#fff3c8" stop-opacity=".5" /><stop offset="1" stop-color="#fff3c8" stop-opacity="0" /></radialGradient>
+    <radialGradient id="sl-nl"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".5" /><stop offset="1" stop-color="#ffcf8a" stop-opacity="0" /></radialGradient>
+    <clipPath id="sl-pane"><path d="M560 250V130a90 90 0 0 1 180 0v120z" /></clipPath>
+  </defs>
+  <rect class="sl-wall" width="960" height="452" />
+  <rect class="sl-floor" y="452" width="960" height="88" />
+  <!-- String lights: tap to dim -->
+  <g class="sl-lights" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
+    <path class="sl-wire" d="M40 60q120 50 240 0t240 0 240 0 200 10" />
+    {[[80, 76], [140, 84], [200, 78], [260, 62], [320, 76], [380, 85], [440, 78], [500, 62], [560, 76], [620, 84], [680, 78], [740, 62], [800, 74], [860, 80]].map(([x, y], i) => <circle cx={x} cy={y + 6} r="6" style={`--d:${-i * 0.9}s`} />)}
+  </g>
+  <!-- Arched window: rain on the glass, moon for the sleep timer -->
+  <g clip-path="url(#sl-pane)">
+    <rect data-sound="rain" x="560" y="40" width="180" height="210" fill="url(#sl-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+    <g class="stars sl-stars">{[[590, 110], [620, 80], [700, 96], [716, 150], [600, 180], [680, 200]].map(([x, y], i) => <circle cx={x} cy={y} r="1.6" style={`--d:${-i * 1.1}s`} />)}</g>
+    <g class="sl-moon" data-action="sleep" role="button" tabindex="0" aria-label="Fade out after 30 minutes">
+      <circle cx="680" cy="120" r="50" fill="url(#sl-moonglow)" /><circle cx="680" cy="120" r="20" class="sl-moonbody" /><circle cx="689" cy="113" r="17" fill="#141a35" />
+    </g>
+    <path class="sl-hills" d="M560 250v-40c40-20 80-10 110-24s50 0 70 4v60z" />
+    <g class="jar sl-jar" data-sound="night" role="button" tabindex="0" aria-label="Crickets" aria-pressed="false">
+      <path class="glass" d="M590 222h26v5c5 3 6 8 6 14v8h-38v-8c0-6 1-11 6-14z" /><rect class="lid" x="588" y="216" width="30" height="7" rx="2" />
+      <g class="flies"><circle cx="598" cy="238" r="2" /><circle cx="608" cy="243" r="1.8" /><circle cx="603" cy="232" r="1.6" /></g>
+    </g>
+  </g>
+  <path class="frame" d="M560 250V130a90 90 0 0 1 180 0v120z" /><path class="frame thin" d="M650 40v210M560 160h180" />
+  <path class="sill" d="M546 250h208l4 12H542z" />
+  <!-- Bed -->
+  <path class="sl-head" d="M120 300c0-40 30-60 60-60h120c30 0 60 20 60 60v150H120z" />
+  <path class="sl-frame" d="M100 380h520v70H100z" />
+  <path class="sl-mattress" d="M110 360h500c8 0 12 6 12 12v16H100v-16c0-6 4-12 10-12z" />
+  <path class="sl-pillow" d="M140 330c0-16 14-22 40-22h70c24 0 36 8 36 22s-12 24-36 24h-70c-26 0-40-8-40-24z" />
+  <path class="sl-quilt" d="M250 340c80-8 260-8 360 6l10 34c-120 10-260 10-380 0z" />
+  <path class="sl-quilt-line" d="M330 340v42M410 338v44M490 340v42M570 344v38" />
+  <path class="sl-leg" d="M112 450v20M608 450v20" />
+  <!-- Cat curled on the quilt -->
+  <g class="cat" data-sound="purr" role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
+    <g class="breath">
+      <path class="cbody" d="M470 344c-4-24 20-38 46-36 28 2 42 18 38 36z" />
+      <path class="ctail" d="M552 342c14 3 18-11 5-14" />
+      <path class="chead" d="M462 346c-8-2-11-11-8-21l2-13 8 8c5-2 11-2 16 0l8-8 2 13c3 10 0 19-8 21z" />
+      <path class="ceyes" d="M462 332q3 2 6 0M475 332q3 2 6 0" />
+    </g>
+    <path class="purr-lines" d="M446 318q-5 5 0 10M584 318q5 5 0 10" />
+  </g>
+  <!-- Nightstand with a night light and a music box -->
+  <path class="sl-stand" d="M660 360h120v90H660z" /><path class="sl-drawer" d="M660 396h120M712 378h16M712 420h16" />
+  <circle cx="680" cy="330" r="80" fill="url(#sl-nl)" class="sl-nlglow" pointer-events="none" />
+  <path class="sl-nl" d="M670 360v-10c0-14 20-14 20 0v10z" />
+  <g class="sl-box" data-sound="lofi" data-record="lullaby" role="button" tabindex="0" aria-label="Music box" aria-pressed="false">
+    <path class="sl-boxlid" d="M712 336l52-6 2 6-52 6z" /><rect x="712" y="340" width="54" height="20" rx="2" class="sl-boxbody" />
+    <circle cx="772" cy="350" r="4" class="sl-key" />
+    <g class="notes"><path d="M730 326v-14l8-3v12" /><circle cx="728" cy="327" r="3" /><circle cx="736" cy="323" r="3" /></g>
+  </g>
+  <path class="rug" d="M300 490c60-16 240-16 300 0 8 8 8 16 0 22-60 16-240 16-300 0-8-6-8-14 0-22z" />
+  <rect class="dim" width="960" height="540" pointer-events="none" />
+</svg>
+
+<style is:global>
+  .calm .sl-wall { fill: #3b3f5c; } .calm .sl-floor { fill: #5a4436; }
+  .calm .sl-wire { fill: none; stroke: #20223a; stroke-width: 2; }
+  .calm .sl-lights circle { fill: #ffd98a; animation: twinkle 5s ease-in-out var(--d) infinite; }
+  .calm.dimmed .sl-lights circle { fill: #8a7a5a; animation: none; opacity: 0.5; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .calm .sl-stars circle { opacity: 1; animation: twinkle 4s ease-in-out var(--d) infinite; }
+  .calm .sl-moonbody { fill: #fff3c8; } .calm .sl-hills { fill: #1d2340; }
+  .calm .sl-moon.timing .sl-moonbody { fill: #ffe9a0; }
+  .calm .sl-head, .calm .sl-frame { fill: #6d4630; stroke: #20223a; stroke-width: 3; }
+  .calm .sl-mattress { fill: #e9e2d6; stroke: #20223a; stroke-width: 3; }
+  .calm .sl-pillow { fill: #f3ede4; stroke: #20223a; stroke-width: 3; }
+  .calm .sl-quilt { fill: #7fa3c4; stroke: #20223a; stroke-width: 3; } .calm .sl-quilt-line { stroke: #5b7fa1; stroke-width: 2.5; stroke-dasharray: 6 6; }
+  .calm .sl-leg { stroke: #20223a; stroke-width: 6; stroke-linecap: round; }
+  .calm .sl-stand { fill: #8a5a3c; stroke: #20223a; stroke-width: 3; } .calm .sl-drawer { fill: none; stroke: #20223a; stroke-width: 2.5; stroke-linecap: round; }
+  .calm .sl-nl { fill: #ffcf8a; stroke: #20223a; stroke-width: 2.5; } .calm .sl-nlglow { animation: breathe-glow 6s ease-in-out infinite; }
+  @keyframes breathe-glow { 50% { opacity: 0.6; } }
+  .calm .sl-boxbody { fill: #c8734f; stroke: #20223a; stroke-width: 2.5; } .calm .sl-boxlid { fill: #e0a35f; stroke: #20223a; stroke-width: 2.5; transform-box: fill-box; transform-origin: 0 100%; transition: transform 0.8s ease; }
+  .calm.on-lofi .sl-boxlid { transform: rotate(-18deg); }
+  .calm .sl-key { fill: #e0a35f; stroke: #20223a; stroke-width: 2; transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm.on-lofi .sl-key { animation: spin 4s linear infinite; }
+  .calm [data-room='sleep'] .cbody, .calm [data-room='sleep'] .chead { fill: #b9b2a6; }
+</style>

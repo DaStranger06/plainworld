@@ -1,0 +1,12 @@
+---
+// Rain seen through a window: two layers of streaks clipped to the glass, and a dim over the view.
+import { rainPaths } from '../../lib/calm-rain';
+interface Props { x: number; y: number; w: number; h: number; seed?: number }
+const { x, y, w, h, seed = 7 } = Astro.props;
+const r = rainPaths(x, y, w, h, seed);
+---
+<g class="rain-fx" aria-hidden="true">
+  <rect class="rain-dim" x={x} y={y} width={w} height={h} />
+  <g class="streaks far"><path d={r.far} /></g>
+  <g class="streaks near"><path d={r.near} /></g>
+</g>

@@ -1,0 +1,108 @@
+---
+// Study: a desk under a big window onto the city. Window = rain, radio = music,
+// clock = start a focus session, desk lamp = dim the room, mug = a sip.
+import Rain from './Rain.astro';
+const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 188], [318, 240], [352, 206], [384, 232], [196, 258], [338, 262]];
+---
+<svg class="scene" data-room="study" viewBox="0 0 960 540" role="group" aria-label="A study with a desk under a window onto the city">
+  <defs>
+    <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+    <radialGradient id="st-glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
+    <clipPath id="st-pane"><rect x="120" y="70" width="290" height="230" rx="4" /></clipPath>
+  </defs>
+  <rect class="st-wall" width="960" height="452" />
+  <rect class="floor" y="452" width="960" height="88" />
+  <path class="planks" d="M0 480h960M0 510h960M150 452v28M420 480v30M690 452v28M260 510v30M830 510v30" />
+
+  <!-- Window onto the city: tap for rain -->
+  <g clip-path="url(#st-pane)">
+    <rect class="sky-hit" data-sound="rain" x="120" y="70" width="290" height="230" fill="url(#st-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+    <g class="sky-body" style="transform: translate(340px, 110px)"><circle class="sun" r="16" /></g>
+    <path class="st-city" d="M120 300v-70h30v-30h26v44h30v-74h34v60h22v-40h40v70h26v-56h30v36h26v-24h26v84z" />
+    <g class="st-lit">{LIT.map(([x, y], i) => <rect x={x} y={y} width="7" height="9" style={`--d:${(i * 1.7) % 9}s`} />)}</g>
+    <Rain x={120} y={70} w={290} h={230} seed={11} />
+  </g>
+  <path class="frame" d="M120 70h290v230H120z" />
+  <path class="frame thin" d="M265 70v230M120 185h290" />
+  <path class="sill" d="M104 298h322l4 14H100z" />
+
+  <!-- Shelf of books -->
+  <g class="st-shelf">
+    <path class="st-board" d="M690 120h220v10H690zM690 230h220v10H690zM690 340h220v10H690z" />
+    {[[700, 70, 18, '#c8734f'], [720, 80, 14, '#2f6b5a'], [736, 66, 20, '#e0a35f'], [758, 84, 12, '#7fa3c4'], [772, 74, 16, '#8a5a3c'], [806, 88, 30, '#b9a48a'], [840, 70, 14, '#c8734f'], [856, 78, 18, '#2f6b5a'],
+      [700, 184, 16, '#7fa3c4'], [718, 176, 20, '#c8734f'], [740, 190, 12, '#e0a35f'], [790, 180, 18, '#2f6b5a'], [810, 186, 14, '#8a5a3c'], [826, 176, 22, '#b9a48a'], [870, 188, 14, '#c8734f'],
+      [704, 290, 22, '#e0a35f'], [728, 296, 14, '#2f6b5a'], [744, 286, 18, '#c8734f'], [800, 300, 40, '#7fa3c4']].map(([x, y, w, c]) => (
+      <rect x={x} y={y} width={w} height={(Math.floor(+y / 110) + 1) * 110 + 10 - +y} rx="2" fill={c as string} class="st-book" />
+    ))}
+    <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
+  </g>
+
+  <!-- Wall clock: tap to start a focus session -->
+  <g class="st-clock" data-action="focus" role="button" tabindex="0" aria-label="Start a 25 minute focus session">
+    <circle cx="540" cy="140" r="44" class="st-face" />
+    <g class="st-ticks">{Array.from({ length: 12 }, (_, i) => <path d="M540 102v7" transform={`rotate(${i * 30} 540 140)`} />)}</g>
+    <path class="st-hand h" d="M540 140v-22" /><path class="st-hand m" d="M540 140v-32" /><path class="st-hand s" d="M540 146v-36" />
+    <circle cx="540" cy="140" r="3.5" class="st-pin" />
+  </g>
+
+  <!-- Desk -->
+  <path class="st-desk" d="M380 330h300v14H380z" />
+  <path class="st-leg" d="M394 344v108M666 344v108M394 400h272" />
+  <!-- Desk lamp: dims the room -->
+  <g class="st-lamp" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
+    <path class="st-arm" d="M640 330l-6-10 26-60-40-34" />
+    <path class="st-shade" d="M596 214l40 16-14 26c-14-4-28-14-36-26z" />
+    <ellipse class="st-base" cx="638" cy="328" rx="22" ry="5" />
+  </g>
+  <circle class="lamp-glow" cx="610" cy="250" r="160" fill="url(#st-glow)" pointer-events="none" />
+  <!-- Laptop -->
+  <path class="st-laptop" d="M430 330l8-56h96l8 56z" /><path class="st-screen" d="M442 324l7-44h80l6 44z" />
+  <path class="st-code" d="M454 292h26M454 300h44M460 308h30M454 316h20" />
+  <!-- Radio: tap for music -->
+  <g class="st-radio" data-sound="lofi" role="button" tabindex="0" aria-label="Music" aria-pressed="false">
+    <rect x="552" y="292" width="70" height="38" rx="8" />
+    <circle cx="572" cy="311" r="11" class="st-cone" /><path class="st-dial" d="M592 302h22M592 312h22M592 322h14" />
+    <path class="st-ant" d="M606 292l14-26" />
+    <g class="notes"><path d="M574 276v-14l8-3v12" /><circle cx="572" cy="277" r="3" /><circle cx="580" cy="273" r="3" /></g>
+  </g>
+  <!-- Mug -->
+  <g class="mug st-mug" data-action="sip" role="button" tabindex="0" aria-label="Have a sip">
+    <path d="M392 302h28v24c0 4-4 6-8 6h-12c-4 0-8-2-8-6z" class="st-cup" /><path d="M420 308c10 0 10 14 0 14" class="st-handle" />
+    <path class="steam" d="M400 296c-6-8 6-12 0-20M412 296c-6-8 6-12 0-20" />
+  </g>
+  <!-- Chair -->
+  <path class="st-chair" d="M500 452l6-70h70l6 70M500 382h82M520 382l-6-64h54l-6 64" />
+  <rect class="dim" width="960" height="540" pointer-events="none" />
+</svg>
+
+<style is:global>
+  .calm .st-wall { fill: #d8dccb; } .calm.dimmed .st-wall { fill: #c9ccbb; }
+  .calm .st-city { fill: #3b4259; } .calm[data-phase='day'] .st-city { fill: #8b95a8; }
+  .calm .st-lit rect { fill: #ffd98a; opacity: 0; }
+  .calm[data-phase='night'] .st-lit rect, .calm[data-phase='dusk'] .st-lit rect { animation: litwin 9s ease-in-out var(--d) infinite; }
+  @keyframes litwin { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.9; } 50% { opacity: 0.15; } 60% { opacity: 0.85; } }
+  .calm .st-board { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .st-book { stroke: #2b2520; stroke-width: 2; }
+  .calm .st-plant-pot { fill: #c8734f; stroke: #2b2520; stroke-width: 2.5; } .calm .st-leaf { fill: #4f7a3f; stroke: #2b2520; stroke-width: 2; }
+  .calm .st-face { fill: #fbf7ee; stroke: #2b2520; stroke-width: 4; }
+  .calm .st-ticks path { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; }
+  .calm .st-hand { stroke: #2b2520; stroke-width: 4; stroke-linecap: round; transform-origin: 540px 140px; }
+  .calm .st-hand.s { stroke: #c8734f; stroke-width: 2; }
+  .calm .st-pin { fill: #2b2520; }
+  .calm .st-desk { fill: #a87650; stroke: #2b2520; stroke-width: 3; } .calm .st-leg { fill: none; stroke: #2b2520; stroke-width: 6; stroke-linecap: round; }
+  .calm .st-arm { fill: none; stroke: #2b2520; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .calm .st-shade { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-base { fill: #2b2520; }
+  .calm .st-laptop { fill: #b9b2a6; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-screen { fill: #2c3561; }
+  .calm .st-code { stroke: #8fc9b3; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+  .calm .st-radio rect { fill: #c8734f; stroke: #2b2520; stroke-width: 3; } .calm .st-cone { fill: #f3ede4; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .st-dial, .calm .st-ant { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; fill: none; }
+  .calm.on-lofi .st-cone { animation: thump 0.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes thump { 0%, 100% { transform: scale(1); } 12% { transform: scale(0.88); } }
+  .calm .st-cup { fill: #fbf7ee; stroke: #2b2520; stroke-width: 2.5; } .calm .st-handle { fill: none; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .steam { fill: none; stroke: #8b8579; stroke-width: 2; stroke-linecap: round; animation: steam 3.4s ease-in-out infinite; opacity: 0; }
+  @keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: 0.6; } 100% { transform: translateY(-10px); opacity: 0; } }
+  .calm .mug.sipping { animation: sip 1.2s ease-in-out; transform-box: fill-box; transform-origin: 30% 100%; }
+  @keyframes sip { 30%, 60% { transform: translateY(-14px) rotate(-14deg); } }
+  .calm .st-chair { fill: none; stroke: #5d4636; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .calm .st-clock.focusing .st-face { fill: #e6f1ec; }
+</style>

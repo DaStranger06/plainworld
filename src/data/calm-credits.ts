@@ -13,5 +13,7 @@ export const CALM_CREDITS: { what: string; who: string; licence: string; url: st
   { what: 'Light, heavy, tent, leaf and umbrella rain; campfire; dawn chorus, jungle, seagulls; gentle and underwater waves; steady, tree, howling wind and wind chimes; crickets, frogs, village; river, waterfall, dripping cave; storm overhead; real cat', who: 'the Moodist project (Pixabay Content License or CC0)', licence: 'Free to use', url: 'https://github.com/remvze/moodist' },
   { what: 'Piano', who: 'Salamander Grand Piano, Alexander Holm', licence: 'CC BY 3.0', url: 'https://github.com/Tonejs/audio' },
   { what: 'Flute, harp, xylophone, double bass', who: 'VSCO 2 Community Edition, Versilian Studios', licence: 'CC0', url: 'https://github.com/nbrosowsky/tonejs-instruments' },
+  { what: 'Violin and French horn', who: 'VSCO 2 Community Edition, Versilian Studios', licence: 'CC0', url: 'https://github.com/nbrosowsky/tonejs-instruments' },
+  { what: "Qur'an recitation (streamed, not stored)", who: 'the reciters, via the Islamic Network Qur\'an audio CDN', licence: 'Free for personal and educational use', url: 'https://alquran.cloud/cdn' },
   { what: 'Acoustic guitar', who: 'University of Iowa Electronic Music Studios', licence: 'Free to use', url: 'https://theremin.music.uiowa.edu/MIS.html' },
 ];
