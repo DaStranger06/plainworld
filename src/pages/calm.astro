@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 // The calm room: a small hand-drawn room where every object is a sound you can switch on.
 // All sound is made live in the browser (src/lib/calm-audio.ts): no files, no licences, no hosting cost.
 import { CALM_CREDITS } from '../data/calm-credits';
+import { VARIANTS } from '../lib/calm-audio';
 const SOUNDS = [
   { id: 'rain', name: 'Rain', where: 'Tap the window' },
   { id: 'lofi', name: 'Music', where: 'Tap the record player' },
@@ -18,19 +19,43 @@ const SOUNDS = [
 ];
 const RECORDS = [
   { id: 'lofi', name: 'Lofi' },
+  { id: 'chillhop', name: 'Chillhop' },
+  { id: 'rainy', name: 'Rainy lofi' },
+  { id: 'bossa', name: 'Bossa' },
   { id: 'piano', name: 'Night piano' },
   { id: 'guitar', name: 'Slow guitar' },
   { id: 'lullaby', name: 'Lullaby' },
 ];
 const MIXES = [
   { name: 'Rainy desk', mix: { rain: 0.7, lofi: 0.5 }, record: 'lofi' },
-  { name: 'Thunderstorm', mix: { rain: 0.85, thunder: 0.6, purr: 0.4 } },
+  { name: 'Thunderstorm', mix: { rain: 0.85, thunder: 0.6, purr: 0.4 }, variants: { rain: 'heavy', thunder: 'storm' } },
   { name: 'Late piano', mix: { rain: 0.35, lofi: 0.6 }, record: 'piano' },
-  { name: 'Campfire', mix: { fire: 0.8, night: 0.4, lofi: 0.45 }, record: 'guitar' },
+  { name: 'Campfire', mix: { fire: 0.8, night: 0.4, lofi: 0.45 }, record: 'guitar', variants: { fire: 'camp', night: 'crickets' } },
   { name: 'Seaside', mix: { waves: 0.8, birds: 0.4, wind: 0.25 } },
-  { name: 'River walk', mix: { stream: 0.7, birds: 0.5, wind: 0.2 } },
+  { name: 'River walk', mix: { stream: 0.7, birds: 0.5, wind: 0.2 }, variants: { stream: 'river', birds: 'morning', wind: 'trees' } },
+  { name: 'Tent in the rain', mix: { rain: 0.8, night: 0.3, lofi: 0.4 }, record: 'rainy', variants: { rain: 'tent', night: 'frogs' } },
+  { name: 'Café on the coast', mix: { waves: 0.5, birds: 0.3, lofi: 0.55 }, record: 'bossa', variants: { waves: 'gentle', birds: 'gulls' } },
+  { name: 'Deep focus', mix: { stream: 0.5, rain: 0.4, lofi: 0.45 }, record: 'chillhop', variants: { stream: 'drops', rain: 'light' } },
   { name: 'Sleepy', mix: { purr: 0.5, lofi: 0.45, rain: 0.3 }, record: 'lullaby' },
 ];
+// Rain for the window. Each layer is one tile of streaks repeated along the direction of fall, so
+// moving the layer by exactly one tile loops with no visible jump. Two layers at different sizes
+// and speeds give depth. A small seeded random keeps the build stable.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rainLayer = (count: number, tileH: number, drift: number, len: number) => {
+  const base = Array.from({ length: count }, () => [330 + rand() * (300 + drift * 8), rand() * tileH, len * (0.7 + rand() * 0.6)]);
+  const d: string[] = [];
+  for (let k = -3; k <= Math.ceil(280 / tileH) + 1; k++) for (const [x, y, l] of base) {
+    const dx = (-drift / tileH) * l;
+    d.push(`M${(x - drift * k).toFixed(1)} ${(70 + y + tileH * k).toFixed(1)}l${dx.toFixed(1)} ${l.toFixed(1)}`);
+  }
+  return d.join('');
+};
+const RAIN_FAR = rainLayer(26, 60, 8, 12);
+const RAIN_NEAR = rainLayer(12, 110, 18, 26);
+const SPLASH = Array.from({ length: 7 }, (_, i) => ({ x: 352 + i * 40 + rand() * 18, d: (rand() * 1.4).toFixed(2), t: (0.9 + rand() * 0.8).toFixed(2) }));
+const DROPS = [[372, 110, 3], [452, 180, 2.4], [540, 130, 3.2], [600, 210, 2.6], [410, 240, 2.8], [500, 96, 2.2], [580, 120, 2]].map(([x, y, r]) => ({ x, y, r, d: (rand() * -9).toFixed(1), t: (6 + rand() * 6).toFixed(1) }));
 const BREATHS = [
   { id: 'calm', name: 'Calm' },
   { id: 'sigh', name: 'Sigh' },
@@ -88,14 +113,16 @@ const BREATHS = [
             </g>
             <g class="rain-fx" aria-hidden="true">
               <rect class="rain-dim" x="330" y="70" width="300" height="270" />
-              <g class="streaks"><path d="M350 40l-6 22M380 10l-6 22M410 60l-6 22M440 20l-6 22M470 50l-6 22M500 0l-6 22M530 40l-6 22M560 14l-6 22M590 56l-6 22M620 24l-6 22M365 120l-6 22M395 90l-6 22M425 140l-6 22M455 100l-6 22M485 130l-6 22M515 80l-6 22M545 120l-6 22M575 96l-6 22M605 136l-6 22M350 200l-6 22M410 180l-6 22M470 210l-6 22M530 186l-6 22M590 214l-6 22" /></g>
-              <g class="glass-drops"><circle cx="372" cy="130" r="3" /><circle cx="452" cy="200" r="2.4" /><circle cx="540" cy="150" r="3.2" /><circle cx="600" cy="240" r="2.6" /><circle cx="410" cy="270" r="2.8" /></g>
+              <g class="streaks far"><path d={RAIN_FAR} /></g>
+              <g class="streaks near"><path d={RAIN_NEAR} /></g>
+              <g class="glass-drops">{DROPS.map((g) => <g class="gd" style={`--d:${g.d}s;--t:${g.t}s`}><path class="trail" d={`M${g.x} ${g.y - 34}v34`} /><circle cx={g.x} cy={g.y} r={g.r} /></g>)}</g>
             </g>
             <rect class="flash" x="330" y="70" width="300" height="270" />
           </g>
           <path class="frame" d="M342 82c90-4 190-4 278 1 3 80 3 160 1 240-92 3-186 3-280 0-3-80-3-160 1-241z" />
           <path class="frame thin" d="M481 82c1 80 0 160 1 242M341 200c94 2 186 1 280-1" />
           <path class="sill" d="M316 322c110-3 220-3 330 0l2 16c-112 3-222 3-334 0z" />
+          <g class="splashes" aria-hidden="true">{SPLASH.map((p) => <ellipse cx={p.x} cy="322" rx="7" ry="2" style={`--d:${p.d}s;--t:${p.t}s`} />)}</g>
 
           <!-- Curtains: tap for wind -->
           <path class="rod" d="M280 58h402" />
@@ -196,6 +223,9 @@ const BREATHS = [
           {SOUNDS.map((s) => (
             <li>
               <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where}><span class="dot" aria-hidden="true"></span>{s.name}</button>
+              {s.id === 'lofi'
+                ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
+                : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} aria-label={`${s.name}: change version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
               <input type="range" min="0" max="1" step="0.01" value="0.7" data-vol={s.id} aria-label={`${s.name} volume`} />
             </li>
           ))}
@@ -209,7 +239,7 @@ const BREATHS = [
 
         <h2 id="h-mixes">Mixes</h2>
         <ul class="mixes">
-          {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record}>{m.name}</button></li>)}
+          {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
         </ul>
 
         <h2 id="h-timer">Fade out after</h2>
@@ -300,7 +330,11 @@ const BREATHS = [
   .calm .birdie circle, .calm .beak { fill: #2b2520; }
   .calm .rain-fx { opacity: 0; transition: opacity 1.5s; pointer-events: none; }
   .calm .rain-dim { fill: #5b6478; opacity: 0.45; }
-  .calm .streaks path { stroke: #e8eef6; stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+  .calm .streaks path { fill: none; stroke: #e8eef6; stroke-linecap: round; }
+  .calm .streaks.far path { stroke-width: 1.2; opacity: 0.45; } .calm .streaks.near path { stroke-width: 2; opacity: 0.7; }
+  .calm .streaks, .calm .gd { will-change: transform; }
+  .calm .splashes ellipse { fill: none; stroke: #e8eef6; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm .glass-drops .trail { stroke: #e8eef6; stroke-width: 1.6; stroke-linecap: round; opacity: 0.25; fill: none; }
   .calm .glass-drops circle { fill: #e8eef6; opacity: 0.55; }
   .calm .rod { stroke: #2b2520; stroke-width: 5; stroke-linecap: round; }
   .calm .curtain { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
@@ -346,14 +380,21 @@ const BREATHS = [
 
   /* What each sound does to the room */
   .calm.on-rain .rain-fx { opacity: 1; }
-  .calm.on-rain .streaks { animation: rainfall 0.55s linear infinite; }
-  @keyframes rainfall { to { transform: translate(-12px, 70px); } }
-  .calm.on-rain .glass-drops circle { animation: slide 6s ease-in infinite; }
-  .calm.on-rain .glass-drops circle:nth-child(2n) { animation-delay: -2.5s; animation-duration: 8s; }
-  @keyframes slide { 0% { transform: translateY(-40px); opacity: 0; } 20% { opacity: 0.6; } 100% { transform: translateY(80px); opacity: 0; } }
-  .calm.on-waves .crest { opacity: 0.8; animation: sway-sea 4s ease-in-out infinite alternate; }
-  .calm.on-waves .c2 { animation-delay: -1.3s; } .calm.on-waves .c3 { animation-delay: -2.6s; }
-  @keyframes sway-sea { to { transform: translateX(-30px); } }
+  .calm.on-rain .streaks.far { animation: fall-far 0.7s linear infinite; }
+  .calm.on-rain .streaks.near { animation: fall-near 0.42s linear infinite; }
+  @keyframes fall-far { from { transform: translate(0, 0); } to { transform: translate(-8px, 60px); } }
+  @keyframes fall-near { from { transform: translate(0, 0); } to { transform: translate(-18px, 110px); } }
+  .calm.on-rain .splashes ellipse { animation: splash var(--t) ease-out var(--d) infinite; }
+  @keyframes splash { 0% { opacity: 0.7; transform: scale(0.2); } 100% { opacity: 0; transform: scale(1.4); } }
+  .calm .gd { opacity: 0; }
+  .calm.on-rain .gd { animation: trickle var(--t) var(--d) infinite; }
+  /* A drop clings, then slips down the glass in little jerks, the way real drops do. */
+  @keyframes trickle { 0% { opacity: 0; transform: translateY(-10px); } 10% { opacity: 0.6; transform: translateY(0); } 40% { transform: translateY(4px); } 48% { transform: translateY(26px); } 70% { transform: translateY(32px); } 78% { transform: translateY(70px); } 92% { opacity: 0.5; } 100% { opacity: 0; transform: translateY(96px); } }
+  /* The crest line repeats every 30px, so moving it exactly 30px loops without a jump: the sea keeps rolling one way. */
+  .calm.on-waves .crest { opacity: 0.8; animation: roll 3.2s linear infinite, swell 4.6s ease-in-out infinite alternate; }
+  .calm.on-waves .c2 { animation-duration: 4.1s, 5.3s; animation-delay: 0s, -1.7s; } .calm.on-waves .c3 { animation-duration: 5.4s, 6.1s; animation-delay: 0s, -3.1s; }
+  @keyframes roll { from { translate: 0 0; } to { translate: -30px 0; } }
+  @keyframes swell { from { transform: translateY(1.5px); opacity: 0.55; } to { transform: translateY(-1.5px); opacity: 0.9; } }
   .calm.on-birds .birdie { opacity: 1; transform: none; }
   .calm.on-birds .b1 { animation: bob 1.6s ease-in-out infinite; } .calm.on-birds .b2 { animation: bob 2.1s ease-in-out infinite reverse; }
   @keyframes bob { 50% { transform: translateY(-2px) rotate(-4deg); } }
@@ -370,9 +411,12 @@ const BREATHS = [
   .calm.on-lofi .arm { transform: none; }
   .calm.on-lofi .notes { animation: float 4s ease-in-out infinite; }
   @keyframes float { 0% { opacity: 0; transform: translateY(10px); } 30% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-30px); } }
-  .calm.on-fire .flames path { transform: none; opacity: 1; animation: flicker 0.9s ease-in-out infinite alternate; }
-  .calm.on-fire .f2 { animation-duration: 1.2s; } .calm.on-fire .f3 { animation-duration: 0.7s; }
-  @keyframes flicker { to { transform: scaleY(0.82) skewX(3deg); } }
+  .calm.on-fire .flames path { transform: none; opacity: 1; animation: flicker 1.7s ease-in-out infinite; }
+  .calm.on-fire .fire-glow { animation: glow 2.3s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: 1; } 30% { opacity: 0.78; } 55% { opacity: 0.95; } 80% { opacity: 0.7; } }
+  .calm.on-fire .f2 { animation-duration: 2.1s; animation-delay: -0.6s; } .calm.on-fire .f3 { animation-duration: 1.3s; animation-delay: -0.3s; }
+  /* Uneven steps so the flames lick and lean rather than pump. */
+  @keyframes flicker { 0%, 100% { transform: scale(1, 1) skewX(0); } 18% { transform: scale(0.96, 1.08) skewX(-3deg); } 34% { transform: scale(1.03, 0.9) skewX(2deg); } 52% { transform: scale(0.98, 1.12) skewX(-1deg); } 70% { transform: scale(1.02, 0.94) skewX(3deg); } 86% { transform: scale(0.97, 1.04) skewX(-2deg); } }
   .calm.on-fire .fire-glow { opacity: 1; }
   .calm.on-purr .breath { animation: purr 3.3s ease-in-out infinite; }
   .calm.on-purr .purr-lines { opacity: 0.5; animation: blink 1.6s ease-in-out infinite; }
@@ -411,12 +455,16 @@ const BREATHS = [
   .calm-panel h2 { font: 700 1.05rem/1.2 var(--sans); margin: 0 0 0.8rem; }
   .calm-panel h2:not(:first-child) { margin-top: 1.8rem; }
   .mixer { list-style: none; margin: 0; padding: 0; }
-  .mixer li { display: grid; grid-template-columns: 11rem 1fr; align-items: center; gap: 1rem; padding: 0.25rem 0; border-bottom: 1px dashed var(--line); }
+  .mixer li { display: grid; grid-template-columns: 9.5rem 8.5rem 1fr; align-items: center; gap: 0.8rem; padding: 0.25rem 0; border-bottom: 1px dashed var(--line); }
   .mix-toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0; background: none; border: 0; font: 600 1rem/1 var(--sans); color: var(--ink-2); cursor: pointer; text-align: left; }
   .mix-toggle .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); transition: background 0.2s, border-color 0.2s; }
   .mix-toggle[aria-pressed='true'] { color: var(--ink); }
   .mix-toggle[aria-pressed='true'] .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
   .mixer input[type='range'] { width: 100%; accent-color: var(--accent); }
+  .variant { justify-self: start; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 34px; padding: 0.35rem 0.7rem; font: 500 0.85rem/1 var(--sans); color: var(--ink-2); background: var(--paper-2); border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .variant::after { content: '›'; font-size: 1.05rem; line-height: 0.8; color: var(--muted); }
+  .variant:hover { color: var(--accent); }
+  #next-track::after { content: '↻'; font-size: 0.9rem; }
   .mixes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .mixes button { font: 600 0.92rem/1 var(--sans); padding: 0.6rem 0.9rem; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; }
   .mixes button:hover { border-color: var(--accent); color: var(--accent); }
@@ -459,7 +507,8 @@ const BREATHS = [
   .credits a { color: inherit; }
   @media (max-width: 760px) {
     .calm-panel { grid-template-columns: 1fr; }
-    .mixer li { grid-template-columns: 9.5rem 1fr; }
+    .mixer li { grid-template-columns: 1fr auto; row-gap: 0; padding-bottom: 0.5rem; }
+    .mixer li input[type='range'] { grid-column: 1 / -1; }
     .calm-stage { margin-inline: calc(-1 * var(--gutter, 1rem)); border-radius: 0; border-inline: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .calm *, .breathe *, .paper { animation: none !important; transition: none !important; } }
@@ -476,16 +525,17 @@ const BREATHS = [
   const base = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-calm';
-  let saved: { vol?: Record<string, number>; record?: RecordId; breath?: string; bell?: boolean } = {};
+  let saved: { vol?: Record<string, number>; record?: RecordId; breath?: string; bell?: boolean; variant?: Record<string, string> } = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const vols: Record<string, number> = { ...saved.vol };
   let record: RecordId = saved.record || 'lofi';
-  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ vol: vols, record, breath, bell: bell.checked })); } catch {} };
+  const variant: Record<string, string> = { ...saved.variant };
+  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ vol: vols, record, breath, bell: bell.checked, variant })); } catch {} };
 
   let eng: Engine | null = null;
   const engine = async () => {
     if (!eng) {
-      eng = new Engine(base); eng.record = record;
+      eng = new Engine(base); eng.record = record; eng.variant = { ...variant };
       eng.onThunder = () => { room.classList.remove('flashing'); void room.offsetWidth; room.classList.add('flashing'); };
     }
     await eng.resume(); return eng;
@@ -529,7 +579,7 @@ const BREATHS = [
   document.getElementById('stop-all')!.addEventListener('click', stopAll);
 
   // Records: which music the record player plays.
-  const recBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-record]')];
+  const recBtns = [...document.querySelectorAll<HTMLButtonElement>('#records [data-record]')];
   const setRecord = (r: RecordId) => {
     record = r; room.dataset.record = r; remember();
     recBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.record === r)));
@@ -537,11 +587,35 @@ const BREATHS = [
   };
   recBtns.forEach((b) => b.addEventListener('click', async () => { setRecord(b.dataset.record as RecordId); if (!state.has('lofi')) await set('lofi', true); }));
   setRecord(record);
+  document.getElementById('next-track')!.addEventListener('click', async () => { if (!state.has('lofi')) return set('lofi', true); eng?.nextTrack(); });
+  if ('mediaSession' in navigator) try { navigator.mediaSession.setActionHandler('nexttrack', () => eng?.nextTrack()); } catch {}
+
+  // Versions: each sound has several recordings. The pill shows the current one; tap for the next.
+  const vBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-variant-for]')];
+  const showVariant = (b: HTMLButtonElement) => {
+    const list = JSON.parse(b.dataset.variants!) as { id: string; name: string }[];
+    const cur = list.find((v) => v.id === variant[b.dataset.variantFor!]) ?? list[0];
+    b.textContent = cur.name; b.title = `${list.indexOf(cur) + 1} of ${list.length}`;
+  };
+  const setVariant = (id: SoundId, v: string) => {
+    variant[id] = v; remember(); eng?.setVariant(id, v);
+    const b = vBtns.find((x) => x.dataset.variantFor === id); if (b) showVariant(b);
+  };
+  vBtns.forEach((b) => {
+    showVariant(b);
+    b.addEventListener('click', async () => {
+      const id = b.dataset.variantFor as SoundId; const list = JSON.parse(b.dataset.variants!) as { id: string }[];
+      const i = list.findIndex((v) => v.id === variant[id]);
+      setVariant(id, list[(Math.max(0, i) + 1) % list.length].id);
+      if (!state.has(id)) await set(id, true);
+    });
+  });
 
   document.querySelectorAll<HTMLButtonElement>('[data-mix]').forEach((b) => b.addEventListener('click', async () => {
     const mix = JSON.parse(b.dataset.mix!) as Record<SoundId, number>;
     await engine();
     if (b.dataset.mixRecord) setRecord(b.dataset.mixRecord as RecordId);
+    for (const [id, v] of Object.entries(JSON.parse(b.dataset.mixVariants || '{}') as Record<string, string>)) setVariant(id as SoundId, v);
     for (const id of ids) {
       if (mix[id] != null) { sliders[id].value = String(mix[id]); vols[id] = mix[id]; eng!.ch[id].setVol(mix[id]); if (!state.has(id)) await set(id, true); }
       else if (state.has(id)) await set(id, false);

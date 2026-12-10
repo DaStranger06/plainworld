@@ -8,7 +8,32 @@
 type Sched = (t: number) => number; // schedules one event at time t, returns the gap until the next
 
 export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr' | 'stream' | 'thunder';
-export type RecordId = 'lofi' | 'piano' | 'guitar' | 'lullaby';
+export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'guitar' | 'lullaby';
+
+/** Every nature sound comes in several versions. The first is the default. */
+export const VARIANTS: Record<Exclude<SoundId, 'lofi'>, { id: string; name: string }[]> = {
+  rain: [{ id: 'window', name: 'On the window' }, { id: 'light', name: 'Light' }, { id: 'heavy', name: 'Heavy' }, { id: 'tent', name: 'On a tent' }, { id: 'leaves', name: 'On leaves' }, { id: 'umbrella', name: 'On an umbrella' }],
+  fire: [{ id: 'stove', name: 'Stove' }, { id: 'camp', name: 'Campfire' }],
+  birds: [{ id: 'garden', name: 'Garden' }, { id: 'morning', name: 'Dawn chorus' }, { id: 'jungle', name: 'Jungle' }, { id: 'gulls', name: 'Seagulls' }],
+  waves: [{ id: 'shore', name: 'Shore' }, { id: 'gentle', name: 'Gentle' }, { id: 'under', name: 'Underwater' }],
+  wind: [{ id: 'breeze', name: 'Gusts' }, { id: 'steady', name: 'Steady' }, { id: 'trees', name: 'In the trees' }, { id: 'howl', name: 'Howling' }, { id: 'chimes', name: 'Wind chimes' }],
+  night: [{ id: 'summer', name: 'Summer night' }, { id: 'crickets', name: 'Crickets' }, { id: 'frogs', name: 'Frogs' }, { id: 'village', name: 'Village' }],
+  stream: [{ id: 'brook', name: 'Brook' }, { id: 'river', name: 'River' }, { id: 'falls', name: 'Waterfall' }, { id: 'drops', name: 'Dripping cave' }],
+  thunder: [{ id: 'rolling', name: 'Far rolls' }, { id: 'storm', name: 'Storm overhead' }],
+  purr: [{ id: 'real', name: 'Real cat' }, { id: 'soft', name: 'Soft' }],
+};
+type Bed = { file: string; seg: [number, number]; xf?: number; level?: number };
+const BEDS: Record<string, Record<string, Bed>> = {
+  rain: { window: { file: 'rain', seg: [20, 45], xf: 4 }, light: { file: 'rain-light', seg: [25, 50], xf: 4 }, heavy: { file: 'rain-heavy', seg: [8, 16] }, tent: { file: 'rain-tent', seg: [20, 45] }, leaves: { file: 'rain-leaves', seg: [15, 30] }, umbrella: { file: 'rain-umbrella', seg: [8, 18] } },
+  fire: { stove: { file: 'fire', seg: [8, 18] }, camp: { file: 'fire-camp', seg: [20, 45], xf: 4, level: 1.8 } },
+  birds: { garden: { file: 'birds', seg: [25, 50], xf: 4, level: 1.5 }, morning: { file: 'birds-morning', seg: [25, 50], xf: 4, level: 1.2 }, jungle: { file: 'birds-jungle', seg: [25, 50], xf: 4 }, gulls: { file: 'birds-gulls', seg: [12, 25], level: 0.55 } },
+  waves: { shore: { file: 'waves', seg: [30, 60], xf: 5, level: 1.3 }, gentle: { file: 'waves-gentle', seg: [30, 60], xf: 5, level: 1.6 }, under: { file: 'waves-under', seg: [12, 25], xf: 4 } },
+  wind: { breeze: { file: 'wind', seg: [6, 12], level: 0.6 }, steady: { file: 'wind-steady', seg: [20, 40], xf: 4, level: 0.8 }, trees: { file: 'wind-trees', seg: [15, 30], xf: 4, level: 0.7 }, howl: { file: 'wind-howl', seg: [15, 30], xf: 4, level: 0.85 }, chimes: { file: 'wind-chimes', seg: [20, 40], xf: 4, level: 1.3 } },
+  night: { summer: { file: 'night', seg: [15, 35], xf: 4 }, crickets: { file: 'night-crickets', seg: [25, 50], xf: 4 }, frogs: { file: 'night-frogs', seg: [20, 40], xf: 4, level: 1.3 }, village: { file: 'night-village', seg: [25, 50], xf: 4 } },
+  stream: { brook: { file: 'stream', seg: [30, 60], xf: 4 }, river: { file: 'stream-river', seg: [30, 60], xf: 4 }, falls: { file: 'stream-falls', seg: [8, 16] }, drops: { file: 'stream-drops', seg: [15, 30], xf: 4, level: 1.4 } },
+  thunder: { storm: { file: 'thunder-storm', seg: [20, 40], xf: 4 } },
+  purr: { real: { file: 'purr-real', seg: [12, 25], level: 0.65 } },
+};
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const pickOne = <T>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
@@ -112,6 +137,7 @@ export class Engine {
   noise: Record<'white' | 'pink' | 'brown', AudioBuffer>;
   ch: Record<SoundId, Channel>;
   record: RecordId = 'lofi';
+  variant: Record<string, string> = {};
   bufs = new Map<string, Promise<AudioBuffer>>();
   inst: Record<string, Sampler> = {};
   onThunder?: () => void;
@@ -256,12 +282,21 @@ export class Engine {
   /** Change the record. If music is playing, the old one fades out as the new one starts. */
   setRecord(r: RecordId) {
     if (r === this.record) return;
-    this.record = r;
-    const c = this.ch.lofi;
+    this.record = r; this.restart('lofi');
+  }
+  /** A new track on the same record: a fresh key, tempo, progression and tune. */
+  nextTrack() { this.restart('lofi'); }
+  /** Switch a sound to another version, crossfading if it is playing. */
+  setVariant(id: SoundId, v: string) {
+    if (this.variant[id] === v) return;
+    this.variant[id] = v; this.restart(id);
+  }
+  restart(id: SoundId) {
+    const c = this.ch[id];
     if (!c.on) return;
     c.stop();
-    const fresh = new Channel(this, music); fresh.vol = c.vol;
-    this.ch.lofi = fresh; fresh.start();
+    const fresh = new Channel(this, c.build); fresh.vol = c.vol;
+    this.ch[id] = fresh; fresh.start();
   }
   /** Fade everything out over `secs`, then stop. */
   fadeOut(secs: number, done: () => void) {
@@ -274,41 +309,43 @@ export class Engine {
 
 // ---------- Nature ----------
 
-const recording = (file: string, seg: [number, number], xf = 3, level = 1) => async (c: Channel, gen: number) => {
-  const e = c.eng; const buf = await e.load(`nature/${file}.mp3`);
+const variantOf = (c: Channel, id: keyof typeof VARIANTS) => c.eng.variant[id] || VARIANTS[id][0].id;
+const playBed = async (c: Channel, gen: number, b: Bed) => {
+  const e = c.eng; const buf = await e.load(`nature/${b.file}.mp3`);
   if (!c.live(gen)) return;
-  const g = e.gain(level); g.connect(c.out);
-  e.bed(c, buf, g, seg, xf);
+  const g = e.gain(b.level ?? 1); g.connect(c.out);
+  e.bed(c, buf, g, b.seg, b.xf ?? 3);
   return g;
 };
+const recording = (id: keyof typeof VARIANTS) => (c: Channel, gen: number) => playBed(c, gen, BEDS[id][variantOf(c, id)]);
 
-const birds = recording('birds', [25, 50], 4, 1.5);
-const waves = recording('waves', [30, 60], 5, 1.3);
-const stream = recording('stream', [30, 60], 4);
+const birds = recording('birds');
+const waves = recording('waves');
+const stream = recording('stream');
 
 async function rain(c: Channel, gen: number) {
   const e = c.eng;
-  if (!(await recording('rain', [20, 45], 4)(c, gen))) return;
-  // A few drops landing on the glass, close and to the sides, over the recording.
-  c.every((t) => { e.burst(t, rnd(0.01, 0.03), rnd(0.01, 0.04), 'bandpass', rnd(2500, 5000), 5, c.out, rnd(-0.9, 0.9)); return rnd(0.4, 2.2); }, 2);
+  if (!(await recording('rain')(c, gen))) return;
+  // On the window: a few drops landing on the glass, close and to the sides.
+  if (variantOf(c, 'rain') === 'window') c.every((t) => { e.burst(t, rnd(0.01, 0.03), rnd(0.01, 0.04), 'bandpass', rnd(2500, 5000), 5, c.out, rnd(-0.9, 0.9)); return rnd(0.4, 2.2); }, 2);
 }
 
 async function fire(c: Channel, gen: number) {
   const e = c.eng;
-  if (!(await recording('fire', [8, 18], 3)(c, gen))) return;
-  // Extra pops and the odd shifting log, so the stove has its own life on top of the recording.
+  if (!(await recording('fire')(c, gen))) return;
+  // Extra pops and the odd shifting log, so the fire has its own life on top of the recording.
   c.every((t) => {
     const n = chance(0.15) ? Math.floor(rnd(3, 6)) : 1; const p = rnd(-0.35, 0.35);
     for (let i = 0; i < n; i++) e.burst(t + i * rnd(0.01, 0.05), rnd(0.004, 0.02), rnd(0.05, 0.22), 'bandpass', rnd(1200, 4200), 1.2, c.out, p);
-    return rnd(0.8, 4);
+    return rnd(1.2, 5);
   }, 1);
   c.every((t) => { e.burst(t, 0.5, 0.12, 'lowpass', 500, 0.8, c.out, rnd(-0.3, 0.3), 'pink', 0.05); return rnd(30, 90); }, rnd(20, 50));
 }
 
 async function wind(c: Channel, gen: number) {
   const e = c.eng;
-  const g = await recording('wind', [6, 12], 3, 0.6)(c, gen);
-  if (!g) return;
+  const g = await recording('wind')(c, gen);
+  if (!g || variantOf(c, 'wind') !== 'breeze') return;
   // Gusts: a band of noise that swells, moves and changes colour, layered over the recording.
   const bp = e.filter('bandpass', 500, 0.9); const gg = e.gain(0.4); const p = e.pan(0);
   e.loop(c, 'pink').connect(bp).connect(gg).connect(p).connect(c.out);
@@ -322,7 +359,8 @@ async function wind(c: Channel, gen: number) {
 
 async function night(c: Channel, gen: number) {
   const e = c.eng;
-  if (!(await recording('night', [15, 35], 4)(c, gen))) return;
+  if (!(await recording('night')(c, gen))) return;
+  if (!['summer', 'village'].includes(variantOf(c, 'night'))) return;
   // A far-off owl now and then.
   c.every((t) => {
     const p = e.pan(rnd(-0.7, 0.7)); p.connect(e.verbIn); const lp = e.filter('lowpass', 900); lp.connect(p);
@@ -333,7 +371,13 @@ async function night(c: Channel, gen: number) {
 }
 
 async function thunder(c: Channel, gen: number) {
-  const e = c.eng; const buf = await e.load('nature/storm.mp3');
+  const e = c.eng;
+  if (variantOf(c, 'thunder') === 'storm') {
+    if (!(await recording('thunder')(c, gen))) return;
+    c.every(() => { if (c.live(gen)) e.onThunder?.(); return rnd(15, 40); }, rnd(4, 10));
+    return;
+  }
+  const buf = await e.load('nature/storm.mp3');
   if (!c.live(gen)) return;
   // A distant low rumble underneath, then rolls of thunder at uneven gaps.
   e.loop(c, 'brown').connect(e.filter('lowpass', 120)).connect(e.gain(0.25)).connect(c.out);
@@ -351,7 +395,8 @@ async function thunder(c: Channel, gen: number) {
   }, rnd(3, 8));
 }
 
-function purr(c: Channel) {
+function purr(c: Channel, gen: number) {
+  if (variantOf(c, 'purr') === 'real') return recording('purr')(c, gen);
   const e = c.eng;
   const am = e.gain(0); const g = e.gain(0.9);
   e.loop(c, 'brown').connect(e.filter('lowpass', 170)).connect(am).connect(g).connect(c.out);
@@ -369,7 +414,7 @@ function purr(c: Channel) {
 }
 
 // ---------- Music ----------
-// Four records. Each one is composed as it plays from the same small music-theory kit:
+// Seven records. Each one is composed as it plays from the same small music-theory kit:
 // a key, a chord progression (picked from many, voiced smoothly), a bass line and a melody that
 // develops a short motif. The key, progression, tempo and arrangement keep changing.
 
@@ -473,6 +518,9 @@ async function music(c: Channel, gen: number) {
   const e = c.eng; const I = ins(e);
   const need: Record<RecordId, Sampler[]> = {
     lofi: [I.piano, I.flute, I.guitar, I.xylo],
+    chillhop: [I.piano, I.guitar, I.xylo],
+    rainy: [I.piano, I.flute],
+    bossa: [I.guitar, I.flute, I.piano],
     piano: [I.piano, I.bass, I.harp],
     guitar: [I.guitar, I.flute, I.bass],
     lullaby: [I.harp, I.xylo, I.flute],
@@ -480,7 +528,11 @@ async function music(c: Channel, gen: number) {
   const rec = e.record;
   await Promise.all(need[rec].map((s) => s.ready));
   if (!c.live(gen)) return;
-  ({ lofi: lofiRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord })[rec](c, I);
+  // Even out loudness between records (measured in a browser), so switching never jumps or vanishes.
+  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1 };
+  const trim = e.gain(TRIM[rec]); c.out.disconnect(); c.out.connect(trim).connect(e.master);
+  if (rec === 'lofi' || rec === 'chillhop' || rec === 'rainy') lofiRecord(c, I, STYLES[rec]);
+  else ({ bossa: bossaRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord })[rec](c, I);
 }
 
 /** Vinyl hiss and the odd crackle, shared by the records. */
@@ -490,29 +542,45 @@ function vinyl(c: Channel, level = 1) {
   c.every((t) => { e.burst(t, 0.003, rnd(0.03, 0.14) * level, 'highpass', 2200, 0.7, c.out, rnd(-0.5, 0.5)); return -Math.log(Math.random()) * 0.4; });
 }
 
-function lofiRecord(c: Channel, I: ReturnType<typeof ins>) {
-  const e = c.eng; vinyl(c);
-  const keys = buses(c, 0.3, 2600, 0.0016);
+type LeadName = 'flute' | 'xylo' | 'piano' | 'guitar';
+type Style = { bpm: [number, number]; swing: [number, number]; tone: number; progs: Chord[][]; leads: LeadName[]; scale: number[]; half: number; hats: number; vinyl: number; melody: number };
+const SAD: Chord[][] = [
+  [[9, 'm9'], [2, 'm7'], [4, 'm7'], [9, 'm9']],
+  [[9, 'm11'], [5, 'maj7'], [2, 'm9'], [4, 'm7']],
+  [[9, 'm9'], [7, 'sus'], [5, 'maj9'], [4, 'm7']],
+  [[2, 'm9'], [4, 'm7'], [9, 'm9'], [9, 'm6']],
+  [[5, 'maj7'], [4, 'm7'], [9, 'm9'], [9, 'm9']],
+];
+const MINOR_PENTA = [9, 0, 2, 4, 7]; // the minor pentatonic of the relative minor, in the key's terms
+const STYLES: Record<'lofi' | 'chillhop' | 'rainy', Style> = {
+  lofi: { bpm: [68, 80], swing: [0.12, 0.22], tone: 2600, progs: JAZZY, leads: ['flute', 'xylo', 'piano', 'guitar'], scale: PENTA, half: 0.2, hats: 0.2, vinyl: 1, melody: 0.3 },
+  chillhop: { bpm: [84, 92], swing: [0.06, 0.12], tone: 3800, progs: JAZZY, leads: ['guitar', 'guitar', 'xylo', 'piano'], scale: MAJOR, half: 0.05, hats: 0.55, vinyl: 0.5, melody: 0.5 },
+  rainy: { bpm: [60, 68], swing: [0.14, 0.22], tone: 1900, progs: SAD, leads: ['flute', 'piano', 'piano'], scale: MINOR_PENTA, half: 0.6, hats: 0.1, vinyl: 1.6, melody: 0.4 },
+};
+
+function lofiRecord(c: Channel, I: ReturnType<typeof ins>, st: Style = STYLES.lofi) {
+  const e = c.eng; vinyl(c, st.vinyl);
+  const keys = buses(c, 0.3, st.tone, 0.0016);
   const lead = buses(c, 0.45, 5200, 0.0012);
   const low = buses(c, 0.05, 900, 0.0008);
   const drums = e.gain(0.75); drums.connect(e.filter('lowpass', 6500)).connect(c.out);
 
-  let key = Math.floor(rnd(0, 12)); let prog = pickOne(JAZZY); let bpm = Math.round(rnd(68, 80));
-  let step = 60 / bpm / 4; let swing = step * rnd(0.12, 0.22);
+  let key = Math.floor(rnd(0, 12)); let prog = pickOne(st.progs); let bpm = Math.round(rnd(...st.bpm));
+  let step = 60 / bpm / 4; let swing = step * rnd(...st.swing);
   let centre = 64; let voicing: number[] = [];
   const mel = new Melody(67, 86);
-  let leadIns = pickOne(['flute', 'xylo', 'piano', 'guitar'] as const);
+  let leadIns: LeadName = pickOne(st.leads);
   let section = { drums: true, melody: false, guitar: false, half: false };
   let bar = 0; let s = 0; let pattern = 0;
   const KICKS = [[0, 7, 10], [0, 6, 10], [0, 3, 10], [0, 8, 11]];
 
   const newSection = () => {
     if (bar % 32 === 0 && bar > 0) { // a new key and tempo every 32 bars, through a short breath
-      key = (key + pickOne([5, 7, 2, 10, 3, 9])) % 12; bpm = Math.round(rnd(66, 82)); step = 60 / bpm / 4; swing = step * rnd(0.12, 0.22);
+      key = (key + pickOne([5, 7, 2, 10, 3, 9])) % 12; bpm = Math.round(rnd(...st.bpm)); step = 60 / bpm / 4; swing = step * rnd(...st.swing);
     }
-    if (bar % 16 === 0) { prog = pickOne(JAZZY); mel.fresh(); leadIns = pickOne(['flute', 'xylo', 'piano', 'guitar'] as const); pattern = Math.floor(rnd(0, KICKS.length)); }
+    if (bar % 16 === 0) { prog = pickOne(st.progs); mel.fresh(); leadIns = pickOne(st.leads); pattern = Math.floor(rnd(0, KICKS.length)); }
     const breakdown = bar % 32 === 24 && chance(0.7);
-    section = { drums: !breakdown && !(bar % 32 < 4 && bar > 0 && chance(0.5)), melody: bar % 16 >= 8 || chance(0.3), guitar: chance(0.35), half: chance(0.2) };
+    section = { drums: !breakdown && !(bar % 32 < 4 && bar > 0 && chance(0.5)), melody: bar % 16 >= 8 || chance(st.melody), guitar: chance(0.35), half: chance(st.half) };
   };
 
   c.every((t) => {
@@ -537,7 +605,7 @@ function lofiRecord(c: Channel, I: ReturnType<typeof ins>) {
     else if (s === 14 && chance(0.4)) bassAt(next + pickOne([-1, 1, 2, -2]), 2, 0.2);
     // Melody.
     if (section.melody && s === 0) {
-      const notes = mel.bar(key, chord, chance(0.6) ? PENTA : MAJOR, pickOne(['state', 'state', 'vary', 'answer', 'rest']));
+      const notes = mel.bar(key, chord, chance(0.6) ? st.scale : MAJOR, pickOne(['state', 'state', 'vary', 'answer', 'rest']));
       const inst = I[leadIns]; const v = leadIns === 'flute' ? 0.5 : leadIns === 'xylo' ? 0.35 : leadIns === 'guitar' ? 0.35 : 0.24;
       notes.forEach(([st, n, len]) => inst.play(c, t + st * step + (st % 2 ? swing : 0), leadIns === 'guitar' ? n - 12 : n, step * len * 0.9, v * rnd(0.8, 1.1), lead, { attack: leadIns === 'flute' ? 0.06 : 0.004, release: leadIns === 'flute' ? 0.35 : 0.9, pan: rnd(-0.3, 0.3) }));
     }
@@ -553,10 +621,42 @@ function lofiRecord(c: Channel, I: ReturnType<typeof ins>) {
         e.tone(at, 185, 0.07, 0.14, drums, 'triangle', 0.002);
       }
       if (s === 15 && chance(0.15)) e.burst(at, 0.05, 0.12, 'bandpass', 3000, 2, drums, -0.2); // ghost note
-      if (s % 2 === 0 || chance(0.2)) e.burst(at, s % 4 === 2 ? 0.07 : 0.025, (s % 4 === 2 ? 0.09 : 0.045) * rnd(0.6, 1.2), 'highpass', rnd(6500, 8500), 0.7, drums, 0.25);
+      if (s % 2 === 0 || chance(st.hats)) e.burst(at, s % 4 === 2 ? 0.07 : 0.025, (s % 4 === 2 ? 0.09 : 0.045) * rnd(0.6, 1.2), 'highpass', rnd(6500, 8500), 0.7, drums, 0.25);
     }
     s++; if (s === 16) { s = 0; bar++; }
     return step;
+  }, 0.3);
+}
+
+/** Bossa: syncopated guitar comping, a two-feel bass, rim clicks and shaker, and a flute or piano tune. */
+function bossaRecord(c: Channel, I: ReturnType<typeof ins>) {
+  const e = c.eng; vinyl(c, 0.3);
+  const gtr = buses(c, 0.3, 6000, 0.0006);
+  const lead = buses(c, 0.5, 6000, 0.0008);
+  const low = buses(c, 0.05, 900, 0.0004);
+  const perc = e.gain(0.6); perc.connect(c.out);
+  let key = Math.floor(rnd(0, 12)); let prog = pickOne(JAZZY); const eighth = 60 / rnd(124, 138) / 2;
+  const mel = new Melody(69, 86, 16); let leadIns: 'flute' | 'piano' = 'flute';
+  const COMP = [[0, 3, 6, 10, 13], [0, 3, 6, 9, 12], [2, 5, 8, 11, 14]];
+  let comp = pickOne(COMP); let i = 0; let tones: number[] = [];
+  c.every((t) => {
+    const s = i % 16; const bar = Math.floor(i / 8); const chord = prog[Math.floor(bar / 2) % 4];
+    if (s === 0) {
+      if (bar % 16 === 0 && bar) { prog = pickOne(JAZZY); if (chance(0.5)) key = (key + pickOne([5, 7, 2])) % 12; comp = pickOne(COMP); }
+      if (bar % 8 === 0) { mel.fresh(); leadIns = chance(0.6) ? 'flute' : 'piano'; }
+      if (bar % 8 >= 4 || chance(0.3)) mel.bar(key, chord, MAJOR, pickOne(['state', 'vary', 'answer'])).forEach(([st, n, len]) =>
+        I[leadIns].play(c, t + st * eighth, n, eighth * len * 0.9, leadIns === 'flute' ? 0.45 : 0.25, lead, { attack: leadIns === 'flute' ? 0.05 : 0.004, release: 0.5 }));
+    }
+    if (s === 0 || s === 8) tones = voice(key, chord, 60);
+    if (comp.includes(s)) tones.forEach((n, k) => I.guitar.play(c, t + k * 0.012, n, eighth * 1.6, 0.28, gtr, { release: 0.25, pan: 0.2 }));
+    // Bass on beats one and three of each bar: root, then the fifth below.
+    const root = 36 + ((key + chord[0]) % 12);
+    if (s % 8 === 0) { e.tone(t, midiHz(root), eighth * 3, 0.3, low, 'sine', 0.008); e.tone(t, midiHz(root), eighth * 3, 0.15, low, 'triangle', 0.01); }
+    if (s % 8 === 4) { e.tone(t, midiHz(root - 5), eighth * 3, 0.26, low, 'sine', 0.008); }
+    if ([0, 3, 6, 10, 12].includes(s)) e.burst(t, 0.03, 0.12, 'bandpass', 2400, 3, perc, -0.2); // rim
+    e.burst(t, 0.04, s % 2 ? 0.025 : 0.04, 'highpass', 6000, 0.7, perc, 0.35, 'white', 0.01); // shaker
+    i++;
+    return eighth;
   }, 0.3);
 }
 
