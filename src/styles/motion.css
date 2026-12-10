@@ -1,0 +1,42 @@
+/*
+  Plainworld motion. One idea runs through it: things are drawn in ink, not faded in.
+  - Pages hand over with a short cross-fade; the picture you tapped travels into the article (view transitions).
+  - A guide's picture draws itself, outline first, then its colour washes in (src/lib/ink.ts).
+  - Small controls answer a tap with a mark being made (a tick drawn, a bookmark filled).
+  - The cat beside "Check yourself" watches the answers and reacts.
+  Everything is short (under 0.6 s except the drawing), eases out, and is skipped with prefers-reduced-motion.
+*/
+:root {
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-ink: cubic-bezier(0.45, 0.05, 0.3, 1);
+  --t-quick: 140ms;
+  --t-base: 240ms;
+  --t-move: 380ms;
+}
+
+/* ---------- Page to page (Chrome, Edge, Safari 18.2+; other browsers just navigate) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 200ms; animation-timing-function: var(--ease-out); }
+  ::view-transition-group(pw-illo) { animation-duration: var(--t-move); animation-timing-function: var(--ease-out); }
+  /* The card picture and the article picture have different shapes: crop, never squash. */
+  ::view-transition-old(pw-illo), ::view-transition-new(pw-illo) { height: 100%; object-fit: cover; overflow: clip; }
+}
+
+/* ---------- Ink drawing ---------- */
+/* Set by a tiny inline script before first paint, so the finished picture never flashes first. */
+.ink-pending svg > :not(:first-child) { visibility: hidden; }
+
+/* ---------- Reader tools ---------- */
+.tool[data-save][aria-pressed='true'] svg path { fill: currentColor; }
+.tool[data-learned] svg path { stroke-dasharray: 14; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tool svg { transform-origin: 50% 40%; }
+  .tool[data-save].just svg { animation: pw-press 320ms var(--ease-out); }
+  .tool[data-save].just svg path { animation: pw-fill 260ms ease-out; }
+  .tool[data-learned].just svg path { animation: pw-tick 380ms var(--ease-ink) 60ms backwards; }
+  .tool[data-learned].just svg circle { animation: pw-press 320ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
+}
+@keyframes pw-press { 30% { transform: scale(0.86); } 70% { transform: scale(1.06); } }
+@keyframes pw-fill { from { fill: transparent; } }
+@keyframes pw-tick { from { stroke-dashoffset: 14; } }
