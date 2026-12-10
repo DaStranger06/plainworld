@@ -342,6 +342,15 @@ a.match-link:hover { background: var(--paper-2); color: var(--ink); }
 .st-live { color: var(--live); font-weight: 650; }
 .match-teams { display: grid; gap: 0.1rem; min-width: 0; }
 .team { display: flex; justify-content: space-between; gap: 1rem; font: 500 1rem/1.5rem var(--sans); }
+.team-id { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.crest { flex: none; box-sizing: border-box; display: inline-grid; place-items: center; width: 20px; height: 20px; }
+.crest img { width: 100%; height: 100%; object-fit: contain; }
+.crest.no-logo { border-radius: 50%; background: var(--paper-2); color: var(--muted); font: 700 0.5rem/1 var(--sans); letter-spacing: 0.02em; }
+.crest.no-logo::before { content: attr(data-code); }
+.crest.no-logo:not([data-code])::before { content: none; }
+/* Dark logos vanish on a dark page: give them a soft light backing there. */
+:root[data-theme='dark'] .crest:not(.no-logo) { border-radius: 4px; background: #f0e8dc; padding: 2px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .crest:not(.no-logo) { border-radius: 4px; background: #f0e8dc; padding: 2px; } }
 .team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team-score { font-weight: 650; white-space: nowrap; }
 .team.won { font-weight: 700; }
