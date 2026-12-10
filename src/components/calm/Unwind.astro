@@ -65,10 +65,24 @@ import Rain from './Rain.astro';
     <g class="notes"><path d="M826 304v-14l8-3v12" /><circle cx="824" cy="305" r="3" /><circle cx="832" cy="301" r="3" /></g>
   </g>
   <path class="rug" d="M330 480c80-20 360-20 440 0 10 10 10 20 0 28-80 20-360 20-440 0-10-8-10-18 0-28z" />
+  <!-- On the rug: a journal (three good things) and a phone to turn face down -->
+  <g class="uw-journal" data-toy="journal" role="button" tabindex="0" aria-label="Three good things journal">
+    <path class="uw-book" d="M452 478l70-6 10 22-74 6z" /><path class="uw-book-line" d="M462 484l52-4M465 490l46-4" /><path class="uw-pen" d="M540 470l-26 26" />
+  </g>
+  <g class="uw-phone" data-toy="phone" role="button" tabindex="0" aria-label="Put the phone face down" aria-pressed="false">
+    <rect x="590" y="476" width="22" height="38" rx="4" transform="rotate(-62 601 495)" class="uw-phone-body" />
+    <rect x="593" y="480" width="16" height="26" rx="2" transform="rotate(-62 601 495)" class="uw-phone-screen" />
+  </g>
   <rect class="dim" width="960" height="540" pointer-events="none" />
 </svg>
 
 <style is:global>
+  .calm .uw-book { fill: #f3ead8; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; } .calm .uw-book-line { stroke: #b9a48a; stroke-width: 2; }
+  .calm .uw-pen { stroke: #2f6b5a; stroke-width: 4; stroke-linecap: round; }
+  .calm .uw-phone-body { fill: #2b2520; } .calm .uw-phone-screen { fill: #8fb6e8; transition: fill 0.4s, opacity 0.4s; animation: ping 4s ease-in-out infinite; }
+  @keyframes ping { 0%, 70%, 100% { opacity: 1; } 80% { opacity: 0.4; } 90% { opacity: 1; } }
+  .calm .uw-phone[aria-pressed='true'] .uw-phone-screen { fill: #2b2520; animation: none; }
+  .calm .uw-phone, .calm .uw-journal { cursor: pointer; }
   .calm .uw-wall { fill: #d9c3a8; }
   .calm .uw-trees { fill: #3f5a44; } .calm[data-phase='night'] .uw-trees { fill: #1d2a22; }
   .calm .uw-mantel { fill: #8a5a3c; stroke: #2b2520; stroke-width: 3; } .calm .uw-brick { fill: #b0654a; stroke: #2b2520; stroke-width: 3; }

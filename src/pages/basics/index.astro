@@ -27,12 +27,20 @@ const groups = Object.entries(BASICS_CATEGORIES)
     {groups.map((g) => (
       <section class="section" aria-labelledby={g.k}>
         <div class="section-head"><div><h2 id={g.k}>{g.v.label}</h2><p>{g.v.blurb}</p></div><a href={`/basics/category/${g.k}/`}>Subject page →</a></div>
-        <div class="list-2">{g.items.map((x) => <BasicCard guide={x} showSubject={false} />)}</div>
+        <div class="list-2">{g.items.map((x, i) => (i < 4 ? <BasicCard guide={x} showSubject={false} /> : <div class="more-card" hidden><BasicCard guide={x} showSubject={false} /></div>))}</div>
+        {g.items.length > 4 && <button type="button" class="show-more" data-more>Show all {g.items.length}</button>}
       </section>
     ))}
   </div>
+  <style>
+    .more-card { display: contents; } .more-card[hidden] { display: none; }
+    .show-more { margin-top: 1rem; font: 600 0.92rem/1 var(--sans); min-height: 40px; padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  </style>
   <script>
     import { getList, base } from '../../lib/reader';
+    document.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) => b.addEventListener('click', () => {
+      b.previousElementSibling?.querySelectorAll<HTMLElement>('.more-card').forEach((m) => (m.hidden = false)); b.remove();
+    }));
     const b = base();
     const strip = (p: string) => (p.startsWith(b + '/') ? p.slice(b.length) : p);
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.story h3 a')];

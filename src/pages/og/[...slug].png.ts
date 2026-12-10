@@ -14,7 +14,7 @@ export async function getStaticPaths() {
       ['basics', 'Basics', 'Beginner guides to everything', 'from coding to tying a knot'],
       ['gadgets', 'Gadgets', 'Phones, laptops and accessories', 'what is new and who it is for'],
       ['scores', 'Scores', 'Live scores, results and fixtures', 'football, cricket, basketball and more'],
-      ['calm', 'Calm rooms', 'Rain, fire, quiet music and slow breathing', 'eight rooms to sit in'],
+      ['calm', 'Nook', 'Rain, fire, quiet music and slow breathing', 'eight rooms to sit in'],
       ['ask', 'Ask', 'Ask anything, get a plain answer', 'guides and Wikipedia'],
     ].map(([slug, kicker, title, footer]) => ({ params: { slug: `section/${slug}` }, props: { kicker, title, footer } })),
     ...news.map((p) => ({

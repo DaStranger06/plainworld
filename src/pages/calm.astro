@@ -13,7 +13,10 @@ import Unwind from '../components/calm/Unwind.astro';
 import Peace from '../components/calm/Peace.astro';
 import Prayer from '../components/calm/Prayer.astro';
 import Train from '../components/calm/Train.astro';
-import { ROOMS, RECITERS, SURAHS } from '../data/calm-rooms';
+import { ROOMS, RECITERS, SURAHS, TRANSLATIONS, NOOK_ICON } from '../data/calm-rooms';
+import { getCollection } from 'astro:content';
+// Guides you can pull off the study shelf.
+const SHELF = (await getCollection('basics')).map((g) => ({ t: g.data.title, u: `/basics/${g.id}/` }));
 const SOUNDS = [
   { id: 'rain', name: 'Rain', where: 'Tap the window' },
   { id: 'lofi', name: 'Music', where: 'Tap the record player' },
@@ -75,23 +78,23 @@ const BREATHS = [
   { id: '478', name: '4-7-8' },
 ];
 const calmLd = [
-  breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Calm rooms', href: '/calm/' }]),
+  breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Nook', href: '/calm/' }]),
   {
-    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Plainworld Calm rooms',
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Plainworld Nook',
     url: new URL('/calm/', Astro.site).toString(), applicationCategory: 'HealthApplication', operatingSystem: 'Any (web browser)',
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
 ];
 ---
-<Base title="Calm rooms: rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
+<Base title="Nook: calm rooms with rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation with translation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <div class="wrap calm-page">
     <div class="calm-head">
-      <h1>Calm rooms</h1>
+      <h1><svg class="nook-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={NOOK_ICON} /></svg>Nook</h1>
       <p class="calm-hint">Tap anything in the room.</p>
     </div>
     <nav class="room-nav" aria-label="Rooms">
-      {ROOMS.map((r, i) => <button type="button" data-go={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
+      {ROOMS.map((r, i) => <button type="button" data-go={r.id} aria-pressed={i === 0 ? 'true' : 'false'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={r.icon} /></svg>{r.name}</button>)}
     </nav>
 
     <div class="calm-stage">
@@ -224,8 +227,8 @@ const calmLd = [
           <circle class="lamp-glow" cx="170" cy="150" r="190" fill="url(#c-lamp)" pointer-events="none" />
         </svg>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
-        <div class="room-veil" id="room-veil" aria-hidden="true"></div>
-        <div class="room-cap" id="room-cap"><p id="room-name">Cozy room</p><button type="button" id="room-play">Play this room</button></div>
+        <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
+        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" id="room-play">Play this room</button></div>
         <button type="button" class="room-arrow prev" id="room-prev" aria-label="Previous room">‹</button>
         <button type="button" class="room-arrow next" id="room-next" aria-label="Next room">›</button>
 
@@ -241,16 +244,34 @@ const calmLd = [
           <div class="g-btns"><button type="button" id="g-next">Next</button><button type="button" id="g-stop" class="g-quiet">Close</button></div>
         </div>
         <p class="paper" id="paper" aria-hidden="true"></p>
+        <div class="sheet" id="sheet" hidden><div class="sheet-card" id="sheet-card" role="dialog" aria-modal="false"></div></div>
       </div>
     </div>
 
     <script type="application/json" id="rooms-data" set:html={JSON.stringify(ROOMS)} />
+    <script type="application/json" id="shelf-data" set:html={JSON.stringify(SHELF)} />
     <section class="quran-panel" id="quran-panel" hidden aria-labelledby="h-quran">
-      <h2 id="h-quran">Qur'an recitation</h2>
+      <div class="q-top">
+        <h2 id="h-quran">Qur'an</h2>
+        <button type="button" class="q-times-btn" id="pt-btn">Prayer times</button>
+      </div>
+      <div class="pt" id="pt" hidden></div>
+      <div class="q-reader" id="q-reader" aria-live="polite">
+        <p class="q-basmala" id="q-basmala" lang="ar" dir="rtl" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <p class="q-ar" id="q-ar" lang="ar" dir="rtl"></p>
+        <p class="q-tr" id="q-tr"></p>
+        <p class="q-ref" id="q-ref"></p>
+        <div class="q-bar"><span id="q-bar-fill"></span></div>
+      </div>
+      <div class="q-controls">
+        <button type="button" class="q-ico" id="q-prev" aria-label="Previous verse"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <button type="button" class="q-main" id="q-play" aria-pressed="false">Play</button>
+        <button type="button" class="q-ico" id="q-fwd" aria-label="Next verse"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
+      </div>
       <div class="q-row">
-        <button type="button" class="share-fact" id="q-play" aria-pressed="false">Play</button>
-        <label>Surah <select id="q-surah">{SURAHS.map((x) => <option value={x.n}>{x.name}</option>)}</select></label>
+        <label>Surah <select id="q-surah">{SURAHS.map(([n, name, v]) => <option value={n}>{n}. {name} ({v})</option>)}</select></label>
         <label>Reciter <select id="q-reciter">{RECITERS.map((x) => <option value={x.id}>{x.name}</option>)}</select></label>
+        <label>Translation <select id="q-tr-lang"><option value="">None</option>{TRANSLATIONS.map((x) => <option value={x.id} data-lang={x.lang}>{x.name}</option>)}</select></label>
         <label class="q-vol">Volume <input type="range" id="q-vol" min="0" max="1" step="0.01" value="0.8" /></label>
         <label class="bell"><input type="checkbox" id="q-next" checked /> Continue to the next surah</label>
       </div>
@@ -411,9 +432,9 @@ const calmLd = [
   .calm .ctail { stroke-width: 7; }
   .calm .breath { transform-box: fill-box; transform-origin: 50% 100%; }
   .calm .purr-lines { fill: none; stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
-  .calm .dim { fill: #1e130c; opacity: 0; transition: opacity 0.8s; }
+  .calm .dim { fill: #2a1a10; opacity: 0; transition: opacity 0.8s; }
   .calm .lamp-glow { opacity: 0; transition: opacity 0.8s; }
-  .calm.dimmed .dim { opacity: 0.5; } .calm.dimmed .lamp-glow { opacity: 1; }
+  .calm.dimmed .dim { opacity: 0.2; } .calm.dimmed .lamp-glow { opacity: 1; }
   .calm [role='button'] { cursor: pointer; outline: none; }
   .calm [role='button']:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .calm [role='button']:hover { filter: brightness(1.06); }
@@ -499,16 +520,36 @@ const calmLd = [
   /* Rooms change under a soft veil. Fading a whole scene while its parts animate forces an offscreen pass every frame (stutter), so only the veil fades; moving the scene itself costs the same, so it stays still. */
   .calm .scene { visibility: hidden; }
   .calm .scene.active { visibility: visible; z-index: 1; }
-  .room-veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: var(--veil, #e9dcc8); transition: opacity 0.6s ease; }
-  .room-veil.on { opacity: 1; transition-duration: 0.26s; }
+  /* The doorway: a wash of the next room's colour opens from where you tapped (or follows your finger
+     when you drag), the room changes behind it, then it melts away. Only this flat layer animates. */
+  .room-veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; overflow: hidden; display: grid; place-items: center; }
+  .room-veil .iris { position: absolute; border-radius: 50%; background: var(--veil, #e9dcc8); transform: scale(0); will-change: transform; }
+  .room-veil .slab { position: absolute; inset: 0; background: var(--veil, #e9dcc8); transform: translateX(100%); will-change: transform; }
+  .room-veil.open { opacity: 1; } .room-veil.open .iris { transform: scale(1); transition: transform 0.46s cubic-bezier(0.5, 0, 0.3, 1); }
+  .room-veil.drag { opacity: 1; }
+  /* Fade each flat layer on its own: fading their parent would redraw the whole stack every frame. */
+  .room-veil.melt .iris, .room-veil.melt .slab, .room-veil.melt > .veil-sign { opacity: 0; transition: opacity 0.55s ease 0.05s; }
+  .veil-sign { position: relative; display: grid; justify-items: center; gap: 0.5rem; color: var(--veil-ink, #2b2520); opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.35s; }
+  .room-veil.open > .veil-sign, .room-veil.drag .slab-sign { opacity: 1; transform: none; transition-delay: 0.1s; }
+  .slab-sign { position: absolute; top: 50%; left: var(--sx, 50%); transform: translate(-50%, -50%) !important; transition: opacity 0.2s, left 0.28s !important; }
+  .veil-sign svg { width: clamp(28px, 5vw, 44px); height: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .veil-sign p { margin: 0; font: 600 clamp(1rem, 2.4vw, 1.4rem)/1 var(--sans); }
+  .calm { touch-action: pan-y; }
   .calm .scene.instant { transition: none !important; }
   .calm .scene:not(.active) * { animation-play-state: paused !important; }
   .room-nav { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; margin: 0 0 0.8rem; padding: 0.15rem; }
   .room-nav::-webkit-scrollbar { display: none; }
   .room-nav button { flex: none; font: 600 0.9rem/1 var(--sans); padding: 0.6rem 0.95rem; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+  .room-nav button { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .room-nav button svg, .nook-mark { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .calm-head h1 { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .nook-mark { width: 0.9em; height: 0.9em; stroke-width: 1.5; color: var(--accent); }
   .room-nav button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .room-cap { position: absolute; left: 2.2%; bottom: 3.5%; z-index: 3; display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border-radius: 999px; background: rgb(43 37 32 / 0.72); color: #fff8e0; backdrop-filter: blur(4px); }
   .room-cap p { margin: 0; font: 600 0.95rem/1 var(--sans); }
+  .cap-text { display: grid; gap: 0.25rem; }
+  .room-cap .cap-hint { font: 500 0.78rem/1.2 var(--sans); opacity: 0.85; max-height: 2em; overflow: hidden; transition: opacity 0.6s, max-height 0.6s; }
+  .room-cap .cap-hint.gone { opacity: 0; max-height: 0; }
   .room-cap button { font: 600 0.85rem/1 var(--sans); padding: 0.5rem 0.8rem; min-height: 34px; border-radius: 999px; border: 0; background: #fff8e0; color: #2b2520; cursor: pointer; }
   .room-arrow { position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; border: 0; background: rgb(43 37 32 / 0.45); color: #fff8e0; font: 400 1.8rem/1 var(--sans); cursor: pointer; opacity: 0; transition: opacity 0.3s, background 0.3s; }
   .calm-stage:hover .room-arrow, .room-arrow:focus-visible { opacity: 1; }
@@ -591,6 +632,53 @@ const calmLd = [
     .room-arrow { display: none; }
   }
   #q-state:empty { display: none; }
+  /* Sheet: a card over the room for notes, the journal and the sand garden. */
+  .sheet { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgb(30 19 12 / 0.18); padding: 4%; }
+  .sheet-card { width: min(420px, 100%); max-height: 100%; overflow: auto; background: #fffaf0; color: #2b2520; border-radius: 16px; padding: 1rem 1.1rem; box-shadow: 0 10px 40px rgb(0 0 0 / 0.25); animation: sheet-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.1); }
+  .sheet-card.wide { width: 100%; height: 100%; padding: 0; overflow: hidden; display: grid; grid-template-rows: 1fr auto; background: #e8dcc0; }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+  .sheet-card h3 { margin: 0 0 0.6rem; font: 700 1.05rem/1.2 var(--sans); }
+  .sheet-card .srow { display: flex; gap: 0.5rem; align-items: center; margin: 0.35rem 0; }
+  .sheet-card input[type='text'] { flex: 1; min-width: 0; font: 500 1rem/1.3 var(--sans); padding: 0.5rem 0.6rem; border: 1px solid #d9cdb8; border-radius: 8px; background: #fff; color: #2b2520; }
+  .sheet-card input[type='checkbox'] { width: 20px; height: 20px; accent-color: #2f6b5a; flex: none; }
+  .sheet-card .done input[type='text'] { text-decoration: line-through; color: #8a7d6c; }
+  .sheet-card .acts { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.7rem; flex-wrap: wrap; }
+  .sheet-card .acts button, .sand-bar button { font: 600 0.9rem/1 var(--sans); min-height: 38px; padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid #d9cdb8; background: #fff; color: #2b2520; cursor: pointer; }
+  .sheet-card .acts .main { background: #2b2520; color: #fff8e0; border-color: #2b2520; }
+  .sheet-card .meta { margin: 0.4rem 0 0; font: 500 0.82rem/1.3 var(--sans); color: #7a6d5c; }
+  .sand-svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  .sand-bar { display: flex; gap: 0.5rem; justify-content: space-between; align-items: center; padding: 0.5rem 0.7rem; background: #d9cba9; }
+  .sand-bar .tines { display: flex; gap: 0.35rem; }
+  .sand-bar .tines button[aria-pressed='true'] { background: #2b2520; color: #fff8e0; }
+  /* Qur'an reader */
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; }
+  .q-top h2 { margin: 0 !important; }
+  .q-times-btn { font: 600 0.88rem/1 var(--sans); min-height: 36px; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .q-reader { text-align: center; padding: 1.2rem 0.5rem 0.8rem; min-height: 9rem; display: grid; align-content: center; gap: 0.6rem; }
+  .q-basmala { margin: 0; font: 400 1.3rem/1.8 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', 'Traditional Arabic', serif; color: var(--muted); }
+  .q-ar { margin: 0; font: 400 clamp(1.6rem, 4.4vw, 2.3rem)/2 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', 'Traditional Arabic', serif; color: var(--ink); transition: opacity 0.4s; }
+  .q-tr { margin: 0 auto; max-width: 40rem; font: 400 1.02rem/1.55 var(--serif, Georgia, serif); color: var(--ink-2); transition: opacity 0.4s; }
+  .q-tr:empty { display: none; }
+  .q-reader.swap .q-ar, .q-reader.swap .q-tr { opacity: 0; }
+  .q-ref { margin: 0; font: 500 0.82rem/1 var(--sans); color: var(--muted); }
+  .q-bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 0.2rem auto 0; width: min(18rem, 80%); }
+  .q-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.4s; }
+  .q-controls { display: flex; justify-content: center; align-items: center; gap: 0.8rem; margin: 0.3rem 0 1rem; }
+  .q-main { font: 700 1rem/1 var(--sans); min-width: 7rem; min-height: 46px; border-radius: 999px; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; }
+  .q-ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .q-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pt { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0.2rem 0 0.6rem; text-align: center; }
+  .pt div { padding: 0.5rem 0.2rem; border-radius: 10px; background: var(--paper); font: 500 0.8rem/1.3 var(--sans); color: var(--muted); }
+  .pt b { display: block; font: 700 0.98rem/1.2 var(--sans); color: var(--ink); }
+  .pt .next { background: var(--ink); color: var(--paper); } .pt .next b { color: var(--paper); }
+  .pt .pt-meta { grid-column: 1 / -1; background: none; padding: 0.2rem 0 0; }
+  @media (max-width: 420px) { .pt { grid-template-columns: repeat(3, 1fr); } }
+  .q-reader:has(#q-ar:empty) { display: none; }
+  /* Phones: cards open over the whole screen, so there is room to write and rake. */
+  @media (max-width: 600px) {
+    .sheet { position: fixed; z-index: 60; padding: 1rem; background: rgb(30 19 12 / 0.4); }
+    .sheet-card.wide { height: min(100%, 78svh); border-radius: 16px; }
+  }
   /* Phones on their side: keep the whole room on screen. */
   @media (orientation: landscape) and (max-height: 560px) {
     .calm-stage { max-width: calc((100svh - 2rem) * 16 / 9); margin-inline: auto; }
@@ -600,12 +688,14 @@ const calmLd = [
 
 <script>
   import { Engine, type SoundId, type RecordId } from '../lib/calm-audio';
+  import { initToys } from '../lib/calm-toys';
+  import { base as siteBase } from '../lib/reader';
 
   const room = document.getElementById('calm')!;
   const h = new Date().getHours();
   room.dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
-  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-  if (dark || room.dataset.phase === 'night') room.classList.add('dimmed');
+  // Night brings the lamps on (a soft, warm shade); in the day the rooms stay bright, dark mode or not.
+  if (room.dataset.phase === 'night') room.classList.add('dimmed');
   const base = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-calm';
@@ -645,14 +735,14 @@ const calmLd = [
     e.set(id, on);
     on ? state.add(id) : state.delete(id);
     paint();
-    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Calm room', artist: 'Plainworld' });
+    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Nook', artist: 'Plainworld' });
   };
 
   // Tap targets. Some ask for a particular version or record (the music box plays the lullaby):
   // the first tap switches to it, a second tap turns the sound off.
-  const press = (el: HTMLElement, go: () => void) => {
-    el.addEventListener('click', (ev) => { ev.stopPropagation(); go(); });
-    if (el.getAttribute('role') === 'button') el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  const press = (el: Element, go: (ev?: Event) => void) => {
+    el.addEventListener('click', (ev) => { ev.stopPropagation(); go(ev); });
+    if (el.getAttribute('role') === 'button') el.addEventListener('keydown', (ev) => { if (!(ev instanceof KeyboardEvent)) return; if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
   };
   document.querySelectorAll<HTMLElement>('.scene [data-sound]').forEach((el) => press(el, async () => {
     const id = el.dataset.sound as SoundId; const want = el.dataset.variant; const rec = el.dataset.record as RecordId | undefined;
@@ -844,13 +934,14 @@ const calmLd = [
 
 
   // ---------- Rooms ----------
-  const ROOMS = JSON.parse(document.getElementById('rooms-data')!.textContent!) as { id: string; name: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean }[];
+  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean };
+  const ROOMS = JSON.parse(document.getElementById('rooms-data')!.textContent!) as Room[];
   const scenes = [...document.querySelectorAll<SVGSVGElement>('.scene')];
   const goBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
-  const roomName = document.getElementById('room-name')!;
+  const roomName = document.getElementById('room-name')!; const roomHint = document.getElementById('room-hint')!;
   const quranPanel = document.getElementById('quran-panel')!;
   let current = 0;
-  const applyMix = async (r: (typeof ROOMS)[number]) => {
+  const applyMix = async (r: Room) => {
     await engine();
     for (const [id, v] of Object.entries(r.variants || {})) setVariant(id as SoundId, v);
     if (r.record) setRecord(r.record);
@@ -862,47 +953,94 @@ const calmLd = [
     if (r.quran) playQuran(); else stopQuran();
     remember();
   };
-  const veil = document.getElementById('room-veil')!;
+
+  // The doorway between rooms: a wash of the next room's colour carrying its sign opens from where
+  // you tapped (or follows your finger as you drag), the room changes behind it, then it melts away.
+  const veil = document.getElementById('room-veil')!; const veilIcon = document.getElementById('veil-icon')!; const veilName = document.getElementById('veil-name')!;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const VEIL: Record<string, string> = { cozy: '#eadcc8', study: '#dcdfd0', calm: '#c9dbe4', sleep: '#34344f', unwind: '#dcc6a8', peace: '#e8dfc9', prayer: '#ece3d1', train: '#4a3a33' };
-  let veilT = 0;
-  const goRoom = (i: number, opts: { quiet?: boolean } = {}) => {
-    i = (i + ROOMS.length) % ROOMS.length;
-    const r = ROOMS[i]; current = i;
-    const swap = () => scenes.forEach((sc) => {
-      const on = sc.dataset.room === r.id;
-      sc.classList.toggle('active', on);
-      sc.setAttribute('aria-hidden', String(!on));
-      sc.querySelectorAll<HTMLElement>('[tabindex]').forEach((el) => (el.tabIndex = on && el.dataset.tab !== '-1' ? 0 : -1));
-    });
-    clearTimeout(veilT);
-    if (opts.quiet || reduceMotion.matches) swap();
-    else {
-      veil.style.setProperty('--veil', VEIL[r.id] || '#e9dcc8');
-      veil.classList.add('on');
-      veilT = window.setTimeout(() => { swap(); veil.classList.remove('on'); }, 270);
-    }
-    room.dataset.room = r.id; roomName.textContent = r.name;
-    goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));
-    quranPanel.hidden = !r.quran;
-    try { sessionStorage.setItem('pw-room', r.id); } catch {}
-    if (!opts.quiet && (state.size || quranOn)) applyMix(r); // already listening: carry on with this room's sounds
+  const isDarkHex = (hex: string) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) < 110; };
+  const dress = (r: Room) => {
+    veil.style.setProperty('--veil', r.veil); veil.style.setProperty('--veil-ink', isDarkHex(r.veil) ? '#fff8e0' : '#2b2520');
+    veilIcon.setAttribute('d', r.icon); veilName.textContent = r.name;
+    document.getElementById('slab-icon')!.setAttribute('d', r.icon); document.getElementById('slab-name')!.textContent = r.name;
   };
-  goBtns.forEach((b) => b.addEventListener('click', () => goRoom(ROOMS.findIndex((r) => r.id === b.dataset.go))));
-  document.getElementById('room-prev')!.addEventListener('click', () => goRoom(current - 1));
-  document.getElementById('room-next')!.addEventListener('click', () => goRoom(current + 1));
+  const swapTo = (r: Room) => scenes.forEach((sc) => {
+    const on = sc.dataset.room === r.id;
+    sc.classList.toggle('active', on);
+    sc.setAttribute('aria-hidden', String(!on));
+    sc.querySelectorAll<HTMLElement>('[tabindex]').forEach((el) => (el.tabIndex = on && el.dataset.tab !== '-1' ? 0 : -1));
+  });
+  let hintT = 0;
+  const settle = (i: number, quiet = false) => {
+    const r = ROOMS[i]; current = i;
+    room.dataset.room = r.id; roomName.textContent = r.name;
+    roomHint.textContent = r.hint; roomHint.classList.remove('gone'); clearTimeout(hintT); hintT = window.setTimeout(() => roomHint.classList.add('gone'), 6000);
+    goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));
+    goBtns.find((b) => b.dataset.go === r.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: quiet ? 'auto' : 'smooth' });
+    quranPanel.hidden = !r.quran; if (r.quran) showQuranText();
+    try { sessionStorage.setItem('pw-room', r.id); } catch {}
+    if (!quiet && (state.size || quranOn)) applyMix(r); // already listening: carry on with this room's sounds
+  };
+  let veilT = 0;
+  const iris = document.getElementById('veil-iris')!; const slab = document.getElementById('veil-slab')!;
+  const resetVeil = () => { veil.className = 'room-veil'; slab.style.transform = ''; slab.style.transition = ''; };
+  const melt = (r: Room) => {
+    swapTo(r); veil.classList.add('melt');
+    clearTimeout(veilT); veilT = window.setTimeout(resetVeil, 700);
+  };
+  const mod = (i: number) => (i + ROOMS.length) % ROOMS.length;
+  const goRoom = (i: number, opts: { quiet?: boolean; at?: [number, number] } = {}) => {
+    i = mod(i); const r = ROOMS[i];
+    if (i === current && !opts.quiet) return;
+    clearTimeout(veilT);
+    if (opts.quiet || reduceMotion.matches) { resetVeil(); swapTo(r); settle(i, opts.quiet); return; }
+    dress(r); resetVeil();
+    const [x, y] = opts.at ?? [50, 50];
+    const w = room.clientWidth, h = room.clientHeight; const cx = (x / 100) * w, cy = (y / 100) * h;
+    const rad = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) + 4;
+    Object.assign(iris.style, { width: `${rad * 2}px`, height: `${rad * 2}px`, left: `${cx - rad}px`, top: `${cy - rad}px` });
+    void veil.offsetWidth; veil.classList.add('open');
+    veilT = window.setTimeout(() => melt(r), 520);
+    settle(i);
+    eng?.tone(eng.ctx.currentTime, 880, 0.5, 0.012, eng.master, 'sine', 0.05);
+  };
+  // Pills open the door from above, near the pill; arrows from their side.
+  goBtns.forEach((b) => b.addEventListener('click', () => {
+    const rr = room.getBoundingClientRect(); const br = b.getBoundingClientRect();
+    goRoom(ROOMS.findIndex((r) => r.id === b.dataset.go), { at: [Math.max(0, Math.min(100, ((br.left + br.width / 2 - rr.left) / rr.width) * 100)), 0] });
+  }));
+  document.getElementById('room-prev')!.addEventListener('click', () => goRoom(current - 1, { at: [0, 50] }));
+  document.getElementById('room-next')!.addEventListener('click', () => goRoom(current + 1, { at: [100, 50] }));
   document.getElementById('room-play')!.addEventListener('click', () => applyMix(ROOMS[current]));
   document.addEventListener('keydown', (ev) => {
-    if ((ev.target as HTMLElement).closest('input, select, textarea')) return;
-    if (ev.key === 'ArrowRight') goRoom(current + 1); else if (ev.key === 'ArrowLeft') goRoom(current - 1);
+    if ((ev.target as HTMLElement).closest('input, select, textarea, .sheet')) return;
+    if (ev.key === 'ArrowRight') goRoom(current + 1, { at: [100, 50] }); else if (ev.key === 'ArrowLeft') goRoom(current - 1, { at: [0, 50] });
   });
-  // Swipe between rooms on a phone.
-  let sx = 0, sy = 0;
-  room.addEventListener('touchstart', (ev) => { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
-  room.addEventListener('touchend', (ev) => {
-    const dx = ev.changedTouches[0].clientX - sx; const dy = ev.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goRoom(current + (dx < 0 ? 1 : -1));
+  // Drag sideways on a phone: the next room's doorway follows your finger; let go past a quarter to walk in.
+  let drag: { x: number; y: number; dir: number; on: boolean; p: number } | null = null;
+  room.addEventListener('touchstart', (ev) => {
+    if ((ev.target as Element).closest('[data-draw], .sheet, .ground, .breathe') || ev.touches.length > 1) { drag = null; return; }
+    drag = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, dir: 0, on: false, p: 0 };
   }, { passive: true });
+  room.addEventListener('touchmove', (ev) => {
+    if (!drag) return;
+    const dx = ev.touches[0].clientX - drag.x; const dy = ev.touches[0].clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) > 20) drag = null; return; }
+      drag.on = true; drag.dir = dx < 0 ? 1 : -1; clearTimeout(veilT); dress(ROOMS[mod(current + drag.dir)]); resetVeil(); veil.classList.add('drag');
+    }
+    drag.p = Math.max(0, Math.min(1, (-dx * drag.dir) / room.clientWidth));
+    slab.style.transform = `translateX(${(1 - drag.p) * 100 * drag.dir}%)`;
+    slab.style.setProperty('--sx', `${drag.dir > 0 ? drag.p * 50 : 100 - drag.p * 50}%`); // keep the sign in the part you can see
+  }, { passive: true });
+  room.addEventListener('touchend', () => {
+    const d = drag; drag = null; if (!d?.on) return;
+    const to = mod(current + d.dir); const r = ROOMS[to];
+    slab.style.transition = 'transform 0.28s cubic-bezier(0.3, 0, 0.2, 1)';
+    if (d.p > 0.25) { slab.style.transform = 'translateX(0)'; slab.style.setProperty('--sx', '50%'); settle(to); veilT = window.setTimeout(() => melt(r), 300); }
+    else { slab.style.transform = `translateX(${100 * d.dir}%)`; veilT = window.setTimeout(resetVeil, 300); }
+  });
+  room.addEventListener('touchcancel', () => { if (drag?.on) resetVeil(); drag = null; });
 
   // ---------- Things to tap ----------
   document.querySelectorAll<HTMLElement>('[data-action="sip"]').forEach((m) => press(m, () => { m.classList.remove('sipping'); void m.getBoundingClientRect(); m.classList.add('sipping'); }));
@@ -918,18 +1056,23 @@ const calmLd = [
     const e = await engine(); e.bowl(rndBowl()); el.classList.remove('ringing'); void el.getBoundingClientRect(); el.classList.add('ringing');
   }));
   const rndBowl = () => [174, 196, 220][Math.floor(Math.random() * 3)];
+  // A small note in the corner of the room.
+  let chipT = 0;
+  const showChip = (text: string, ms = 4000) => {
+    chip.hidden = false; chip.textContent = text; clearTimeout(chipT);
+    chipT = window.setTimeout(() => { if (fb.getAttribute('aria-pressed') !== 'true') chip.hidden = true; else chip.textContent = ''; }, ms);
+  };
   // Prayer beads: a quiet counter, 33 to a round.
   const DHIKR = ['SubhanAllah', 'Alhamdulillah', 'Allahu Akbar'];
   let beads = 0;
   document.querySelectorAll<HTMLElement>('[data-action="tasbih"]').forEach((el) => press(el, async () => {
     beads++; const round = Math.floor((beads - 1) / 33) % 3; const n = ((beads - 1) % 33) + 1;
-    chip.hidden = false; chip.textContent = `${DHIKR[round]} ${n} / 33`;
+    showChip(`${DHIKR[round]} ${n} / 33`, 8000);
     el.classList.remove('tick'); void el.getBoundingClientRect(); el.classList.add('tick');
     const e = await engine(); e.tone(e.ctx.currentTime + 0.01, n === 33 ? 660 : 1500, 0.05, n === 33 ? 0.08 : 0.03, e.master, 'sine', 0.002);
     if (n === 33) { e.chime(528, 0.08); }
-    clearTimeout(beadT); beadT = window.setTimeout(() => { if (fb.getAttribute('aria-pressed') !== 'true') chip.hidden = true; }, 8000);
   }));
-  let beadT = 0;
+  initToys({ room, engine, chip: showChip, press, base: siteBase() });
 
   // Study clock follows real time.
   const hands = { h: document.querySelector<SVGPathElement>('.st-hand.h'), m: document.querySelector<SVGPathElement>('.st-hand.m'), s: document.querySelector<SVGPathElement>('.st-hand.s') };
@@ -940,18 +1083,64 @@ const calmLd = [
   };
   tickClock();
 
-  // ---------- Qur'an recitation ----------
-  // Streams from the Islamic Network's free Qur'an audio CDN. It plays on its own, and music is
-  // paused while it plays.
-  const qa = new Audio(); qa.preload = 'none';
+  // ---------- Qur'an ----------
+  // Verse by verse: the Arabic and a translation follow the recitation. Text and audio come from the
+  // free AlQuran Cloud API and the Islamic Network CDN (personal and educational use).
+  type Verse = { k: number; ar: string; tr: string; audio: string[] };
+  const qa = new Audio(); qa.preload = 'auto'; const warm = new Audio(); warm.preload = 'auto';
   const qRec = document.getElementById('q-reciter') as HTMLSelectElement; const qSur = document.getElementById('q-surah') as HTMLSelectElement;
+  const qTr = document.getElementById('q-tr-lang') as HTMLSelectElement;
   const qBtn = document.getElementById('q-play')!; const qState = document.getElementById('q-state')!; const qVol = document.getElementById('q-vol') as HTMLInputElement;
   const qNext = document.getElementById('q-next') as HTMLInputElement;
+  const qReader = document.getElementById('q-reader')!; const qAr = document.getElementById('q-ar')!; const qTrText = document.getElementById('q-tr')!;
+  const qRef = document.getElementById('q-ref')!; const qBasm = document.getElementById('q-basmala')!; const qFill = document.getElementById('q-bar-fill')!;
   const quranTargets = [...document.querySelectorAll<HTMLElement>('[data-action="quran"]')];
-  let quranOn = false; let rateTry = 0; const RATES = [128, 64, 192];
-  try { const q = JSON.parse(localStorage.getItem('pw-quran') || '{}'); if (q.r) qRec.value = q.r; if (q.s) qSur.value = q.s; if (q.v != null) qVol.value = q.v; } catch {}
-  const saveQ = () => { try { localStorage.setItem('pw-quran', JSON.stringify({ r: qRec.value, s: qSur.value, v: qVol.value })); } catch {} };
-  const qSrc = () => `https://cdn.islamic.network/quran/audio-surah/${RATES[rateTry]}/${qRec.value}/${qSur.value}.mp3`;
+  let quranOn = false; let verses: Verse[] = []; let vi = 0; let alt = 0; let loadedKey = '';
+  try {
+    const q = JSON.parse(localStorage.getItem('pw-quran') || '{}');
+    if (q.r && [...qRec.options].some((o) => o.value === q.r)) qRec.value = q.r; if (q.s) qSur.value = q.s; if (q.v != null) qVol.value = q.v;
+    if (q.t != null) qTr.value = q.t;
+    else { const lang = (navigator.language || 'en').slice(0, 2); const o = [...qTr.options].find((x) => x.dataset.lang === lang); qTr.value = o ? o.value : 'en.sahih'; }
+    if (q.a) vi = +q.a || 0;
+  } catch {}
+  const saveQ = () => { try { localStorage.setItem('pw-quran', JSON.stringify({ r: qRec.value, s: qSur.value, v: qVol.value, t: qTr.value, a: vi })); } catch {} };
+  const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+  const cache = new Map<string, Verse[]>();
+  const loadSurah = async (): Promise<boolean> => {
+    const n = +qSur.value; const key = `${n}|${qRec.value}|${qTr.value}`;
+    if (key === loadedKey && verses.length) return true;
+    if (cache.has(key)) { verses = cache.get(key)!; loadedKey = key; return true; }
+    qState.textContent = 'Loading…';
+    try {
+      const eds = ['quran-uthmani', qRec.value, qTr.value].filter(Boolean).join(',');
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/${eds}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()).data as { edition: { identifier: string }; ayahs: { numberInSurah: number; text: string; audio?: string; audioSecondary?: string[] }[] }[];
+      const ar = data.find((d) => d.edition.identifier === 'quran-uthmani')!; const au = data.find((d) => d.edition.identifier === qRec.value);
+      const tr = qTr.value ? data.find((d) => d.edition.identifier === qTr.value) : undefined;
+      const list = ar.ayahs.map((a, i) => {
+        let text = a.text;
+        if (i === 0 && n !== 1 && n !== 9 && text.startsWith(BASMALA)) text = text.slice(BASMALA.length).trim();
+        const x = au?.ayahs[i]; return { k: a.numberInSurah, ar: text, tr: tr?.ayahs[i]?.text || '', audio: [x?.audio, ...(x?.audioSecondary || [])].filter(Boolean) as string[] };
+      });
+      cache.set(key, list); verses = list; loadedKey = key; qState.textContent = ''; return true;
+    } catch { qState.textContent = 'Could not load this surah. Check your connection and try again.'; return false; }
+  };
+  const surahLabel = () => (qSur.selectedOptions[0]?.text || '').replace(/^\d+\.\s*/, '').replace(/\s*\(\d+\)$/, '');
+  const showVerse = (instant = false) => {
+    const v = verses[vi]; if (!v) return;
+    const n = +qSur.value;
+    const put = () => {
+      qAr.textContent = v.ar; qTrText.textContent = v.tr;
+      const o = qTr.selectedOptions[0]; qTrText.lang = o?.dataset.lang || 'en'; qTrText.dir = o?.dataset.lang === 'ur' ? 'rtl' : 'ltr';
+      qBasm.hidden = !(vi === 0 && n !== 1 && n !== 9);
+      qRef.textContent = `${surahLabel()} · ${n}:${v.k}`;
+      qFill.style.width = `${((vi + 1) / verses.length) * 100}%`;
+      qReader.classList.remove('swap');
+    };
+    if (instant) put(); else { qReader.classList.add('swap'); setTimeout(put, 220); }
+  };
+  async function showQuranText() { if (await loadSurah()) { vi = Math.min(vi, verses.length - 1); showVerse(true); } }
   let fadeT = 0;
   const fadeTo = (v: number, ms: number, done?: () => void) => {
     clearInterval(fadeT); const from = qa.volume; const t0 = performance.now();
@@ -961,34 +1150,87 @@ const calmLd = [
     qBtn.textContent = quranOn ? 'Pause' : 'Play'; qBtn.setAttribute('aria-pressed', String(quranOn));
     quranTargets.forEach((t) => t.setAttribute('aria-pressed', String(quranOn))); room.classList.toggle('on-quran', quranOn);
   };
-  function playQuran() {
+  const playVerse = () => {
+    const v = verses[vi]; if (!v) return;
+    if (!v.audio.length) { qState.textContent = 'No recitation for this verse. Try another reciter.'; quranOn = false; paintQ(); return; }
+    alt = 0; qa.src = v.audio[0]; qa.play().catch(() => {});
+    const nx = verses[vi + 1]; if (nx?.audio[0]) warm.src = nx.audio[0]; // fetch the next verse early
+    showVerse(); saveQ();
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${surahLabel()} ${qSur.value}:${v.k}`, artist: qRec.selectedOptions[0].text, album: 'Nook' });
+  };
+  async function playQuran() {
     if (state.has('lofi')) set('lofi', false); // no music under recitation
-    const src = qSrc(); if (qa.src !== src) { qa.src = src; }
-    qa.volume = 0; quranOn = true; paintQ(); qState.textContent = 'Loading…';
-    qa.play().then(() => { qState.textContent = `${qSur.selectedOptions[0].text} · ${qRec.selectedOptions[0].text}`; fadeTo(+qVol.value, 2500); })
-      .catch(() => { quranOn = false; paintQ(); qState.textContent = 'Could not start. Tap Play to try again.'; });
-    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `Surah ${qSur.selectedOptions[0].text}`, artist: qRec.selectedOptions[0].text });
-  }
-  function stopQuran() { if (!quranOn) return; quranOn = false; paintQ(); fadeTo(0, 1200, () => qa.pause()); }
-  qa.addEventListener('error', () => {
+    quranOn = true; paintQ();
+    if (!(await loadSurah())) { quranOn = false; paintQ(); return; }
     if (!quranOn) return;
-    if (rateTry < RATES.length - 1) { rateTry++; qa.src = qSrc(); qa.play().catch(() => {}); return; }
-    rateTry = 0; quranOn = false; paintQ(); qState.textContent = 'This recitation is not available right now. Try another reciter.';
+    qa.volume = 0; playVerse(); fadeTo(+qVol.value, 2000);
+  }
+  function stopQuran() { if (!quranOn) return; quranOn = false; paintQ(); fadeTo(0, 900, () => qa.pause()); }
+  qa.addEventListener('error', () => {
+    if (!quranOn) return; const v = verses[vi];
+    if (v && alt < v.audio.length - 1) { alt++; qa.src = v.audio[alt]; qa.play().catch(() => {}); return; }
+    quranOn = false; paintQ(); qState.textContent = 'This recitation is not available right now. Try another reciter.';
   });
-  qa.addEventListener('ended', () => {
-    if (qNext.checked) { qSur.selectedIndex = (qSur.selectedIndex + 1) % qSur.options.length; saveQ(); rateTry = 0; qa.src = qSrc(); qa.play().catch(() => {}); qState.textContent = `${qSur.selectedOptions[0].text} · ${qRec.selectedOptions[0].text}`; }
-    else { quranOn = false; paintQ(); }
+  qa.addEventListener('playing', () => { if (qState.textContent === 'Loading…') qState.textContent = ''; });
+  qa.addEventListener('ended', async () => {
+    if (!quranOn) return;
+    if (vi < verses.length - 1) { vi++; playVerse(); return; }
+    if (!qNext.checked) { quranOn = false; paintQ(); vi = 0; saveQ(); return; }
+    qSur.selectedIndex = (qSur.selectedIndex + 1) % qSur.options.length; vi = 0; saveQ();
+    if (await loadSurah()) playVerse();
   });
   qBtn.addEventListener('click', () => (quranOn ? stopQuran() : playQuran()));
-  [qRec, qSur].forEach((el) => el.addEventListener('change', () => { saveQ(); rateTry = 0; if (quranOn) { qa.src = qSrc(); qa.play().catch(() => {}); qState.textContent = `${qSur.selectedOptions[0].text} · ${qRec.selectedOptions[0].text}`; } }));
+  const step = async (d: number) => {
+    if (!(await loadSurah())) return;
+    vi = Math.max(0, Math.min(verses.length - 1, vi + d)); saveQ();
+    if (quranOn) playVerse(); else showVerse();
+  };
+  document.getElementById('q-prev')!.addEventListener('click', () => step(-1));
+  document.getElementById('q-fwd')!.addEventListener('click', () => step(1));
+  qSur.addEventListener('change', async () => { vi = 0; saveQ(); if (await loadSurah()) { if (quranOn) playVerse(); else showVerse(); } });
+  [qRec, qTr].forEach((el) => el.addEventListener('change', async () => { saveQ(); if (await loadSurah()) { if (quranOn && el === qRec) playVerse(); else showVerse(true); } }));
   qVol.addEventListener('input', () => { clearInterval(fadeT); qa.volume = +qVol.value; saveQ(); });
   quranTargets.forEach((t) => press(t, () => (quranOn ? stopQuran() : playQuran())));
   // Music started while the recitation plays: let the recitation fade out.
   document.querySelectorAll('[data-sound="lofi"], #records button').forEach((el) => el.addEventListener('click', () => stopQuran()));
 
+  // Prayer times for where you are (AlAdhan API) and the direction of the Qibla.
+  const ptBtn = document.getElementById('pt-btn')!; const pt = document.getElementById('pt')!;
+  const qibla = (lat: number, lon: number) => {
+    const r = Math.PI / 180; const k = [21.4225 * r, 39.8262 * r]; const p = lat * r; const dl = k[1] - lon * r;
+    return Math.round(((Math.atan2(Math.sin(dl), Math.cos(p) * Math.tan(k[0]) - Math.sin(p) * Math.cos(dl)) / r) + 360) % 360);
+  };
+  const renderTimes = (t: Record<string, string>, lat: number, lon: number, zone: string) => {
+    const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    const now = new Date(); const mins = now.getHours() * 60 + now.getMinutes();
+    const at = (s: string) => { const [h, m] = s.split(' ')[0].split(':').map(Number); return h * 60 + m; };
+    const next = names.find((n) => at(t[n]) > mins) || 'Fajr';
+    pt.replaceChildren(...names.map((n) => { const d = document.createElement('div'); if (n === next) d.className = 'next'; d.innerHTML = `${n}<b>${t[n].split(' ')[0]}</b>`; return d; }));
+    const meta = document.createElement('div'); meta.className = 'pt-meta'; meta.textContent = `Qibla ${qibla(lat, lon)}° from north${zone ? ` · ${zone.replace(/_/g, ' ')}` : ''}`;
+    pt.append(meta); pt.hidden = false; ptBtn.textContent = 'Hide times';
+  };
+  const fetchTimes = async (lat: number, lon: number) => {
+    const day = new Date().toLocaleDateString('en-CA');
+    try { const c = JSON.parse(localStorage.getItem('pw-prayer') || '{}'); if (c.day === day && c.t) return renderTimes(c.t, lat, lon, c.z); } catch {}
+    ptBtn.textContent = 'Loading…';
+    try {
+      const res = await fetch(`https://api.aladhan.com/v1/timings/${Math.floor(Date.now() / 1000)}?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}`);
+      const j = await res.json(); const t = j.data.timings as Record<string, string>; const z = j.data.meta?.timezone || '';
+      try { localStorage.setItem('pw-prayer', JSON.stringify({ day, t, z, lat, lon })); } catch {}
+      renderTimes(t, lat, lon, z);
+    } catch { ptBtn.textContent = 'Prayer times'; qState.textContent = 'Could not get prayer times right now.'; }
+  };
+  ptBtn.addEventListener('click', () => {
+    if (!pt.hidden) { pt.hidden = true; ptBtn.textContent = 'Prayer times'; return; }
+    try { const c = JSON.parse(localStorage.getItem('pw-prayer') || '{}'); if (c.lat != null) return fetchTimes(c.lat, c.lon); } catch {}
+    if (!navigator.geolocation) { qState.textContent = 'Your browser cannot share a location.'; return; }
+    ptBtn.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition((p) => fetchTimes(p.coords.latitude, p.coords.longitude),
+      () => { ptBtn.textContent = 'Prayer times'; qState.textContent = 'Prayer times need your location. Allow it in the browser and try again.'; }, { maximumAge: 3600000, timeout: 15000 });
+  });
+
   let startRoom = 0;
   try { const saved = sessionStorage.getItem('pw-room'); const i = ROOMS.findIndex((r) => r.id === (location.hash.slice(1) || saved)); if (i >= 0) startRoom = i; } catch {}
-  if (startRoom) { scenes.forEach((sc) => sc.classList.add('instant')); goRoom(startRoom, { quiet: true }); requestAnimationFrame(() => requestAnimationFrame(() => scenes.forEach((sc) => sc.classList.remove('instant')))); }
-  else goRoom(0, { quiet: true });
+  current = -1; goRoom(startRoom, { quiet: true });
   paint();
 </script>

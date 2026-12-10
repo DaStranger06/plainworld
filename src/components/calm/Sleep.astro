@@ -35,7 +35,8 @@
   <path class="sl-head" d="M120 300c0-40 30-60 60-60h120c30 0 60 20 60 60v150H120z" />
   <path class="sl-frame" d="M100 380h520v70H100z" />
   <path class="sl-mattress" d="M110 360h500c8 0 12 6 12 12v16H100v-16c0-6 4-12 10-12z" />
-  <path class="sl-pillow" d="M140 330c0-16 14-22 40-22h70c24 0 36 8 36 22s-12 24-36 24h-70c-26 0-40-8-40-24z" />
+  <!-- Pillow: tap to count sheep -->
+  <path class="sl-pillow" data-toy="sheep" role="button" tabindex="0" aria-label="Count sheep" d="M140 330c0-16 14-22 40-22h70c24 0 36 8 36 22s-12 24-36 24h-70c-26 0-40-8-40-24z" />
   <path class="sl-quilt" d="M250 340c80-8 260-8 360 6l10 34c-120 10-260 10-380 0z" />
   <path class="sl-quilt-line" d="M330 340v42M410 338v44M490 340v42M570 344v38" />
   <path class="sl-leg" d="M112 450v20M608 450v20" />
@@ -59,10 +60,14 @@
     <g class="notes"><path d="M730 326v-14l8-3v12" /><circle cx="728" cy="327" r="3" /><circle cx="736" cy="323" r="3" /></g>
   </g>
   <path class="rug" d="M300 490c60-16 240-16 300 0 8 8 8 16 0 22-60 16-240 16-300 0-8-6-8-14 0-22z" />
+  <g class="sl-sheep" id="sl-sheep" pointer-events="none"><g class="sl-sheep-b"><path class="sl-sheep-l" d="M-12 10v16M10 10v16" /><circle cx="-14" cy="0" r="12" /><circle cx="0" cy="-7" r="14" /><circle cx="14" cy="0" r="12" /><circle cx="0" cy="6" r="13" /><ellipse class="sl-sheep-h" cx="26" cy="-8" rx="9" ry="7.5" /><circle cx="29" cy="-10" r="1.5" class="sl-sheep-e" /></g></g>
   <rect class="dim" width="960" height="540" pointer-events="none" />
 </svg>
 
 <style is:global>
+  .calm .sl-pillow { cursor: pointer; }
+  .calm .sl-sheep { opacity: 0; } .calm .sl-sheep circle { fill: #f6f1e7; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .sl-sheep .sl-sheep-h { fill: #3a3330; } .calm .sl-sheep .sl-sheep-e { fill: #fff; stroke: none; } .calm .sl-sheep-l { stroke: #2b2520; stroke-width: 4; stroke-linecap: round; }
   .calm .sl-wall { fill: #3b3f5c; } .calm .sl-floor { fill: #5a4436; }
   .calm .sl-wire { fill: none; stroke: #20223a; stroke-width: 2; }
   .calm .sl-lights circle { fill: #ffd98a; animation: twinkle 5s ease-in-out var(--d) infinite; }
