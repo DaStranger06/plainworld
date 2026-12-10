@@ -1,7 +1,7 @@
 ---
 title: "Why the Galaxy S25 could be blocked from US shops over a camera feature"
 seoTitle: "Galaxy S25 US import ban over Maxell camera patent, explained"
-illustration: phone
+illustration: phone-blocked
 description: "A US trade body ruled that Samsung's Galaxy S25 phones copy a patented camera feature. What the import ban means for buyers, owners and Samsung."
 pubDate: 2026-12-09T14:20:00Z
 category: gadgets

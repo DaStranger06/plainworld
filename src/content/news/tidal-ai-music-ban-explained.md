@@ -1,7 +1,7 @@
 ---
 title: "Tidal starts deleting AI-made songs this week. Why streaming is drowning in them"
 seoTitle: "Tidal's ban on AI-generated music, explained"
-illustration: music-wave
+illustration: music-ai-bin
 description: "From 9 December, Tidal removes music made entirely by AI, around 27 to 29 million tracks. What counts as AI music, why platforms are flooded, and what rivals do."
 pubDate: 2026-12-08T12:00:00Z
 category: culture

@@ -21,6 +21,69 @@ const shadow = (cx = 200, rx = 90) => `<ellipse cx="${cx}" cy="214" rx="${rx}" r
 const spark = (_x: number, _y: number, _s = 1, _c = SUN) => '';
 
 export const MOTIFS: Record<string, (p: P) => string> = {
+  // Story-specific motifs for news explainers.
+  // Two dolphins leaping side by side over the sea: animal friendships and long lives.
+  dolphins: (p) => `<path d="M0 178c30-10 50-10 80 0s50 10 80 0 50-10 80 0 50 10 80 0 50-10 80 0v62H0z" fill="${SKY}" ${o}/>
+    <path d="M40 200c20-6 34-6 50 0M180 206c20-6 34-6 50 0M300 198c20-6 34-6 50 0" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    ${[[50, 152, 0], [230, 136, 1]].map(([x, y, k]) => `<g transform="translate(${x} ${y})">
+      <path d="M0 40C10 4 52-18 96-10c14 2 24 8 30 16-8 0-14 2-18 6C84 6 50 6 22 34z" fill="${k ? p.d : p.m}" ${o}/>
+      <path d="M50-6l10-18 12 14" fill="${k ? p.d : p.m}" ${o}/><path d="M40 18l-8 18 18-6" fill="${k ? p.d : p.m}" ${thin}/>
+      <path d="M4 36l-18 4 8 10 10-8z" fill="${k ? p.d : p.m}" ${thin}/><circle cx="98" cy="2" r="3.5" fill="${INK}"/>
+      <path d="M30 26c20-14 46-18 70-12" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".45"/></g>`).join('')}
+    <path d="M190 70c-6-8-20-4-16 6 3 7 16 14 16 14s13-7 16-14c4-10-10-14-16-6z" fill="${SUN}" ${thin}/>`,
+
+  // A pine forest on a hill with flames, a hot sun and wind: wildfire weather.
+  wildfire: (p) => `${shadow(200, 150)}
+    <circle cx="320" cy="56" r="28" fill="${SUN}" ${o}/>
+    <path d="M40 210c60-40 260-40 320 0z" fill="${p.d}" ${o}/>
+    ${[[90, 140, 1], [140, 120, 1.25], [250, 126, 1.1], [300, 146, 0.9]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-60l26 40h-12l20 30H-34l20-30h-12z" fill="${LEAF}" ${o}/><path d="M0 10v14" ${o}/></g>`).join('')}
+    <g transform="translate(196 150)"><path d="M0 40c-30 0-40-26-28-50 4 12 12 14 14 6-4-26 10-44 28-56-4 20 6 30 14 22 2 8 0 16-4 22 10-2 16-10 18-18 14 22 6 74-42 74z" fill="#e8833a" ${o}/>
+    <path d="M2 34c-14 0-20-12-12-26 4 6 8 6 8 0 0-12 8-20 14-24 0 12 6 16 10 12 4 18-4 38-20 38z" fill="${SUN}" ${thin}/></g>
+    <path d="M40 70h70M60 92h56M30 114h48" fill="none" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".8"/>`,
+
+  // A phone with a padlock and an age badge: age limits on social media.
+  'teen-phone': (p) => `${shadow(190, 80)}
+    <rect x="130" y="26" width="110" height="190" rx="20" fill="${INK}" ${o}/>
+    <rect x="140" y="40" width="90" height="160" rx="10" fill="${CREAM}"/>
+    ${[56, 92, 128].map((y) => `<rect x="150" y="${y}" width="22" height="22" rx="6" fill="${p.l}" ${thin}/><path d="M180 ${y + 7}h38M180 ${y + 16}h26" stroke="${GREY}" stroke-width="5" stroke-linecap="round"/>`).join('')}
+    <g transform="translate(185 150)"><path d="M-14 0v-10a14 14 0 0 1 28 0v10" fill="none" stroke="${INK}" stroke-width="6"/><rect x="-22" y="-2" width="44" height="34" rx="8" fill="${p.m}" ${o}/><circle cx="0" cy="13" r="5" fill="${INK}"/></g>
+    <circle cx="282" cy="74" r="38" fill="${p.d}" ${o}/><text x="282" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="32" fill="${W}">16</text>`,
+
+  // A football next to a tall stack of papers and a judge's gavel: a sports ruling.
+  'football-ruling': (p) => `${shadow(200, 140)}
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${166 + (i % 2) * 4}" y="${180 - i * 22}" width="110" height="22" rx="3" fill="${i % 2 ? CREAM : W}" ${thin}/>`).join('')}
+    <path d="M182 72h70M182 80h52" stroke="${GREY}" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(106 168)"><circle r="40" fill="${W}" ${o}/><path d="M0-14l13 9-5 16H-8l-5-16z" fill="${INK}"/>
+    <path d="M0-14V-40M13-5l25-8M8 11l15 22M-8 11l-15 22M-13-5l-25-8" ${thin}/></g>
+    <g transform="translate(316 96) rotate(-35)"><rect x="-34" y="-16" width="68" height="32" rx="6" fill="${p.d}" ${o}/><rect x="-6" y="16" width="12" height="74" rx="5" fill="${p.m}" ${o}/></g>
+    <rect x="292" y="196" width="70" height="16" rx="4" fill="${p.d}" ${o}/>`,
+
+  // A phone's camera, a patent document and a no-entry sign: a gadget blocked at the border.
+  'phone-blocked': (p) => `${shadow(200, 120)}
+    <rect x="96" y="30" width="104" height="184" rx="20" fill="${p.m}" ${o}/>
+    <rect x="108" y="44" width="60" height="78" rx="14" fill="${p.d}" ${o}/>
+    <circle cx="128" cy="66" r="11" fill="${SKY}" ${thin}/><circle cx="128" cy="100" r="11" fill="${SKY}" ${thin}/><circle cx="152" cy="83" r="9" fill="${SKY}" ${thin}/>
+    <g transform="translate(212 70) rotate(6)"><rect width="96" height="120" rx="6" fill="${CREAM}" ${o}/>
+    <path d="M16 22h64M16 38h64M16 54h44" stroke="${GREY}" stroke-width="5" stroke-linecap="round"/><circle cx="70" cy="92" r="14" fill="${SUN}" ${thin}/><path d="M64 104l-4 14 10-6 10 6-4-14" fill="${SUN}" ${thin}/></g>
+    <g transform="translate(176 156)"><circle r="34" fill="#d9583b" ${o}/><rect x="-22" y="-7" width="44" height="14" rx="3" fill="${W}"/></g>`,
+
+  // A music note, a robot face and a bin: a streaming service removing AI-made songs.
+  'music-ai-bin': (p) => `${shadow(200, 130)}
+    <path d="M108 60v104" ${o}/><path d="M108 60l60-14v96" fill="none" ${o}/><path d="M108 60l60-14v22l-60 14z" fill="${p.m}" ${o}/>
+    <ellipse cx="92" cy="166" rx="20" ry="15" fill="${p.m}" ${o}/><ellipse cx="152" cy="144" rx="20" ry="15" fill="${p.m}" ${o}/>
+    <g transform="translate(196 66)"><rect width="56" height="46" rx="10" fill="${W}" ${o}/><circle cx="18" cy="20" r="5" fill="${INK}"/><circle cx="38" cy="20" r="5" fill="${INK}"/><path d="M18 34h20" ${thin}/><path d="M28 0v-12" ${thin}/><circle cx="28" cy="-15" r="5" fill="${p.d}" ${thin}/></g>
+    <path d="M240 110c20 10 34 30 40 48" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>
+    <path d="M268 150h76l-8 64h-60z" fill="${p.d}" ${o}/><path d="M260 140h92" ${o}/><path d="M292 140v-8h28v8" fill="none" ${o}/>
+    <path d="M292 166v36M306 166v36M320 166v36" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`,
+
+  // A video play button and a stack of coins being cut: royalties withheld.
+  'royalty-cut': (p) => `${shadow(200, 130)}
+    <rect x="70" y="58" width="150" height="104" rx="26" fill="${p.m}" ${o}/><path d="M128 86l40 24-40 24z" fill="${W}" ${o}/>
+        ${[0, 1, 2, 3].map((i) => `<ellipse cx="292" cy="${196 - i * 16}" rx="40" ry="12" fill="${SUN}" ${o}/>`).join('')}
+    <ellipse cx="292" cy="132" rx="40" ry="12" fill="${SUN}" ${o}/>
+    <path d="M232 92l120 70" stroke="${INK}" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+    <g transform="translate(240 82) rotate(30)"><circle cx="-14" cy="-10" r="10" fill="${W}" ${o}/><circle cx="-14" cy="14" r="10" fill="${W}" ${o}/><path d="M-6-4l40 14M-6 8l40-14" ${o}/></g>`,
+
   lock: (p) => `${shadow(200, 70)}
     <path d="M160 104v-22a40 40 0 0 1 80 0v22" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>
     <path d="M160 104v-22a40 40 0 0 1 80 0v22" fill="none" stroke="${p.d}" stroke-width="10" stroke-linecap="round"/>

@@ -3,25 +3,43 @@ import Base from '../layouts/Base.astro';
 
 // The calm room: a small hand-drawn room where every object is a sound you can switch on.
 // All sound is made live in the browser (src/lib/calm-audio.ts): no files, no licences, no hosting cost.
+import { CALM_CREDITS } from '../data/calm-credits';
 const SOUNDS = [
   { id: 'rain', name: 'Rain', where: 'Tap the window' },
-  { id: 'lofi', name: 'Lofi radio', where: 'Tap the record player' },
+  { id: 'lofi', name: 'Music', where: 'Tap the record player' },
   { id: 'fire', name: 'Fire', where: 'Tap the stove' },
   { id: 'birds', name: 'Birds', where: 'Tap the tree' },
   { id: 'waves', name: 'Waves', where: 'Tap the sea' },
   { id: 'wind', name: 'Wind', where: 'Tap the curtains' },
   { id: 'night', name: 'Crickets', where: 'Tap the jar' },
+  { id: 'stream', name: 'Stream', where: 'Tap the kettle' },
+  { id: 'thunder', name: 'Thunder', where: 'Tap the clouds' },
   { id: 'purr', name: 'Cat purring', where: 'Tap the cat' },
 ];
+const RECORDS = [
+  { id: 'lofi', name: 'Lofi' },
+  { id: 'piano', name: 'Night piano' },
+  { id: 'guitar', name: 'Slow guitar' },
+  { id: 'lullaby', name: 'Lullaby' },
+];
 const MIXES = [
-  { name: 'Rainy desk', mix: { rain: 0.7, lofi: 0.5 } },
-  { name: 'Cabin night', mix: { fire: 0.8, wind: 0.35, night: 0.3 } },
-  { name: 'Seaside', mix: { waves: 0.8, birds: 0.45, wind: 0.25 } },
-  { name: 'Morning garden', mix: { birds: 0.7, wind: 0.2, lofi: 0.35 } },
-  { name: 'Storm and stove', mix: { rain: 0.9, fire: 0.6, purr: 0.5 } },
+  { name: 'Rainy desk', mix: { rain: 0.7, lofi: 0.5 }, record: 'lofi' },
+  { name: 'Thunderstorm', mix: { rain: 0.85, thunder: 0.6, purr: 0.4 } },
+  { name: 'Late piano', mix: { rain: 0.35, lofi: 0.6 }, record: 'piano' },
+  { name: 'Campfire', mix: { fire: 0.8, night: 0.4, lofi: 0.45 }, record: 'guitar' },
+  { name: 'Seaside', mix: { waves: 0.8, birds: 0.4, wind: 0.25 } },
+  { name: 'River walk', mix: { stream: 0.7, birds: 0.5, wind: 0.2 } },
+  { name: 'Sleepy', mix: { purr: 0.5, lofi: 0.45, rain: 0.3 }, record: 'lullaby' },
+];
+const BREATHS = [
+  { id: 'calm', name: 'Calm' },
+  { id: 'sigh', name: 'Sigh' },
+  { id: 'box', name: 'Box' },
+  { id: '478', name: '4-7-8' },
 ];
 ---
-<Base title="Calm room" description="A quiet room to sit in for a while. Switch on rain, a crackling stove, lofi music, birds, waves, wind or a purring cat, and breathe.">
+<Base title="Calm room" description="A quiet room to sit in for a while. Rain, a crackling stove, piano and lofi records, birds, waves and a purring cat, plus breathing, focus and grounding tools.">
+  <meta name="pw-calm-base" content="/calm/" slot="head" />
   <div class="wrap calm-page">
     <div class="calm-head">
       <h1>Calm room</h1>
@@ -49,6 +67,11 @@ const MIXES = [
             <rect class="sky-hit" id="hit-rain" data-sound="rain" x="330" y="70" width="300" height="270" fill="url(#c-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
             <g class="stars"><circle cx="380" cy="110" r="1.8" /><circle cx="440" cy="96" r="1.3" /><circle cx="560" cy="120" r="1.6" /><circle cx="600" cy="98" r="1.2" /><circle cx="500" cy="150" r="1.2" /><circle cx="410" cy="170" r="1" /></g>
             <g class="sky-body"><circle class="sun" r="20" /><circle class="moon-cut" cx="8" cy="-6" r="17" /></g>
+            <g class="clouds" id="hit-thunder" data-sound="thunder" role="button" tabindex="0" aria-label="Thunder" aria-pressed="false">
+              <path class="cloud" d="M356 132c-2-12 8-20 20-18 4-10 18-14 28-6 10-4 22 2 22 14 9 1 13 6 11 10z" />
+              <path class="cloud" d="M512 108c0-10 10-16 20-12 6-8 20-8 26 2 10 0 16 7 14 14z" />
+              <path class="bolt" d="M402 136l-12 24h11l-7 22 21-30h-11l8-16z" />
+            </g>
             <path class="island" d="M330 252c30-26 62-34 92-22 18 8 30 18 40 22z" />
             <g class="sea" id="hit-waves" data-sound="waves" role="button" tabindex="0" aria-label="Waves" aria-pressed="false">
               <rect x="330" y="250" width="300" height="90" />
@@ -68,6 +91,7 @@ const MIXES = [
               <g class="streaks"><path d="M350 40l-6 22M380 10l-6 22M410 60l-6 22M440 20l-6 22M470 50l-6 22M500 0l-6 22M530 40l-6 22M560 14l-6 22M590 56l-6 22M620 24l-6 22M365 120l-6 22M395 90l-6 22M425 140l-6 22M455 100l-6 22M485 130l-6 22M515 80l-6 22M545 120l-6 22M575 96l-6 22M605 136l-6 22M350 200l-6 22M410 180l-6 22M470 210l-6 22M530 186l-6 22M590 214l-6 22" /></g>
               <g class="glass-drops"><circle cx="372" cy="130" r="3" /><circle cx="452" cy="200" r="2.4" /><circle cx="540" cy="150" r="3.2" /><circle cx="600" cy="240" r="2.6" /><circle cx="410" cy="270" r="2.8" /></g>
             </g>
+            <rect class="flash" x="330" y="70" width="300" height="270" />
           </g>
           <path class="frame" d="M342 82c90-4 190-4 278 1 3 80 3 160 1 240-92 3-186 3-280 0-3-80-3-160 1-241z" />
           <path class="frame thin" d="M481 82c1 80 0 160 1 242M341 200c94 2 186 1 280-1" />
@@ -79,6 +103,15 @@ const MIXES = [
             <path class="curtain left" d="M290 60h56c-6 60 4 130-6 200 8 40 2 80 6 120-20 4-40 4-56 0 6-110-6-210 0-320z" />
             <path class="curtain right" d="M616 60h56c6 110-6 210 0 320-16 4-36 4-56 0 4-40-2-80 6-120-10-70 0-140-6-200z" />
             <path class="folds" d="M306 70c-4 100 4 200-2 300M326 70c4 100-4 200 2 300M636 70c-4 100 4 200-2 300M656 70c4 100-4 200 2 300" />
+          </g>
+
+          <!-- Painting of a stream: tap for running water -->
+          <g class="painting" id="hit-stream" data-sound="stream" role="button" tabindex="0" aria-label="Stream" aria-pressed="false">
+            <rect class="pframe" x="198" y="170" width="84" height="64" rx="3" />
+            <rect class="pcanvas" x="206" y="178" width="68" height="48" />
+            <path class="phill" d="M206 204c12-12 26-16 38-8 10-8 22-8 30 2v28h-68z" />
+            <path class="priver" d="M224 226c6-10 16-12 16-20s8-10 18-12l6 2c-8 2-14 4-14 10s-8 12-12 20z" />
+            <path class="pripple" d="M232 218q3-2 6 0M244 206q3-2 6 0M252 200q3-2 5 0" />
           </g>
 
           <!-- Firefly jar: tap for crickets -->
@@ -144,7 +177,15 @@ const MIXES = [
         <div class="breathe" id="breathe" hidden aria-live="polite">
           <div class="breathe-ring"></div>
           <p id="breathe-word">Breathe in</p>
+          <p class="breathe-left" id="breathe-left"></p>
         </div>
+        <p class="focus-chip" id="focus-chip" hidden></p>
+        <div class="ground" id="ground" hidden>
+          <p class="g-num" id="g-num">5</p>
+          <p class="g-text" id="g-text">things you can see</p>
+          <div class="g-btns"><button type="button" id="g-next">Next</button><button type="button" id="g-stop" class="g-quiet">Close</button></div>
+        </div>
+        <p class="paper" id="paper" aria-hidden="true"></p>
       </div>
     </div>
 
@@ -160,12 +201,15 @@ const MIXES = [
           ))}
         </ul>
         <button type="button" class="again" id="stop-all">Stop all sounds</button>
-      </section>
 
-      <section aria-labelledby="h-mixes">
+        <h2 id="h-record">On the record player</h2>
+        <div class="views wrapv" role="group" aria-labelledby="h-record" id="records">
+          {RECORDS.map((r, i) => <button type="button" data-record={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
+        </div>
+
         <h2 id="h-mixes">Mixes</h2>
         <ul class="mixes">
-          {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)}>{m.name}</button></li>)}
+          {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record}>{m.name}</button></li>)}
         </ul>
 
         <h2 id="h-timer">Fade out after</h2>
@@ -176,11 +220,47 @@ const MIXES = [
           <button type="button" data-min="60" aria-pressed="false">1 hour</button>
         </div>
         <p class="timer-left" id="timer-left" hidden></p>
+      </section>
 
-        <h2>Breathing</h2>
-        <button type="button" class="share-fact" id="breathe-btn" aria-pressed="false">Breathe with me</button>
+      <section aria-labelledby="h-breathe" class="calm-tools">
+        <h2 id="h-breathe">Breathe</h2>
+        <div class="views wrapv" role="group" aria-labelledby="h-breathe" id="breaths">
+          {BREATHS.map((b, i) => <button type="button" data-breath={b.id} aria-pressed={i === 0 ? 'true' : 'false'}>{b.name}</button>)}
+        </div>
+        <p class="tool-note" id="breath-note">In 4, hold 4, out 6.</p>
+        <div class="tool-row">
+          <button type="button" class="share-fact" id="breathe-btn" aria-pressed="false">Breathe with me</button>
+          <label class="bell"><input type="checkbox" id="bell" checked /> Soft bell</label>
+        </div>
+
+        <h2 id="h-focus">Focus</h2>
+        <div class="tool-row">
+          <div class="views" role="group" aria-labelledby="h-focus" id="focus-len">
+            <button type="button" data-focus="25" aria-pressed="true">25 min</button>
+            <button type="button" data-focus="50" aria-pressed="false">50 min</button>
+          </div>
+          <button type="button" class="share-fact" id="focus-btn" aria-pressed="false">Start</button>
+        </div>
+
+        <h2 id="h-ground">Five senses</h2>
+        <p class="tool-note">For a racing mind.</p>
+        <button type="button" class="share-fact" id="ground-btn">Start</button>
+
+        <h2 id="h-letgo"><label for="letgo">Let it go</label></h2>
+        <form class="letgo" id="letgo-form" autocomplete="off">
+          <input id="letgo" type="text" maxlength="140" placeholder="A worry, in a few words" />
+          <button type="submit" class="share-fact">Into the stove</button>
+        </form>
+        <p class="tool-note">Nothing is saved or sent.</p>
       </section>
     </div>
+
+    <details class="credits">
+      <summary>Sound credits</summary>
+      <ul>
+        {CALM_CREDITS.map((c) => <li>{c.what}: <a href={c.url} rel="noopener">{c.who}</a>, {c.licence}</li>)}
+      </ul>
+    </details>
   </div>
 </Base>
 
@@ -298,10 +378,33 @@ const MIXES = [
   .calm.on-purr .purr-lines { opacity: 0.5; animation: blink 1.6s ease-in-out infinite; }
   @keyframes purr { 50% { transform: scale(1.03, 1.05); } }
 
+
+  /* Thunder clouds, the stream painting and the lightning flash */
+  .calm .cloud { fill: #f4f1ea; opacity: 0.35; stroke: #2b2520; stroke-width: 0; transition: fill 1.2s, opacity 1.2s; }
+  .calm[data-phase='night'] .cloud { fill: #6b7391; }
+  .calm .bolt { fill: #ffe9a0; opacity: 0; }
+  .calm .flash { fill: #fffbe8; opacity: 0; pointer-events: none; }
+  .calm.on-thunder .cloud { fill: #59607a; opacity: 0.95; }
+  .calm.on-thunder .rain-dim { opacity: 0.6; }
+  .calm.flashing .flash { animation: flash 0.9s ease-out; }
+  .calm.flashing .bolt { animation: flash 0.9s ease-out; }
+  @keyframes flash { 0%, 30% { opacity: 0.85; } 15%, 45% { opacity: 0.15; } 100% { opacity: 0; } }
+  .calm .pframe { fill: #c8734f; stroke: #2b2520; stroke-width: 3; }
+  .calm .pcanvas { fill: #cfe3e8; }
+  .calm .phill { fill: #7da36d; }
+  .calm .priver { fill: #5f9cc4; }
+  .calm .pripple { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
+  .calm.on-stream .pripple { animation: ripple 1.6s ease-in-out infinite; }
+  .calm.on-stream .pripple { stroke-dasharray: 4 3; }
+  @keyframes ripple { 0% { opacity: 0; stroke-dashoffset: 0; } 50% { opacity: 0.9; } 100% { opacity: 0; stroke-dashoffset: -14; } }
+  .calm[data-record='piano'] .label { fill: #2f6b5a; } .calm[data-record='guitar'] .label { fill: #e0a35f; } .calm[data-record='lullaby'] .label { fill: #7fa3c4; }
+  .calm[data-record='piano'].on-lofi .label-spin { animation-duration: 2.6s; }
+
   .breathe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   .breathe-ring { width: 26%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff8e0; background: rgb(255 248 224 / 0.16); transform: scale(0.55); transition: transform 4s ease-in-out; grid-area: 1 / 1; }
-  .breathe.in .breathe-ring, .breathe.hold .breathe-ring { transform: scale(1); }
-  .breathe.out .breathe-ring { transition-duration: 6s; }
+  .breathe.big .breathe-ring { transform: scale(1); }
+  .breathe.mid .breathe-ring { transform: scale(0.88); }
+  .breathe-left { position: absolute; bottom: 6%; left: 0; right: 0; text-align: center; font: 500 0.95rem/1 var(--sans) !important; opacity: 0.8; }
   .breathe p { grid-area: 1 / 1; margin: 0; font: 600 clamp(1rem, 2.2vw, 1.5rem)/1 var(--sans); color: #fff8e0; text-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
 
   .calm-panel { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
@@ -319,34 +422,77 @@ const MIXES = [
   .mixes button:hover { border-color: var(--accent); color: var(--accent); }
   .timer-left { margin: -0.8rem 0 0; color: var(--muted); font-size: 0.9rem; }
   #breathe-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .focus-chip { position: absolute; top: 3%; left: 2.5%; margin: 0; padding: 0.45rem 0.8rem; border-radius: 999px; background: rgb(43 37 32 / 0.78); color: #fff8e0; font: 600 0.95rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .ground { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 0.4rem; background: rgb(30 19 12 / 0.55); color: #fff8e0; }
+  .g-num { margin: 0; font: 700 clamp(3rem, 9vw, 6rem)/1 var(--serif, Georgia, serif); }
+  .g-text { margin: 0; font: 600 clamp(1.05rem, 2.4vw, 1.6rem)/1.3 var(--sans); max-width: 22ch; }
+  .g-btns { display: flex; gap: 0.6rem; margin-top: 1rem; }
+  .g-btns button { font: 600 0.95rem/1 var(--sans); padding: 0.65rem 1.1rem; min-height: 44px; border-radius: 999px; border: 1px solid #fff8e0; background: #fff8e0; color: #2b2520; cursor: pointer; }
+  .g-btns .g-quiet { background: transparent; color: #fff8e0; }
+  .paper { position: absolute; left: 0; top: 0; margin: 0; max-width: 16ch; padding: 0.5rem 0.7rem; background: #fbf7ee; color: #2b2520; font: 500 0.9rem/1.3 var(--sans); box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); border-radius: 2px; opacity: 0; pointer-events: none; transform-origin: 50% 50%; }
+  .paper.go { animation: toss 2.4s ease-in forwards; }
+  @keyframes toss {
+    0% { opacity: 0; transform: translate(var(--x0), var(--y0)) rotate(-4deg) scale(1); }
+    12% { opacity: 1; }
+    55% { transform: translate(var(--xm), var(--ym)) rotate(10deg) scale(0.7); background: #fbf7ee; }
+    80% { opacity: 1; background: #ffb466; color: transparent; }
+    100% { opacity: 0; transform: translate(var(--x1), var(--y1)) rotate(24deg) scale(0.15); background: #ff7a3a; color: transparent; }
+  }
+  .calm.burning .fire-glow { opacity: 1; }
+  .calm.burning .flames path { transform: scaleY(1.25); opacity: 1; }
+  .calm-tools .views { margin-bottom: 0.4rem; }
+  .wrapv { flex-wrap: wrap; border-radius: 22px; }
+  .tool-note { margin: 0.2rem 0 0.6rem; color: var(--muted); font-size: 0.9rem; }
+  .tool-row { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+  .tool-row .views { margin: 0; }
+  .bell { display: inline-flex; align-items: center; gap: 0.4rem; font: 500 0.9rem/1 var(--sans); color: var(--ink-2); cursor: pointer; }
+  .bell input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+  .letgo { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .letgo input { flex: 1 1 14rem; min-height: 42px; padding: 0.5rem 0.8rem; font: 500 1rem/1.2 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .letgo input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .letgo .share-fact { margin: 0; }
+  #focus-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .credits { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+  .credits summary { cursor: pointer; font-weight: 600; }
+  .credits ul { margin: 0.6rem 0 0; padding-left: 1.1rem; line-height: 1.7; }
+  .credits a { color: inherit; }
   @media (max-width: 760px) {
     .calm-panel { grid-template-columns: 1fr; }
     .mixer li { grid-template-columns: 9.5rem 1fr; }
     .calm-stage { margin-inline: calc(-1 * var(--gutter, 1rem)); border-radius: 0; border-inline: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .calm *, .breathe * { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .calm *, .breathe *, .paper { animation: none !important; transition: none !important; } }
 </style>
 
 <script>
-  import { Engine, type SoundId } from '../lib/calm-audio';
+  import { Engine, type SoundId, type RecordId } from '../lib/calm-audio';
 
   const room = document.getElementById('calm')!;
   const h = new Date().getHours();
   room.dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
   const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   if (dark || room.dataset.phase === 'night') room.classList.add('dimmed');
-
-  let eng: Engine | null = null;
-  const engine = async () => { eng ??= new Engine(); await eng.resume(); return eng; };
+  const base = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-calm';
-  let saved: { vol?: Record<string, number> } = {};
+  let saved: { vol?: Record<string, number>; record?: RecordId; breath?: string; bell?: boolean } = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const vols: Record<string, number> = { ...saved.vol };
-  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ vol: vols })); } catch {} };
+  let record: RecordId = saved.record || 'lofi';
+  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ vol: vols, record, breath, bell: bell.checked })); } catch {} };
+
+  let eng: Engine | null = null;
+  const engine = async () => {
+    if (!eng) {
+      eng = new Engine(base); eng.record = record;
+      eng.onThunder = () => { room.classList.remove('flashing'); void room.offsetWidth; room.classList.add('flashing'); };
+    }
+    await eng.resume(); return eng;
+  };
 
   const state = new Set<SoundId>();
-  const ids: SoundId[] = ['rain', 'fire', 'lofi', 'birds', 'waves', 'wind', 'night', 'purr'];
+  const ids: SoundId[] = ['rain', 'fire', 'lofi', 'birds', 'waves', 'wind', 'night', 'stream', 'thunder', 'purr'];
   const sliders = Object.fromEntries(ids.map((id) => [id, document.querySelector<HTMLInputElement>(`[data-vol="${id}"]`)!]));
   for (const id of ids) if (vols[id] != null) sliders[id].value = String(vols[id]);
 
@@ -370,7 +516,7 @@ const MIXES = [
 
   document.querySelectorAll<HTMLElement>('[data-sound]').forEach((el) => {
     const go = () => set(el.dataset.sound as SoundId, !state.has(el.dataset.sound as SoundId));
-    el.addEventListener('click', go);
+    el.addEventListener('click', (ev) => { ev.stopPropagation(); go(); });
     if (el.getAttribute('role') === 'button') el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
   });
   for (const id of ids) sliders[id].addEventListener('input', () => {
@@ -382,9 +528,20 @@ const MIXES = [
   const stopAll = () => { ids.forEach((id) => state.has(id) && eng?.set(id, false)); state.clear(); paint(); };
   document.getElementById('stop-all')!.addEventListener('click', stopAll);
 
+  // Records: which music the record player plays.
+  const recBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-record]')];
+  const setRecord = (r: RecordId) => {
+    record = r; room.dataset.record = r; remember();
+    recBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.record === r)));
+    eng?.setRecord(r);
+  };
+  recBtns.forEach((b) => b.addEventListener('click', async () => { setRecord(b.dataset.record as RecordId); if (!state.has('lofi')) await set('lofi', true); }));
+  setRecord(record);
+
   document.querySelectorAll<HTMLButtonElement>('[data-mix]').forEach((b) => b.addEventListener('click', async () => {
     const mix = JSON.parse(b.dataset.mix!) as Record<SoundId, number>;
     await engine();
+    if (b.dataset.mixRecord) setRecord(b.dataset.mixRecord as RecordId);
     for (const id of ids) {
       if (mix[id] != null) { sliders[id].value = String(mix[id]); vols[id] = mix[id]; eng!.ch[id].setVol(mix[id]); if (!state.has(id)) await set(id, true); }
       else if (state.has(id)) await set(id, false);
@@ -399,6 +556,8 @@ const MIXES = [
   lamp.addEventListener('click', flip);
   lamp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
 
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
   // Sleep timer: fade everything out over the last 30 seconds.
   const left = document.getElementById('timer-left')!;
   const tbtns = [...document.querySelectorAll<HTMLButtonElement>('#timer button')];
@@ -412,27 +571,104 @@ const MIXES = [
     end = Date.now() + min * 60000; left.hidden = false;
     const upd = () => {
       const s = Math.max(0, Math.round((end - Date.now()) / 1000));
-      left.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`;
+      left.textContent = `${clock(s)} left`;
       if (s <= 30 && eng && state.size) { clearInterval(tick); eng.fadeOut(s || 1, () => { state.clear(); paint(); clear(); }); left.textContent = 'Fading out'; }
     };
     upd(); tick = window.setInterval(upd, 1000);
   }));
 
-  // Breathing guide: in for 4, hold for 4, out for 6.
-  const br = document.getElementById('breathe')!; const word = document.getElementById('breathe-word')!;
-  const bb = document.getElementById('breathe-btn')!;
-  let bt = 0;
-  const phases: [string, string, number][] = [['in', 'Breathe in', 4000], ['hold', 'Hold', 4000], ['out', 'Breathe out', 6000]];
-  const cycle = (i = 0) => {
-    const [cls, txt, ms] = phases[i % 3];
-    br.className = `breathe ${cls}`; word.textContent = txt;
-    bt = window.setTimeout(() => cycle(i + 1), ms);
+  // Breathing guide. Patterns: [class, word, seconds]. "big"/"mid" set how full the ring is.
+  // Sigh = cyclic sighing (a full breath in, a second short sip, a long breath out), from a 2023
+  // Stanford trial where five minutes a day lifted mood more than mindfulness meditation.
+  const PATTERNS: Record<string, { note: string; steps: [string, string, number][] }> = {
+    calm: { note: 'In 4, hold 4, out 6.', steps: [['big', 'Breathe in', 4], ['big', 'Hold', 4], ['', 'Breathe out', 6]] },
+    sigh: { note: 'In through the nose, a second short sip, then a long, slow breath out.', steps: [['mid', 'Breathe in', 3], ['big', 'One more sip', 1.2], ['', 'Slowly out', 7]] },
+    box: { note: 'In 4, hold 4, out 4, hold 4.', steps: [['big', 'Breathe in', 4], ['big', 'Hold', 4], ['', 'Breathe out', 4], ['', 'Hold', 4]] },
+    '478': { note: 'In 4, hold 7, out 8.', steps: [['big', 'Breathe in', 4], ['big', 'Hold', 7], ['', 'Breathe out', 8]] },
   };
-  bb.addEventListener('click', () => {
-    const on = bb.getAttribute('aria-pressed') !== 'true';
-    bb.setAttribute('aria-pressed', String(on)); bb.textContent = on ? 'Stop breathing guide' : 'Breathe with me';
-    clearTimeout(bt); br.hidden = !on;
-    if (on) { br.className = 'breathe'; requestAnimationFrame(() => cycle()); room.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  const br = document.getElementById('breathe')!; const word = document.getElementById('breathe-word')!;
+  const ring = br.querySelector<HTMLElement>('.breathe-ring')!; const bLeft = document.getElementById('breathe-left')!;
+  const bb = document.getElementById('breathe-btn')!; const note = document.getElementById('breath-note')!;
+  const bell = document.getElementById('bell') as HTMLInputElement;
+  if (saved.bell === false) bell.checked = false;
+  bell.addEventListener('change', remember);
+  let breath = saved.breath && PATTERNS[saved.breath] ? saved.breath : 'calm';
+  const bBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-breath]')];
+  const pickBreath = (id: string) => { breath = id; note.textContent = PATTERNS[id].note; bBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.breath === id))); remember(); };
+  bBtns.forEach((b) => b.addEventListener('click', () => { pickBreath(b.dataset.breath!); if (bb.getAttribute('aria-pressed') === 'true') { stopBreath(); startBreath(); } }));
+  pickBreath(breath);
+  let bt = 0, bEnd = 0;
+  const cue = (cls: string) => { if (bell.checked && eng) eng.chime(cls === 'big' || cls === 'mid' ? 528 : 396, 0.06); };
+  const cycle = (i = 0) => {
+    const steps = PATTERNS[breath].steps; const [cls, txt, secs] = steps[i % steps.length];
+    const left = Math.max(0, Math.round((bEnd - Date.now()) / 1000));
+    if (!left && i % steps.length === 0) { stopBreath(); if (eng && bell.checked) eng.chime(528, 0.09); return; }
+    ring.style.transitionDuration = `${secs}s`;
+    br.className = `breathe ${cls}`; word.textContent = txt; bLeft.textContent = clock(left);
+    if (txt !== 'Hold') cue(cls);
+    bt = window.setTimeout(() => cycle(i + 1), secs * 1000);
+  };
+  const startBreath = async () => {
+    bb.setAttribute('aria-pressed', 'true'); bb.textContent = 'Stop'; br.hidden = false; bEnd = Date.now() + 5 * 60000;
+    if (bell.checked) await engine();
+    br.className = 'breathe'; requestAnimationFrame(() => cycle()); room.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  const stopBreath = () => { clearTimeout(bt); br.hidden = true; bb.setAttribute('aria-pressed', 'false'); bb.textContent = 'Breathe with me'; };
+  bb.addEventListener('click', () => (bb.getAttribute('aria-pressed') === 'true' ? stopBreath() : startBreath()));
+
+  // Focus timer: a quiet countdown in the corner of the room, and a bell at the end.
+  const chip = document.getElementById('focus-chip')!; const fb = document.getElementById('focus-btn')!;
+  const fBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-focus]')];
+  let focusMin = 25, fEnd = 0, ft = 0;
+  fBtns.forEach((b) => b.addEventListener('click', () => { focusMin = +b.dataset.focus!; fBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+  const stopFocus = (msg = '') => {
+    clearInterval(ft); fb.setAttribute('aria-pressed', 'false'); fb.textContent = 'Start';
+    if (msg) { chip.textContent = msg; setTimeout(() => { if (fb.getAttribute('aria-pressed') === 'false') chip.hidden = true; }, 60000); } else chip.hidden = true;
+    document.title = document.title.replace(/^\d+:\d\d · /, '');
+  };
+  fb.addEventListener('click', async () => {
+    if (fb.getAttribute('aria-pressed') === 'true') return stopFocus();
+    await engine();
+    fEnd = Date.now() + focusMin * 60000; fb.setAttribute('aria-pressed', 'true'); fb.textContent = 'Stop'; chip.hidden = false;
+    const upd = () => {
+      const s = Math.max(0, Math.round((fEnd - Date.now()) / 1000));
+      chip.textContent = `Focus ${clock(s)}`; document.title = `${clock(s)} · ${document.title.replace(/^\d+:\d\d · /, '')}`;
+      if (!s) { [0, 1.2, 2.4].forEach((d) => setTimeout(() => eng?.chime(528, 0.12), d * 1000)); stopFocus('Done. Take five.'); }
+    };
+    upd(); ft = window.setInterval(upd, 1000);
   });
+
+  // Five senses (5-4-3-2-1 grounding): name things around you, one sense at a time.
+  const GROUND: [string, string][] = [['5', 'things you can see'], ['4', 'things you can touch'], ['3', 'things you can hear'], ['2', 'things you can smell'], ['1', 'thing you can taste'], ['', 'Well done. Notice how you feel now.']];
+  const gEl = document.getElementById('ground')!; const gNum = document.getElementById('g-num')!; const gText = document.getElementById('g-text')!;
+  const gNext = document.getElementById('g-next')!;
+  let gi = 0;
+  const showG = () => { const [n, t] = GROUND[gi]; gNum.textContent = n; gNum.hidden = !n; gText.textContent = t; gNext.textContent = gi === GROUND.length - 1 ? 'Done' : 'Next'; };
+  document.getElementById('ground-btn')!.addEventListener('click', () => { gi = 0; showG(); gEl.hidden = false; room.scrollIntoView({ behavior: 'smooth', block: 'center' }); gNext.focus({ preventScroll: true }); });
+  gNext.addEventListener('click', () => { if (gi === GROUND.length - 1) { gEl.hidden = true; return; } gi++; showG(); });
+  document.getElementById('g-stop')!.addEventListener('click', () => { gEl.hidden = true; });
+
+  // Let it go: write a worry on a scrap of paper and watch it burn in the stove. Nothing is kept.
+  const paper = document.getElementById('paper')!; const input = document.getElementById('letgo') as HTMLInputElement;
+  document.getElementById('letgo-form')!.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const text = input.value.trim(); if (!text) { input.focus(); return; }
+    input.value = '';
+    room.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const r = room.getBoundingClientRect(); const w = r.width / 960;
+    paper.textContent = text;
+    paper.style.setProperty('--x0', `${r.width * 0.42}px`); paper.style.setProperty('--y0', `${r.height * 0.55}px`);
+    paper.style.setProperty('--xm', `${640 * w}px`); paper.style.setProperty('--ym', `${r.height * 0.4}px`);
+    paper.style.setProperty('--x1', `${770 * w}px`); paper.style.setProperty('--y1', `${350 * w}px`);
+    paper.classList.remove('go'); void paper.offsetWidth; paper.classList.add('go');
+    const e = await engine();
+    setTimeout(() => {
+      room.classList.add('burning');
+      for (let i = 0; i < 14; i++) e.burst(e.ctx.currentTime + 0.05 + i * Math.random() * 0.12, 0.02, 0.25, 'bandpass', 1500 + Math.random() * 3000, 1.2, e.master, 0.4);
+      e.burst(e.ctx.currentTime, 1.2, 0.3, 'lowpass', 700, 0.7, e.master, 0.4, 'pink', 0.15);
+      setTimeout(() => room.classList.remove('burning'), 2500);
+    }, 1900);
+  });
+
   paint();
 </script>
