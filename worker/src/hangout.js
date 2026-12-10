@@ -15,7 +15,9 @@ const W = 1000;
 const FLOOR = [430, 690]; // walkable band of the room, in room units (y)
 const COLOURS = 8;
 const SEATS = 14;
-const ACTS = new Set(['sip', 'wave', 'nod']);
+const ACTS = new Set(['sip', 'wave', 'nod', 'cheers', 'heart', 'note', 'zzz', 'pet']);
+const DRINKS = 5;
+const KEYS = 22;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const num = (v, lo, hi, d) => (Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : d);
@@ -88,7 +90,7 @@ export class Hangout extends DurableObject {
       p.x = num(m.x, 0, W, 500);
       p.y = num(m.y, FLOOR[0], FLOOR[1], 640);
       p.s = -1;
-      p.cup = false;
+      p.cup = -1;
       ws.serializeAttachment(p);
       const others = this.people().filter((o) => o.ws !== ws).map(({ p: o }) => pub(o));
       this.send(ws, JSON.stringify({ t: 'all', me: p.id, p: others }));
@@ -116,9 +118,23 @@ export class Hangout extends DurableObject {
       ws.serializeAttachment(p);
       this.broadcast({ t: 'col', id: p.id, c: p.c }, ws);
     } else if (m.t === 'cup') {
-      p.cup = Boolean(m.on);
+      p.cup = m.k === -1 ? -1 : num(m.k, 0, DRINKS - 1, 0);
       ws.serializeAttachment(p);
-      this.broadcast({ t: 'cup', id: p.id, on: p.cup }, ws);
+      this.broadcast({ t: 'cup', id: p.id, k: p.cup }, ws);
+    } else if (m.t === 'gift' && typeof m.to === 'string') {
+      // A drink sent to someone else: it lands in their hand for everyone.
+      const k = num(m.k, 0, DRINKS - 1, 0);
+      const target = this.people().find(({ p: q }) => q.id === m.to);
+      if (!target || target.ws === ws) return;
+      target.p.cup = k; target.ws.serializeAttachment(target.p);
+      ws.serializeAttachment(p);
+      this.broadcast({ t: 'gift', from: p.id, to: m.to, k });
+    } else if (m.t === 'key') {
+      // A note on the piano, heard by everyone in the room. Only from the piano bench.
+      if (p.s !== SEATS - 1) return;
+      p.tokens += 0.5; // notes are cheap, so a quick run of keys is not cut off
+      ws.serializeAttachment(p);
+      this.broadcast({ t: 'key', id: p.id, n: num(m.n, 0, KEYS - 1, 0) }, ws);
     } else if (m.t === 'act' && ACTS.has(m.a)) {
       ws.serializeAttachment(p);
       this.broadcast({ t: 'act', id: p.id, a: m.a }, ws);

@@ -8,7 +8,7 @@
 type Sched = (t: number) => number; // schedules one event at time t, returns the gap until the next
 
 export type SoundId = 'rain' | 'fire' | 'lofi' | 'birds' | 'waves' | 'wind' | 'night' | 'purr' | 'stream' | 'thunder' | 'train';
-export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'strings' | 'guitar' | 'lullaby' | 'club';
+export type RecordId = 'lofi' | 'chillhop' | 'rainy' | 'bossa' | 'piano' | 'strings' | 'guitar' | 'lullaby' | 'club' | 'lounge';
 
 /** Every nature sound comes in several versions. The first is the default. */
 export const VARIANTS: Record<Exclude<SoundId, 'lofi' | 'train'>, { id: string; name: string }[]> = {
@@ -284,6 +284,15 @@ export class Engine {
   }
 
   async resume() { if (this.ctx.state !== 'running') await this.ctx.resume(); }
+  /** An always-on channel for one-off sounds (a piano key, a clink) outside the records. */
+  fx?: Channel;
+  fxChannel() { if (!this.fx) { this.fx = new Channel(this, () => {}); this.fx.on = true; this.fx.out.gain.value = 1; } return this.fx; }
+  /** Play one piano note now (used by the Hangout piano). */
+  async key(midi: number, vel = 0.5) {
+    const p = ins(this).piano; await p.ready;
+    const c = this.fxChannel(); const bus = this.gain(1.8); bus.connect(c.out); bus.connect(this.gain(0.3)).connect(this.verbIn);
+    p.play(c, this.ctx.currentTime + 0.005, midi, 0.8, vel, bus, { release: 1.1 });
+  }
   set(id: SoundId, on: boolean) { on ? this.ch[id].start() : this.ch[id].stop(); }
   /** Change the record. If music is playing, the old one fades out as the new one starts. */
   setRecord(r: RecordId) {
@@ -535,15 +544,16 @@ async function music(c: Channel, gen: number) {
     guitar: [I.guitar, I.flute, I.bass],
     lullaby: [I.harp, I.xylo, I.flute, I.violin],
     club: [I.piano, I.horn],
+    lounge: [I.horn],
   };
   const rec = e.record;
   await Promise.all(need[rec].map((s) => s.ready));
   if (!c.live(gen)) return;
   // Even out loudness between records (measured in a browser), so switching never jumps or vanishes.
-  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1, strings: 1.6, club: 2.2 };
+  const TRIM: Record<RecordId, number> = { lofi: 1.9, chillhop: 1.6, rainy: 2.6, bossa: 1.05, piano: 3.2, guitar: 1.5, lullaby: 1, strings: 1.6, club: 2.2, lounge: 2.2 };
   const trim = e.gain(TRIM[rec]); c.out.disconnect(); c.out.connect(trim).connect(e.master);
   if (rec === 'lofi' || rec === 'chillhop' || rec === 'rainy') lofiRecord(c, I, STYLES[rec]);
-  else ({ bossa: bossaRecord, strings: stringsRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord, club: clubRecord })[rec](c, I);
+  else ({ bossa: bossaRecord, strings: stringsRecord, piano: pianoRecord, guitar: guitarRecord, lullaby: lullabyRecord, club: clubRecord, lounge: (c: Channel, I: ReturnType<typeof ins>) => clubRecord(c, I, true) })[rec](c, I);
 }
 
 /** Vinyl hiss and the odd crackle, shared by the records. */
@@ -835,7 +845,24 @@ const CHORD_SCALE: Record<string, number[]> = {
   dom7: [0, 2, 4, 7, 9, 10], dom9: [0, 2, 4, 7, 9, 10], dom13: [0, 2, 4, 7, 9, 10], alt: [0, 1, 3, 4, 6, 8, 10], m7b5: [0, 1, 3, 5, 6, 8, 10],
 };
 
-function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
+/** A Rhodes-style electric piano, made with two-operator FM: warm when soft, a bell-like bark when hit. */
+function ep(c: Channel, t: number, n: number, dur: number, vel: number, dest: AudioNode, pan = 0) {
+  const e = c.eng; const ctx = e.ctx; const f = midiHz(n);
+  const car = ctx.createOscillator(); car.frequency.value = f;
+  const mod = ctx.createOscillator(); mod.frequency.value = f;
+  const idx = ctx.createGain(); idx.gain.setValueAtTime(f * (1.2 + vel * 3), t); idx.gain.exponentialRampToValueAtTime(f * 0.25, t + 0.9);
+  mod.connect(idx).connect(car.frequency);
+  const tine = ctx.createOscillator(); tine.frequency.value = f * 14;
+  const ti = ctx.createGain(); ti.gain.setValueAtTime(f * 2 * vel, t); ti.gain.exponentialRampToValueAtTime(1, t + 0.06);
+  tine.connect(ti).connect(car.frequency);
+  const g = ctx.createGain(); const end = t + dur + 0.6;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.1, t + 0.004);
+  g.gain.setTargetAtTime(vel * 0.045, t + 0.01, 0.5); g.gain.setTargetAtTime(0, t + dur, 0.18);
+  const p = e.pan(pan); car.connect(g).connect(p).connect(dest);
+  for (const o of [car, mod, tine]) { o.start(t); o.stop(end); c.keep(o); }
+}
+
+function clubRecord(c: Channel, I: ReturnType<typeof ins>, lounge = false) {
   const e = c.eng; vinyl(c, 0.35);
   const keys = buses(c, 0.32, 5200, 0.0007);
   const solo = buses(c, 0.4, 5600, 0.0008);
@@ -850,8 +877,8 @@ function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
 
   const newTune = () => {
     key = pickOne([0, 2, 3, 5, 7, 8, 10]); form = pickOne(FORMS);
-    ballad = chance(0.3); bpm = ballad ? Math.round(rnd(56, 66)) : Math.round(rnd(76, 108));
-    beat = 60 / bpm; swing = ballad ? 0.6 : rnd(0.62, 0.67); choruses = Math.round(rnd(4, 7)); chorus = 0;
+    ballad = !lounge && chance(0.3); bpm = lounge ? Math.round(rnd(68, 84)) : ballad ? Math.round(rnd(56, 66)) : Math.round(rnd(76, 108));
+    beat = 60 / bpm; swing = lounge ? rnd(0.57, 0.6) : ballad ? 0.6 : rnd(0.62, 0.67); choruses = Math.round(rnd(4, 7)); chorus = 0;
   };
   newTune();
   const chordAt = (barI: number, beatI: number): Chord => { const bb = form[barI % form.length]; return bb.length > 1 && beatI >= 2 ? bb[1] : bb[0]; };
@@ -894,7 +921,8 @@ function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
       if (n % 2 === 1 && chance(0.12)) note += pickOne([-1, 1]); // chromatic passing note
       line = note;
       const last = n === end - 1; const len = last ? beat * rnd(0.8, 1.6) : beat * (n % 2 ? 1 - swing : swing) * 1.05;
-      I.piano.play(c, eighth(t, n), note, len, (n % 2 ? 0.34 : 0.27) * rnd(0.85, 1.1), solo, { release: 0.35, pan: 0.18 });
+      if (lounge) ep(c, eighth(t, n), note, len, (n % 2 ? 0.6 : 0.48) * rnd(0.85, 1.1), solo, 0.2);
+      else I.piano.play(c, eighth(t, n), note, len, (n % 2 ? 0.34 : 0.27) * rnd(0.85, 1.1), solo, { release: 0.35, pan: 0.18 });
       n += sparse && chance(0.4) ? 2 : 1;
     }
   };
@@ -916,8 +944,14 @@ function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
       if (chorus === 1 || chorus === choruses - 1) mel.fresh();
     }
     // Bass: two-feel in the intro and in ballads, walking otherwise.
-    const walk = !intro && !ballad;
-    if (walk || b % 2 === 0) {
+    const walk = !intro && !ballad && !lounge;
+    if (lounge && !intro) {
+      // Lounge bass: root on one, the fifth on the and of two, a lean into the next chord on four.
+      const nextRoot = (key + nextCh[0]) % 12;
+      if (b === 0 || (b === 2 && form[bar % form.length].length > 1)) { bassNote = near(root, bassNote, 31, 50); pluck(t, bassNote, beat * 1.3, 0.16); }
+      if (b === 1) pluck(t + beat * swing, near((root + 7) % 12, bassNote, 31, 50), beat * 0.8, 0.12);
+      if (b === 3 && chance(0.6)) pluck(t + beat * swing, near(nextRoot, bassNote, 31, 50) + pickOne([-1, 1]), beat * 0.4, 0.11);
+    } else if (walk || b % 2 === 0) {
       let n: number;
       const nextRoot = (key + nextCh[0]) % 12;
       if (b === 0 || (b === 2 && form[bar % form.length].length > 1)) n = near(root, bassNote, 31, 50);
@@ -927,7 +961,13 @@ function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
       pluck(t, n, walk ? beat * 0.92 : beat * 1.85, (b === 0 ? 0.15 : 0.13) * rnd(0.9, 1.05));
     }
     // Drums: no drums in the intro; brushes on 2 and 4, a ride pattern, a light stir.
-    if (!intro) {
+    if (!intro && lounge) {
+      // Soft kick, a rim click on two and four, a brush shaker on the eighths.
+      if (b === 0 || (b === 1 && chance(0.6))) { const at = b === 0 ? t : t + beat * swing; const k = e.tone(at, 90, 0.28, 0.32, kit, 'sine', 0.003); k.frequency.exponentialRampToValueAtTime(46, at + 0.1); }
+      if (b % 2 === 1) { e.burst(t, 0.035, 0.12, 'bandpass', 1750, 4, kit, -0.1); e.tone(t, 430, 0.035, 0.05, kit, 'triangle', 0.001); }
+      e.burst(t, 0.05, 0.03, 'highpass', 7000, 0.7, kit, 0.3); e.burst(t + beat * swing, 0.04, 0.02, 'highpass', 7500, 0.7, kit, 0.3);
+      if (b === 3 && chance(0.25)) stir(t);
+    } else if (!intro) {
       const v = ballad ? 0.7 : 1;
       if (ballad) stir(t); else ride(t, b % 2 ? 1 : 0.8);
       if (!ballad && b % 2 === 1 && chance(0.85)) ride(t + beat * swing, 0.55);
@@ -937,15 +977,16 @@ function clubRecord(c: Channel, I: ReturnType<typeof ins>) {
     // Piano: comp each bar, and take a solo in its choruses.
     if (b === 0) {
       const bb = form[bar % form.length];
-      const slots = ballad ? pickOne([[0], [0, 5], [0, 4]]) : pickOne(COMP);
+      const slots = lounge ? pickOne([[0], [0, 5], [0, 3], [1]]) : ballad ? pickOne([[0], [0, 5], [0, 4]]) : pickOne(COMP);
       slots.forEach((s) => {
         const chs = chordAt(bar, Math.floor(s / 2));
         voicing = voice(key, chs, centre); centre = Math.max(57, Math.min(66, Math.round(voicing.reduce((a, x) => a + x, 0) / voicing.length) + pickOne([-1, 0, 1])));
-        const long = ballad || chance(0.25);
+        const long = ballad || lounge || chance(0.25);
+        if (lounge) { voicing.forEach((n, k) => ep(c, eighth(t, s) + k * 0.006, n, beat * (s === 0 ? 1.8 : 1.2), 0.3 * rnd(0.85, 1.1), keys, -0.15 + k * 0.1)); return; }
         voicing.forEach((n, k) => I.piano.play(c, eighth(t, s) + k * rnd(0.004, ballad ? 0.04 : 0.012), n, long ? beat * 1.6 : beat * 0.45, (lead === 'piano' ? 0.17 : 0.24) * rnd(0.85, 1.1), keys, { release: 0.5, pan: -0.12 }));
       });
       if (bb.length > 1 && !slots.some((s) => s >= 4) && chance(0.7)) {
-        const v2 = voice(key, bb[1], centre); v2.forEach((n) => I.piano.play(c, eighth(t, 4), n, beat * 0.6, 0.15, keys, { release: 0.5, pan: -0.12 }));
+        const v2 = voice(key, bb[1], centre); v2.forEach((n) => (lounge ? ep(c, eighth(t, 4), n, beat * 1.4, 0.26, keys) : I.piano.play(c, eighth(t, 4), n, beat * 0.6, 0.15, keys, { release: 0.5, pan: -0.12 })));
       }
       if (lead === 'piano') soloBar(t, bar, ballad);
       if (lead === 'horn') hornBar(t, bar, (['state', 'state', 'vary', 'answer', 'state', 'vary', 'answer', 'rest'] as const)[bar % 8]);
