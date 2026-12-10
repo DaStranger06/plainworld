@@ -35,13 +35,17 @@
   </g>
   <!-- Floor: tatami and a low table -->
   <path class="pc-floor" d="M0 394h960v146H0z" /><path class="pc-tatami" d="M0 430h960M320 394v146M640 394v146" />
-  <!-- Raked sand tray: tap for five senses -->
-  <g class="pc-sand" data-action="ground" role="button" tabindex="0" aria-label="Five senses">
+  <!-- Raked sand tray: tap to rake a sand garden -->
+  <g class="pc-sand" data-toy="sand" role="button" tabindex="0" aria-label="Rake the sand garden">
     <rect x="150" y="440" width="150" height="60" rx="6" class="pc-tray" /><path class="pc-rake" d="M160 456c40-8 90-8 130 0M160 470c40-8 90-8 130 0M160 484c40-8 90-8 130 0" /><circle cx="250" cy="468" r="10" class="pc-rock" />
   </g>
-  <path class="pc-table" d="M400 440h200v14H400zM414 454v30M586 454v30" />
-  <path class="pc-teapot" d="M450 440c-4-26 50-26 46 0zM496 424l14-6M462 418h22" /><path class="pc-cupj" d="M530 440l4-14h18l4 14z" />
-  <path class="steam" d="M540 420c-5-7 5-10 0-17M546 420c-5-7 5-10 0-17" />
+  <!-- Tea table: tap for five senses (smell the tea, taste it) -->
+  <g class="pc-tea" data-action="ground" role="button" tabindex="0" aria-label="Five senses">
+    <rect x="396" y="396" width="208" height="92" fill="transparent" />
+    <path class="pc-table" d="M400 440h200v14H400zM414 454v30M586 454v30" />
+    <path class="pc-teapot" d="M450 440c-4-26 50-26 46 0zM496 424l14-6M462 418h22" /><path class="pc-cupj" d="M530 440l4-14h18l4 14z" />
+    <path class="steam" d="M540 420c-5-7 5-10 0-17M546 420c-5-7 5-10 0-17" />
+  </g>
   <!-- Singing bowl on a cushion: tap to ring -->
   <g class="pc-bowl" data-action="bowl" role="button" tabindex="0" aria-label="Ring the singing bowl">
     <ellipse cx="720" cy="476" rx="54" ry="14" class="pc-cushion" />

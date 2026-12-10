@@ -15,12 +15,14 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
     <linearGradient id="tr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
     <radialGradient id="tr-lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
     <clipPath id="tr-pane"><rect x="250" y="90" width="460" height="220" rx="28" /></clipPath>
+    <linearGradient id="tr-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef2" stop-opacity=".22" /><stop offset="1" stop-color="#e8eef2" stop-opacity=".5" /></linearGradient>
+    <mask id="tr-fog-mask" maskUnits="userSpaceOnUse" x="250" y="90" width="460" height="220"><rect x="250" y="90" width="460" height="220" fill="#fff" /><g id="tr-fog-lines" /></mask>
   </defs>
   <!-- The whole compartment sways gently when the train is running -->
   <g class="tr-car">
     <rect class="tr-wall" width="960" height="540" data-sound="train" role="button" tabindex="-1" aria-label="Train" />
     <g clip-path="url(#tr-pane)">
-      <rect x="250" y="90" width="460" height="220" fill="url(#tr-sky)" data-sound="rain" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+      <rect x="250" y="90" width="460" height="220" fill="url(#tr-sky)" />
       <g class="stars"><circle cx="300" cy="120" r="1.4" /><circle cx="420" cy="110" r="1.2" /><circle cx="560" cy="130" r="1.5" /><circle cx="660" cy="112" r="1.1" /></g>
       <circle class="sun tr-moon" cx="620" cy="150" r="18" />
       <g class="tr-layer far"><path d={hills(480, 250, 50, 4)} transform="translate(250 0)" /></g>
@@ -31,6 +33,8 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
         {[0, 1, 2, 3].map((i) => <g transform={`translate(${250 + i * 230} 0)`}><path class="tr-pole" d="M60 310V196M48 204h24" /><path class="tr-wire" d="M60 206q115 24 230 0" /></g>)}
       </g>
       <Rain x={250} y={90} w={460} h={220} seed={43} />
+      <!-- Misty glass: drag to draw on it (it mists over again); a tap is rain -->
+      <rect class="tr-fog" x="250" y="90" width="460" height="220" fill="url(#tr-mist)" mask="url(#tr-fog-mask)" data-draw="fog" data-sound="rain" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
     </g>
     <path class="tr-frame" d="M250 90h460v220H250z" />
     <rect x="250" y="90" width="460" height="220" rx="28" class="tr-frame" />
@@ -60,6 +64,8 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
 </svg>
 
 <style is:global>
+  .calm .tr-fog { cursor: crosshair; touch-action: none; }
+  #tr-fog-lines path { fill: none; stroke: #000; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
   .calm .tr-wall { fill: #5a3f35; } .calm .tr-floor { fill: #3b2a24; }
   .calm .tr-layer.far path { fill: #4d587a; } .calm .tr-layer.mid > path { fill: #36405f; }
   .calm[data-phase='day'] .tr-layer.far path { fill: #9db0c4; } .calm[data-phase='day'] .tr-layer.mid > path { fill: #6f8f78; }

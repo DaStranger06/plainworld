@@ -15,5 +15,7 @@ export const CALM_CREDITS: { what: string; who: string; licence: string; url: st
   { what: 'Flute, harp, xylophone, double bass', who: 'VSCO 2 Community Edition, Versilian Studios', licence: 'CC0', url: 'https://github.com/nbrosowsky/tonejs-instruments' },
   { what: 'Violin and French horn', who: 'VSCO 2 Community Edition, Versilian Studios', licence: 'CC0', url: 'https://github.com/nbrosowsky/tonejs-instruments' },
   { what: "Qur'an recitation (streamed, not stored)", who: 'the reciters, via the Islamic Network Qur\'an audio CDN', licence: 'Free for personal and educational use', url: 'https://alquran.cloud/cdn' },
+  { what: "Qur'an text and translations", who: 'Tanzil Project, via AlQuran Cloud', licence: 'Arabic text CC BY 3.0, translations for non-commercial use', url: 'https://tanzil.net/docs/text_license' },
+  { what: 'Prayer times', who: 'AlAdhan API', licence: 'Free public API', url: 'https://aladhan.com/prayer-times-api' },
   { what: 'Acoustic guitar', who: 'University of Iowa Electronic Music Studios', licence: 'Free to use', url: 'https://theremin.music.uiowa.edu/MIS.html' },
 ];

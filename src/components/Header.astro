@@ -1,15 +1,16 @@
 ---
 import { SITE } from '../site.config';
+import { NOOK_ICON } from '../data/calm-rooms';
 interface Props { progress?: boolean }
 const { progress = false } = Astro.props;
 const path = Astro.url.pathname;
-const links = [
+const links: { href: string; label: string; icon?: string }[] = [
   { href: '/news/', label: 'News' },
   { href: '/gadgets/', label: 'Gadgets' },
   { href: '/scores/', label: 'Scores' },
   { href: '/basics/', label: 'Basics' },
   { href: '/ask/', label: 'Ask' },
-  { href: '/calm/', label: 'Calm' },
+  { href: '/calm/', label: 'Nook', icon: NOOK_ICON },
 ];
 ---
 
@@ -23,7 +24,7 @@ const links = [
       <ul class="nav-list">
         {links.map((l) => {
           const on = path.startsWith(l.href);
-          return <li><a href={l.href} aria-current={on ? 'page' : undefined}>{l.label}</a></li>;
+          return <li><a href={l.href} aria-current={on ? 'page' : undefined}>{l.icon && <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={l.icon} /></svg>}{l.label}</a></li>;
         })}
       </ul>
     </nav>
