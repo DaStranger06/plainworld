@@ -40,6 +40,7 @@ const RECORDS = [
   { id: 'piano', name: 'Night piano' },
   { id: 'strings', name: 'Strings' },
   { id: 'club', name: 'Late jazz' },
+  { id: 'lounge', name: 'Lounge' },
   { id: 'guitar', name: 'Slow guitar' },
   { id: 'lullaby', name: 'Lullaby' },
 ];
@@ -225,7 +226,7 @@ const calmLd = [
           </g>
 
           <!-- Dim overlay and the lamp's own pool of light -->
-          <Light id="c" x={170} y={160} r={720} pools={[{ x: 790, y: 380, r: 200, color: '#ff9a4a', fire: true }]} />
+          <Light id="c" tint="#160b05" x={170} y={160} r={640} pools={[{ x: 790, y: 380, r: 200, color: '#ff9a4a', fire: true }]} />
           <circle class="lamp-glow" cx="170" cy="150" r="190" fill="url(#c-lamp)" pointer-events="none" />
         </svg>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
@@ -285,7 +286,7 @@ const calmLd = [
         <ul class="mixer">
           {SOUNDS.map((s) => (
             <li>
-              <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where}><span class="dot" aria-hidden="true"></span>{s.name}</button>
+              <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where} data-where={s.where}><span class="dot" aria-hidden="true"></span>{s.name}</button>
               {s.id === 'lofi'
                 ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
                 : s.id === 'train' ? <span></span> : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} data-sound-name={s.name} aria-label={`${VARIANTS[s.id as keyof typeof VARIANTS][0].name}: next ${s.name.toLowerCase()} version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
@@ -342,7 +343,7 @@ const calmLd = [
         <h2 id="h-letgo"><label for="letgo">Let it go</label></h2>
         <form class="letgo" id="letgo-form" autocomplete="off">
           <input id="letgo" type="text" maxlength="140" placeholder="A worry, in a few words" />
-          <button type="submit" class="share-fact">Into the stove</button>
+          <button type="submit" class="share-fact" id="letgo-btn">Into the stove</button>
         </form>
         <p class="tool-note">Nothing is saved or sent.</p>
       </section>
@@ -442,17 +443,20 @@ const calmLd = [
   .calm .ctail { stroke-width: 7; }
   .calm .breath { transform-box: fill-box; transform-origin: 50% 100%; }
   .calm .purr-lines { fill: none; stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
-  /* Lighting. Each room is lit from its own lamp or window (see Light.astro). Warm, dim light for
-     winding down and sleep; brighter, cooler daylight for focus. At night, or with a lamp on, the
-     room falls into its lamp's light. Some rooms are evening rooms and start part-lit. */
+  /* Lighting. Each room is lit from its own lamp or window (see Light.astro), and keeps the time
+     of day that suits it: Sleep and the Night train are always night, Unwind is always early evening,
+     the rest follow your clock. Daylight is even and bright (focus, waking); from dusk the room falls
+     into warm pools of lamp light (winding down), and at night only the lamps are left. */
   .calm .room-shade { opacity: 0; transition: opacity 1.2s ease; }
-  .calm .scene[data-room='sleep'] .room-shade { opacity: 0.78; }
-  .calm .scene[data-room='train'] .room-shade { opacity: 0.5; }
-  .calm .scene[data-room='unwind'] .room-shade { opacity: 0.32; }
-  .calm .scene[data-room='prayer'] .room-shade { opacity: 0.18; }
-  .calm.dimmed .scene .room-shade { opacity: 1; }
+  .calm[data-phase='dawn'] .room-shade { opacity: 0.35; }
+  .calm[data-phase='dusk'] .room-shade { opacity: 0.62; }
+  .calm .scene[data-room='prayer'] .room-shade { opacity: 0.2; }
+  .calm[data-phase='dusk'] .scene[data-room='prayer'] .room-shade { opacity: 0.62; }
+  .calm.dimmed .scene .room-shade, .calm.dimmed .scene[data-room='prayer'] .room-shade { opacity: 1; }
+  .calm.dimmed[data-phase='dusk'] .scene[data-room='unwind'] .room-shade { opacity: 0.8; }
   .calm .pool { opacity: 0; transition: opacity 1.2s ease; }
   .calm .pool.always { opacity: 0.75; }
+  .calm[data-phase='dusk'] .pool { opacity: 0.8; }
   .calm.dimmed .scene .pool { opacity: 1; }
   .calm .scene .fire-pool, .calm.dimmed .scene .fire-pool { opacity: 0; }
   .calm.on-fire .scene .fire-pool { opacity: 1; transform-box: fill-box; transform-origin: 50% 70%; animation: firecast 2.6s ease-in-out infinite; }
@@ -572,9 +576,9 @@ const calmLd = [
   .room-cap { position: absolute; left: 2.2%; bottom: 3.5%; z-index: 3; display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border-radius: 999px; background: rgb(43 37 32 / 0.72); color: #fff8e0; backdrop-filter: blur(4px); }
   .room-cap p { margin: 0; font: 600 0.95rem/1 var(--sans); }
   .cap-text { display: grid; gap: 0.25rem; }
-  .room-cap .cap-hint { font: 500 0.78rem/1.2 var(--sans); opacity: 0.85; max-height: 2em; overflow: hidden; transition: opacity 0.6s, max-height 0.6s; }
+  .room-cap .cap-hint { font: 500 0.78rem/1.2 var(--sans); opacity: 0.85; max-height: 2.6em; overflow: hidden; transition: opacity 0.6s, max-height 0.6s; }
   .room-cap .cap-hint.gone { opacity: 0; max-height: 0; }
-  .room-cap button { font: 600 0.85rem/1 var(--sans); padding: 0.5rem 0.8rem; min-height: 34px; border-radius: 999px; border: 0; background: #fff8e0; color: #2b2520; cursor: pointer; }
+  .room-cap button { font: 600 0.85rem/1 var(--sans); padding: 0.5rem 0.8rem; min-height: 34px; border-radius: 999px; border: 0; background: #fff8e0; color: #2b2520; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .room-arrow { position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; border: 0; background: rgb(43 37 32 / 0.45); color: #fff8e0; font: 400 1.8rem/1 var(--sans); cursor: pointer; opacity: 0; transition: opacity 0.3s, background 0.3s; }
   .calm-stage:hover .room-arrow, .room-arrow:focus-visible { opacity: 1; }
   .room-arrow:hover { background: rgb(43 37 32 / 0.75); }
@@ -624,6 +628,14 @@ const calmLd = [
     55% { transform: translate(var(--xm), var(--ym)) rotate(10deg) scale(0.7); background: #fbf7ee; }
     80% { opacity: 1; background: #ffb466; color: transparent; }
     100% { opacity: 0; transform: translate(var(--x1), var(--y1)) rotate(24deg) scale(0.15); background: #ff7a3a; color: transparent; }
+  }
+  .paper.go.drift { animation: drift-away 3s ease-out forwards; }
+  @keyframes drift-away {
+    0% { opacity: 0; transform: translate(var(--x0), var(--y0)) rotate(-4deg) scale(1); }
+    12% { opacity: 1; }
+    50% { transform: translate(var(--xm), var(--ym)) rotate(6deg) scale(0.7); }
+    75% { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(var(--x1), var(--y1)) rotate(-8deg) scale(0.2); }
   }
   .calm.burning .fire-glow { opacity: 1; }
   .calm.burning .flames path { transform: scaleY(1.25); opacity: 1; }
@@ -718,9 +730,11 @@ const calmLd = [
 
   const room = document.getElementById('calm')!;
   const h = new Date().getHours();
-  room.dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
-  // Night brings the lamps on (a soft, warm shade); in the day the rooms stay bright, dark mode or not.
-  if (room.dataset.phase === 'night') room.classList.add('dimmed');
+  const clockPhase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+  // Night brings the lamps on; in the day the rooms stay bright, dark mode or not. Rooms with a time
+  // of their own (Sleep, Unwind, Night train) override this when you walk in (see swapTo).
+  const setPhase = (ph: string, lamp = false) => { room.dataset.phase = ph; room.classList.toggle('dimmed', lamp || ph === 'night'); };
+  setPhase(clockPhase);
   const base = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-calm';
@@ -935,20 +949,36 @@ const calmLd = [
   gNext.addEventListener('click', () => { if (gi === GROUND.length - 1) { gEl.hidden = true; return; } gi++; showG(); });
   document.getElementById('g-stop')!.addEventListener('click', () => { gEl.hidden = true; });
 
-  // Let it go: write a worry on a scrap of paper and watch it burn in the stove. Nothing is kept.
+  // Let it go: write a worry on a scrap of paper. Rooms with a fire burn it; the others let it drift
+  // out of the window. Nothing is kept.
+  const LETGO: Record<string, { x: number; y: number; fire?: boolean }> = {
+    cozy: { x: 790, y: 370, fire: true }, unwind: { x: 150, y: 420, fire: true }, study: { x: 260, y: 110 }, calm: { x: 480, y: 70 },
+    sleep: { x: 760, y: 90 }, peace: { x: 480, y: 160 }, prayer: { x: 480, y: 150 }, train: { x: 500, y: 150 },
+  };
+  const letgoBtn = document.getElementById('letgo-btn')!;
+  const paintLetgo = () => { const t = LETGO[room.dataset.room || 'cozy'] || LETGO.cozy; letgoBtn.textContent = t.fire ? 'Into the fire' : 'Let it drift away'; };
   const paper = document.getElementById('paper')!; const input = document.getElementById('letgo') as HTMLInputElement;
   document.getElementById('letgo-form')!.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const text = input.value.trim(); if (!text) { input.focus(); return; }
     input.value = '';
     room.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const r = room.getBoundingClientRect(); const w = r.width / 960;
+    const t = LETGO[room.dataset.room || 'cozy'] || LETGO.cozy;
+    // Map 960x540 drawing units through the scene's real (letterboxed) box.
+    const r = room.getBoundingClientRect();
+    const sb = (document.querySelector('.scene.active') || room).getBoundingClientRect(); const k = Math.min(sb.width / 960, sb.height / 540);
+    const ox = sb.left - r.left + (sb.width - 960 * k) / 2; const oy = sb.top - r.top + (sb.height - 540 * k) / 2;
+    const px = (x: number) => ox + x * k; const py = (y: number) => oy + y * k;
     paper.textContent = text;
-    paper.style.setProperty('--x0', `${r.width * 0.42}px`); paper.style.setProperty('--y0', `${r.height * 0.55}px`);
-    paper.style.setProperty('--xm', `${640 * w}px`); paper.style.setProperty('--ym', `${r.height * 0.4}px`);
-    paper.style.setProperty('--x1', `${770 * w}px`); paper.style.setProperty('--y1', `${350 * w}px`);
-    paper.classList.remove('go'); void paper.offsetWidth; paper.classList.add('go');
+    // Positions are for the paper's centre (the animation moves its top-left corner).
+    const hw = paper.offsetWidth / 2; const hh = paper.offsetHeight / 2;
+    const x0 = r.width * 0.5; const y0 = r.height * 0.6; const x1 = px(t.x); const y1 = py(t.y);
+    paper.style.setProperty('--x0', `${x0 - hw}px`); paper.style.setProperty('--y0', `${y0 - hh}px`);
+    paper.style.setProperty('--xm', `${(x0 + x1) / 2 - hw}px`); paper.style.setProperty('--ym', `${Math.min(y0, y1) - (t.fire ? r.height * 0.15 : 0) - hh}px`);
+    paper.style.setProperty('--x1', `${x1 - hw}px`); paper.style.setProperty('--y1', `${y1 - hh}px`);
+    paper.classList.remove('go', 'drift'); void paper.offsetWidth; paper.classList.toggle('drift', !t.fire); paper.classList.add('go');
     const e = await engine();
+    if (!t.fire) { setTimeout(() => e.chime(880, 0.05), 2200); return; }
     setTimeout(() => {
       room.classList.add('burning');
       for (let i = 0; i < 14; i++) e.burst(e.ctx.currentTime + 0.05 + i * Math.random() * 0.12, 0.02, 0.25, 'bandpass', 1500 + Math.random() * 3000, 1.2, e.master, 0.4);
@@ -959,7 +989,7 @@ const calmLd = [
 
 
   // ---------- Rooms ----------
-  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
+  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean; phase?: string; lamp?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
   const ROOMS = JSON.parse(document.getElementById('rooms-data')!.textContent!) as Room[];
   const scenes = [...document.querySelectorAll<SVGSVGElement>('.scene')];
   const goBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
@@ -991,16 +1021,18 @@ const calmLd = [
     veilIcon.setAttribute('d', r.icon); veilName.textContent = r.name;
     document.getElementById('slab-icon')!.setAttribute('d', r.icon); document.getElementById('slab-name')!.textContent = r.name;
   };
-  const swapTo = (r: Room) => scenes.forEach((sc) => {
+  const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
     sc.classList.toggle('active', on);
     sc.setAttribute('aria-hidden', String(!on));
     sc.querySelectorAll<HTMLElement>('[tabindex]').forEach((el) => (el.tabIndex = on && el.dataset.tab !== '-1' ? 0 : -1));
-  });
+  }); };
   let hintT = 0;
   const settle = (i: number, quiet = false) => {
     const r = ROOMS[i]; current = i;
-    room.dataset.room = r.id; roomName.textContent = r.name; document.documentElement.dataset.nook = r.id;
+    room.dataset.room = r.id; roomName.textContent = r.name; document.documentElement.dataset.nook = r.id; paintLetgo();
+    // "Tap the kettle" style hints only make sense in the room that has that thing.
+    document.querySelectorAll<HTMLElement>('.mix-toggle').forEach((b) => { b.title = r.id === 'cozy' ? b.dataset.where || '' : ''; });
     roomHint.textContent = r.hint; roomHint.classList.remove('gone'); clearTimeout(hintT); hintT = window.setTimeout(() => roomHint.classList.add('gone'), 6000);
     goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));
     goBtns.find((b) => b.dataset.go === r.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: quiet ? 'auto' : 'smooth' });

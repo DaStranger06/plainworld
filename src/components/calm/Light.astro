@@ -3,20 +3,21 @@
 // with the lamp on) the room looks lit by its lamp rather than simply darker. Pools are warm light
 // laid over the top near each source; a pool marked `fire` flickers while the fire is on.
 interface Pool { x: number; y: number; r: number; color?: string; fire?: boolean; always?: boolean }
-interface Props { id: string; x: number; y: number; r?: number; pools?: Pool[] }
-const { id, x, y, r = 640, pools = [] } = Astro.props;
+interface Props { id: string; x: number; y: number; r?: number; tint?: string; pools?: Pool[] }
+const { id, x, y, r = 640, tint = '#120a05', pools = [] } = Astro.props;
 ---
 <defs>
   <radialGradient id={`${id}-shade`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
-    <stop offset="0" stop-color="#120a05" stop-opacity="0" />
-    <stop offset="0.22" stop-color="#120a05" stop-opacity="0.05" />
-    <stop offset="0.6" stop-color="#120a05" stop-opacity="0.4" />
-    <stop offset="1" stop-color="#120a05" stop-opacity="0.66" />
+    <stop offset="0" stop-color={tint} stop-opacity="0" />
+    <stop offset="0.1" stop-color={tint} stop-opacity="0.1" />
+    <stop offset="0.3" stop-color={tint} stop-opacity="0.55" />
+    <stop offset="0.6" stop-color={tint} stop-opacity="0.82" />
+    <stop offset="1" stop-color={tint} stop-opacity="0.9" />
   </radialGradient>
   {pools.map((p, i) => (
     <radialGradient id={`${id}-pool${i}`}>
-      <stop offset="0" stop-color={p.color ?? '#ffc56b'} stop-opacity="0.42" />
-      <stop offset="0.5" stop-color={p.color ?? '#ffc56b'} stop-opacity="0.14" />
+      <stop offset="0" stop-color={p.color ?? '#ffc56b'} stop-opacity="0.55" />
+      <stop offset="0.5" stop-color={p.color ?? '#ffc56b'} stop-opacity="0.2" />
       <stop offset="1" stop-color={p.color ?? '#ffc56b'} stop-opacity="0" />
     </radialGradient>
   ))}
