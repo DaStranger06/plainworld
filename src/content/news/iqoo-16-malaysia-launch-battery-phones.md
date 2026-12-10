@@ -34,7 +34,7 @@ basics: ["how-batteries-work", "save-energy-at-home"]
 
 For years, phone makers competed on cameras and screens. In 2026, the new battleground is the battery. The **iQOO 16**, which launched outside China this week, is one of the clearest examples: a flagship phone built around a very large battery.
 
-## What happened
+## Two phones launched in Malaysia
 
 **iQOO**, a performance-focused brand owned by the Chinese phone maker **Vivo**, launched two phones in **Malaysia** on 8 December:
 
@@ -87,7 +87,7 @@ The **Chinese iQOO 16** has a slightly bigger battery, **8,400 mAh**, than the 8
 - **Think twice if:** you live where iQOO has no official sales and service. Check before buying, because an imported phone may come with limited warranty support and may not work on every local network band.
 - **The 16s** is the better value if you want the big battery but do not need the fastest chip.
 
-## Why it matters
+## Bigger batteries are becoming normal
 
 *Our analysis:* bigger batteries are spreading fast across Chinese-made phones, and they are setting a new expectation: two days of use from one charge. Larger batteries also mean fewer charge cycles over a phone's life, which can help it age better. Watch whether Apple, Samsung and Google follow, and whether these new silicon-anode cells prove as durable over several years as traditional ones.
 

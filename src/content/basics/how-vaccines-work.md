@@ -2,7 +2,7 @@
 title: "How vaccines work: training your immune system safely"
 seoTitle: "How vaccines work: training your immune system"
 illustration: vaccine
-description: "A plain guide to how the immune system learns, how different kinds of vaccine teach it, why some need boosters, and what herd immunity really means."
+description: "A plain guide to how the immune system learns, how different kinds of vaccine teach it, why some need boosters, and what herd immunity means."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Vaccines", "Health", "Immune system", "Science"]
@@ -53,7 +53,7 @@ Every germ, whether a virus or a bacterium, carries molecules on its surface cal
 
 When a new germ enters your body for the first time, your immune system has to work out how to fight it. This takes days. Meanwhile the germ multiplies and can make you ill. Eventually your body produces **antibodies**, proteins shaped to latch onto that particular antigen and help destroy the germ.
 
-Crucially, your body also keeps **memory cells**. The World Health Organization (WHO) explains that if the same germ comes back, these cells recognise it at once and launch a faster, stronger response, often before you feel sick at all. That is why you usually catch chickenpox only once.
+Your body also keeps **memory cells**. The World Health Organization (WHO) explains that if the same germ comes back, these cells recognise it at once and launch a faster, stronger response, often before you feel sick at all. That is why you usually catch chickenpox only once.
 
 ## What a vaccine does
 

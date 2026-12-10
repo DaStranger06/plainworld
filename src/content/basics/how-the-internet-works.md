@@ -2,7 +2,7 @@
 title: "How the internet works, explained in plain words"
 seoTitle: "How the internet works, in plain words"
 illustration: globe-network
-description: "What really happens when you open a website: packets, IP addresses, routers, DNS, undersea cables and HTTPS, explained step by step for complete beginners."
+description: "What happens when you open a website: packets, IP addresses, routers, DNS, undersea cables and HTTPS, explained step by step for complete beginners."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Internet", "Networking", "Computers"]

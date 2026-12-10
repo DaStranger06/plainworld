@@ -39,7 +39,7 @@ They then compared how often weather as extreme as March 2025 happened in two 30
 - **1971 to 2000:** roughly a **1-in-230-year** event.
 - **1991 to 2020:** roughly a **1-in-23-year** event.
 
-In other words, that level of fire weather became about **ten times more likely**.
+That level of fire weather became about **ten times more likely**.
 
 The authors also counted days of "rapid intensification", when fire weather jumps sharply in a short time. March 2025 had **three**, the most in any March since at least **1981**. They point to three drivers: the land and vegetation drying out, plants greening earlier in spring (which changes how fuel behaves), and strong winds.
 
@@ -51,7 +51,7 @@ That question was addressed separately by **World Weather Attribution**, a group
 
 The two studies use different methods and compare different things, so their numbers are not contradictory. Both point the same way: the conditions that fuel extreme fires in South Korea are becoming more common.
 
-## Why it matters
+## More pressure on firefighters and forecasters
 
 South Korea is mountainous and heavily forested, with many villages close to woodland. More frequent extreme fire weather means more pressure on firefighting, forest management and early warning systems, which rely on forecasts of exactly the kind of conditions this study measures.
 

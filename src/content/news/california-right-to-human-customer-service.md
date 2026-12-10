@@ -49,7 +49,7 @@ There are limited exceptions, for example for regulated utilities and telecoms p
 
 Customers cannot sue under this law themselves. Instead, California's public prosecutors can bring cases, with civil penalties of up to **$5,000** for a first violation and up to **$10,000** for later ones, according to Hinshaw.
 
-## Why it matters
+## Chatbots can trap people in loops
 
 Many companies now use AI chatbots and voice agents as the first, and sometimes only, point of contact, because they are cheaper than staff and available all day. They work well for simple questions, but they can trap people with unusual problems in loops. Zbur's office says the law does not ban AI customer service; its aim is to stop automation becoming "a barrier" to human help.
 

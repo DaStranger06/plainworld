@@ -2,7 +2,7 @@
 title: "How to sleep better: the science and the simple habits"
 seoTitle: "How to sleep better: the science and simple habits"
 illustration: sleep
-description: "How much sleep you really need, what happens while you sleep, and the evidence-based habits that help you fall asleep faster and wake up refreshed."
+description: "How much sleep you need, what happens while you sleep, and the evidence-based habits that help you fall asleep faster and wake up refreshed."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Sleep", "Health", "Wellbeing", "Habits"]

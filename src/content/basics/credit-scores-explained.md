@@ -70,6 +70,6 @@ If you are starting from nothing, a low-limit credit card that you use for one s
 
 Errors are surprisingly common: a payment marked late that was not, an account that is not yours, or an old address. In the US you can get free reports from each of the big three bureaus through AnnualCreditReport.com; in the UK the main agencies offer free statutory reports. If something is wrong, dispute it with the bureau in writing. They must investigate.
 
-## The bottom line
+## Pay on time and borrow less
 
-A credit score is not a measure of your worth. It is a record of whether you pay on time and how stretched you are. Pay every bill on time, borrow less than you can, and the number takes care of itself. To understand the cost of borrowing itself, read [how loans and interest work](/basics/how-loans-and-interest-work/).
+A credit score records whether you pay on time and how stretched you are. It says nothing about your worth. Pay every bill on time, borrow less than you can, and the number takes care of itself. To understand the cost of borrowing itself, read [how loans and interest work](/basics/how-loans-and-interest-work/).

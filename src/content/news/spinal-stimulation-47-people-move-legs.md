@@ -26,7 +26,7 @@ basics: ["read-a-scientific-study", "how-electricity-works"]
 
 For decades, a spinal cord injury labelled "complete" meant that messages from the brain could no longer reach the muscles below it. A new study adds to growing evidence that this label can be misleading: with the right electrical help, some of those connections can still be used.
 
-## What happened
+## The Kessler Foundation study
 
 Researchers at the **Kessler Foundation**, a US non-profit rehabilitation research organisation, published a study on 7 December in the *Proceedings of the National Academy of Sciences* (PNAS). The paper is titled "Reactivating spinal circuits to enable voluntary movement after clinically complete paralysis" ([DOI 10.1073/pnas.2617723123](https://doi.org/10.1073/pnas.2617723123)).
 
@@ -42,11 +42,11 @@ Each person had electrodes surgically placed on the spinal cord to deliver **con
 
 ## How it works
 
-The spinal cord is not just a cable. It contains its own networks of nerve cells that help control movement. After an injury, some nerve fibres from the brain may survive but carry signals too weak to switch these networks on.
+The spinal cord contains its own networks of nerve cells that help control movement. After an injury, some nerve fibres from the brain may survive but carry signals too weak to switch these networks on.
 
 The stimulation in this study was deliberately set **too weak to move the legs by itself**. Instead, it raised the "readiness" of the spinal networks, so that the faint signals still arriving from the brain were enough to trigger a movement when the person tried. That is why researchers describe the movement as voluntary: it starts with the person's intention, not with the device.
 
-## Why it matters
+## What is new in this study
 
 Earlier studies, including ones by the same group, had already shown that spinal stimulation can restore some voluntary movement. Angeli told News-Medical: "The novelty of the PNAS paper is not voluntary movement itself. That has been shown previously."
 

@@ -22,7 +22,8 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    Avoid celebrity gossip, unverified rumours, crime stories about private individuals, and pure outrage.
 4. **Verify.** Open and read at least two independent sources for every story (different publishers; prefer primary sources such as official statements, reports, court rulings and studies, plus established news organisations). Every number, date, name and quotation in the article must appear in a source you actually read. If sources conflict, say so in the article. Never invent a quote.
 5. **Write** with `npm run new:news -- "Headline"`, then fill it in. Rules:
-   - 600 to 1,100 words. Sections: what happened, why it matters, background, what to watch next (adapt headings to the story).
+   - 600 to 1,100 words. Cover the event, its consequences, background and what to watch next, but give each section a heading that states its actual point ("Elected on the second ballot", not "What happened"; "Nothing changes during a 60-day review", not "Why it matters"). "What to watch next" may stay as is.
+   - Follow the **Writing rules** below.
    - Plain international English: short sentences, explain every acronym and piece of jargon on first use, no assumption that the reader is in any one country. Give times in UTC or several time zones.
    - Neutral tone. Attribute claims ("according to...", "X said"). Label analysis.
    - 3 to 5 `takeaways`, each a full sentence.
@@ -38,6 +39,18 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
 7. **Check.** Run `npm run build` (it validates content first) and `npm run check:site`. Fix every error. Do not weaken the validator to make something pass.
 8. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site.
 9. **Log.** Append one line per article to `content-log.md`: date, type, slug, sources used.
+
+## Writing rules (unslop)
+
+Every word on the site follows these rules: articles, guides, front matter, interface text and commit messages. They come from [unslop](https://github.com/theclaymethod/unslop). `npm run build` runs `scripts/check-slop.mjs`, which fails on the hard cases; the rest is your judgement.
+
+- Start with the point. No throat-clearing ("Here's the thing", "It's worth noting", "In today's world"), no previews of what the article will cover, no closing recap.
+- No false drama: "Not X, but Y", "Not because X. Because Y.", "X isn't just A, it's B", one-line fragments for effect ("The numbers are large."), a question answered in the next breath, or a colon reveal ("The answer: ...", "The secret is ...").
+- Plain words. Cut AI vocabulary and promotional filler: delve, tapestry, intricate, underscore, multifaceted, paramount, testament, vibrant, boasts, seamless, unlock, landscape, journey, game-changer, moreover, furthermore, "really" as an intensifier.
+- Name real actors. Say who said or found something; never "experts say". Tools and companies do not "want" things.
+- No em-dashes. Few exclamation marks. Bold only the facts a skimmer needs, not every phrase.
+- Headings name the point of the section (see step 5). Not every list has three items; not every paragraph ends on a punchline.
+- When editing, change only what is actually wrong. Keep every fact, number, name, quotation, hedge and attribution. Never add a claim, judgement or flourish the sources do not support.
 
 ## Weekly (Mondays)
 

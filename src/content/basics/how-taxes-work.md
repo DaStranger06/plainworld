@@ -2,7 +2,7 @@
 title: "How taxes work: income tax, VAT and where the money goes"
 seoTitle: "How taxes work: income tax, VAT and where it goes"
 illustration: receipt
-description: "Why governments tax, the main kinds of tax you pay, how tax brackets really work, and what makes a tax system fair or unfair, explained for beginners."
+description: "Why governments tax, the main kinds of tax you pay, how tax brackets work, and what makes a tax system fair or unfair, explained for beginners."
 pubDate: 2026-12-08
 category: money
 tags: ["Taxes", "Personal finance", "Economics", "Government"]

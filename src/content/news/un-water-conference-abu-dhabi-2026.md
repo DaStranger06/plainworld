@@ -35,7 +35,7 @@ basics: ["how-tap-water-is-made-safe", "how-the-un-works"]
 
 Turning on a tap and drinking what comes out feels ordinary to many readers. For roughly one in four people on Earth, it is not possible. That gap is what world leaders, officials and activists have gathered in Abu Dhabi to talk about this week.
 
-## What happened
+## Three days in Abu Dhabi
 
 The **2026 United Nations Water Conference** opened on Tuesday, 8 December, at the Abu Dhabi National Exhibition Centre in the United Arab Emirates (UAE). It runs for three days, until Thursday 10 December, and is co-hosted by the UAE and **Senegal**, according to UN News. Xinhua reported that participants from more than 190 countries and regions were expected.
 
@@ -54,7 +54,7 @@ The figures quoted in Abu Dhabi line up with the World Health Organization's (WH
 
 WHO estimates that drinking water contaminated by germs causes about **505,000 deaths from diarrhoea** every year.
 
-## Why it matters
+## The 2030 water goal is off track
 
 In 2015 every UN member agreed to the **Sustainable Development Goals**, 17 targets for 2030. Goal number 6 promises safe water and sanitation for everyone. With four years left, UN News describes it as "badly off track".
 

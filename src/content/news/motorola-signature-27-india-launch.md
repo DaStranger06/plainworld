@@ -41,7 +41,7 @@ basics: ["how-batteries-work", "photography-basics"]
 
 Phones that cost as much as a laptop are no longer rare. The **Signature 27**, which launches in India today, is Motorola's bid for that top end of the market, and PhoneArena notes it is the first Motorola Signature sold directly in the US. It also says a lot about where expensive phones are heading: bigger batteries, longer software support and cameras built for zoom.
 
-## What happened
+## Where it has launched so far
 
 Motorola first showed the phone at chipmaker Qualcomm's Snapdragon Summit in September, Android Authority reported. It went on sale in Europe, the Middle East and Africa on 16 November and in the US on 26 November, according to 91mobiles. Deccan Herald, Business Today and Digit all list the Indian launch for **9 December 2026**, with sales through Motorola's website, Flipkart and other shops, according to Digit.
 
@@ -58,7 +58,7 @@ In the US the phone costs **$1,599.99**, unlocked, in a single version with 12GB
 
 Reports do not all agree on the details. 91mobiles and Digit list 50W wireless charging, while PhoneArena gives no wireless figure. Digit lists 16GB of memory for India, against 12GB in the US. Check the official spec sheet for your country.
 
-## Why it matters
+## Priced above Samsung, Apple and Google
 
 The price puts Motorola above its biggest rivals in the US. PhoneArena points out that the 512GB Galaxy S26 Ultra launched at $1,499.99, while the iPhone 18 Pro Max and Pixel 11 Pro XL start at $1,299. Motorola is betting that a much bigger battery and long software support are worth more than brand name.
 

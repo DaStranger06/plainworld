@@ -1,5 +1,5 @@
 ---
-title: "Git basics: save, undo and share your code like a pro"
+title: "Git basics: save, undo and share your code"
 seoTitle: "Git basics for beginners: commits, branches and undo"
 illustration: git-branch
 description: "Git keeps a history of every change to your project so you can undo mistakes, try ideas safely and work with others. Learn the core ideas and the eight commands you need."

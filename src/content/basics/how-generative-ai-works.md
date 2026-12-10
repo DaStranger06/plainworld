@@ -2,7 +2,7 @@
 title: "How generative AI works: chatbots, image and music makers explained"
 seoTitle: "How generative AI works, explained simply"
 illustration: ai-chip
-description: "What generative AI really does, how chatbots and image or music generators are trained, why they make mistakes, and why AI content is hard to detect."
+description: "What generative AI does, how chatbots and image or music generators are trained, why they make mistakes, and why AI content is hard to detect."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Artificial intelligence", "Generative AI", "Computers"]

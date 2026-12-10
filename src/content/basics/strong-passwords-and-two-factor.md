@@ -1,8 +1,8 @@
 ---
 title: "Strong passwords and two-factor authentication, made simple"
-seoTitle: "Strong passwords and two-factor login, made simple"
+seoTitle: "Strong passwords and two-factor login for beginners"
 illustration: key-password
-description: "How accounts really get broken into, and the three habits that stop most attacks: long passwords from three random words, a password manager and two-step login."
+description: "How accounts get broken into, and the three habits that stop most attacks: long passwords from three random words, a password manager and two-step login."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Cybersecurity", "Passwords", "Privacy", "Online safety"]

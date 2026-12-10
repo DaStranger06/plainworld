@@ -84,4 +84,4 @@ Stay away from windows. If outdoors, move away from buildings, trees and power l
 
 ## The bigger picture
 
-Plate movement is not just a hazard. It builds mountains, recycles rock, creates fertile volcanic soils and helps regulate Earth's climate over millions of years. We live on a restless planet, and that is part of what makes it habitable.
+Plate movement also builds mountains, recycles rock, creates fertile volcanic soils and helps regulate Earth's climate over millions of years. We live on a restless planet, and that is part of what makes it habitable.

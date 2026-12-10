@@ -38,7 +38,7 @@ basics: ["spot-phishing-scams", "strong-passwords-and-two-factor", "online-priva
 
 Imagine you get a call from someone who knows your full name, your birthday, your home address and your supermarket rewards number. They say there is a problem with your account. Would you believe them? That is the real danger behind the attacks on **Woolworths**, the Australian supermarket giant, this month.
 
-## What happened
+## Two attacks in under a week
 
 There have been **two separate incidents** in less than a week.
 
@@ -56,7 +56,7 @@ Woolworths said **credit card details, bank details and passwords were not affec
 
 On Wednesday 9 December, Bardwell apologised and said she had been "alerted to this latest attack in real time". She gave **no timeframe** for bringing online services back: "Our priority is to ensure that the systems are secure and safe before they go back online," she said, according to The Next Web. Orders that cannot be filled are being refunded automatically. Shops in both countries remain open, though some distribution centres are running on manual procedures, which may cause delays (ABC News).
 
-## Why it matters
+## How serious this is
 
 **Why shut everything down?** Pulling a whole online business offline is expensive, so companies only do it when they fear the attacker may still be inside. Cryptographer Vanessa Teague told ABC radio she guessed Woolworths was "worried about whether they have actually excluded the malicious party from their systems". (Our analysis: the cost of staying offline is high, but reopening too early could invite a third attack.)
 
