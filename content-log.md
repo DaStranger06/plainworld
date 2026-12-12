@@ -34,3 +34,11 @@
 | 2026-12-10 | news | garter-snake-1965-specimen-new-species | 2 sources (UIUC release via ScienceDaily, ZooKeys paper) |
 | 2026-12-10 | news (gadgets) | iqoo-16-malaysia-launch-battery-phones | 4 sources (SoyaCincau, PhoneBunch, My Mobile India, Beebom) |
 | 2026-12-10 | basics | what-is-a-species-and-how-are-new-ones-named | 3 sources (ICZN, Royal Belgian Institute of Natural Sciences, Britannica) |
+| 2026-12-12 | news | ukraine-holiday-ceasefire-prisoner-swap | 4 sources (RFE/RL, ABC News, AFP via Kuwait Times, AP) |
+| 2026-12-12 | news | getty-stability-ai-appeal-model-weights | 3 sources (The Next Web, PPC Land, Courthouse News) |
+| 2026-12-12 | news | attention-flickers-hexagon-pattern-study | 2 sources (University Hospital Bonn via idw, ScienceAlert) + JNeurosci DOI |
+| 2026-12-12 | news | amazon-buried-bread-loaves-study | 3 sources (AAAS/EurekAlert, ScienceAlert, Arkeonews) + Science DOI |
+| 2026-12-12 | news (gadgets) | xiaomi-18-launch-price-specs | 3 sources (Gizmochina, Beebom, My Mobile India) |
+| 2026-12-12 | basics | how-insurance-works | 3 sources (NAIC, Saylor Academy, NIOS India) |
+| 2026-12-12 | update | credit-scores-explained | added "Check yourself" quiz |
+| 2026-12-12 | daily | blue sucker fish fact | 1 source (University of Minnesota Duluth) |
