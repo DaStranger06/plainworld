@@ -209,57 +209,6 @@ export function initToys(ctx: Ctx) {
     await a.finished; sheep.style.opacity = '0'; hopping = false;
   });
 
-  // ---- Study: a to-do note ----
-  const noteEl = document.querySelector('[data-toy="notes"]');
-  if (noteEl) press(noteEl, () => openSheet((c) => {
-    type N = { t: string; d: boolean };
-    let notes = store.get<N[]>('pw-notes', []);
-    const h = document.createElement('h3'); h.textContent = 'To do';
-    const list = document.createElement('div');
-    const save = () => store.set('pw-notes', notes.filter((n) => n.t.trim()));
-    const render = () => {
-      list.replaceChildren();
-      const rows = [...notes, { t: '', d: false }].slice(0, 7);
-      rows.forEach((n, i) => {
-        const row = document.createElement('div'); row.className = 'srow' + (n.d ? ' done' : '');
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = n.d; cb.disabled = !n.t; cb.setAttribute('aria-label', 'Done');
-        const tx = document.createElement('input'); tx.type = 'text'; tx.value = n.t; tx.maxLength = 80; tx.placeholder = i === 0 ? 'One thing to do' : 'Another'; tx.setAttribute('aria-label', 'Task');
-        cb.onchange = async () => { notes[i].d = cb.checked; row.classList.toggle('done', cb.checked); save(); if (cb.checked) { const e = await engine(); e.chime(660, 0.05); } };
-        tx.oninput = () => { if (i >= notes.length) { notes.push({ t: tx.value, d: false }); render(); (list.querySelectorAll<HTMLInputElement>('input[type="text"]')[i]).focus(); } else notes[i].t = tx.value; cb.disabled = !tx.value; save(); };
-        row.append(cb, tx); list.append(row);
-      });
-    };
-    render();
-    const acts = document.createElement('div'); acts.className = 'acts';
-    const clr = btn('Clear done'); clr.onclick = () => { notes = notes.filter((n) => !n.d); save(); render(); };
-    const ok = btn('Done', 'main'); ok.onclick = closeSheet;
-    acts.append(clr, ok);
-    const meta = document.createElement('p'); meta.className = 'meta'; meta.textContent = 'Kept on this device only.';
-    c.append(h, list, acts, meta);
-  }));
-
-  // ---- Study: pull a book off the shelf ----
-  const shelf = document.querySelector('[data-toy="book"]');
-  const SHELF = JSON.parse(document.getElementById('shelf-data')?.textContent || '[]') as { t: string; u: string }[];
-  let lastBook = -1;
-  if (shelf && SHELF.length) press(shelf, async () => {
-    const books = [...shelf.querySelectorAll<SVGRectElement>('.st-book')];
-    const b = books[Math.floor(Math.random() * books.length)];
-    books.forEach((x) => x.classList.remove('out')); b.style.transformBox = 'fill-box'; b.classList.add('out');
-    setTimeout(() => b.classList.remove('out'), 2200);
-    const e = await engine(); e.burst(e.ctx.currentTime, 0.15, 0.03, 'bandpass', 2500, 0.8, e.master, 0.3, 'pink');
-    let i = Math.floor(Math.random() * SHELF.length); if (i === lastBook) i = (i + 1) % SHELF.length; lastBook = i;
-    const g = SHELF[i];
-    openSheet((c) => {
-      const h = document.createElement('h3'); h.textContent = g.t;
-      const acts = document.createElement('div'); acts.className = 'acts';
-      const another = btn('Another'); another.onclick = () => (shelf as HTMLElement).dispatchEvent(new MouseEvent('click'));
-      const read = document.createElement('a'); read.href = ctx.base + g.u; read.textContent = 'Read it'; read.className = 'main';
-      read.setAttribute('style', 'display:inline-flex;align-items:center;font:600 .9rem/1 var(--sans);min-height:38px;padding:.5rem .9rem;border-radius:999px;background:#2b2520;color:#fff8e0;text-decoration:none');
-      acts.append(another, read); c.append(h, acts);
-    });
-  });
-
   // ---- Unwind: three good things ----
   const journal = document.querySelector('[data-toy="journal"]');
   if (journal) press(journal, () => openSheet((c) => {
@@ -293,5 +242,5 @@ export function initToys(ctx: Ctx) {
     chip(down ? 'Phone down' : 'Phone up', 2500);
   });
 
-  return { closeSheet };
+  return { closeSheet, openSheet };
 }
