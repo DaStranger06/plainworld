@@ -17,8 +17,9 @@ import Light from '../components/calm/Light.astro';
 import '../styles/quran-fonts.css';
 import { ROOMS, RECITERS, SURAHS, TRANSLATIONS, NOOK_ICON } from '../data/calm-rooms';
 import { getCollection } from 'astro:content';
+import { BASICS_CATEGORIES, type BasicsCategory } from '../site.config';
 // Guides you can pull off the study shelf.
-const SHELF = (await getCollection('basics')).map((g) => ({ t: g.data.title, u: `/basics/${g.id}/` }));
+const SHELF = (await getCollection('basics')).map((g) => ({ t: g.data.title, u: `/basics/${g.id}/`, d: g.data.description, cat: g.data.category, c: BASICS_CATEGORIES[g.data.category as BasicsCategory].label })).sort((a, b) => a.c.localeCompare(b.c) || a.t.localeCompare(b.t));
 const SOUNDS = [
   { id: 'rain', name: 'Rain', where: 'Tap the window' },
   { id: 'lofi', name: 'Music', where: 'Tap the record player' },
@@ -253,6 +254,25 @@ const calmLd = [
 
     <script type="application/json" id="rooms-data" set:html={JSON.stringify(ROOMS)} />
     <script type="application/json" id="shelf-data" set:html={JSON.stringify(SHELF)} />
+    <section class="desk-panel" id="desk-panel" hidden aria-label="Your desk">
+      <div class="desk-todo">
+        <h2 id="h-todo">To do</h2>
+        <ul class="todo-list" id="todo-list" aria-labelledby="h-todo"></ul>
+        <form class="todo-add" id="todo-add" autocomplete="off">
+          <input id="todo-new" type="text" maxlength="80" placeholder="Add a task" aria-label="New task" />
+          <button type="submit" aria-label="Add task">Add</button>
+        </form>
+        <button type="button" class="todo-clear" id="todo-clear" hidden>Clear finished</button>
+      </div>
+      <div class="desk-read">
+        <h2 id="h-read">Reading</h2>
+        <div id="read-now"></div>
+        <div class="read-btns">
+          <button type="button" class="q-main" id="read-pull">Pull a book</button>
+          <button type="button" class="q-times-btn" id="read-shelf">Browse the shelf</button>
+        </div>
+      </div>
+    </section>
     <section class="quran-panel" id="quran-panel" hidden aria-labelledby="h-quran">
       <div class="q-top">
         <h2 id="h-quran">Qur'an</h2>
@@ -285,7 +305,7 @@ const calmLd = [
         <h2 id="h-sounds">Sounds</h2>
         <ul class="mixer">
           {SOUNDS.map((s) => (
-            <li>
+            <li class={s.id === 'lofi' ? 'music-only' : undefined}>
               <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where} data-where={s.where}><span class="dot" aria-hidden="true"></span>{s.name}</button>
               {s.id === 'lofi'
                 ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
@@ -296,13 +316,13 @@ const calmLd = [
         </ul>
         <button type="button" class="again" id="stop-all">Stop all sounds</button>
 
-        <h2 id="h-record">On the record player</h2>
-        <div class="views wrapv" role="group" aria-labelledby="h-record" id="records">
+        <h2 id="h-record" class="music-only">On the record player</h2>
+        <div class="views wrapv music-only" role="group" aria-labelledby="h-record" id="records">
           {RECORDS.map((r, i) => <button type="button" data-record={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
         </div>
 
-        <h2 id="h-mixes">Mixes</h2>
-        <ul class="mixes">
+        <h2 id="h-mixes" class="music-only">Mixes</h2>
+        <ul class="mixes music-only">
           {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
         </ul>
 
@@ -324,7 +344,7 @@ const calmLd = [
         <p class="tool-note" id="breath-note">In 4, hold 4, out 6.</p>
         <div class="tool-row">
           <button type="button" class="share-fact" id="breathe-btn" aria-pressed="false">Breathe with me</button>
-          <label class="bell"><input type="checkbox" id="bell" checked /> Soft bell</label>
+          <label class="bell music-only"><input type="checkbox" id="bell" checked /> Soft bell</label>
         </div>
 
         <h2 id="h-focus">Focus</h2>
@@ -366,6 +386,8 @@ const calmLd = [
   html[data-nook='sleep'] { --nook-tint: #262842; } html[data-nook='unwind'] { --nook-tint: #b9783f; }
   html[data-nook='peace'] { --nook-tint: #8fa86a; } html[data-nook='prayer'] { --nook-tint: #c9a45a; }
   html[data-nook='train'] { --nook-tint: #3c2d27; }
+  /* The prayer room has no music, no bells and no chimes: recitation, and nature only if you ask for it. */
+  html[data-nook='prayer'] .music-only { display: none !important; }
   html[data-nook] body, html[data-nook] .site-header { background-color: color-mix(in srgb, var(--paper) 86%, var(--nook-tint)); transition: background-color 1.2s ease; }
   html[data-nook='sleep'] body, html[data-nook='sleep'] .site-header, html[data-nook='train'] body, html[data-nook='train'] .site-header { background-color: color-mix(in srgb, var(--paper) 78%, var(--nook-tint)); }
   .calm-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -686,6 +708,67 @@ const calmLd = [
   .sand-bar { display: flex; gap: 0.5rem; justify-content: space-between; align-items: center; padding: 0.5rem 0.7rem; background: #d9cba9; }
   .sand-bar .tines { display: flex; gap: 0.35rem; }
   .sand-bar .tines button[aria-pressed='true'] { background: #2b2520; color: #fff8e0; }
+  /* Study desk: the to-do list and the book you are reading, always in view under the Study. */
+  .desk-panel { margin-top: 1.4rem; display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; }
+  .desk-panel[hidden] { display: none; }
+  .desk-panel > div { padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .desk-todo { background: #fbecb0 !important; border-color: #e2cd7d !important; color: #2b2520; box-shadow: 0 1px 0 #e2cd7d, 0 8px 18px -12px rgb(43 37 32 / 0.5); transform: rotate(-0.4deg); }
+  .desk-panel h2 { font: 700 1.05rem/1.2 var(--sans); margin: 0 0 0.6rem; }
+  .todo-list { list-style: none; margin: 0 0 0.6rem; padding: 0; }
+  .todo-list li { display: flex; align-items: center; gap: 0.3rem; border-bottom: 1px solid rgb(138 106 42 / 0.25); }
+  .todo-list label { flex: 1; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; font: italic 500 1.05rem/1.3 var(--serif); }
+  .todo-list input { width: 20px; height: 20px; accent-color: #2f6b5a; flex: none; }
+  .todo-list .done span { text-decoration: line-through; color: #8a6a2a; }
+  .todo-list .todo-empty { min-height: 44px; color: #7a6230; font: italic 400 1rem/1.4 var(--serif); border: 0; }
+  .todo-del { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: none; color: #8a6a2a; font: 500 1.3rem/1 var(--sans); cursor: pointer; }
+  .todo-del:hover, .todo-del:focus-visible { background: rgb(138 106 42 / 0.15); color: #2b2520; }
+  .todo-add { display: flex; gap: 0.5rem; }
+  .todo-add input { flex: 1; min-width: 0; min-height: 44px; padding: 0.5rem 0.7rem; font: 500 1rem/1.2 var(--sans); color: #2b2520; background: #fff8dc; border: 1px solid #d9bd62; border-radius: 10px; }
+  .todo-add button, .todo-clear { min-height: 44px; padding: 0.5rem 1rem; font: 700 0.95rem/1 var(--sans); border-radius: 999px; border: 0; background: #2b2520; color: #fff8e0; cursor: pointer; }
+  .todo-clear { margin-top: 0.6rem; background: none; color: #5a4410; padding-inline: 0; min-height: 36px; text-decoration: underline; }
+  .read-none { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.95rem; }
+  .read-cont { display: grid; gap: 0.2rem; width: 100%; text-align: left; margin-bottom: 0.8rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-left: 6px solid #2f6b5a; border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .read-k { font: 600 0.82rem/1.2 var(--sans); color: var(--muted); }
+  .read-t { font: 600 1.05rem/1.3 var(--serif); }
+  .read-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .read-btns .q-main { padding-inline: 1.1rem; }
+  @media (max-width: 700px) { .desk-panel { grid-template-columns: 1fr; } .desk-todo { transform: none; } }
+  /* A book open in the room */
+  .sheet-card.wide.book-card { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); overflow: clip; min-height: 0; min-width: 0; background: #fbf6ea; color: #2b2520; }
+  .book-top { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-bottom: 1px solid #e4d8bf; background: #f4ecda; }
+  .book-title { flex: 1; min-width: 0; margin: 0; font: 600 0.98rem/1.2 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .book-top button { min-height: 38px; padding: 0.4rem 0.85rem; font: 600 0.88rem/1 var(--sans); border-radius: 999px; border: 1px solid #d9cdb8; background: #fff; color: #2b2520; cursor: pointer; }
+  .book-view { position: relative; overflow: clip; min-width: 0; margin: clamp(0.9rem, 3vw, 1.8rem) clamp(1rem, 4vw, 2.6rem) 0; touch-action: pan-y; }
+  .book-view::after { content: ''; position: absolute; inset: 0 auto 0 50%; width: 1px; background: linear-gradient(#0000, #d9cdb8 15%, #d9cdb8 85%, #0000); display: none; }
+  @media (min-width: 900px) { .calm-stage .book-view::after { display: block; } }
+  .book-flow { max-width: none !important; margin: 0 !important; column-fill: auto; transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.25, 1); font: 400 1.02rem/1.6 var(--serif); color: #2b2520; }
+  .book-flow > :first-child { margin-top: 0; }
+  .book-flow h2 { font: 700 1.15rem/1.25 var(--sans); margin: 1.1em 0 0.4em; break-after: avoid; }
+  .book-flow h3 { font: 700 1rem/1.25 var(--sans); break-after: avoid; }
+  .book-flow p, .book-flow li { orphans: 2; widows: 2; }
+  .book-flow img, .book-flow svg, .book-flow figure { max-width: 100%; max-height: var(--img-h, 40vh); width: auto; height: auto; break-inside: avoid; }
+  .book-flow .box, .book-flow table, .book-flow pre { break-inside: avoid; }
+  .book-flow .box { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 10px; background: #f1e7d0; }
+  .book-flow .box h2 { margin-top: 0; }
+  .book-flow pre { white-space: pre-wrap; font-size: 0.85rem; }
+  .book-flow a { color: #2f6b5a; }
+  .book-loading { color: #7a6d5c; font-style: italic; }
+  .book-end { break-inside: avoid; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid #e4d8bf; }
+  .book-end p { flex-basis: 100%; margin: 0; font: italic 500 1.1rem/1.3 var(--serif); }
+  .book-end .q-main { background: #2b2520; color: #fff8e0; padding-inline: 1.1rem; }
+  .book-end .q-times-btn { background: #fff; color: #2b2520; border-color: #d9cdb8; }
+  .book-bar { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 0.5rem; }
+  .book-turn { width: 48px; height: 44px; border-radius: 999px; border: 1px solid #d9cdb8; background: #fff; color: #2b2520; font: 500 1.6rem/1 var(--sans); cursor: pointer; }
+  .book-turn:disabled { opacity: 0.35; cursor: default; }
+  .book-count { min-width: 6.5rem; text-align: center; font: 500 0.88rem/1 var(--sans); color: #7a6d5c; font-variant-numeric: tabular-nums; }
+  .shelf-list { overflow: auto; padding: 0.4rem 1rem 1.2rem; }
+  .shelf-list h3 { margin: 1rem 0 0.3rem; font: 700 0.9rem/1.2 var(--sans); color: #7a6d5c; }
+  .shelf-list ul { list-style: none; margin: 0; padding: 0; }
+  .shelf-list button { display: grid; gap: 0.15rem; width: 100%; text-align: left; padding: 0.6rem 0.2rem; border: 0; border-bottom: 1px solid #ece2cc; background: none; color: #2b2520; cursor: pointer; }
+  .shelf-list button:hover, .shelf-list button:focus-visible { background: #f4ecda; }
+  .sl-t { font: 600 1rem/1.3 var(--serif); } .sl-d { font: 400 0.86rem/1.35 var(--sans); color: #7a6d5c; }
+  .shelf-list .learned .sl-t::after { content: ' ✓'; color: #2f6b5a; }
+  @media (prefers-reduced-motion: reduce) { .book-flow { transition: none; } }
   /* Qur'an reader */
   .q-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; }
   .q-top h2 { margin: 0 !important; }
@@ -726,6 +809,7 @@ const calmLd = [
 <script>
   import { Engine, type SoundId, type RecordId } from '../lib/calm-audio';
   import { initToys } from '../lib/calm-toys';
+  import { initStudy } from '../lib/calm-study';
   import { base as siteBase } from '../lib/reader';
 
   const room = document.getElementById('calm')!;
@@ -750,6 +834,10 @@ const calmLd = [
     if (!eng) {
       eng = new Engine(base); eng.record = record; eng.variant = { ...variant };
       eng.onThunder = () => { room.classList.remove('flashing'); void room.offsetWidth; room.classList.add('flashing'); };
+      // Bells, bowls and chimes are musical; the prayer room stays free of them.
+      const e0 = eng; const chime = e0.chime.bind(e0); const bowl = e0.bowl.bind(e0);
+      e0.chime = (...a: Parameters<Engine['chime']>) => { if (!sacred()) chime(...a); };
+      e0.bowl = (...a: Parameters<Engine['bowl']>) => { if (!sacred()) bowl(...a); };
     }
     await eng.resume(); return eng;
   };
@@ -768,7 +856,9 @@ const calmLd = [
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state.size ? 'playing' : 'none';
   };
 
+  const sacred = () => room.dataset.room === 'prayer';
   const set = async (id: SoundId, on: boolean) => {
+    if (on && id === 'lofi' && sacred()) { showChip('No music in the prayer room', 3000); return; }
     const e = await engine();
     e.ch[id].vol = +sliders[id].value;
     e.set(id, on);
@@ -989,7 +1079,7 @@ const calmLd = [
 
 
   // ---------- Rooms ----------
-  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean; phase?: string; lamp?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
+  type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: RecordId; variants?: Record<string, string>; quran?: boolean; sacred?: boolean; phase?: string; lamp?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
   const ROOMS = JSON.parse(document.getElementById('rooms-data')!.textContent!) as Room[];
   const scenes = [...document.querySelectorAll<SVGSVGElement>('.scene')];
   const goBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
@@ -1037,6 +1127,7 @@ const calmLd = [
     goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));
     goBtns.find((b) => b.dataset.go === r.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: quiet ? 'auto' : 'smooth' });
     quranPanel.hidden = !r.quran; if (r.quran) showQuranText();
+    if (r.sacred && state.has('lofi')) set('lofi', false);
     try { sessionStorage.setItem('pw-room', r.id); } catch {}
     if (!quiet && (state.size || quranOn)) applyMix(r); // already listening: carry on with this room's sounds
   };
@@ -1121,17 +1212,21 @@ const calmLd = [
     chip.hidden = false; chip.textContent = text; clearTimeout(chipT);
     chipT = window.setTimeout(() => { if (fb.getAttribute('aria-pressed') !== 'true') chip.hidden = true; else chip.textContent = ''; }, ms);
   };
-  // Prayer beads: a quiet counter, 33 to a round.
+  // Prayer beads: 33 each of SubhanAllah, Alhamdulillah and Allahu Akbar, then the tahlil makes 100
+  // (Sahih Muslim 597). The only sound is a wooden bead click: no tones or chimes.
   const DHIKR = ['SubhanAllah', 'Alhamdulillah', 'Allahu Akbar'];
   let beads = 0;
   document.querySelectorAll<HTMLElement>('[data-action="tasbih"]').forEach((el) => press(el, async () => {
-    beads++; const round = Math.floor((beads - 1) / 33) % 3; const n = ((beads - 1) % 33) + 1;
-    showChip(`${DHIKR[round]} ${n} / 33`, 8000);
+    beads = beads % 100 + 1;
+    if (beads === 100) showChip('Lā ilāha illā-llāh · 100', 8000);
+    else { const round = Math.floor((beads - 1) / 33); const n = ((beads - 1) % 33) + 1; showChip(`${DHIKR[round]} ${n} / 33`, 8000); }
     el.classList.remove('tick'); void el.getBoundingClientRect(); el.classList.add('tick');
-    const e = await engine(); e.tone(e.ctx.currentTime + 0.01, n === 33 ? 660 : 1500, 0.05, n === 33 ? 0.08 : 0.03, e.master, 'sine', 0.002);
-    if (n === 33) { e.chime(528, 0.08); }
+    const e = await engine(); const t = e.ctx.currentTime + 0.01;
+    e.burst(t, 0.025, 0.08, 'bandpass', 2200, 2.5, e.master, 0.25);
+    if (beads % 33 === 0 || beads === 100) e.burst(t + 0.09, 0.025, 0.07, 'bandpass', 1800, 2.5, e.master, 0.25);
   }));
-  initToys({ room, engine, chip: showChip, press, base: siteBase() });
+  const toys = initToys({ room, engine, chip: showChip, press, base: siteBase() });
+  initStudy({ room, engine, chip: showChip, press, base: siteBase(), openSheet: toys.openSheet, closeSheet: toys.closeSheet });
 
   // Study clock follows real time.
   const hands = { h: document.querySelector<SVGPathElement>('.st-hand.h'), m: document.querySelector<SVGPathElement>('.st-hand.m'), s: document.querySelector<SVGPathElement>('.st-hand.s') };
@@ -1219,12 +1314,16 @@ const calmLd = [
   };
   async function playQuran() {
     if (state.has('lofi')) set('lofi', false); // no music under recitation
+    // Listen to the recitation with full attention (Qur'an 7:204): other sounds fade out while it plays.
+    if (eng) for (const id of state) eng.ch[id].setVol(0);
     quranOn = true; paintQ();
     if (!(await loadSurah())) { quranOn = false; paintQ(); return; }
     if (!quranOn) return;
     qa.volume = 0; playVerse(); fadeTo(+qVol.value, 2000);
   }
-  function stopQuran() { if (!quranOn) return; quranOn = false; paintQ(); fadeTo(0, 900, () => qa.pause()); }
+  // Sounds that were playing before the recitation come back when it stops.
+  const unduck = () => { if (eng) for (const id of state) eng.ch[id].setVol(vols[id] ?? +sliders[id].value); };
+  function stopQuran() { if (!quranOn) return; quranOn = false; paintQ(); fadeTo(0, 900, () => qa.pause()); unduck(); }
   qa.addEventListener('error', () => {
     if (!quranOn) return; const v = verses[vi];
     if (v && alt < v.audio.length - 1) { alt++; qa.src = v.audio[alt]; qa.play().catch(() => {}); return; }

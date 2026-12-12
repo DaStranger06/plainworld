@@ -1,0 +1,334 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+import { CONSTELLATIONS } from '../../data/games/constellations';
+---
+<GameShell slug="night-sky" title="Night sky" seoTitle="Night sky: redraw constellations from memory"
+  description="A star memory game. See a real constellation for a few seconds, then redraw its lines star by star and learn how to find it in the sky."
+  how="Study the constellation, then join its stars from memory. Drag from star to star, or tap one and then another.">
+  <section class="sky" data-sky aria-label="Night sky game">
+    <div class="sky-top">
+      <ol class="g-dots" data-dots aria-hidden="true"></ol>
+      <p class="sky-status" data-status aria-live="polite">Press Start to see the first constellation.</p>
+    </div>
+    <div class="sky-stage" data-stage>
+      <svg class="sky-svg" data-svg viewBox="0 0 1000 800" role="application" aria-label="Star field. Use Tab to move between stars and Enter to join them.">
+        <defs>
+          <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26355f"/><stop offset=".62" stop-color="#3b4c82"/><stop offset="1" stop-color="#6a6f9c"/></linearGradient>
+          <radialGradient id="star-glow"><stop offset="0" stop-color="#fff4d6" stop-opacity=".75"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect data-bg width="1000" height="800" fill="url(#sky-g)"/>
+        <g data-field></g>
+        <g data-ground><path class="sky-hills" d="M0 742c90-30 170-38 260-18s150 30 240 4 190-48 300-30 150 26 200 18V800H0z"/>
+        <path class="sky-trees" d="M60 750l12-40 12 40zM90 748l9-28 9 28zM840 738l14-46 14 46zM872 740l10-30 10 30zM904 744l8-24 8 24z"/></g>
+        <g data-truth></g>
+        <g data-lines></g>
+        <line class="sky-band" data-band x1="0" y1="0" x2="0" y2="0" hidden/>
+        <g data-stars></g>
+      </svg>
+      <div class="sky-card" data-card>
+        <p class="sky-card-k" data-card-k>Five constellations tonight</p>
+        <h2 data-card-h>Night sky</h2>
+        <p data-card-p>Each one shows for five seconds. Then the lines go dark and you put them back.</p>
+        <button type="button" class="g-btn sky-go" data-go>Start</button>
+      </div>
+      <div class="sky-timer" data-timer hidden><span></span></div>
+    </div>
+    <div class="sky-tools">
+      <button type="button" class="g-btn ghost" data-undo disabled>Undo</button>
+      <span class="sky-count" data-count></span>
+      <button type="button" class="g-btn" data-check disabled>Check</button>
+    </div>
+    <div class="sky-learn" data-learn hidden>
+      <h2 data-learn-h></h2>
+      <p class="sky-meaning" data-learn-m></p>
+      <p data-learn-p></p>
+      <p class="g-source"><a data-learn-a href="#" rel="noopener">More about it on Wikipedia</a></p>
+    </div>
+  </section>
+
+  <script define:vars={{ CONS: CONSTELLATIONS }}>window.__pwSky = CONS;</script>
+  <script>
+    import { dailyPick, finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey } from '../../lib/games/common';
+    import type { Constellation } from '../../data/games/constellations';
+    const ALL = (window as any).__pwSky as Constellation[];
+    const ROUND = dailyPick('night-sky', ALL, 5);
+    // Phones get a taller sky so stars sit further apart under a finger.
+    const W = 1000, H = innerWidth < 600 ? 1150 : 800, NS = 'http://www.w3.org/2000/svg';
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
+    const svg = $<SVGSVGElement>('[data-svg]');
+    const gField = $<SVGGElement>('[data-field]'), gStars = $<SVGGElement>('[data-stars]'), gLines = $<SVGGElement>('[data-lines]'), gTruth = $<SVGGElement>('[data-truth]');
+    const band = $<SVGLineElement>('[data-band]');
+    const card = $('[data-card]'), status = $('[data-status]'), count = $('[data-count]');
+    const btnGo = $<HTMLButtonElement>('[data-go]'), btnUndo = $<HTMLButtonElement>('[data-undo]'), btnCheck = $<HTMLButtonElement>('[data-check]');
+    const timer = $('[data-timer]'), learn = $('[data-learn]'), dots = $('[data-dots]');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    $('[data-bg]').setAttribute('height', String(H));
+    $('[data-ground]').setAttribute('transform', `translate(0 ${H - 800})`);
+    const BIG = innerWidth < 600 ? 1.5 : 1; // star size boost on small screens
+    showBest('night-sky', (n) => `${n} of 500`);
+    dots.innerHTML = ROUND.map(() => '<li></li>').join('');
+
+    const el = (tag: string, attrs: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
+    type P = { x: number; y: number; r: number; fig: boolean; name: string };
+    let pts: P[] = [], drawn: [number, number][] = [], idx = 0, total = 0, phase: 'idle' | 'look' | 'draw' | 'reveal' | 'end' = 'idle';
+    let sel = -1;
+    const key = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+
+    // Background stars: faint, never part of the puzzle.
+    function field(seed: string) {
+      const r = rng(seed); gField.textContent = '';
+      for (let i = 0; i < 110; i++) {
+        const x = r() * W, y = r() * (H - 100), s = r();
+        const c = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (0.7 + s * 1.6).toFixed(2), class: s > 0.85 ? 'tw' : '' });
+        c.setAttribute('fill', '#fff4d6'); c.setAttribute('opacity', (0.25 + s * 0.4).toFixed(2));
+        if (s > 0.85) (c as SVGElement).style.animationDelay = `${(r() * 5).toFixed(2)}s`;
+        gField.appendChild(c);
+      }
+    }
+
+    // Flat projection around the figure's centre; east is to the left, as on a sky chart.
+    function project(c: Constellation): P[] {
+      const ra0 = c.stars.reduce((s, x) => s + x.ra, 0) / c.stars.length;
+      const dec0 = c.stars.reduce((s, x) => s + x.dec, 0) / c.stars.length;
+      const cos = Math.cos((dec0 * Math.PI) / 180);
+      const raw = c.stars.map((s) => ({ x: -(s.ra - ra0) * 15 * cos, y: -(s.dec - dec0) }));
+      const xs = raw.map((p) => p.x), ys = raw.map((p) => p.y);
+      const bw = Math.max(...xs) - Math.min(...xs) || 1, bh = Math.max(...ys) - Math.min(...ys) || 1;
+      const k = Math.min((W - 260) / bw, (H - 330) / bh);
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      return raw.map((p, i) => ({ x: W / 2 + (p.x - cx) * k, y: (H - 100) / 2 + (p.y - cy) * k, r: BIG * Math.max(5, Math.min(15, 5 + (3.6 - c.stars[i].mag) * 2.8)), fig: true, name: c.stars[i].n }));
+    }
+    // A few decoy stars of similar brightness near the figure, so you have to remember, not just join the dots.
+    function decoys(base: P[], seed: string): P[] {
+      const r = rng(seed), out: P[] = [];
+      let tries = 0;
+      while (out.length < 5 && tries++ < 400) {
+        const x = 110 + r() * (W - 220), y = 90 + r() * (H - 260);
+        if ([...base, ...out].every((p) => Math.hypot(p.x - x, p.y - y) > 95)) out.push({ x, y, r: BIG * (4 + r() * 5), fig: false, name: '' });
+      }
+      return out;
+    }
+
+    function renderStars() {
+      gStars.textContent = '';
+      pts.forEach((p, i) => {
+        const g = el('g', { class: 'st', tabindex: 0, role: 'button', 'data-i': i, 'aria-label': `Star ${i + 1}` });
+        g.append(el('circle', { cx: p.x, cy: p.y, r: 30, class: 'st-hit' }), el('circle', { cx: p.x, cy: p.y, r: p.r * 2.6, fill: 'url(#star-glow)', class: 'st-glow' }), el('circle', { cx: p.x, cy: p.y, r: p.r, class: 'st-core' }));
+        gStars.appendChild(g);
+      });
+    }
+    function renderDrawn() {
+      gLines.textContent = '';
+      drawn.forEach(([a, b]) => gLines.appendChild(el('line', { x1: pts[a].x, y1: pts[a].y, x2: pts[b].x, y2: pts[b].y, class: 'ln-me' })));
+      const c = ROUND[idx];
+      count.textContent = phase === 'draw' ? `${drawn.length} of ${c.lines.length} lines` : '';
+      btnUndo.disabled = phase !== 'draw' || !drawn.length;
+      btnCheck.disabled = phase !== 'draw' || !drawn.length;
+    }
+    function truth(c: Constellation, cls = 'ln-true') {
+      gTruth.textContent = '';
+      c.lines.forEach(([a, b], i) => {
+        const l = el('line', { x1: pts[a].x, y1: pts[a].y, x2: pts[b].x, y2: pts[b].y, class: cls, pathLength: 1 });
+        (l as SVGElement).style.animationDelay = `${i * 0.14}s`;
+        gTruth.appendChild(l);
+      });
+    }
+
+    function startOne() {
+      const c = ROUND[idx];
+      const base = project(c);
+      pts = [...base, ...decoys(base, `${todayKey()}:${c.id}`)];
+      // Shuffle draw order so star numbers give nothing away.
+      drawn = []; sel = -1; phase = 'look';
+      field(`${todayKey()}:${idx}`);
+      renderStars(); renderDrawn(); truth(c);
+      learn.hidden = true; card.hidden = true;
+      [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
+      status.textContent = `${c.name}. Remember the lines.`;
+      timer.hidden = false;
+      const bar = timer.firstElementChild as HTMLElement;
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)';
+      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform 5s linear'; bar.style.transform = 'scaleX(0)'; }));
+      btnCheck.textContent = 'Ready';
+      btnCheck.disabled = false;
+      lookTimer = window.setTimeout(toDraw, 5200);
+    }
+    let lookTimer = 0;
+    function toDraw() {
+      clearTimeout(lookTimer);
+      if (phase !== 'look') return;
+      phase = 'draw'; timer.hidden = true;
+      gTruth.classList.add('gone');
+      setTimeout(() => { gTruth.textContent = ''; gTruth.classList.remove('gone'); }, 420);
+      btnCheck.textContent = 'Check';
+      status.textContent = `Now draw ${ROUND[idx].name}: ${ROUND[idx].lines.length} lines.`;
+      renderDrawn();
+      (gStars.querySelector('.st') as SVGGElement | null)?.focus({ preventScroll: true });
+    }
+    function toggleEdge(a: number, b: number) {
+      if (a === b) return;
+      const k = key(a, b), at = drawn.findIndex(([x, y]) => key(x, y) === k);
+      if (at >= 0) { drawn.splice(at, 1); sfx.tick(); }
+      else { drawn.push([a, b]); sfx.tick(); buzz(6); }
+      renderDrawn();
+    }
+    function check() {
+      const c = ROUND[idx];
+      const want = new Set(c.lines.map(([a, b]) => key(a, b)));
+      const got = new Set(drawn.map(([a, b]) => key(a, b)));
+      const right = [...got].filter((k) => want.has(k)).length, wrong = got.size - right;
+      const pts100 = Math.round((100 * Math.max(0, right - 0.5 * wrong)) / want.size);
+      total += pts100; phase = 'reveal'; setSel(-1);
+      gLines.textContent = '';
+      // Draw the truth, marking what you got right, missed or added.
+      gTruth.textContent = '';
+      c.lines.forEach(([a, b], i) => {
+        const ok = got.has(key(a, b));
+        const l = el('line', { x1: pts[a].x, y1: pts[a].y, x2: pts[b].x, y2: pts[b].y, class: ok ? 'ln-true' : 'ln-miss', pathLength: 1 });
+        (l as SVGElement).style.animationDelay = `${i * 0.1}s`; gTruth.appendChild(l);
+      });
+      drawn.filter(([a, b]) => !want.has(key(a, b))).forEach(([a, b]) => gTruth.appendChild(el('line', { x1: pts[a].x, y1: pts[a].y, x2: pts[b].x, y2: pts[b].y, class: 'ln-wrong' })));
+      // Name the two brightest stars.
+      const named = pts.map((p, i) => ({ p, i, m: i < c.stars.length ? c.stars[i].mag : 9 })).sort((a, b) => a.m - b.m).slice(0, 2);
+      named.forEach(({ p }) => { const fs = innerWidth < 600 ? 46 : 24;
+        const t = el('text', { x: p.x, y: p.y + p.r + fs * 1.2, class: 'st-name', 'text-anchor': 'middle', 'font-size': fs }); t.textContent = p.name; gTruth.appendChild(t); });
+      dots.children[idx].classList.add('done');
+      const verdict = pts100 === 100 ? 'Perfect' : pts100 >= 70 ? 'Very close' : pts100 >= 40 ? 'Partly there' : 'The sky won this one';
+      status.textContent = `${verdict}: ${right} of ${want.size} lines right${wrong ? `, ${wrong} extra` : ''}. ${pts100} points.`;
+      if (pts100 >= 70) { sfx.good(); buzz([10, 40, 10]); } else sfx.bad();
+      learn.hidden = false;
+      $('[data-learn-h]').textContent = c.name;
+      $('[data-learn-m]').textContent = c.meaning;
+      $('[data-learn-p]').textContent = c.find;
+      $<HTMLAnchorElement>('[data-learn-a]').href = c.url;
+      btnCheck.textContent = idx < ROUND.length - 1 ? 'Next constellation' : 'See your score';
+      btnCheck.disabled = false; btnUndo.disabled = true; count.textContent = '';
+    }
+    function end() {
+      phase = 'end';
+      const best = finish('night-sky', total);
+      gStars.textContent = ''; gTruth.textContent = '';
+      card.hidden = false;
+      $('[data-card-k]').textContent = best ? 'New best score' : 'Tonight’s sky';
+      $('[data-card-h]').textContent = `${total} of 500`;
+      $('[data-card-p]').textContent = `A new set of constellations rises in ${untilTomorrow()}. You can play this set again for practice.`;
+      btnGo.textContent = 'Play again';
+      status.textContent = `Finished with ${total} points.`;
+      learn.hidden = true; btnCheck.disabled = true; btnCheck.textContent = 'Check';
+      showBest('night-sky', (n) => `${n} of 500`);
+      sfx.done();
+    }
+
+    btnGo.addEventListener('click', () => { idx = 0; total = 0; [...dots.children].forEach((d) => d.className = ''); startOne(); });
+    btnCheck.addEventListener('click', () => {
+      if (phase === 'look') return toDraw();
+      if (phase === 'draw') return check();
+      if (phase === 'reveal') { if (idx < ROUND.length - 1) { idx++; startOne(); } else end(); }
+    });
+    btnUndo.addEventListener('click', () => { drawn.pop(); renderDrawn(); });
+
+    // ---------- Drawing with pointer or touch ----------
+    const toSvg = (e: PointerEvent) => { const m = svg.getScreenCTM()!.inverse(); const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return p; };
+    const scale = () => svg.getScreenCTM()!.a;
+    function near(x: number, y: number, except = -1) {
+      const lim = Math.max(30, 26 / scale());
+      let best = -1, bd = lim;
+      pts.forEach((p, i) => { if (i === except) return; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    function setSel(i: number) {
+      sel = i;
+      gStars.querySelectorAll('.st').forEach((g) => g.classList.toggle('sel', Number((g as SVGGElement).dataset.i) === i));
+    }
+    let dragFrom = -1, moved = false, hover = -1;
+    svg.addEventListener('pointerdown', (e) => {
+      if (phase !== 'draw') return;
+      const p = toSvg(e), i = near(p.x, p.y);
+      if (i < 0) { setSel(-1); return; }
+      e.preventDefault();
+      svg.setPointerCapture(e.pointerId);
+      dragFrom = i; moved = false;
+      band.setAttribute('x1', String(pts[i].x)); band.setAttribute('y1', String(pts[i].y));
+      band.setAttribute('x2', String(pts[i].x)); band.setAttribute('y2', String(pts[i].y));
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (dragFrom < 0) return;
+      const p = toSvg(e);
+      if (Math.hypot(p.x - pts[dragFrom].x, p.y - pts[dragFrom].y) > 18) { moved = true; band.hidden = false; }
+      const h = near(p.x, p.y, dragFrom);
+      if (h !== hover) { hover = h; gStars.querySelectorAll('.st').forEach((g) => g.classList.toggle('hot', Number((g as SVGGElement).dataset.i) === h)); if (h >= 0) buzz(4); }
+      const t = h >= 0 ? pts[h] : p;
+      band.setAttribute('x2', String(t.x)); band.setAttribute('y2', String(t.y));
+    });
+    const up = (e: PointerEvent) => {
+      if (dragFrom < 0) return;
+      const p = toSvg(e), to = near(p.x, p.y, dragFrom);
+      band.hidden = true; gStars.querySelectorAll('.hot').forEach((g) => g.classList.remove('hot')); hover = -1;
+      if (moved && to >= 0) { toggleEdge(dragFrom, to); setSel(-1); }
+      else if (!moved) {
+        // Tap mode: first tap picks a star, second tap joins.
+        if (sel >= 0 && sel !== dragFrom) { toggleEdge(sel, dragFrom); setSel(-1); }
+        else setSel(sel === dragFrom ? -1 : dragFrom);
+      }
+      dragFrom = -1;
+    };
+    svg.addEventListener('pointerup', up);
+    svg.addEventListener('pointercancel', () => { dragFrom = -1; band.hidden = true; });
+    // Keyboard: Enter on a star picks it, Enter on another joins them.
+    gStars.addEventListener('keydown', (e) => {
+      const g = (e.target as Element).closest('.st') as SVGGElement | null;
+      if (!g || phase !== 'draw' || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      const i = Number(g.dataset.i);
+      if (sel >= 0 && sel !== i) { toggleEdge(sel, i); setSel(-1); } else setSel(sel === i ? -1 : i);
+    });
+    field(`${todayKey()}:intro`);
+    if (reduced()) document.documentElement.classList.add('sky-still');
+  </script>
+
+  <style>
+    .sky { --g-ink: #26355f; }
+    :global(:root[data-theme='dark']) .sky { --g-ink: #c9d3f5; --g-on: #1d2748; }
+    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .sky { --g-ink: #c9d3f5; --g-on: #1d2748; } }
+    :global(:root[data-theme='dark']) .sky-top { color: #c9d3f5; }
+    .sky-top { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; color: #3b4c82; }
+    .sky-status { margin: 0; font: 550 1rem/1.35 var(--sans); color: var(--ink); }
+    .sky-stage { position: relative; max-width: 58rem; margin-top: 0.6rem; border-radius: 18px; overflow: hidden; background: #26355f; border: 3px solid #26355f; }
+    .sky-svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    .sky-svg :global(line) { vector-effect: non-scaling-stroke; }
+    .sky-hills { fill: #1f2b4f; } .sky-trees { fill: #1f2b4f; }
+    :global(.tw) { animation: sky-tw 4.5s ease-in-out infinite; }
+    @keyframes sky-tw { 50% { opacity: 0.15; } }
+    :global(.st) { cursor: pointer; outline: none; }
+    :global(.st-hit) { fill: transparent; }
+    :global(.st-core) { fill: #fff4d6; transition: r var(--t-quick) var(--ease-out); }
+    :global(.st.sel .st-core), :global(.st.hot .st-core) { fill: #ffd27a; }
+    :global(.st.sel .st-hit), :global(.st:focus-visible .st-hit) { stroke: #ffd27a; stroke-width: 3; stroke-dasharray: 6 6; }
+    :global(.st.sel .st-hit) { animation: sky-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes sky-spin { to { transform: rotate(360deg); } }
+    :global(.ln-me) { stroke: #ffd27a; stroke-width: 3px; stroke-linecap: round; }
+    .sky-band { stroke: #ffd27a; stroke-width: 2.5px; stroke-dasharray: 6 6; stroke-linecap: round; pointer-events: none; }
+    :global(.ln-true) { stroke: #ffd27a; stroke-width: 3.2px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sky-ink 0.5s var(--ease-ink) forwards; }
+    :global(.ln-miss) { stroke: #fff4d6; stroke-width: 2.4px; stroke-linecap: round; stroke-dasharray: 0.04 0.035; opacity: 0.9; }
+    :global(.ln-wrong) { stroke: #ff9b85; stroke-width: 2.6px; stroke-linecap: round; opacity: 0.9; }
+    :global(.st-name) { fill: #fff4d6; font-family: var(--sans); font-weight: 600; paint-order: stroke; stroke: #26355f; stroke-width: 6px; }
+    @keyframes sky-ink { to { stroke-dashoffset: 0; } }
+    :global(.gone) { opacity: 0; transition: opacity 0.4s ease; }
+    :global(.sky-still) :global(.ln-true) { animation: none; stroke-dashoffset: 0; stroke-dasharray: none; }
+    :global(.sky-still) :global(.tw) { animation: none; }
+    .sky-card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: clamp(1.2rem, 6vw, 4rem); color: #fff4d6; background: linear-gradient(90deg, rgb(38 53 95 / 0.92), rgb(38 53 95 / 0.55) 70%, transparent); }
+    .sky-card h2 { margin: 0.1rem 0 0.5rem; font-size: clamp(2.2rem, 7vw, 4rem); letter-spacing: -0.04em; color: #fff4d6; }
+    .sky-card p { margin: 0 0 1.2rem; max-width: 26rem; font: 400 1.05rem/1.5 var(--serif); }
+    .sky-card-k { margin: 0 !important; font: 600 1rem/1.2 var(--sans) !important; color: #ffd27a; }
+    .sky-go { background: #ffd27a; border-color: #ffd27a; color: #26355f; }
+    .sky-timer { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: rgb(255 244 214 / 0.15); }
+    .sky-timer span { display: block; height: 100%; background: #ffd27a; transform-origin: 0 50%; }
+    .sky-tools { max-width: 58rem; display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.9rem; }
+    .sky-count { font: 600 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+    .sky-learn { margin-top: 1.4rem; max-width: 38rem; }
+    .sky-learn h2 { margin: 0; font-size: 1.6rem; }
+    .sky-meaning { margin: 0.15rem 0 0.6rem; color: var(--muted); font-weight: 550; }
+    .sky-learn p { font: 400 1.05rem/1.6 var(--serif); }
+    @media (max-width: 640px) { .sky-stage { margin-inline: -0.4rem; border-radius: 14px; } .sky-card { background: rgb(38 53 95 / 0.86); } }
+  </style>
+</GameShell>

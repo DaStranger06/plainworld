@@ -41,17 +41,21 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
     <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
   </g>
 
-  <!-- Sticky note: tap for a short to-do list -->
-  <g class="st-note" data-toy="notes" role="button" tabindex="0" aria-label="To-do note">
-    <path class="st-note-p" d="M432 188h52v50l-8 8h-44z" /><path class="st-note-t" d="M450 182h18v10h-18z" /><path class="st-note-l" d="M440 206h34M440 216h28M440 226h22" />
+  <!-- Sticky note: your to-do list, written on it so you see it without tapping. Tap to edit. -->
+  <g class="st-note" data-toy="notes" role="button" tabindex="0" aria-label="To-do list: edit">
+    <path class="st-note-shadow" d="M438 112h140v144l-14 14H438z" />
+    <path class="st-note-p" d="M432 104h140v144l-14 14H432z" /><path class="st-note-fold" d="M558 262v-14h14z" />
+    <circle class="st-pin2" cx="502" cy="112" r="5" />
+    <text class="st-note-h" x="446" y="138">To do</text>
+    <g id="st-note-text" class="st-note-text"></g>
   </g>
   <!-- Wall clock: tap to start a focus session -->
-  <g class="st-clock" data-action="focus" role="button" tabindex="0" aria-label="Start a 25 minute focus session">
+  <g transform="translate(100 -36)"><g class="st-clock" data-action="focus" role="button" tabindex="0" aria-label="Start a 25 minute focus session">
     <circle cx="540" cy="140" r="44" class="st-face" />
     <g class="st-ticks">{Array.from({ length: 12 }, (_, i) => <path d="M540 102v7" transform={`rotate(${i * 30} 540 140)`} />)}</g>
     <path class="st-hand h" d="M540 140v-22" /><path class="st-hand m" d="M540 140v-32" /><path class="st-hand s" d="M540 146v-36" />
     <circle cx="540" cy="140" r="3.5" class="st-pin" />
-  </g>
+  </g></g>
 
   <!-- Desk -->
   <path class="st-desk" d="M380 330h300v14H380z" />
@@ -87,8 +91,13 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   .calm .st-beam { opacity: 0; transition: opacity 1.2s; }
   .calm[data-phase='day'] .st-beam, .calm[data-phase='dawn'] .st-beam { opacity: 0.55; }
   .calm.dimmed .st-beam { opacity: 0; }
-  .calm .st-note-p { fill: #f4d77a; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; } .calm .st-note-t { fill: #fff8e0; opacity: 0.8; }
-  .calm .st-note-l { stroke: #8a6a2a; stroke-width: 2; stroke-linecap: round; } .calm .st-note, .calm .st-shelf { cursor: pointer; }
+  .calm .st-note-p { fill: #f4d77a; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; } .calm .st-note-shadow { fill: rgb(43 37 32 / 0.18); }
+  .calm .st-note-fold { fill: #d9b95a; stroke: #2b2520; stroke-width: 2; stroke-linejoin: round; } .calm .st-pin2 { fill: #c8734f; stroke: #2b2520; stroke-width: 2; }
+  .calm .st-note-h { font: 700 17px/1 var(--sans); fill: #5a4410; }
+  .calm .st-note-text text { font: italic 500 15px/1 var(--serif); fill: #2b2520; }
+  .calm .st-note-text .done { fill: #8a6a2a; text-decoration: line-through; }
+  .calm .st-note-text .empty { fill: #8a6a2a; font-style: italic; }
+  .calm .st-note:hover .st-note-p, .calm .st-note:focus-visible .st-note-p { fill: #f7df8c; } .calm .st-note, .calm .st-shelf { cursor: pointer; }
   .calm .st-book.out { transform: translateY(-14px); transition: transform 0.4s cubic-bezier(.2,.8,.3,1.3); }
   .calm .st-wall { fill: #d8dccb; } .calm.dimmed .st-wall { fill: #c9ccbb; }
   .calm .st-city { fill: #3b4259; } .calm[data-phase='day'] .st-city { fill: #8b95a8; }

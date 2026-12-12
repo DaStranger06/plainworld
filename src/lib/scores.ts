@@ -49,7 +49,7 @@ export function matchHTML(m: Match, showLeague = false): string {
   const note = m.note && m.state !== 'pre' && !/^(live|result|final)$/i.test(m.note) ? `<span class="match-note">${esc(m.note)}</span>` : '';
   const league = showLeague ? `<span class="match-league">${esc(m.league)}</span>` : '';
   const inner = `<span class="match-status">${status}</span><span class="match-teams">${teams}${note}${league}</span>`;
-  return `<li class="match is-${m.state}">${m.link ? `<a class="match-link" href="${esc(m.link)}" rel="noopener">${inner}</a>` : `<div class="match-link">${inner}</div>`}</li>`;
+  return `<li class="match is-${m.state}" data-id="${esc(m.id)}">${m.link ? `<a class="match-link" href="${esc(m.link)}" rel="noopener">${inner}</a>` : `<div class="match-link">${inner}</div>`}</li>`;
 }
 
 // Front page: a few games, grouped under their sport.
