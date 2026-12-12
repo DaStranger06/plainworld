@@ -41,3 +41,6 @@
 | 2026-12-12 | news (gadgets) | xiaomi-ai-glasses-pro-china-launch | 3 sources (Gagadget, Smartprix, The Neuron) |
 | 2026-12-12 | basics | how-ceasefires-work | 4 sources (American Red Cross, UN DPPA, ICRC, National Geographic) |
 | 2026-12-12 | quiz | how-the-un-works | added "Check yourself" quiz |
+| 2026-12-12 | basics | how-insurance-works | 3 sources (NAIC, Saylor Academy, NIOS India) (catch-up for the cut-off 11 December run) |
+| 2026-12-12 | update | credit-scores-explained | added "Check yourself" quiz |
+| 2026-12-12 | daily | blue sucker fish fact | 1 source (University of Minnesota Duluth) |
