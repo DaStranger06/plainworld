@@ -749,6 +749,63 @@ export const MOTIFS: Record<string, (p: P) => string> = {
       <path d="M-30-6l-22-10M-30 14l-24 0M-28 34l-20 12M30-6l22-10M30 14l24 0M28 34l20 12" ${thin}/>
       <path d="M0-58v-24" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-84" r="6" fill="#c4472d" ${thin}/></g>
     <g transform="translate(228 134) rotate(-4)"><rect x="0" y="0" width="86" height="48" fill="${W}" ${thin}/><path d="M10 16h60M10 30h40" ${thin}/></g>`,
+  // A wall calendar with three blocks of days ringed and a white flag: short holiday ceasefires.
+  'truce-calendar': (p) => `${shadow(200, 130)}
+    <rect x="96" y="44" width="200" height="164" rx="10" fill="${CREAM}" ${o}/>
+    <path d="M96 54c0-6 4-10 10-10h180c6 0 10 4 10 10v26H96z" fill="${p.d}" ${o}/>
+    <path d="M132 34v22M260 34v22" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    ${Array.from({ length: 20 }, (_, i) => { const x = 116 + (i % 5) * 36; const y = 98 + Math.floor(i / 5) * 26; return `<rect x="${x}" y="${y}" width="24" height="16" rx="3" fill="${[2, 3, 4, 10, 11, 12, 15, 16, 17].includes(i) ? SUN : W}" ${thin}/>`; }).join('')}
+    <path d="M330 210V60" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M332 62c20-8 34 8 54 0v44c-20 8-34-8-54 0z" fill="${W}" ${o}/>`,
+
+  // A framed photograph on one pan of a balance and a block of numbers on the other: are AI model weights a copy?
+  'photo-weights': (p) => `${shadow(200, 140)}
+    <path d="M200 50v150M150 210h100" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M90 76h220" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="50" r="10" fill="${SUN}" ${o}/>
+    <path d="M90 76l-30 64h60zM310 76l-30 64h60z" fill="none" ${thin}/>
+    <path d="M52 140h76c0 18-16 28-38 28s-38-10-38-28zM272 140h76c0 18-16 28-38 28s-38-10-38-28z" fill="${p.d}" ${o}/>
+    <g transform="translate(62 92)"><rect width="56" height="46" rx="3" fill="${W}" ${o}/><rect x="8" y="8" width="40" height="30" fill="${SKY}"/><path d="M8 38l14-14 10 8 8-6 8 12z" fill="${LEAF}"/><circle cx="38" cy="16" r="4" fill="${SUN}"/></g>
+    <g transform="translate(282 100)"><rect width="56" height="38" rx="3" fill="${CREAM}" ${o}/><path d="M8 12h12M26 12h20M8 20h20M32 20h14M8 28h8M22 28h24" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`,
+
+  // An eye at the centre of six dots arranged as a hexagon, with pulse rings: attention sampling space in a rhythm.
+  'attention-hexagon': (p) => `${shadow(200, 120)}
+    <circle cx="200" cy="120" r="88" fill="none" stroke="${p.m}" stroke-width="3" stroke-dasharray="6 10"/>
+    <circle cx="200" cy="120" r="62" fill="none" stroke="${p.m}" stroke-width="3" opacity=".6"/>
+    <path d="${[0, 1, 2, 3, 4, 5].map((i) => { const a = (Math.PI / 3) * i + 0.3; return `${i ? 'L' : 'M'}${(200 + 88 * Math.cos(a)).toFixed(1)} ${(120 + 88 * Math.sin(a)).toFixed(1)}`; }).join('')}Z" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    ${[0, 1, 2, 3, 4, 5].map((i) => { const a = (Math.PI / 3) * i + 0.3; return `<circle cx="${(200 + 88 * Math.cos(a)).toFixed(1)}" cy="${(120 + 88 * Math.sin(a)).toFixed(1)}" r="11" fill="${i % 2 ? SUN : p.d}" ${thin}/>`; }).join('')}
+    <path d="M152 120c26-34 70-34 96 0-26 34-70 34-96 0z" fill="${W}" ${o}/>
+    <circle cx="200" cy="120" r="17" fill="${p.d}" ${thin}/><circle cx="200" cy="120" r="7" fill="${INK}"/><circle cx="206" cy="114" r="3" fill="${W}"/>`,
+
+  // A big round loaf buried in layers of soil under a field, with a plant on top: Amazonian bread stored underground.
+  'buried-bread': (p) => `
+    <path d="M0 96h400v144H0z" fill="#b98a5a"/><path d="M0 150h400v90H0z" fill="#9c6f45"/>
+    <path d="M0 96c40-6 80 4 120 0s80-6 120 0 80 4 160 0" fill="none" ${o}/>
+    ${[[60, 128], [330, 138], [110, 200], [300, 206], [36, 186], [366, 180]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="${GREY}" ${thin}/>`).join('')}
+    <ellipse cx="200" cy="172" rx="92" ry="44" fill="${SUN}" ${o}/>
+    <path d="M124 160c30-26 122-26 152 0" fill="none" stroke="#c98a35" stroke-width="10" stroke-linecap="round"/>
+    <path d="M150 178c10 4 20 4 30 0M210 186c10 4 20 4 30 0M180 150c8 3 16 3 24 0" fill="none" ${thin}/>
+    <path d="M210 96V46" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M210 70c-18-14-38-10-44 0 12 8 30 10 44 0zM210 56c16-16 36-14 44-4-12 10-30 12-44 4z" fill="${LEAF}" ${thin}/>`,
+
+  // The back of a compact phone with a large round camera island holding two big lenses: a camera-first flagship.
+  'camera-phone': (p) => `${shadow(200, 74)}
+    <rect x="146" y="26" width="108" height="190" rx="22" fill="${p.d}" ${o}/>
+    <circle cx="200" cy="84" r="42" fill="${INK}" ${o}/>
+    <circle cx="200" cy="84" r="36" fill="#2a2721"/>
+    <circle cx="186" cy="72" r="14" fill="${SKY}" ${thin}/><circle cx="186" cy="72" r="6" fill="${INK}"/>
+    <circle cx="214" cy="98" r="14" fill="${SKY}" ${thin}/><circle cx="214" cy="98" r="6" fill="${INK}"/>
+    <circle cx="214" cy="70" r="6" fill="${GREY}"/><circle cx="186" cy="100" r="4" fill="${SUN}"/>
+    <path d="M168 160h64" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <path d="M120 60l-14-10M116 92h-18M300 60l14-10M304 92h18" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // An open umbrella sheltering a small stack of coins from rain: insurance protecting money.
+  'umbrella-coins': (p) => `${shadow(200, 120)}
+    ${[[60, 30], [110, 50], [300, 36], [350, 60], [80, 90], [330, 100]].map(([x, y]) => `<path d="M${x} ${y}l-6 16" stroke="${SKY}" stroke-width="5" stroke-linecap="round"/>`).join('')}
+    <path d="M90 116c0-56 50-86 110-86s110 30 110 86c-18-12-36-12-55 0-18-12-37-12-55 0-18-12-37-12-55 0-18-12-37-12-55 0z" fill="${p.m}" ${o}/>
+    <path d="M200 30c-24 26-30 60-28 86M200 30c24 26 30 60 28 86" fill="none" ${thin}/>
+    <path d="M200 116v70c0 14-20 14-20 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    ${[0, 1, 2, 3].map((i) => `<ellipse cx="236" cy="${206 - i * 12}" rx="26" ry="8" fill="${SUN}" ${thin}/>`).join('')}
+    <ellipse cx="150" cy="206" rx="26" ry="8" fill="${SUN}" ${thin}/><ellipse cx="150" cy="194" rx="26" ry="8" fill="${SUN}" ${thin}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
