@@ -801,6 +801,15 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <g transform="translate(150 116)">${[-36, -12, 12, 36].map((d) => `<path d="M${d} -64v-14M${d} 64v14M-64 ${d}h-14M64 ${d}h14" ${o}/>`).join('')}
       <rect x="-64" y="-64" width="128" height="128" rx="12" fill="${p.d}" ${o}/><rect x="-40" y="-40" width="80" height="80" rx="6" fill="${p.m}" ${thin}/>
       <path d="M-20 -20h40v40h-40z" fill="none" stroke="${W}" stroke-width="4" opacity=".7"/></g>`,
+
+  // An open umbrella sheltering a small stack of coins from rain: insurance protecting money.
+  'umbrella-coins': (p) => `${shadow(200, 120)}
+    ${[[60, 30], [110, 50], [300, 36], [350, 60], [80, 90], [330, 100]].map(([x, y]) => `<path d="M${x} ${y}l-6 16" stroke="${SKY}" stroke-width="5" stroke-linecap="round"/>`).join('')}
+    <path d="M90 116c0-56 50-86 110-86s110 30 110 86c-18-12-36-12-55 0-18-12-37-12-55 0-18-12-37-12-55 0-18-12-37-12-55 0z" fill="${p.m}" ${o}/>
+    <path d="M200 30c-24 26-30 60-28 86M200 30c24 26 30 60 28 86" fill="none" ${thin}/>
+    <path d="M200 116v70c0 14-20 14-20 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    ${[0, 1, 2, 3].map((i) => `<ellipse cx="236" cy="${206 - i * 12}" rx="26" ry="8" fill="${SUN}" ${thin}/>`).join('')}
+    <ellipse cx="150" cy="206" rx="26" ry="8" fill="${SUN}" ${thin}/><ellipse cx="150" cy="194" rx="26" ry="8" fill="${SUN}" ${thin}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
