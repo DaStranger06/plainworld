@@ -20,7 +20,11 @@ const DRINKS = 5;
 const KEYS = 22;
 // Jukebox stations and how many tracks each has (src/data/hangout-music.ts). The last is the house
 // band, which plays generated music on each device, with 3 records.
-const STATIONS = [10, 13, 9, 12, 8, 9, 3];
+const STATIONS = [12, 13, 11, 10, 10, 11, 9, 8, 8, 9, 3];
+// Things in the room anyone can play or poke, heard and seen by everyone: bottles on the back bar
+// (a glass xylophone), the double bass, the lamps, the ceiling fan, the ferry's horn, a knock at
+// the door, the espresso machine's steam wand. n is which bottle, string or lamp.
+const FX = { glass: 16, bass: 8, lamp: 2, fan: 1, horn: 1, knock: 1, steam: 1 };
 const JB_COOLDOWN = 4000; // one song change per room every 4 seconds
 const IDLE_MS = 90000; // a socket with no message or ping for this long is a ghost (a phone asleep)
 
@@ -179,6 +183,10 @@ export class Hangout extends DurableObject {
       // A dart at the board by the door: where it landed (board units) and the score.
       ws.serializeAttachment(p);
       this.broadcast({ t: 'dart', id: p.id, x: num(m.x, -40, 40, 0), y: num(m.y, -40, 40, 0), v: num(m.v, 0, 60, 0) }, ws);
+    } else if (m.t === 'fx' && Object.hasOwn(FX, m.f)) {
+      if (m.f === 'glass' || m.f === 'bass') p.tokens += 0.5; // notes are cheap, like piano keys
+      ws.serializeAttachment(p);
+      this.broadcast({ t: 'fx', id: p.id, f: m.f, n: num(m.n, 0, FX[m.f] - 1, 0) }, ws);
     } else if (m.t === 'act' && ACTS.has(m.a)) {
       ws.serializeAttachment(p);
       this.broadcast({ t: 'act', id: p.id, a: m.a }, ws);

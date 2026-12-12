@@ -5,28 +5,37 @@
 //         Source: the Great 78 Project transfers on the Internet Archive.
 //   musopen  Recordings Musopen released into the public domain.
 //   ccby  Kevin MacLeod (incompetech.com), Creative Commons Attribution 4.0.
+//   ccbync  Blue Dot Sessions, Creative Commons Attribution-NonCommercial 4.0. Plainworld carries no
+//         ads and sells nothing; if that ever changes, these records must come out.
 // Lengths are in seconds and drive the shared schedule, so everyone hears the same moment of a song.
 // The worker only checks that station and track numbers are in range (worker/src/hangout.js STATIONS).
 
-export type Lic = 'pd' | 'musopen' | 'ccby';
+export type Lic = 'pd' | 'musopen' | 'ccby' | 'ccbync';
 export type Track = { t: string; by: string; len: number; src: string; lic: Lic; year?: number };
-export type Station = { id: string; name: string; tracks: Track[] };
+/** A record in the crate. `cover` drives the sleeve art drawn in hangout-covers.ts. */
+export type Cover = { bg: string; ink: string; a: string; b: string; motif: 'moon' | 'bars' | 'dots' | 'mesa' | 'keys' | 'rings' | 'wave' | 'stripes' | 'grid' | 'palm' | 'stars' };
+export type Station = { id: string; name: string; artist: string; tracks: Track[]; cover: Cover };
 
 const KM = 'Kevin MacLeod';
+const BD = 'Blue Dot Sessions';
+const bd = (item: string, rows: [number, string, number][]): Track[] =>
+  rows.map(([n, t, len]) => ({ t, by: BD, len, lic: 'ccbync' as const, src: `${item}/${String(n).padStart(2, '0')} - ${t}.mp3` }));
 const km = (item: string, folder: string, rows: [number, string, number][]): Track[] =>
   rows.map(([n, t, len]) => ({ t, by: KM, len, lic: 'ccby' as const, src: `${item}/${folder}/Kevin MacLeod - ${String(n).padStart(2, '0')} - ${t}.mp3` }));
 
 export const STATIONS: Station[] = [
   {
-    id: 'noir', name: 'After hours',
-    tracks: km('Kevin-MacLeod_Film-Noire_2014_FullAlbum', 'Film Noire', [
-      [6, 'Cool Vibes', 218.38], [5, 'Bass Walker', 161.54], [12, 'Night on the Docks', 174.08], [7, 'Covert Affair', 194.19],
-      [15, 'Sidewalk Shade', 157.6], [8, 'Dances and Dames', 146.83], [11, 'I Knew a Guy', 166.97], [1, 'Comfortable Mystery Part 1', 236.46],
-      [9, 'Enigma', 151.93], [13, 'On the Ground', 159.11],
+    id: 'cafe-dust', name: 'Cafe Dust', artist: BD,
+    cover: { bg: '#e9b334', ink: '#1d1a22', a: '#c8402e', b: '#f1e8d4', motif: 'moon' },
+    tracks: bd('blue-dot-sessions-cafe-dust', [
+      [2, 'Amber Streetlight', 248.61], [3, 'Backlit Radio', 201.74], [1, '3 Top', 288.78], [4, 'BluGreen Dream', 242.13],
+      [5, 'Clean Clean Counter', 250.23], [6, 'Ever Falling', 225.78], [7, 'Eyes Closed', 244.66], [8, 'Light Pollution', 204.64],
+      [9, 'Lunar Crush', 235.76], [10, 'Pepper Shaker', 223.56], [11, 'Popsicle Sticks', 271.8], [12, 'Seed Pod Shadow', 247.69],
     ]),
   },
   {
-    id: 'hot', name: '1920s jazz and blues',
+    id: 'hot', name: 'Hot Jazz 1922–25', artist: 'Various artists',
+    cover: { bg: '#c8402e', ink: '#1d1a22', a: '#f1e8d4', b: '#e9b334', motif: 'bars' },
     tracks: [
       { t: 'Tears', by: "King Oliver's Jazz Band, with Louis Armstrong", year: 1923, len: 199, src: "78_tears_king-olivers-jazz-band-hardin-armstrong-joe-oliver-louis-armstrong-johnny-do_gbia0001053a/Tears - King Oliver's Jazz Band - Hardin.mp3" },
       { t: 'Riverboat Shuffle', by: 'Wolverine Orchestra, with Bix Beiderbecke', year: 1924, len: 160, src: '78_riverbeat-shuffle_wolverine-orchestra-carmichael_gbia0009181a/Riverbeat Shuffle - Wolverine Orchestra - Carmichael.mp3' },
@@ -44,29 +53,65 @@ export const STATIONS: Station[] = [
     ].map((x) => ({ ...x, lic: 'pd' as const })),
   },
   {
-    id: 'bossa', name: 'Bossa and samba',
+    id: 'dime-store', name: 'Dime Store', artist: BD,
+    cover: { bg: '#2c4fc2', ink: '#f1e8d4', a: '#e9b334', b: '#16193a', motif: 'dots' },
+    tracks: bd('blue-dot-sessions-dime-store', [
+      [1, 'Bossa Cova', 154.83], [2, 'Genny', 233.09], [3, 'Gibbian', 170.53], [4, 'Jimeno', 182.57], [5, 'Jokoia', 151.9], [6, 'Migi', 139.55],
+      [7, 'PinkSpackle', 168.88], [8, 'Postbox 220', 142.03], [9, 'Postbox 3', 144.51], [10, 'Postbox Facto', 211.83], [11, 'Tassle K', 135.03],
+    ]),
+  },
+  {
+    id: 'balloonist', name: 'The Balloonist', artist: BD,
+    cover: { bg: '#d9672f', ink: '#f4d9a8', a: '#f4d9a8', b: '#7a2a2a', motif: 'mesa' },
+    tracks: bd('blue-dot-sessions-the-balloonist', [
+      [5, 'Heartland Flyer', 154.33], [2, 'Color Country', 173.04], [1, 'Bombadore', 145.16], [3, 'Glass Beads', 176.4], [4, 'Great Great Lengths', 156.45],
+      [6, 'Loopy', 137.35], [7, 'Perspiration', 138.74], [8, 'Skyway', 120.27], [9, 'The Basket', 222.67], [10, 'UpUpUp and Over', 151.59],
+    ]),
+  },
+  {
+    id: 'noir', name: 'Film Noire', artist: KM,
+    cover: { bg: '#1d1a22', ink: '#f1e8d4', a: '#c8402e', b: '#3a3446', motif: 'stripes' },
+    tracks: km('Kevin-MacLeod_Film-Noire_2014_FullAlbum', 'Film Noire', [
+      [6, 'Cool Vibes', 218.38], [5, 'Bass Walker', 161.54], [12, 'Night on the Docks', 174.08], [7, 'Covert Affair', 194.19],
+      [15, 'Sidewalk Shade', 157.6], [8, 'Dances and Dames', 146.83], [11, 'I Knew a Guy', 166.97], [1, 'Comfortable Mystery Part 1', 236.46],
+      [9, 'Enigma', 151.93], [13, 'On the Ground', 159.11],
+    ]),
+  },
+  {
+    id: 'kroket', name: 'Kroket', artist: BD,
+    cover: { bg: '#1f8a86', ink: '#f1e8d4', a: '#e9b334', b: '#0f4a4c', motif: 'rings' },
+    tracks: bd('blue-dot-sessions-kroket', [
+      [3, 'Elder Patat', 254.04], [1, 'Almondbiter', 136.28], [2, 'Drensel', 182.13], [5, 'Limburgse', 210.31], [6, 'Lofoten Eggels', 155.3],
+      [7, 'RG Beir', 173.77], [8, 'RG Terra', 209.27], [9, 'Runerode Ruller', 135.78], [10, 'Smulbrod', 188.26], [11, 'Snotop', 204.46], [12, 'Und Galaxe', 146.05],
+    ]),
+  },
+  {
+    id: 'bossa', name: 'Teh Jazzes', artist: KM,
+    cover: { bg: '#f1e8d4', ink: '#1d1a22', a: '#1f8a86', b: '#e9b334', motif: 'palm' },
     tracks: km('Kevin-MacLeod_Teh-Jazzes_2017_FullAlbum', 'Teh Jazzes', [
       [2, 'Bossa Antigua', 283.35], [1, 'Backbay Lounge', 266.55], [4, 'Samba Isobel', 250.17], [3, 'Apero Hour', 283.04],
       [6, 'Crinoline Dreams', 246.44], [10, 'Smooth Lovin’', 259.4], [7, 'Jazz Brunch', 323.11], [8, 'Deuces', 190.8], [9, 'Hard Boiled', 181.03],
     ]),
   },
   {
-    id: 'lounge', name: 'Ultralounge',
-    tracks: km('Kevin-MacLeod_Disco-Ultralounge_2014_FullAlbum', 'Disco Ultralounge', [
-      [1, 'Airport Lounge', 307.67], [11, 'George Street Shuffle', 268.3], [15, 'Moon Lounge Omicron Prime', 224.44], [12, 'Kool Kats', 200.78],
-      [5, 'Chill', 230.56], [16, 'Overcast', 228.08], [9, 'Disco Lounge', 253.15], [14, 'Mining by Moonlight', 203.66],
-      [13, 'Local Forecast - Elevator', 189.2], [18, 'Soporific', 290.19], [4, 'Babylon', 255.29], [7, 'Daybreak', 200.7],
+    id: 'little-rock', name: 'Little Rock', artist: BD,
+    cover: { bg: '#7a2a2a', ink: '#f1e8d4', a: '#e9b334', b: '#4a1717', motif: 'grid' },
+    tracks: bd('blue-dot-sessions-little-rock', [
+      [1, 'Bauxite', 265.87], [2, 'Fifteen Street', 163.16], [3, 'Gaddy', 186.7], [4, 'KeoKeo', 182.83], [5, 'Maldoc', 171.68],
+      [6, 'Nothing Nothing at All', 221.28], [7, 'Raintop', 119.46], [8, 'Willow Belle', 175.8],
     ]),
   },
   {
-    id: 'neon', name: 'Neon nights',
+    id: 'neon', name: 'Miami Nights', artist: KM,
+    cover: { bg: '#2a1840', ink: '#ff7ab8', a: '#5fe7ff', b: '#ff4fa3', motif: 'wave' },
     tracks: km('Kevin-MacLeod_Miami-Nights_2018_FullAlbum', 'Miami Nights', [
       [5, 'Mystery Sax', 275.36], [1, 'Miami Nights (Main Theme)', 201.2], [3, 'Andrea’s Theme', 217.39], [4, 'Hiding Your Reality', 192.97],
       [8, 'I Can Feel It Coming', 215.17], [2, 'Jet Fueled Vixen', 159.66], [6, 'Outfoxing the Fox', 175.46], [11, 'Street Party', 172.7],
     ]),
   },
   {
-    id: 'piano', name: 'Late piano',
+    id: 'piano', name: 'Nocturnes', artist: 'Chopin, played for Musopen',
+    cover: { bg: '#16193a', ink: '#f1e8d4', a: '#e9b334', b: '#2c4fc2', motif: 'stars' },
     tracks: [
       ['Nocturne Op. 9 no. 2', 'Nocturne Op. 9 no. 2 in E flat major.mp3', 276],
       ['Nocturne Op. 27 no. 1', 'Nocturne Op. 27 no. 1 in C sharp minor.mp3', 352],
@@ -88,6 +133,7 @@ export const trackUrl = (tr: Track) => 'https://archive.org/download/' + tr.src.
 
 export const credit = (tr: Track) =>
   tr.lic === 'ccby' ? `“${tr.t}” Kevin MacLeod (incompetech.com), CC BY 4.0`
+  : tr.lic === 'ccbync' ? `“${tr.t}” Blue Dot Sessions, CC BY-NC 4.0`
   : tr.lic === 'musopen' ? `${tr.t}. Musopen recording, public domain`
   : `${tr.by}, ${tr.year}. Public domain recording, Great 78 Project`;
 

@@ -293,6 +293,12 @@ export class Engine {
     const c = this.fxChannel(); const bus = this.gain(1.8); bus.connect(c.out); bus.connect(this.gain(0.3)).connect(this.verbIn);
     p.play(c, this.ctx.currentTime + 0.005, midi, 0.8, vel, bus, { release: 1.1 });
   }
+  /** Play one note on any of the sampled instruments now (the Hangout's double bass, for one). */
+  async note(name: 'bass' | 'guitar' | 'harp' | 'xylo' | 'violin' | 'horn' | 'flute', midi: number, vel = 0.5, dur = 1.2) {
+    const p = ins(this)[name]; await p.ready;
+    const c = this.fxChannel(); const bus = this.gain(1.6); bus.connect(c.out); bus.connect(this.gain(0.25)).connect(this.verbIn);
+    p.play(c, this.ctx.currentTime + 0.005, midi, dur, vel, bus, { release: 0.8 });
+  }
   set(id: SoundId, on: boolean) { on ? this.ch[id].start() : this.ch[id].stop(); }
   /** Change the record. If music is playing, the old one fades out as the new one starts. */
   setRecord(r: RecordId) {
