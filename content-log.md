@@ -34,3 +34,10 @@
 | 2026-12-10 | news | garter-snake-1965-specimen-new-species | 2 sources (UIUC release via ScienceDaily, ZooKeys paper) |
 | 2026-12-10 | news (gadgets) | iqoo-16-malaysia-launch-battery-phones | 4 sources (SoyaCincau, PhoneBunch, My Mobile India, Beebom) |
 | 2026-12-10 | basics | what-is-a-species-and-how-are-new-ones-named | 3 sources (ICZN, Royal Belgian Institute of Natural Sciences, Britannica) |
+| 2026-12-12 | news | russia-ukraine-holiday-ceasefire-explained | 4 sources (ABC News Australia, Al Jazeera, Axios, AP via Times of Israel) |
+| 2026-12-12 | news | nvidia-jensen-huang-1-dollar-pay-explained | 3 sources (Al Jazeera, Wccftech, Newser) |
+| 2026-12-12 | news | bennu-asteroid-triphosphate-phosphorus-life | 3 sources (University of Arizona/EurekAlert, NASA Goddard via Astrobiology.com, Nature press release) |
+| 2026-12-12 | news | slime-mold-travelling-salesperson-study | 4 sources (Howard University/EurekAlert, ALLATRA Media, Archyde, AAAS/ScienceDaily 2010) |
+| 2026-12-12 | news (gadgets) | xiaomi-ai-glasses-pro-china-launch | 3 sources (Gagadget, Smartprix, The Neuron) |
+| 2026-12-12 | basics | how-ceasefires-work | 4 sources (American Red Cross, UN DPPA, ICRC, National Geographic) |
+| 2026-12-12 | quiz | how-the-un-works | added "Check yourself" quiz |
