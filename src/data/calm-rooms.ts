@@ -1,7 +1,7 @@
 // The rooms in the Nook (/calm/). "Play this room" sets these sounds; tapping things in a room does the rest.
 // icon = a 24x24 stroke drawing for the room pills and the doorway between rooms. hint = shown under the
 // room's name for a few seconds when you walk in.
-export type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: string; variants?: Record<string, string>; quran?: boolean; phase?: 'dawn' | 'day' | 'dusk' | 'night'; lamp?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
+export type Room = { id: string; name: string; icon: string; hint: string; veil: string; mix: Record<string, number>; record?: string; variants?: Record<string, string>; quran?: boolean; sacred?: boolean; phase?: 'dawn' | 'day' | 'dusk' | 'night'; lamp?: boolean; night?: { mix: Record<string, number>; variants?: Record<string, string> } };
 
 export const ROOMS: Room[] = [
   { id: 'cozy', name: 'Cozy room', icon: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2 2 0 0 1 0 4H16M8.5 3c-1 1.3 1 2.2 0 3.6M12.5 3c-1 1.3 1 2.2 0 3.6', hint: 'Tap the window, the stove or the cat', veil: '#eadcc8', mix: { rain: 0.6, fire: 0.5, lofi: 0.45 }, record: 'lofi', variants: { rain: 'window', fire: 'stove' } },
@@ -10,7 +10,7 @@ export const ROOMS: Room[] = [
   { id: 'sleep', name: 'Sleep', icon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z', hint: 'Tap the pillow to count sheep', veil: '#34344f', phase: 'night', mix: { rain: 0.3, purr: 0.35, night: 0.2, lofi: 0.22 }, record: 'lullaby', variants: { rain: 'light', purr: 'soft', night: 'crickets' } },
   { id: 'unwind', name: 'Unwind', icon: 'M5 10V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2M4 10a2 2 0 0 1 2 2v2h12v-2a2 2 0 1 1 4 0v5H2v-5a2 2 0 0 1 2-2zM5 19v2M19 19v2', hint: 'Put the phone down, write three good things', veil: '#dcc6a8', phase: 'dusk', lamp: true, mix: { fire: 0.55, rain: 0.4, purr: 0.3, lofi: 0.4 }, record: 'lounge', variants: { fire: 'stove', rain: 'window', purr: 'real' } },
   { id: 'peace', name: 'Peace', icon: 'M5 19c0-8 5-14 15-14 0 10-6 15-14 15zM5 19l8-8', hint: 'Rake the sand, ring the bowl', veil: '#e8dfc9', mix: { stream: 0.55, wind: 0.3, birds: 0.3, lofi: 0.3 }, record: 'piano', variants: { stream: 'drops', wind: 'chimes', birds: 'garden' }, night: { mix: { stream: 0.5, night: 0.3, wind: 0.25, lofi: 0.25 }, variants: { stream: 'drops', night: 'crickets', wind: 'chimes' } } },
-  { id: 'prayer', name: 'Prayer room', icon: 'M12 3c-4 3-7 6-7 10v8h14v-8c0-4-3-7-7-10zM9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21', hint: 'Tap the Qur\'an or the prayer beads', veil: '#ece3d1', mix: { rain: 0.2 }, variants: { rain: 'light' }, quran: true },
+  { id: 'prayer', name: 'Prayer room', icon: 'M12 3c-4 3-7 6-7 10v8h14v-8c0-4-3-7-7-10zM9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21', hint: 'Tap the Qur\'an or the prayer beads', veil: '#ece3d1', mix: {}, quran: true, sacred: true },
   { id: 'train', name: 'Night train', icon: 'M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 11h16M8.5 14.5h.01M15.5 14.5h.01M8 18l-2 3M16 18l2 3', hint: 'Draw on the misty glass', veil: '#4a3a33', phase: 'night', mix: { train: 0.6, rain: 0.35, lofi: 0.3 }, record: 'rainy', variants: { rain: 'window' } },
 ];
 
