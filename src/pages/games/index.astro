@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import { breadcrumbLd } from '../../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Games', href: '/games/' }];
+const O = 'stroke="#2b2520" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const GAMES = [
+  { slug: 'night-sky', name: 'Night sky', line: 'Redraw real constellations from memory.', learn: 'Stars', fmt: 'of 500',
+    art: `<g class="o-tele"><path d="M70 150l30-52 30 52M100 98v56" fill="none" ${O}/><g class="tube"><rect x="52" y="58" width="98" height="26" rx="6" transform="rotate(-24 100 71)" fill="#3b4c82" ${O}/><rect x="138" y="44" width="22" height="32" rx="4" transform="rotate(-24 149 60)" fill="#ffd27a" ${O}/><rect x="38" y="76" width="16" height="18" rx="3" transform="rotate(-24 46 85)" fill="#26355f" ${O}/></g><circle cx="100" cy="94" r="6" fill="#2b2520"/></g>
+      <g class="o-stars" fill="#e0a52a"><path d="M170 20l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/><circle cx="150" cy="16" r="3"/><circle cx="188" cy="44" r="2.5"/></g>` },
+  { slug: 'ballpark', name: 'Ballpark', line: 'Guess huge and tiny numbers on a tape measure.', learn: 'Numbers', fmt: 'of 500',
+    art: `<g class="o-tape"><path class="strip" d="M108 126h86v18h-86z" fill="#f3c443" ${O}/><path class="strip" d="M122 126v8M136 126v8M150 126v12M164 126v8M178 126v8" ${O} stroke-width="3"/><rect x="40" y="76" width="80" height="76" rx="22" fill="#c8483a" ${O}/><circle cx="80" cy="114" r="18" fill="#fbf4e6" ${O}/><circle cx="80" cy="114" r="5" fill="#2b2520"/><rect x="100" y="140" width="16" height="12" rx="3" fill="#2b2520"/></g>` },
+  { slug: 'flicker', name: 'Flicker', line: 'Spot the change in a flickering picture.', learn: 'Attention', fmt: '',
+    art: `<rect x="34" y="56" width="110" height="94" rx="6" fill="#fbf4e6" ${O}/><path d="M44 136l26-34 18 20 14-14 32 28z" fill="#7aa063" ${O}/><circle cx="112" cy="80" r="10" fill="#e3b04b" ${O}/>
+      <g class="o-loupe"><circle cx="138" cy="96" r="30" fill="#cfe3ef" fill-opacity=".55" ${O}/><path d="M160 118l28 28" ${O} stroke-width="12"/><path d="M160 118l28 28" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M122 84a18 18 0 0 1 12-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>` },
+  { slug: 'lighthouse', name: 'Lighthouse', line: 'Learn Morse code from a flashing light.', learn: 'Morse', fmt: 'letters',
+    art: `<path d="M40 152c14-20 40-26 70-26s56 6 70 26z" fill="#6b6a80" ${O}/><path d="M92 128l8-80h24l8 80z" fill="#fbf4e6" ${O}/><path d="M95 104l2-22h30l2 22z" fill="#c8483a"/><path d="M92 128l8-80h24l8 80z" fill="none" ${O}/>
+      <rect x="98" y="30" width="28" height="18" rx="3" fill="#e9eef4" ${O}/><circle class="o-lamp" cx="112" cy="39" r="6" fill="#9aa3ad"/><path d="M94 30l18-14 18 14z" fill="#c8483a" ${O}/>
+      <path class="o-beam" d="M126 39l70-26v52z" fill="#ffe27a" opacity="0"/>` },
+  { slug: 'myth-or-fact', name: 'Myth or fact', line: 'Throw cards left or right. Every answer has a source.', learn: 'Myths', fmt: 'of 10',
+    art: `<g class="o-cards"><rect class="c1" x="56" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(-14 89 146)"/><rect class="c2" x="66" y="48" width="66" height="94" rx="8" fill="#fffaf0" ${O}/><rect class="c3" x="76" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(14 109 146)"/>
+      <path class="c3" d="M104 74l22 22M126 74l-22 22" stroke="#c8381f" stroke-width="6" stroke-linecap="round" transform="rotate(14 109 146)"/><path class="c2" d="M76 110l9 9 16-18" fill="none" stroke="#2f7a4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>` },
+];
+---
+<Base title="Games" description="Five small games that teach something real: redraw constellations, guess the size of numbers, spot changes, learn Morse code and sort myths from facts. New puzzles every day." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <div class="wrap games">
+    <header class="games-head">
+      <h1>Games</h1>
+      <p>New puzzles every day at midnight UTC, the same for everyone. Your scores stay in this browser.</p>
+    </header>
+    <ul class="shelf">
+      {GAMES.map((g) => (
+        <li class="slot" data-slug={g.slug} data-fmt={g.fmt}>
+          <a href={`/games/${g.slug}/`} class="slot-link">
+            <svg class="slot-art" viewBox="0 0 220 160" aria-hidden="true" set:html={g.art} />
+            <span class="slot-name">{g.name}</span>
+            <span class="slot-line">{g.line}</span>
+            <span class="slot-best" data-best hidden></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <script>
+    import { readAll, todayKey } from '../../lib/games/common';
+    const all = readAll();
+    const t = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    document.querySelectorAll<HTMLElement>('.slot').forEach((li) => {
+      const r = all[li.dataset.slug!]; const el = li.querySelector<HTMLElement>('[data-best]')!;
+      if (!r || r.best == null) return;
+      const f = li.dataset.fmt;
+      const best = li.dataset.slug === 'flicker' ? t(r.best) : `${r.best} ${f}`;
+      el.textContent = r.last === todayKey() && li.dataset.slug !== 'lighthouse' ? `Played today. Best ${best}` : `Best ${best}`;
+      el.hidden = false;
+    });
+  </script>
+  <style>
+    .games-head { margin: 1.5rem 0 2.2rem; }
+    .games-head h1 { margin: 0; font-size: clamp(3rem, 10vw, 6rem); letter-spacing: -0.055em; }
+    .games-head p { margin: 0.4rem 0 0; max-width: 32rem; font: 400 1.1rem/1.5 var(--serif); color: var(--ink-2); }
+    /* A shelf: every row of objects stands on a wooden plank. */
+    .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.6rem 1.4rem; }
+    .slot { position: relative; }
+    .slot-link { display: block; text-decoration: none; color: var(--ink); border-radius: 14px; }
+    .slot-art { display: block; width: 100%; height: auto; overflow: visible; padding: 0 6%; box-sizing: border-box;
+      background: linear-gradient(transparent calc(100% - 16px), #b98a55 calc(100% - 16px), #b98a55 calc(100% - 6px), #8c6238 calc(100% - 6px)); border-radius: 4px; }
+    .slot-name { display: block; margin-top: 0.8rem; font: 700 1.5rem/1.1 var(--sans); letter-spacing: -0.025em; }
+    .slot-link:hover .slot-name { color: var(--accent); }
+    .slot-line { display: block; margin: 0.3rem 0 0; font: 400 1rem/1.45 var(--serif); color: var(--ink-2); max-width: 22rem; }
+    .slot-best { display: block; margin: 0.4rem 0 0; font: 600 0.9rem/1.2 var(--sans); color: var(--accent); font-variant-numeric: tabular-nums; }
+    @media (max-width: 1100px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    /* Phones: one object per shelf, its name beside it. */
+    @media (max-width: 600px) {
+      .shelf { grid-template-columns: 1fr; gap: 1.6rem; }
+      .slot-link { display: grid; grid-template-columns: 44% 1fr; column-gap: 1rem; align-items: end; }
+      .slot-art { grid-row: 1 / span 3; }
+      .slot-name { margin: 0; font-size: 1.35rem; align-self: end; }
+      .slot-line { font-size: 0.95rem; }
+      .slot-best { align-self: start; }
+    }
+    /* Each object answers a hover or a tap. */
+    @media (prefers-reduced-motion: no-preference) {
+      .slot-art :global(*) { transition: transform 380ms var(--ease-out), opacity 200ms; }
+      .slot-art :global(.tube) { transform-origin: 100px 94px; }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.tube) { transform: rotate(-8deg); }
+      .slot-art :global(.o-stars) { opacity: 0.35; }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-stars) { opacity: 1; }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.strip) { transform: translateX(14px); }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-loupe) { transform: translate(-30px, 6px); }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-beam) { opacity: 0.8; }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-lamp) { fill: #fff6c8; }
+      .slot-art :global(.c1), .slot-art :global(.c3) { transform-box: view-box; }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-cards) { transform: translateY(-6px); }
+    }
+    :global(:root[data-theme='dark']) .slot-art { background: linear-gradient(transparent calc(100% - 16px), #8c6238 calc(100% - 16px), #8c6238 calc(100% - 6px), #6a4a2b calc(100% - 6px)); }
+  </style>
+</Base>

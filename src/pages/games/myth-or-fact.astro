@@ -1,0 +1,166 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+import { CARDS } from '../../data/games/myths';
+---
+<GameShell slug="myth-or-fact" title="Myth or fact" seoTitle="Myth or fact: test what you think you know"
+  description="Ten statements a day. Throw each card left for myth or right for fact, then see the truth and the source behind it."
+  how="Throw the card left if it is a myth, right if it is true. Or use the buttons, or your arrow keys.">
+  <section class="mf" data-mf aria-label="Myth or fact game">
+    <div class="mf-top"><ol class="g-dots" data-dots aria-hidden="true"></ol><span class="mf-score" data-score></span></div>
+    <div class="mf-table" data-table>
+      <div class="mf-under u2" aria-hidden="true"></div>
+      <div class="mf-under u1" aria-hidden="true"></div>
+      <div class="mf-card" data-card tabindex="-1">
+        <div class="mf-face mf-front">
+          <span class="mf-stamp myth" data-stamp-myth aria-hidden="true">Myth</span>
+          <span class="mf-stamp fact" data-stamp-fact aria-hidden="true">Fact</span>
+          <p class="mf-n" data-n></p>
+          <p class="mf-s" data-s>Ten things people believe, or don’t. Which are true?</p>
+        </div>
+        <div class="mf-face mf-back" aria-live="polite">
+          <p class="mf-said" data-said></p>
+          <p class="mf-verdict" data-verdict></p>
+          <p class="mf-why" data-why></p>
+          <p class="g-source"><a data-src href="#" rel="noopener">Source</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="mf-act">
+      <button type="button" class="mf-b myth" data-pick="myth"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Myth</button>
+      <button type="button" class="g-btn" data-go>Deal the cards</button>
+      <button type="button" class="mf-b fact" data-pick="fact">Fact<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>
+
+  <script define:vars={{ POOL: CARDS }}>window.__pwMf = POOL;</script>
+  <script>
+    import { dailyPick, finish, sfx, buzz, reduced, showBest, untilTomorrow } from '../../lib/games/common';
+    import type { Card } from '../../data/games/myths';
+    const ROUND = dailyPick('myth-or-fact', (window as any).__pwMf as Card[], 10);
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const card = $('[data-card]'), sEl = $('[data-s]'), nEl = $('[data-n]'), dots = $('[data-dots]'), score = $('[data-score]'), go = $<HTMLButtonElement>('[data-go]');
+    const sMyth = $('[data-stamp-myth]'), sFact = $('[data-stamp-fact]');
+    const pickBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    showBest('myth-or-fact', (n) => `${n} of 10`);
+    dots.innerHTML = ROUND.map(() => '<li></li>').join('');
+    let idx = -1, right = 0, streak = 0, phase: 'idle' | 'ask' | 'flipped' | 'end' = 'idle';
+    const setPicks = (on: boolean) => pickBtns.forEach((b) => (b.disabled = !on));
+    setPicks(false);
+
+    function show() {
+      const c = ROUND[idx];
+      card.className = 'mf-card in'; card.style.transform = '';
+      nEl.textContent = `${idx + 1} of ${ROUND.length}`; sEl.textContent = c.s;
+      sMyth.style.opacity = sFact.style.opacity = '0';
+      [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
+      phase = 'ask'; setPicks(true); go.hidden = true;
+      card.focus({ preventScroll: true });
+    }
+    function answer(saidFact: boolean, dx = 0) {
+      if (phase !== 'ask') return;
+      const c = ROUND[idx], ok = saidFact === c.fact;
+      phase = 'flipped'; setPicks(false);
+      if (ok) { right++; streak++; sfx.good(); buzz(10); } else { streak = 0; sfx.bad(); buzz([30, 30, 30]); }
+      score.textContent = `${right} right${streak >= 3 ? `, ${streak} in a row` : ''}`;
+      dots.children[idx].classList.add('done');
+      dots.children[idx].classList.toggle('miss', !ok);
+      $('[data-verdict]').textContent = `${ok ? 'Right' : 'Not quite'}. It’s ${c.fact ? 'a fact' : 'a myth'}.`;
+      $('[data-verdict]').className = `mf-verdict ${ok ? 'ok' : 'no'}`;
+      $('[data-why]').textContent = c.why;
+      $('[data-said]').textContent = c.s;
+      $<HTMLAnchorElement>('[data-src]').href = c.url;
+      // The card flies a little toward the side you chose, then turns over.
+      card.style.transform = '';
+      card.className = `mf-card flip ${saidFact ? 'to-r' : 'to-l'}`;
+      go.hidden = false; go.textContent = idx < ROUND.length - 1 ? 'Next card' : 'See your score';
+      go.focus({ preventScroll: true });
+    }
+    function end() {
+      phase = 'end';
+      const best = finish('myth-or-fact', right);
+      card.className = 'mf-card in'; nEl.textContent = best ? 'New best' : 'Today’s deck';
+      sEl.textContent = `${right} of ${ROUND.length}. A new deck is dealt in ${untilTomorrow()}.`;
+      go.textContent = 'Deal again'; setPicks(false); showBest('myth-or-fact', (n) => `${n} of 10`); sfx.done();
+    }
+    go.addEventListener('click', () => {
+      if (phase === 'idle' || phase === 'end') { idx = 0; right = 0; streak = 0; score.textContent = ''; [...dots.children].forEach((d) => (d.className = '')); return show(); }
+      if (phase === 'flipped') { idx++; if (idx < ROUND.length) show(); else end(); }
+    });
+    pickBtns.forEach((b) => b.addEventListener('click', () => answer(b.dataset.pick === 'fact')));
+    addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).matches('input, textarea')) return;
+      if (phase === 'ask' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); answer(e.key === 'ArrowRight'); }
+    });
+
+    // ---------- Throwing the card ----------
+    let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, dragging = false;
+    card.addEventListener('pointerdown', (e) => {
+      if (phase !== 'ask') return;
+      dragging = true; card.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now();
+      card.classList.add('drag');
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      card.style.transform = `translate(${dx}px, ${dy * 0.3}px) rotate(${dx * 0.06}deg)`;
+      const k = Math.min(1, Math.abs(dx) / 110);
+      sFact.style.opacity = dx > 0 ? String(k) : '0'; sMyth.style.opacity = dx < 0 ? String(k) : '0';
+    });
+    const release = () => {
+      if (!dragging) return; dragging = false; card.classList.remove('drag');
+      const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+      if (Math.abs(dx) > 100 || (Math.abs(dx) > 40 && v > 0.6)) {
+        const w = card.parentElement!.clientWidth;
+        card.style.transition = reduced() ? 'none' : 'transform 220ms var(--ease-out)';
+        card.style.transform = `translate(${Math.sign(dx) * w}px, ${dy * 0.3}px) rotate(${Math.sign(dx) * 18}deg)`;
+        setTimeout(() => { card.style.transition = ''; answer(dx > 0, dx); }, reduced() ? 0 : 200);
+      } else {
+        card.style.transition = 'transform 260ms var(--ease-out)'; card.style.transform = '';
+        sFact.style.opacity = sMyth.style.opacity = '0';
+        setTimeout(() => (card.style.transition = ''), 260);
+      }
+    };
+    card.addEventListener('pointerup', release); card.addEventListener('pointercancel', release);
+  </script>
+
+  <style>
+    .mf { --g-ink: #2b2520; --felt: #2f6b5a; }
+    .mf-top { display: flex; justify-content: space-between; align-items: center; max-width: 40rem; color: #2f6b5a; }
+    .mf-top :global(.g-dots li.miss) { background: transparent; border-style: dashed; }
+    .mf-score { font: 650 1rem/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .mf-table { position: relative; max-width: 40rem; margin-top: 0.8rem; padding: clamp(1.2rem, 5vw, 2.4rem); border-radius: 20px; background: radial-gradient(120% 90% at 50% 30%, #3b8069, #2f6b5a 70%); overflow: hidden; perspective: 1400px; }
+    .mf-under, .mf-card { border-radius: 16px; }
+    .mf-under { position: absolute; inset: clamp(1.2rem, 5vw, 2.4rem); background: #fbf4e6; border: 2px solid #2b2520; }
+    .mf-under.u1 { transform: rotate(-2.5deg) translateY(6px); }
+    .mf-under.u2 { transform: rotate(3deg) translateY(10px); background: #f1e6d2; }
+    .mf-card { position: relative; min-height: 300px; transform-style: preserve-3d; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+    .mf-card:global(.drag) { cursor: grabbing; }
+    .mf-face { position: absolute; inset: 0; display: grid; align-content: center; padding: clamp(1.2rem, 5vw, 2.2rem); border-radius: 16px; border: 2px solid #2b2520; background: #fffaf0; color: #2b2520; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .mf-back { transform: rotateY(180deg); align-content: start; background: #fffaf0; }
+    .mf-n { margin: 0 0 0.8rem; font: 600 0.95rem/1 var(--sans); color: #70655a; }
+    .mf-s { margin: 0; font: 500 clamp(1.35rem, 4.2vw, 1.85rem)/1.3 var(--serif); letter-spacing: -0.01em; text-wrap: pretty; }
+    .mf-stamp { position: absolute; top: 1rem; padding: 0.25rem 0.7rem; border: 4px solid currentColor; border-radius: 8px; font: 800 1.6rem/1 var(--sans); opacity: 0; pointer-events: none; }
+    .mf-stamp.myth { right: 1rem; color: #c8381f; transform: rotate(10deg); }
+    .mf-stamp.fact { left: 1rem; color: #2f7a4a; transform: rotate(-10deg); }
+    .mf-said { margin: 0 0 0.7rem; font: 500 0.95rem/1.4 var(--serif); color: #70655a; }
+    .mf-verdict { margin: 0 0 0.5rem; font: 700 1.5rem/1.2 var(--sans); }
+    .mf-verdict:global(.ok) { color: #2f7a4a; } .mf-verdict:global(.no) { color: #b0382a; }
+    .mf-why { margin: 0 0 0.6rem; font: 400 1.06rem/1.55 var(--serif); }
+    .mf-back .g-source a { color: #2b2520; }
+    @media (prefers-reduced-motion: no-preference) {
+      .mf-card:global(.in) { animation: mf-deal 320ms var(--ease-out); }
+      .mf-card:global(.flip) { transition: transform 520ms var(--ease-out); }
+    }
+    @keyframes mf-deal { from { transform: translateY(-30px) rotate(-4deg); opacity: 0; } }
+    .mf-card:global(.flip) { transform: rotateY(180deg) !important; }
+    .mf-act { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; max-width: 40rem; margin-top: 1rem; }
+    .mf-b { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 52px; padding: 0 1.1rem; border-radius: 14px; border: 2px solid currentColor; background: transparent; font: 700 1.05rem/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+    .mf-b.myth { color: #b0382a; } .mf-b.fact { color: #2f7a4a; }
+    .mf-b:disabled { opacity: 0.35; cursor: default; }
+    .mf-b:not(:disabled):active { transform: scale(0.96); }
+    :global(:root[data-theme='dark']) .mf-b.myth { color: #ff8a70; } :global(:root[data-theme='dark']) .mf-b.fact { color: #6cc28c; }
+    :global(:root[data-theme='dark']) .mf { --g-ink: #f0e8dc; --g-on: #1c1916; }
+    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .mf { --g-ink: #f0e8dc; --g-on: #1c1916; } :global(:root:not([data-theme='light'])) .mf-b.myth { color: #ff8a70; } :global(:root:not([data-theme='light'])) .mf-b.fact { color: #6cc28c; } }
+    @media (max-width: 640px) { .mf-table { margin-inline: -0.4rem; border-radius: 14px; } .mf-card { min-height: 300px; } .mf-act .g-btn { padding: 0 0.9rem; } }
+  </style>
+</GameShell>
