@@ -55,7 +55,7 @@ const groups = Object.entries(BASICS_CATEGORIES)
     const n = links.filter((a) => learned.has(strip(a.pathname))).length;
     if (n > 0) {
       document.getElementById('learn-progress')!.hidden = false;
-      document.getElementById('lp-fill')!.style.width = `${(n / links.length) * 100}%`;
+      document.getElementById('lp-fill')!.style.transform = `scaleX(${n / links.length})`;
       document.getElementById('lp-text')!.textContent = `You've learned ${n} of ${links.length}`;
     }
   </script>
