@@ -29,6 +29,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
       <button type="button" data-view="scores" aria-pressed="true">Live and results</button>
       <button type="button" data-view="fixtures" aria-pressed="false">Fixtures</button>
     </div>
+    <p class="pick-tally" id="pick-tally" hidden></p>
     <div class="scores-board" id="scores-board" set:html={pageHTML(matches, first)} />
     <p class="small muted">Data: ESPN</p>
   </div>
@@ -38,6 +39,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
 </script>
 <script>
   import { startScores } from '../../lib/scores-client';
+  import { decoratePicks, bindPicks } from '../../lib/picks';
   import type { Match } from '../../lib/scores';
   const el = document.getElementById('scores-board')!;
   const status = document.getElementById('scores-updated')!;
@@ -64,7 +66,13 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
     });
     views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.view === view)));
   };
-  const ctl = startScores({ api: cfg.api, mode: 'page', el, initial: cfg.initial, fixtures, sport: () => sport, view: () => view, onBeforeRender: syncTabs, onUpdate: (d) => showTime(d) });
+  // Pick the winner on upcoming games; finished games show whether your pick was right.
+  let live: Match[] = cfg.initial;
+  const tallyEl = document.getElementById('pick-tally');
+  const pickable = () => { const seen = new Set(live.map((m) => m.id)); return [...live, ...fixtures.filter((m) => !seen.has(m.id))]; };
+  const onRender = (_: HTMLElement, ms: Match[]) => { live = ms; decoratePicks(el, pickable(), tallyEl); };
+  bindPicks(el, pickable, () => decoratePicks(document.createElement('div'), pickable(), tallyEl));
+  const ctl = startScores({ api: cfg.api, mode: 'page', el, initial: cfg.initial, fixtures, sport: () => sport, view: () => view, onBeforeRender: syncTabs, onRender, onUpdate: (d) => showTime(d) });
   const t = status.querySelector('time');
   if (t) showTime(new Date(t.dateTime));
   if (sport !== cfg.first || view !== 'scores') ctl.rerender();

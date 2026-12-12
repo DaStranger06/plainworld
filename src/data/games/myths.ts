@@ -1,0 +1,43 @@
+// Myth or fact cards. `fact: true` = the statement is true. Every card says why and links a source.
+export interface Card { s: string; fact: boolean; why: string; url: string }
+const M = 'https://en.wikipedia.org/wiki/List_of_common_misconceptions';
+const W = (t: string) => `https://en.wikipedia.org/wiki/${t}`;
+
+export const CARDS: Card[] = [
+  { s: 'Goldfish can only remember things for about three seconds.', fact: false, why: 'Goldfish have been trained to respond to sounds, colours and feeding times and can remember for months.', url: W('Goldfish') },
+  { s: 'Most people use only 10% of their brain.', fact: false, why: 'Brain scans show activity across the whole brain over a day, and damage to almost any area causes problems.', url: W('Ten_percent_of_the_brain_myth') },
+  { s: 'Bulls charge at matadors because the cape is red.', fact: false, why: 'Cattle cannot tell red from green. The bull reacts to the cape’s movement.', url: M },
+  { s: 'You can see the Great Wall of China from the Moon with the naked eye.', fact: false, why: 'From the Moon no human-made structure is visible. Even from low orbit the wall is very hard to spot, because it is narrow and the same colour as the land.', url: W('Great_Wall_of_China') },
+  { s: 'Lightning never strikes the same place twice.', fact: false, why: 'Tall objects get hit again and again. The Empire State Building is struck about 20 to 25 times a year.', url: M },
+  { s: 'Bats are blind.', fact: false, why: 'All bat species can see. Many also use echolocation, and some fruit bats see very well in dim light.', url: M },
+  { s: 'Chameleons change colour mainly to blend into their background.', fact: false, why: 'They change colour mostly to signal to other chameleons and to warm up or cool down.', url: W('Chameleon') },
+  { s: 'Napoleon was unusually short.', fact: false, why: 'He was about 1.69 m, average for a Frenchman of his time. The confusion comes partly from old French inches being longer than English ones.', url: W('Napoleon_complex') },
+  { s: 'Viking warriors wore horned helmets.', fact: false, why: 'No horned Viking battle helmet has ever been found. The image comes from 19th-century costume designs, including for Wagner’s operas.', url: M },
+  { s: 'Shaving makes hair grow back thicker and darker.', fact: false, why: 'Shaving cuts hair at its thickest point, so the stubble feels coarse. It does not change how hair grows.', url: M },
+  { s: 'Sugar makes children hyperactive.', fact: false, why: 'Controlled studies, where neither parents nor children knew who had sugar, found no difference in behaviour.', url: M },
+  { s: 'Different parts of the tongue taste different flavours.', fact: false, why: 'The “tongue map” came from a misread 1901 paper. Every part of the tongue with taste buds can sense all the basic tastes.', url: W('Tongue_map') },
+  { s: 'Ostriches bury their heads in the sand when scared.', fact: false, why: 'They lie flat on the ground to hide, and they turn their eggs in nests dug in the sand, which may look like head-burying from far away.', url: M },
+  { s: 'Cracking your knuckles causes arthritis.', fact: false, why: 'Studies have found no link. One doctor cracked the knuckles of one hand for 60 years and not the other, and neither hand developed arthritis.', url: M },
+  { s: 'Old church windows are thicker at the bottom because glass slowly flows.', fact: false, why: 'Glass at room temperature does not flow in any measurable way. Old panes were uneven when made, and glaziers usually put the thick edge at the bottom.', url: M },
+  { s: 'Albert Einstein failed maths at school.', fact: false, why: 'Einstein was excellent at maths. He had mastered calculus by the age of 15.', url: M },
+  { s: 'The seasons happen because Earth is closer to the Sun in summer.', fact: false, why: 'Seasons come from the tilt of Earth’s axis. Earth is actually closest to the Sun in early January, during the northern winter.', url: W('Season') },
+  { s: 'Mount Everest is the tallest mountain on Earth from base to peak.', fact: false, why: 'Everest has the highest summit above sea level. Mauna Kea in Hawaii is taller from base to peak, about 10,200 m, but most of it is under the sea.', url: W('Mauna_Kea') },
+  { s: 'A penny dropped from a skyscraper could kill someone.', fact: false, why: 'A penny is light and flat, so air resistance keeps it slow. It would sting, but it would not kill.', url: M },
+  { s: 'There are more trees on Earth than stars in the Milky Way.', fact: true, why: 'There are about 3 trillion trees. The Milky Way has roughly 100 to 400 billion stars.', url: W('Tree') },
+  { s: 'Scotland’s national animal is the unicorn.', fact: true, why: 'The unicorn has been a Scottish royal symbol since the 1300s and appears on the royal coat of arms.', url: W('Unicorn') },
+  { s: 'The Eiffel Tower is taller in summer than in winter.', fact: true, why: 'Iron expands when it warms. On hot days the tower can grow by up to about 15 cm.', url: W('Eiffel_Tower') },
+  { s: 'Some turtles can take in oxygen through their bottoms.', fact: true, why: 'Australia’s Fitzroy River turtle draws water into its cloaca, the shared rear opening, and absorbs oxygen from it.', url: W('Fitzroy_River_turtle') },
+  { s: 'Tomatoes are fruit.', fact: true, why: 'To a botanist they are berries: they grow from a flower and carry the seeds. Cooks call them vegetables, and so did a US Supreme Court ruling in 1893.', url: W('Tomato') },
+  { s: 'Water can boil and freeze at the same time.', fact: true, why: 'At its triple point, 0.01°C and about 0.6% of normal air pressure, water exists as ice, liquid and vapour at once.', url: W('Triple_point') },
+  { s: 'The Moon is slowly moving away from Earth.', fact: true, why: 'Laser measurements, bounced off mirrors left by the Apollo crews, show it drifting about 3.8 cm further each year.', url: W('Lunar_Laser_Ranging_experiments') },
+  { s: 'Koalas have fingerprints that look like human ones.', fact: true, why: 'Koala fingerprints are so similar to ours that even under a microscope they are hard to tell apart.', url: W('Koala') },
+  { s: 'A group of flamingos is called a flamboyance.', fact: true, why: 'It is one of the traditional collective nouns for flamingos.', url: W('List_of_animal_names') },
+  { s: 'Bananas are slightly radioactive.', fact: true, why: 'They contain potassium, and a small share of natural potassium is the radioactive isotope potassium-40. The dose from eating one is tiny.', url: W('Banana_equivalent_dose') },
+  { s: 'Octopuses have three hearts.', fact: true, why: 'Two pump blood through the gills and one pumps it round the body.', url: W('Octopus') },
+  { s: 'Oxford University is older than the Aztec Empire.', fact: true, why: 'Teaching at Oxford is recorded from 1096. The Aztec capital Tenochtitlan was founded in 1325.', url: W('University_of_Oxford') },
+  { s: 'Humans have only five senses.', fact: false, why: 'Besides sight, hearing, smell, taste and touch, we sense balance, body position, temperature, pain and more. Scientists count many more than five.', url: W('Sense') },
+  { s: 'Hair and fingernails keep growing after death.', fact: false, why: 'The skin dries out and pulls back after death, which makes hair and nails look longer.', url: M },
+  { s: 'A day on Venus is longer than its year.', fact: true, why: 'Venus takes about 243 Earth days to spin once but only 225 to go round the Sun.', url: W('Venus') },
+  { s: 'Honeybees can recognise human faces.', fact: true, why: 'In lab tests, bees trained with sugar rewards learned to pick out one photo of a face and remembered it two days later.', url: 'https://doi.org/10.1242/jeb.01929' },
+  { s: 'Dogs see only in black and white.', fact: false, why: 'Dogs see colour, though fewer than we do: mostly blues and yellows, much like a person with red-green colour blindness.', url: M },
+];

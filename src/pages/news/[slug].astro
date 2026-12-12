@@ -6,6 +6,7 @@ import Toc from '../../components/Toc.astro';
 import Sources from '../../components/Sources.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
+import SelectAsk from '../../components/SelectAsk.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getNews, getBasics, sectionHref, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
@@ -79,6 +80,7 @@ const jsonLd = [
         <article class="prose" data-pagefind-body>
           <Content />
         </article>
+        <SelectAsk />
         {basics.length > 0 && (
           <section class="box basics-link" aria-labelledby="bg">
             <h2 id="bg">New to this? The basics behind the story</h2>

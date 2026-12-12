@@ -1,0 +1,250 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+---
+<GameShell slug="lighthouse" title="Lighthouse" seoTitle="Lighthouse: learn Morse code from a flashing light"
+  description="Learn Morse code the way radio operators do: read a lighthouse's flashes at full speed, starting with two letters and adding one as you improve. Then send your own."
+  how="Read the flashes and tap the letter. You start with two letters and earn a new one each time you get nine of the last ten right.">
+  <section class="lh" data-lh aria-label="Lighthouse game">
+    <div class="lh-modes" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" aria-selected="true" data-mode="read">Read the light</button>
+      <button type="button" role="tab" aria-selected="false" data-mode="send">Send a message</button>
+    </div>
+
+    <div class="lh-stage" data-stage>
+      <svg class="lh-svg" viewBox="0 0 800 420" aria-hidden="true">
+        <defs>
+          <linearGradient id="lh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f93c4"/><stop offset=".55" stop-color="#e5a99a"/><stop offset="1" stop-color="#f6cf9c"/></linearGradient>
+          <linearGradient id="lh-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a7aa3"/><stop offset="1" stop-color="#34507a"/></linearGradient>
+          <linearGradient id="lh-beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></linearGradient>
+          <radialGradient id="lh-glow"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffe27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="800" height="420" fill="url(#lh-sky)"/>
+        <circle cx="160" cy="250" r="44" fill="#fbe3b0" opacity=".85"/>
+        <path d="M70 92c20-8 44-6 60 4 14-10 40-10 52 2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <path d="M0 262h800v158H0z" fill="url(#lh-sea)"/>
+        <g class="lh-waves" fill="none" stroke="#c9d8ec" stroke-width="3" stroke-linecap="round" opacity=".55">
+          <path d="M40 300q15-8 30 0t30 0M210 336q15-8 30 0t30 0M90 372q15-8 30 0t30 0M330 300q15-8 30 0t30 0M420 352q15-8 30 0t30 0"/>
+        </g>
+        <path class="lh-ship" d="M262 266h70l-10 14h-50z M290 266v-28l22 22z" fill="#2b2a40" stroke="#2b2a40" stroke-width="2" stroke-linejoin="round"/>
+        <g class="lh-beam" data-beam><path d="M598 92L0 20V200z" fill="url(#lh-beam)"/></g>
+        <path class="lh-refl" data-refl d="M580 268h44l18 140h-80z" fill="#ffe9a0"/>
+        <path d="M520 420c20-60 50-80 100-84s110 20 130 84z" fill="#3c3a4f"/>
+        <path d="M560 340l14-220h52l14 220z" fill="#fbf4e6" stroke="#2b2520" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M566 260l4-50h60l4 50zM572 170l3-40h50l3 40z" fill="#c8483a"/>
+        <path d="M560 340l14-220h52l14 220z" fill="none" stroke="#2b2520" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="586" y="290" width="28" height="50" rx="12" fill="#2b2520"/>
+        <rect x="560" y="112" width="80" height="12" rx="3" fill="#2b2520"/>
+        <rect x="574" y="70" width="52" height="42" rx="4" fill="#e9eef4" stroke="#2b2520" stroke-width="5"/>
+        <circle class="lh-lamp" data-lamp cx="600" cy="91" r="13" fill="#9aa3ad"/>
+        <circle class="lh-halo" data-halo cx="600" cy="91" r="90" fill="url(#lh-glow)"/>
+        <path d="M568 70l32-28 32 28z" fill="#c8483a" stroke="#2b2520" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M600 42v-12" stroke="#2b2520" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <p class="lh-code" data-code aria-hidden="true"></p>
+    </div>
+
+    <!-- Read the light -->
+    <div class="lh-panel" data-panel="read">
+      <div class="lh-row">
+        <p class="lh-status" data-status aria-live="polite">Two letters to start: K and M.</p>
+        <span class="lh-acc" data-acc aria-hidden="true"></span>
+      </div>
+      <div class="lh-keys" data-keys role="group" aria-label="Your answer"></div>
+      <div class="lh-row">
+        <button type="button" class="g-btn" data-play>Start</button>
+        <button type="button" class="g-btn ghost" data-again disabled>Flash it again</button>
+        <label class="lh-hint"><input type="checkbox" data-showcode /> Show the code on the keys</label>
+      </div>
+    </div>
+
+    <!-- Send a message -->
+    <div class="lh-panel" data-panel="send" hidden>
+      <p class="lh-target">Send <strong data-word>SOS</strong> <span class="lh-target-code" data-wordcode></span></p>
+      <p class="lh-sent" aria-live="polite"><span data-sent></span><span class="lh-cur" data-cur></span></p>
+      <button type="button" class="lh-key" data-key aria-label="Morse key: hold for a dash, tap for a dot. Space bar works too.">
+        <svg viewBox="0 0 120 60" width="120" height="60" aria-hidden="true"><rect x="6" y="40" width="108" height="14" rx="5" fill="#2b2520"/><path d="M20 40l70-22" stroke="#2b2520" stroke-width="7" stroke-linecap="round"/><circle cx="92" cy="16" r="12" fill="#c8483a" stroke="#2b2520" stroke-width="4"/></svg>
+        <span>Hold to shine</span>
+      </button>
+      <div class="lh-row"><button type="button" class="g-btn ghost" data-clear>Clear</button><button type="button" class="g-btn ghost" data-newword>Another word</button></div>
+    </div>
+  </section>
+
+  <script>
+    import { sfx, buzz, reduced, showBest, write, read, tone, hold } from '../../lib/games/common';
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const MORSE: Record<string, string> = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+    // Koch order (as used by the LCWO course): hard-to-confuse letters first, one new letter at a time.
+    const ORDER = 'KMRSUAPTLOWINJEFYVGQZHBCDX'.split('');
+    const pretty = (c: string) => c.replace(/\./g, '·').replace(/-/g, '−');
+    const DOT = 85; // ms, about 14 words a minute
+    const lamp = $('[data-lamp]') as unknown as SVGElement, stage = $('[data-stage]'), code = $('[data-code]');
+    let busy = false;
+
+    function light(on: boolean) { stage.classList.toggle('lit', on); }
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    async function flash(letter: string, show = false) {
+      busy = true;
+      const c = MORSE[letter];
+      if (show) code.textContent = '';
+      for (let i = 0; i < c.length; i++) {
+        const ms = c[i] === '.' ? DOT : DOT * 3;
+        light(true); tone(640, ms, 'sine', 0.06);
+        if (show) code.textContent += pretty(c[i]);
+        await wait(ms); light(false); await wait(DOT);
+      }
+      busy = false;
+    }
+
+    // ---------- Read the light ----------
+    const keys = $('[data-keys]'), status = $('[data-status]'), acc = $('[data-acc]');
+    const btnPlay = $<HTMLButtonElement>('[data-play]'), btnAgain = $<HTMLButtonElement>('[data-again]'), showcode = $<HTMLInputElement>('[data-showcode]');
+    const saved = read('lighthouse');
+    let level = Math.max(2, Number(saved.best ?? 2)), hist: boolean[] = [], cur = '', waiting = false;
+    showBest('lighthouse', (n) => `${n} letters`);
+    function renderKeys() {
+      keys.innerHTML = ORDER.slice(0, level).map((l, i) => `<button type="button" class="lh-k${i === level - 1 ? ' new' : ''}" data-l="${l}"><b>${l}</b><small>${pretty(MORSE[l])}</small></button>`).join('');
+      keys.classList.toggle('codes', showcode.checked);
+    }
+    function accuracy() { const last = hist.slice(-10); acc.textContent = last.length ? `${last.filter(Boolean).length} of last ${last.length}` : ''; }
+    function pick() {
+      // Favour the newest letter: it is the one you are learning.
+      const pool = ORDER.slice(0, level);
+      return Math.random() < 0.35 ? pool[level - 1] : pool[Math.floor(Math.random() * pool.length)];
+    }
+    async function round() {
+      cur = pick(); waiting = false; btnAgain.disabled = true;
+      keys.querySelectorAll('.lh-k').forEach((k) => k.classList.remove('ok', 'no'));
+      status.textContent = 'Watch the light…';
+      await wait(500); await flash(cur);
+      waiting = true; btnAgain.disabled = false; status.textContent = 'Which letter was that?';
+    }
+    async function unlock() {
+      level++; hist = [];
+      write('lighthouse', { best: Math.max(level, Number(read('lighthouse').best ?? 0)), plays: (read('lighthouse').plays ?? 0) + 1 });
+      showBest('lighthouse', (n) => `${n} letters`);
+      const l = ORDER[level - 1];
+      renderKeys(); sfx.done(); buzz([10, 50, 10, 50, 10]);
+      status.textContent = `New letter: ${l}, ${pretty(MORSE[l]).split('').join(' ')}. Watch it twice.`;
+      await wait(900); await flash(l, true); await wait(700); await flash(l, true); await wait(700); code.textContent = '';
+      if (level >= ORDER.length) { status.textContent = 'You can read the whole alphabet in Morse.'; return; }
+      round();
+    }
+    keys.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.lh-k');
+      if (!b || !waiting || busy) return;
+      waiting = false;
+      const ok = b.dataset.l === cur;
+      hist.push(ok); accuracy();
+      b.classList.add(ok ? 'ok' : 'no');
+      if (ok) { sfx.good(); buzz(8); status.textContent = `Yes, ${cur}.`; }
+      else {
+        sfx.bad(); buzz(40);
+        keys.querySelector(`[data-l="${cur}"]`)?.classList.add('ok');
+        status.textContent = `That was ${cur}: ${pretty(MORSE[cur]).split('').join(' ')}.`;
+        await wait(500); await flash(cur, true); await wait(400); code.textContent = '';
+      }
+      const last = hist.slice(-10);
+      await wait(ok ? 500 : 900);
+      if (last.length >= 10 && last.filter(Boolean).length >= 9 && level < ORDER.length) return unlock();
+      round();
+    });
+    btnPlay.addEventListener('click', () => { btnPlay.textContent = 'Restart from two letters'; if (btnPlay.dataset.started) { level = 2; hist = []; accuracy(); renderKeys(); } btnPlay.dataset.started = '1'; round(); });
+    btnAgain.addEventListener('click', () => { if (!busy && cur) flash(cur); });
+    showcode.addEventListener('change', renderKeys);
+    renderKeys();
+    status.textContent = level > 2 ? `You have ${level} letters. Press Start to carry on.` : 'Two letters to start: K and M.';
+
+    // ---------- Send a message ----------
+    const WORDS = ['SOS', 'SEA', 'STAR', 'MOON', 'SHIP', 'HELLO', 'LIGHT', 'NIGHT', 'WAVE', 'HOME', 'TIDE', 'CALM'];
+    let word = 'SOS', sym = '', text = '', downAt = 0, gapT = 0, stopTone: () => void = () => {};
+    const sentEl = $('[data-sent]'), curEl = $('[data-cur]');
+    function setWord(w: string) { word = w; $('[data-word]').textContent = w; $('[data-wordcode]').textContent = w.split('').map((c) => pretty(MORSE[c])).join('   '); clearSent(); }
+    function clearSent() { sym = ''; text = ''; sentEl.textContent = ''; curEl.textContent = ''; sentEl.classList.remove('win'); }
+    const decode = (s: string) => Object.keys(MORSE).find((k) => MORSE[k] === s) ?? '?';
+    function endLetter() {
+      if (!sym) return;
+      text += decode(sym); sym = ''; sentEl.textContent = text; curEl.textContent = '';
+      if (text.endsWith(word)) { sentEl.classList.add('win'); sfx.done(); buzz([10, 50, 10]); write('lighthouse', { extra: { sent: (Number((read('lighthouse').extra as any)?.sent) || 0) + 1 } }); setTimeout(() => setWord(WORDS[(WORDS.indexOf(word) + 1) % WORDS.length]), 1600); }
+      else if (!word.startsWith(text.slice(-Math.min(text.length, word.length))) && text.length >= word.length) { /* keep going: the last letters are what count */ }
+    }
+    function down(e?: Event) {
+      e?.preventDefault(); if (downAt) return;
+      clearTimeout(gapT); downAt = performance.now(); light(true); stopTone = hold(640);
+      $('[data-key]').classList.add('down');
+    }
+    function up() {
+      if (!downAt) return;
+      const ms = performance.now() - downAt; downAt = 0; light(false); stopTone();
+      $('[data-key]').classList.remove('down');
+      sym += ms < 220 ? '.' : '-'; curEl.textContent = pretty(sym);
+      gapT = window.setTimeout(endLetter, 650);
+    }
+    const key = $<HTMLButtonElement>('[data-key]');
+    key.addEventListener('pointerdown', (e) => { key.setPointerCapture(e.pointerId); down(e); });
+    key.addEventListener('pointerup', up); key.addEventListener('pointercancel', up);
+    key.addEventListener('contextmenu', (e) => e.preventDefault());
+    addEventListener('keydown', (e) => { if (e.code === 'Space' && !$('[data-panel="send"]').hidden && !(e.target as HTMLElement).matches('input, textarea')) { if (!e.repeat) down(e); else e.preventDefault(); } });
+    addEventListener('keyup', (e) => { if (e.code === 'Space' && !$('[data-panel="send"]').hidden) up(); });
+    $('[data-clear]').addEventListener('click', clearSent);
+    $('[data-newword]').addEventListener('click', () => setWord(WORDS[(WORDS.indexOf(word) + 1 + Math.floor(Math.random() * (WORDS.length - 1))) % WORDS.length]));
+    setWord('SOS');
+
+    // ---------- Tabs ----------
+    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((t) => t.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.mode));
+      code.textContent = '';
+      if (t.dataset.mode === 'send') key.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    }));
+    if (reduced()) stage.classList.add('still');
+  </script>
+
+  <style>
+    .lh { --g-ink: #2b2520; }
+    .lh-modes { display: inline-flex; gap: 0.3rem; padding: 0.3rem; border-radius: 14px; background: var(--paper-2); margin-bottom: 0.9rem; }
+    .lh-modes button { min-height: 44px; padding: 0 1rem; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 600 0.98rem/1 var(--sans); cursor: pointer; }
+    .lh-modes button[aria-selected='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line); }
+    .lh-stage { position: relative; max-width: 52rem; border-radius: 16px; overflow: hidden; border: 3px solid #2b2520; background: #34507a; }
+    .lh-svg { display: block; width: 100%; height: auto; }
+    .lh-beam, .lh-halo, .lh-refl { opacity: 0; transition: opacity 40ms linear; }
+    .lh-stage:global(.lit) .lh-beam { opacity: 1; } .lh-stage:global(.lit) .lh-halo { opacity: 1; } .lh-stage:global(.lit) .lh-refl { opacity: 0.55; }
+    .lh-lamp { transition: fill 40ms linear; } .lh-stage:global(.lit) .lh-lamp { fill: #fff6c8; }
+    @media (prefers-reduced-motion: no-preference) {
+      .lh-waves { animation: lh-drift 6s ease-in-out infinite alternate; }
+      .lh-ship { animation: lh-bob 4.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    }
+    @keyframes lh-drift { to { transform: translateX(18px); } }
+    @keyframes lh-bob { to { transform: translate(14px, 2px) rotate(-2deg); } }
+    .lh-code { position: absolute; left: 1rem; top: 0.6rem; margin: 0; font: 700 clamp(1.6rem, 5vw, 2.6rem)/1 var(--sans); letter-spacing: 0.1em; color: #2b2520; }
+    .lh-panel { max-width: 52rem; margin-top: 1rem; }
+    .lh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; margin-top: 0.8rem; }
+    .lh-row:first-child { margin-top: 0; justify-content: space-between; }
+    .lh-status { margin: 0; font: 600 1.1rem/1.35 var(--sans); }
+    .lh-acc { font: 600 0.95rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+    .lh-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.45rem; margin-top: 0.9rem; }
+    .lh-keys :global(.lh-k) { display: grid; place-items: center; align-content: center; gap: 0.15rem; min-height: 60px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer; touch-action: manipulation; transition: transform var(--t-quick) var(--ease-out), border-color var(--t-quick); }
+    .lh-keys :global(.lh-k b) { font: 700 1.45rem/1 var(--sans); }
+    .lh-keys :global(.lh-k small) { display: none; font: 700 0.95rem/1 var(--sans); letter-spacing: 0.12em; color: var(--muted); }
+    .lh-keys:global(.codes) :global(.lh-k small) { display: block; }
+    .lh-keys :global(.lh-k:hover) { border-color: var(--ink-2); }
+    .lh-keys :global(.lh-k:active) { transform: scale(0.95); }
+    .lh-keys :global(.lh-k.new) { border-color: #e0a52a; }
+    .lh-keys :global(.lh-k.ok) { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
+    .lh-keys :global(.lh-k.no) { border-color: var(--live); background: color-mix(in srgb, var(--live) 12%, var(--card)); }
+    .lh-hint { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font: 500 0.95rem/1.2 var(--sans); color: var(--ink-2); cursor: pointer; }
+    .lh-hint input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+    .lh-target { margin: 0; font: 500 1.15rem/1.4 var(--sans); }
+    .lh-target strong { font-size: 1.5rem; letter-spacing: 0.06em; }
+    .lh-target-code { display: block; color: var(--muted); font-weight: 700; letter-spacing: 0.14em; white-space: pre; }
+    .lh-sent { min-height: 3rem; margin: 0.6rem 0; font: 700 2.2rem/1.2 var(--sans); letter-spacing: 0.08em; }
+    .lh-sent :global(.win) { color: var(--ok); }
+    .lh-cur { color: #e0a52a; margin-left: 0.3rem; }
+    .lh-key { display: inline-flex; align-items: center; gap: 1rem; padding: 0.8rem 1.6rem 0.8rem 1rem; min-height: 88px; border: 3px solid #2b2520; border-radius: 18px; background: #fbf4e6; color: #2b2520; font: 700 1.1rem/1 var(--sans); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .lh-key svg path { transition: transform 60ms; transform-origin: 20px 40px; }
+    .lh-key:global(.down) { background: #ffe9a0; }
+    .lh-key:global(.down) svg path { transform: rotate(8deg); }
+    :global(:root[data-theme='dark']) .lh { --g-ink: #f0e8dc; --g-on: #1c1916; }
+    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .lh { --g-ink: #f0e8dc; --g-on: #1c1916; } }
+    @media (max-width: 640px) { .lh-stage { margin-inline: -0.4rem; border-radius: 12px; } .lh-keys { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } }
+  </style>
+</GameShell>

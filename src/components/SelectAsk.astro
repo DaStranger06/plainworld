@@ -1,0 +1,99 @@
+---
+// Select any words in an article to ask about them, copy them, or highlight them.
+// Highlights are kept in this browser (localStorage pw-hl, per page) and come back next visit; tap one to remove it.
+---
+<a hidden data-ask-base href="/ask/">Ask</a>
+<div class="selbar" data-selbar role="toolbar" aria-label="Selected text" hidden>
+  <button type="button" data-act="ask"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Ask about this</button>
+  <button type="button" data-act="mark"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h7M14.5 4.5l5 5L10 19H5v-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Highlight</button>
+  <button type="button" data-act="copy"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Copy</button>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-selbar]');
+  const prose = document.querySelector<HTMLElement>('.prose');
+  if (bar && prose) {
+    document.body.appendChild(bar); // positioned against the page, not the column
+    const KEY = 'pw-hl', page = location.pathname;
+    const read = (): Record<string, string[]> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
+    const store = (list: string[]) => { const all = read(); if (list.length) all[page] = list; else delete all[page]; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} };
+    let text = '', range: Range | null = null;
+
+    // Wrap the first match of a saved phrase that sits inside one text node.
+    function wrap(r: Range) {
+      const m = document.createElement('mark'); m.className = 'pw-hl'; m.tabIndex = 0; m.title = 'Tap to remove the highlight';
+      try { r.surroundContents(m); } catch { return null; }
+      return m;
+    }
+    function find(phrase: string) {
+      const walk = document.createTreeWalker(prose!, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (n.parentElement?.closest('.pw-hl, .quiz, script, style')) continue;
+        const i = n.textContent!.indexOf(phrase);
+        if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + phrase.length); return r; }
+      }
+      return null;
+    }
+    read()[page]?.forEach((p) => { const r = find(p); if (r) wrap(r); });
+
+    function hide() { bar!.hidden = true; }
+    function place() {
+      const sel = getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return hide();
+      const r = sel.getRangeAt(0);
+      if (!prose!.contains(r.commonAncestorContainer)) return hide();
+      text = sel.toString().replace(/\s+/g, ' ').trim();
+      if (text.length < 2 || text.length > 300) return hide();
+      range = r.cloneRange();
+      // Highlight only works inside one paragraph's plain text.
+      (bar!.querySelector('[data-act="mark"]') as HTMLElement).hidden = r.startContainer !== r.endContainer || r.startContainer.nodeType !== 3;
+      bar!.hidden = false;
+      const rects = r.getClientRects(), first = rects[0] ?? r.getBoundingClientRect();
+      const bw = bar!.offsetWidth, bh = bar!.offsetHeight;
+      // Phones put their own copy menu above a selection, so ours goes below there.
+      const below = matchMedia('(pointer: coarse)').matches;
+      const last = rects[rects.length - 1] ?? first;
+      const y = below ? last.bottom + scrollY + 12 : first.top + scrollY - bh - 10;
+      const x = Math.min(innerWidth - bw - 8, Math.max(8, (below ? last.left + last.width / 2 : first.left + first.width / 2) - bw / 2));
+      bar!.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(scrollY + 8, y))}px)`;
+    }
+    let t = 0;
+    document.addEventListener('selectionchange', () => { clearTimeout(t); t = window.setTimeout(place, 180); });
+    addEventListener('resize', hide);
+
+    bar.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the selection while tapping the bar
+    bar.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      if (!b || !text) return;
+      const act = b.dataset.act;
+      if (act === 'ask') {
+        const base = (document.querySelector('[data-ask-base]') as HTMLAnchorElement).href;
+        location.href = `${base}?q=${encodeURIComponent(text.slice(0, 120))}`;
+      } else if (act === 'copy') {
+        try { await navigator.clipboard.writeText(`“${text}” ${location.href}`); b.lastChild!.textContent = 'Copied'; setTimeout(() => (b.lastChild!.textContent = 'Copy'), 1500); } catch {}
+      } else if (act === 'mark' && range) {
+        const m = wrap(range);
+        if (m) { const list = read()[page] ?? []; if (!list.includes(m.textContent!)) store([...list, m.textContent!]); }
+        getSelection()?.removeAllRanges(); hide();
+      }
+    });
+    // Tap or press Enter on a highlight to remove it.
+    const unmark = (m: HTMLElement) => {
+      const phrase = m.textContent!;
+      m.replaceWith(document.createTextNode(phrase)); prose!.normalize();
+      store((read()[page] ?? []).filter((p) => p !== phrase));
+    };
+    prose.addEventListener('click', (e) => { const m = (e.target as HTMLElement).closest<HTMLElement>('.pw-hl'); if (m && getSelection()?.isCollapsed) unmark(m); });
+    prose.addEventListener('keydown', (e) => { const m = (e.target as HTMLElement).closest<HTMLElement>('.pw-hl'); if (m && e.key === 'Enter') unmark(m); });
+  }
+</script>
+
+<style is:global>
+  .selbar { position: absolute; left: 0; top: 0; z-index: 60; display: flex; gap: 0.15rem; padding: 0.3rem; border-radius: 12px; background: var(--ink); color: var(--paper); box-shadow: 0 6px 18px rgb(0 0 0 / 0.18); }
+  .selbar button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0 0.7rem; border: 0; border-radius: 9px; background: transparent; color: inherit; font: 600 0.9rem/1 var(--sans); cursor: pointer; white-space: nowrap; }
+  .selbar button:hover, .selbar button:focus-visible { background: color-mix(in srgb, var(--paper) 16%, transparent); }
+  @media (pointer: coarse) { .selbar button { min-height: 44px; } }
+  @media (prefers-reduced-motion: no-preference) { .selbar:not([hidden]) { animation: selbar-in 160ms var(--ease-out); } }
+  @keyframes selbar-in { from { opacity: 0; } }
+  mark.pw-hl { background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 92%, transparent 92%); color: inherit; cursor: pointer; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+</style>

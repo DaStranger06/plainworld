@@ -1,0 +1,233 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+import { BALLPARK } from '../../data/games/ballpark';
+---
+<GameShell slug="ballpark" title="Ballpark" seoTitle="Ballpark: guess the size of real numbers"
+  description="An estimation game. Guess real numbers, from bones in the body to ants on Earth, by scrubbing a powers-of-ten tape. Every answer has a source."
+  how="Pull the tape until the needle sits on your guess. Each mark is ten times the one before, so being close counts even when you are millions out.">
+  <section class="bp" data-bp aria-label="Ballpark game">
+    <div class="bp-top"><ol class="g-dots" data-dots aria-hidden="true"></ol><span class="bp-score" data-score></span></div>
+    <h2 class="bp-q" data-q>Five numbers a day. How close can you get?</h2>
+    <p class="bp-read" aria-hidden="true"><span class="bp-num" data-num>?</span> <span class="bp-unit" data-unit></span></p>
+    <p class="bp-sci" data-sci aria-hidden="true">&nbsp;</p>
+
+    <div class="bp-tape" data-tape role="slider" tabindex="0" aria-label="Your guess" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="">
+      <div class="bp-strip" data-strip></div>
+      <div class="bp-needle" aria-hidden="true"></div>
+      <div class="bp-hint" data-hint aria-hidden="true"><svg viewBox="0 0 80 24" width="80" height="24"><path d="M6 12h68M14 5l-8 7 8 7M66 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="bp-nudge">
+      <button type="button" class="bp-n" data-step="-1" aria-label="Ten times smaller">÷10</button>
+      <button type="button" class="bp-n" data-step="-0.0414" aria-label="A little smaller">−</button>
+      <button type="button" class="bp-n" data-step="0.0414" aria-label="A little bigger">+</button>
+      <button type="button" class="bp-n" data-step="1" aria-label="Ten times bigger">×10</button>
+    </div>
+
+    <div class="bp-act"><button type="button" class="g-btn" data-go>Start</button></div>
+    <div class="bp-res" data-res hidden aria-live="polite">
+      <p class="bp-verdict" data-verdict></p>
+      <p class="bp-why" data-why></p>
+      <p class="g-source">Source: <a data-src href="#" rel="noopener"></a></p>
+    </div>
+  </section>
+
+  <script define:vars={{ POOL: BALLPARK }}>window.__pwBp = POOL;</script>
+  <script>
+    import { dailyPick, finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey } from '../../lib/games/common';
+    import type { Guess } from '../../data/games/ballpark';
+    const ROUND = dailyPick('ballpark', (window as any).__pwBp as Guess[], 5);
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const tape = $('[data-tape]'), strip = $('[data-strip]'), num = $('[data-num]'), unit = $('[data-unit]'), sci = $('[data-sci]');
+    const q = $('[data-q]'), go = $<HTMLButtonElement>('[data-go]'), res = $('[data-res]'), dots = $('[data-dots]'), scoreEl = $('[data-score]');
+    showBest('ballpark', (n) => `${n} of 500`);
+    dots.innerHTML = ROUND.map(() => '<li></li>').join('');
+
+    const PPD = 150; // pixels per power of ten
+    let lo = 0, hi = 8, pos = 2, idx = -1, total = 0, phase: 'idle' | 'guess' | 'shown' | 'end' = 'idle';
+
+    // Number words, so 20000000000000000 reads as "20 quadrillion".
+    const BIG = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion', 'nonillion', 'decillion'];
+    const sig = (n: number) => { const s = n >= 100 ? Math.round(n).toString() : n >= 10 ? (Math.round(n * 10) / 10).toString() : (Math.round(n * 100) / 100).toString(); return s; };
+    function words(v: number): string {
+      if (v < 1000) return v < 10 ? sig(v) : Math.round(v).toLocaleString('en-GB');
+      const e = Math.floor(Math.log10(v) / 3);
+      if (e < BIG.length) {
+        const m = v / 10 ** (e * 3);
+        if (e === 1) return Math.round(v).toLocaleString('en-GB');
+        return `${sig(m)} ${BIG[e]}`;
+      }
+      const p = Math.floor(Math.log10(v));
+      return `${sig(v / 10 ** p)} × 10${sup(p)}`;
+    }
+    const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    const sup = (n: number) => String(n).split('').map((d) => SUP[+d]).join('');
+    const sciTxt = (v: number) => { const p = Math.floor(Math.log10(v)); return p < 3 ? '' : `${sig(v / 10 ** p)} × 10${sup(p)}`; };
+    // Snap guesses to two significant figures, like a person would say them.
+    const val = (p: number) => { const v = 10 ** p; const k = 10 ** (Math.floor(p) - 1); return Math.max(1, Math.round(v / k) * k); };
+
+    function label(p: number) { const e = Math.floor(p / 3); return p < 6 ? (10 ** p).toLocaleString('en-GB') : e < BIG.length ? `${10 ** (p % 3)} ${BIG[e]}` : `10${sup(p)}`; }
+    function buildStrip() {
+      const decades = hi - lo;
+      let html = '';
+      for (let d = 0; d <= decades; d++) {
+        const x = d * PPD;
+        html += `<span class="tk major" style="left:${x}px"><b>${label(lo + d)}</b></span>`;
+        if (d < decades) for (let m = 2; m <= 9; m++) html += `<span class="tk ${m === 5 ? 'mid' : ''}" style="left:${(x + Math.log10(m) * PPD).toFixed(1)}px"></span>`;
+      }
+      strip.innerHTML = html + '<span class="mk mk-you" data-mk-you hidden></span><span class="mk mk-true" data-mk-true hidden></span><span class="mk-gap" data-gap hidden></span>';
+      strip.style.width = `${decades * PPD}px`;
+      strip.classList.toggle('zero', lo === 0);
+    }
+    let lastTick = 0;
+    function paint() {
+      const w = tape.clientWidth;
+      strip.style.transform = `translateX(${(w / 2 - (pos - lo) * PPD).toFixed(1)}px)`;
+      if (phase !== 'guess') return;
+      const v = val(pos);
+      num.textContent = words(v); sci.innerHTML = sciTxt(v) || '&nbsp;';
+      tape.setAttribute('aria-valuenow', String(Math.round(((pos - lo) / (hi - lo)) * 100)));
+      tape.setAttribute('aria-valuetext', `${words(v)} ${ROUND[idx].unit}`);
+      const t = Math.floor(pos * 10);
+      if (t !== lastTick) { lastTick = t; sfx.tick(); buzz(3); }
+    }
+    const clamp = (p: number) => Math.min(hi, Math.max(lo, p));
+
+    // ---------- Pull the tape: drag with a little momentum ----------
+    let dragging = false, lastX = 0, lastT = 0, vel = 0, raf = 0;
+    tape.addEventListener('pointerdown', (e) => {
+      if (phase !== 'guess') return;
+      dragging = true; tape.setPointerCapture(e.pointerId); lastX = e.clientX; lastT = performance.now(); vel = 0; cancelAnimationFrame(raf);
+      $('[data-hint]').classList.add('off'); tape.classList.add('grab');
+    });
+    tape.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const now = performance.now(), dx = e.clientX - lastX;
+      pos = clamp(pos - dx / PPD); vel = (-dx / PPD) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now; paint();
+    });
+    const release = () => {
+      if (!dragging) return; dragging = false; tape.classList.remove('grab');
+      if (reduced()) return;
+      let prev = performance.now();
+      const coast = (t: number) => { const dt = t - prev; prev = t; vel *= Math.pow(0.994, dt); pos = clamp(pos + vel * dt); paint(); if (Math.abs(vel) > 0.00005 && pos > lo && pos < hi) raf = requestAnimationFrame(coast); };
+      raf = requestAnimationFrame(coast);
+    };
+    tape.addEventListener('pointerup', release); tape.addEventListener('pointercancel', release);
+    tape.addEventListener('keydown', (e) => {
+      if (phase !== 'guess') return;
+      const step = { ArrowLeft: -0.02, ArrowDown: -0.02, ArrowRight: 0.02, ArrowUp: 0.02, PageDown: -1, PageUp: 1, Home: lo - pos, End: hi - pos } as Record<string, number>;
+      if (e.key in step) { e.preventDefault(); pos = clamp(pos + step[e.key]); paint(); }
+      if (e.key === 'Enter') lock();
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      if (phase !== 'guess') return; cancelAnimationFrame(raf);
+      const to = clamp(pos + Number(b.dataset.step)), from = pos, t0 = performance.now();
+      if (reduced()) { pos = to; return paint(); }
+      const step = (t: number) => { const k = Math.min(1, (t - t0) / 220); pos = from + (to - from) * (1 - (1 - k) ** 3); paint(); if (k < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }));
+    addEventListener('resize', paint);
+
+    function next() {
+      idx++;
+      if (idx >= ROUND.length) return end();
+      const g = ROUND[idx], r = rng(`${todayKey()}:bp:${idx}`), e = Math.log10(g.a);
+      // The tape's range hides the answer somewhere inside it, never in the same place.
+      lo = Math.max(0, Math.floor(e - 2 - r() * 3)); hi = Math.ceil(e + 2 + r() * 3);
+      if (hi - lo < 6) hi = lo + 6;
+      pos = lo + (hi - lo) * (0.25 + r() * 0.2);
+      phase = 'guess'; buildStrip(); paint();
+      q.textContent = g.q; unit.textContent = g.unit; res.hidden = true; tape.classList.remove('shown');
+      [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
+      go.textContent = 'Lock in my guess';
+      tape.focus({ preventScroll: true });
+    }
+    function lock() {
+      if (phase !== 'guess') return;
+      cancelAnimationFrame(raf); phase = 'shown';
+      const g = ROUND[idx], you = val(pos), ratio = Math.max(you / g.a, g.a / you);
+      const pts = ratio <= 1.1 ? 100 : Math.max(0, Math.round(100 * (1 - Math.log10(ratio) / 1.6)));
+      total += pts; scoreEl.textContent = `${total} points`;
+      const tp = Math.log10(g.a);
+      const mYou = strip.querySelector<HTMLElement>('[data-mk-you]')!, mTrue = strip.querySelector<HTMLElement>('[data-mk-true]')!, gap = strip.querySelector<HTMLElement>('[data-gap]')!;
+      mYou.style.left = `${(pos - lo) * PPD}px`; mTrue.style.left = `${(tp - lo) * PPD}px`;
+      mYou.hidden = mTrue.hidden = gap.hidden = false;
+      gap.style.left = `${(Math.min(pos, tp) - lo) * PPD}px`; gap.style.width = `${Math.abs(pos - tp) * PPD}px`;
+      tape.classList.add('shown');
+      // Glide the tape so the true answer comes under the needle.
+      const from = pos, t0 = performance.now();
+      const glide = (t: number) => { const k = reduced() ? 1 : Math.min(1, (t - t0) / 900); pos = from + (tp - from) * (1 - (1 - k) ** 3); paint(); if (k < 1) raf = requestAnimationFrame(glide); };
+      raf = requestAnimationFrame(glide);
+      num.textContent = words(g.a); sci.innerHTML = sciTxt(g.a) || '&nbsp;';
+      const off = ratio <= 1.1 ? 'Spot on.' : ratio < 2 ? `Close: ${you > g.a ? 'a bit high' : 'a bit low'}.` : `${ratio < 100 ? `${Math.round(ratio)} times` : `${words(ratio)} times`} too ${you > g.a ? 'high' : 'low'}.`;
+      $('[data-verdict]').textContent = `You said ${words(you)}. ${off} ${pts} points.`;
+      $('[data-why]').textContent = g.why;
+      const a = $<HTMLAnchorElement>('[data-src]'); a.href = g.url; a.textContent = g.src;
+      res.hidden = false; dots.children[idx].classList.add('done');
+      if (pts >= 70) { sfx.good(); buzz([10, 40, 10]); } else sfx.bad();
+      go.textContent = idx < ROUND.length - 1 ? 'Next number' : 'See your score';
+    }
+    function end() {
+      phase = 'end';
+      const best = finish('ballpark', total);
+      q.textContent = best ? `New best: ${total} of 500.` : `${total} of 500.`;
+      num.textContent = ''; unit.textContent = ''; sci.innerHTML = `Five new numbers in ${untilTomorrow()}.`;
+      res.hidden = true; go.textContent = 'Play this set again'; strip.innerHTML = '';
+      showBest('ballpark', (n) => `${n} of 500`); sfx.done();
+    }
+    go.addEventListener('click', () => {
+      if (phase === 'guess') return lock();
+      if (phase === 'end' || phase === 'idle') { idx = -1; total = 0; scoreEl.textContent = ''; [...dots.children].forEach((d) => (d.className = '')); }
+      next();
+    });
+    // Before the first round, a demo tape to play with.
+    buildStrip(); paint();
+  </script>
+
+  <style>
+    .bp { --g-ink: #2b2520; --tape: #f3c443; }
+    .bp-top { display: flex; justify-content: space-between; align-items: center; min-height: 1.6rem; color: #8a6a12; }
+    .bp-score { font: 650 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .bp-q { margin: 0.8rem 0 0; max-width: 40rem; font: 600 clamp(1.35rem, 3.6vw, 1.9rem)/1.2 var(--sans); letter-spacing: -0.02em; min-height: 2.4em; }
+    .bp-read { margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; min-height: 1.1em; }
+    .bp-num { font: 600 clamp(2.6rem, 9vw, 4.6rem)/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+    .bp-unit { font: 500 1.15rem/1 var(--sans); color: var(--muted); }
+    .bp-sci { margin: 0.3rem 0 0; color: var(--muted); font: 500 0.95rem/1.3 var(--sans); min-height: 1.3em; }
+    .bp-tape { position: relative; margin: 1rem -0.25rem 0; height: 108px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 10px; outline-offset: 4px; }
+    .bp-tape::before, .bp-tape::after { content: ''; position: absolute; top: 18px; bottom: 18px; width: 18%; z-index: 2; pointer-events: none; }
+    .bp-tape::before { left: 0; background: linear-gradient(90deg, var(--paper), #0000); }
+    .bp-tape::after { right: 0; background: linear-gradient(-90deg, var(--paper), #0000); }
+    .bp-tape.grab { cursor: grabbing; }
+    .bp-strip { position: absolute; left: 0; top: 18px; height: 72px; background: var(--tape); border-block: 2px solid #2b2520; box-shadow: 40px 0 0 var(--tape), -60px 0 0 var(--tape); will-change: transform; }
+    /* The tape's metal hook at its zero end. */
+    .bp-strip:global(.zero)::before { content: ''; position: absolute; left: -14px; top: -8px; bottom: -8px; width: 12px; border-radius: 3px 0 0 3px; background: linear-gradient(90deg, #8d9299, #c9ced4 60%, #8d9299); border: 2px solid #2b2520; }
+    .bp-strip:global(.zero) { box-shadow: 40px 0 0 var(--tape); }
+    .bp-strip :global(.tk.major:first-child b) { transform: translateX(6px); }
+    .bp-strip :global(.tk) { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: #2b2520; }
+    .bp-strip :global(.tk.mid) { height: 24px; }
+    .bp-strip :global(.tk.major) { height: 36px; width: 3px; margin-left: -1.5px; }
+    .bp-strip :global(.tk b) { position: absolute; top: 38px; left: 0; transform: translateX(-50%); white-space: nowrap; font: 700 0.95rem/1 var(--sans); color: #2b2520; }
+    .bp-needle { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 4px; margin-left: -2px; background: #c8381f; border-radius: 2px; z-index: 3; box-shadow: 0 0 0 2px var(--paper); }
+    .bp-needle::before { content: ''; position: absolute; top: -2px; left: 50%; transform: translateX(-50%); border: 8px solid transparent; border-top-color: #c8381f; }
+    .bp-hint { position: absolute; z-index: 3; left: 50%; bottom: -5px; transform: translateX(-50%); color: #2b2520; opacity: 0.55; pointer-events: none; transition: opacity var(--t-base); }
+    .bp-hint.off { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) { .bp-hint:not(.off) svg { animation: bp-sway 1.8s var(--ease-out) infinite alternate; } }
+    @keyframes bp-sway { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+    .bp-strip :global(.mk) { position: absolute; top: -14px; bottom: -14px; width: 0; z-index: 2; }
+    .bp-strip :global(.mk::after) { content: ''; position: absolute; top: 0; bottom: 0; left: -2px; width: 4px; border-radius: 2px; }
+    .bp-strip :global(.mk-you::after) { background: #2b2520; }
+    .bp-strip :global(.mk-true::after) { background: #2f6b5a; }
+    .bp-strip :global(.mk-gap) { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgb(43 37 32 / 0.18) 0 6px, transparent 6px 12px); }
+    .bp-tape.shown .bp-needle { background: #2f6b5a; } .bp-tape.shown .bp-needle::before { border-top-color: #2f6b5a; }
+    .bp-nudge { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; }
+    .bp-n { min-width: 52px; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font: 650 1rem/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+    .bp-n:hover { border-color: var(--ink-2); }
+    .bp-n:active { transform: translateY(1px); }
+    .bp-act { margin-top: 1.1rem; }
+    .bp-res { margin-top: 1.3rem; max-width: 40rem; }
+    .bp-verdict { margin: 0 0 0.4rem; font: 650 1.15rem/1.35 var(--sans); }
+    .bp-why { margin: 0 0 0.5rem; font: 400 1.05rem/1.6 var(--serif); color: var(--ink-2); }
+    :global(:root[data-theme='dark']) .bp { --g-ink: #f0e8dc; --g-on: #1c1916; }
+    :global(:root[data-theme='dark']) .bp-needle { box-shadow: 0 0 0 2px var(--paper); }
+    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .bp { --g-ink: #f0e8dc; --g-on: #1c1916; } }
+  </style>
+</GameShell>

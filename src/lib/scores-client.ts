@@ -11,15 +11,17 @@ export function localTimes(root: ParentNode = document) {
   });
 }
 
-export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTMLElement; initial: Match[]; sport?: () => string; view?: () => 'scores' | 'fixtures'; fixtures?: Match[]; onBeforeRender?: (m: Match[]) => void; onUpdate?: (when: Date, matches: Match[]) => void }) {
+export function startScores(opts: { api: string; mode: 'home' | 'page'; el: HTMLElement; initial: Match[]; sport?: () => string; view?: () => 'scores' | 'fixtures'; fixtures?: Match[]; onBeforeRender?: (m: Match[]) => void; onRender?: (el: HTMLElement, m: Match[]) => void; onUpdate?: (when: Date, matches: Match[]) => void }) {
   let matches = opts.initial;
   const render = () => {
     opts.onBeforeRender?.(matches);
     opts.el.classList.toggle('fixtures-on', opts.view?.() === 'fixtures');
     opts.el.innerHTML = opts.mode === 'home' ? homeHTML(matches) : opts.view?.() === 'fixtures' ? fixturesHTML(opts.fixtures ?? [], opts.sport?.() ?? 'Football') : pageHTML(matches, opts.sport?.() ?? 'Football');
     localTimes(opts.el);
+    opts.onRender?.(opts.el, matches);
   };
   localTimes(opts.el);
+  opts.onRender?.(opts.el, matches);
   let timer = 0;
   const load = async () => {
     if (!opts.api || document.hidden) return;
