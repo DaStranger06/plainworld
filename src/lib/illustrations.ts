@@ -749,6 +749,58 @@ export const MOTIFS: Record<string, (p: P) => string> = {
       <path d="M-30-6l-22-10M-30 14l-24 0M-28 34l-20 12M30-6l22-10M30 14l24 0M28 34l20 12" ${thin}/>
       <path d="M0-58v-24" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-84" r="6" fill="#c4472d" ${thin}/></g>
     <g transform="translate(228 134) rotate(-4)"><rect x="0" y="0" width="86" height="48" fill="${W}" ${thin}/><path d="M10 16h60M10 30h40" ${thin}/></g>`,
+
+  // A petri dish with a yellow slime mold whose veins link four food dots; the chosen route is bolder.
+  'slime-mold': (p) => `${shadow(200, 130)}
+    <ellipse cx="200" cy="124" rx="150" ry="84" fill="${CREAM}" ${o}/>
+    <ellipse cx="200" cy="120" rx="132" ry="70" fill="${p.l}" ${thin}/>
+    <path d="M120 96C150 70 230 66 276 92M276 92C300 120 286 150 250 160M250 160C210 172 160 168 132 150M132 150C110 132 108 112 120 96" fill="none" stroke="${SUN}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M120 96C150 70 230 66 276 92M276 92C300 120 286 150 250 160M250 160C210 172 160 168 132 150M132 150C110 132 108 112 120 96" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"/>
+    <path d="M120 96C170 120 210 130 250 160M276 92C240 110 170 130 132 150M200 76c4 20 2 50-6 90" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    ${[[120, 96], [276, 92], [250, 160], [132, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${p.d}" ${thin}/>`).join('')}`,
+
+  // A lumpy asteroid beside a sample capsule, with a chain of three phosphate beads.
+  'asteroid-sample': (p) => `${shadow(200, 140)}
+    <path d="M70 120c-6-34 24-62 56-60 20-22 60-18 72 6 30 2 46 30 36 56 14 26-8 58-40 56-20 20-62 16-74-6-34 0-56-22-50-52z" fill="${GREY}" ${o}/>
+    ${[[110, 100, 12], [170, 90, 9], [190, 150, 14], [130, 160, 8], [222, 116, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CREAM}" ${thin}/>`).join('')}
+    <g transform="translate(314 92)"><path d="M-30 0a30 30 0 0 1 60 0v34h-60z" fill="${W}" ${o}/><rect x="-36" y="34" width="72" height="16" rx="4" fill="${p.d}" ${o}/><circle cx="0" cy="8" r="8" fill="${p.l}" ${thin}/></g>
+    ${[0, 1, 2].map((i) => `<circle cx="${270 + i * 34}" cy="186" r="15" fill="${i === 1 ? SUN : p.m}" ${thin}/><text x="${270 + i * 34}" y="192" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="16" fill="${INK}">P</text>`).join('')}
+    <path d="M285 186h4M319 186h4" ${thin}/>`,
+
+  // Smart glasses: a thick frame with a camera dot and an eye-tracking glint over one lens.
+  'smart-glasses': (p) => `${shadow(200, 140)}
+    <path d="M60 104h280" ${o}/>
+    <path d="M60 104l-22 -16M340 104l22 -16" ${o}/>
+    ${[130, 270].map((x) => `<rect x="${x - 62}" y="92" width="124" height="84" rx="30" fill="${p.l}" ${o}/><path d="M${x - 40} 110c10-6 24-8 34-6" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".8"/>`).join('')}
+    <path d="M192 120c4-8 12-8 16 0" fill="none" ${o}/>
+    <circle cx="82" cy="104" r="8" fill="${INK}"/><circle cx="82" cy="104" r="3" fill="${SKY}"/>
+    <g transform="translate(270 136)"><ellipse rx="26" ry="14" fill="${W}" ${thin}/><circle r="9" fill="${p.d}" ${thin}/><circle r="3.5" fill="${INK}"/></g>
+    <path d="M300 60l12-14M318 72l18-6M288 54l2-18" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // A wall calendar with holiday dates circled and a small white flag: a short holiday truce.
+  'truce-calendar': (p) => `${shadow(200, 130)}
+    <rect x="90" y="40" width="200" height="170" rx="10" fill="${W}" ${o}/>
+    <rect x="90" y="40" width="200" height="38" rx="10" fill="${p.d}" ${o}/>
+    <path d="M130 30v22M250 30v22" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+    ${Array.from({ length: 15 }, (_, i) => { const x = 116 + (i % 5) * 37; const y = 104 + Math.floor(i / 5) * 34; const on = [3, 4, 5, 11, 12].includes(i); return `<rect x="${x - 12}" y="${y - 12}" width="24" height="22" rx="4" fill="${on ? p.l : CREAM}" ${thin}/>${on ? `<circle cx="${x}" cy="${y - 1}" r="15" fill="none" stroke="${p.m}" stroke-width="4"/>` : ''}`; }).join('')}
+    <g transform="translate(318 210)"><path d="M0 0v-120" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M2-118c20-10 40 10 60 0v40c-20 10-40-10-60 0z" fill="${W}" ${o}/></g>`,
+
+  // A dove carrying an olive branch over a line of sandbags: ceasefires and truces.
+  'dove-branch': (p) => `${shadow(200, 150)}
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${60 + i * 48}" y="182" width="50" height="26" rx="12" fill="${GREY}" ${thin}/>`).join('')}
+    ${[0, 1, 2, 3, 4].map((i) => `<rect x="${84 + i * 48}" y="160" width="50" height="26" rx="12" fill="${CREAM}" ${thin}/>`).join('')}
+    <g transform="translate(200 92)"><path d="M-70 10c20-40 70-50 110-30 14 8 24 6 34 0-4 16-16 26-32 28-20 30-80 34-112 2z" fill="${W}" ${o}/>
+      <path d="M-34 4c-2-34 26-62 70-64-2 36-30 62-64 70z" fill="${W}" ${o}/><path d="M-14-4c10-12 22-22 36-28M-4 4c10-8 20-14 30-18" fill="none" stroke="${GREY}" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="-14" r="3.5" fill="${INK}"/>
+      <path d="M72-12l18 2-16 8" fill="${SUN}" ${thin}/>
+      <path d="M86-6c14 6 26 16 32 30" fill="none" stroke="${INK}" stroke-width="3"/>
+      ${[[96, 0], [106, 10], [114, 22]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="4.5" transform="rotate(35 ${x} ${y})" fill="${LEAF}" ${thin}/>`).join('')}</g>`,
+
+  // A computer chip with a one-dollar bill tucked under it: a chief executive paid $1.
+  'chip-dollar': (p) => `${shadow(200, 130)}
+    <g transform="translate(250 130) rotate(-8)"><rect x="-90" y="-40" width="180" height="80" rx="6" fill="${LEAF}" ${o}/><rect x="-78" y="-28" width="156" height="56" rx="4" fill="none" ${thin}/><circle r="20" fill="${CREAM}" ${thin}/><text y="9" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="26" fill="${INK}">1</text></g>
+    <g transform="translate(150 116)">${[-36, -12, 12, 36].map((d) => `<path d="M${d} -64v-14M${d} 64v14M-64 ${d}h-14M64 ${d}h14" ${o}/>`).join('')}
+      <rect x="-64" y="-64" width="128" height="128" rx="12" fill="${p.d}" ${o}/><rect x="-40" y="-40" width="80" height="80" rx="6" fill="${p.m}" ${thin}/>
+      <path d="M-20 -20h40v40h-40z" fill="none" stroke="${W}" stroke-width="4" opacity=".7"/></g>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
