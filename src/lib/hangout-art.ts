@@ -25,6 +25,13 @@ export const BARISTA_HOME = 690;
 export const DART = { x: 74, y: 176, r: 24 };
 /** The worn rug in front of the stage: the dance floor. */
 export const RUG = { x: 760, y: 580, rx: 150, ry: 34 };
+/** The two bottle shelves on the back bar: tap a bottle and it rings like a tuned glass. 8 slots a shelf. */
+export const BOTTLES = { x0: 540, x1: 780, rows: [{ y0: 198, y1: 246 }, { y0: 252, y1: 300 }] };
+/** The double bass leaning on the stage. */
+export const BASS = { x0: 952, x1: 1000, y0: 288, y1: 432, cx: 975 };
+/** The front door (knock) and the espresso machine on the counter (steam). */
+export const DOORWAY = { x0: 30, x1: 118, y0: 242, y1: 470 };
+export const STEAMER = { x0: 544, x1: 610, y0: 334, y1: 396 };
 
 export const COLOURS = ['#ffb44d', '#ff6f61', '#ff7ab8', '#b98cff', '#6fa8ff', '#57e3ff', '#5cf2a6', '#d8ff6a'];
 export const DRINKS = [
@@ -63,8 +70,13 @@ export const LIGHTS: [number, number, number, number, string, number][] = [
   [74, 470, 60, 20, '#ffcf8a', 0.5], [578, 372, 50, 30, '#ffd9a0', 0.4],
   // the chalkboard has its own little picture light
   [906, 200, 80, 70, '#ffd9a0', 0.55],
+  // fill: a warm wall sconce by the door, and the floor in front catching the table lamps,
+  // so no corner of the room goes to black
+  [120, 330, 150, 150, '#ffc98a', 0.45], [130, 560, 200, 80, '#ffb878', 0.35], [520, 650, 520, 110, '#ffb070', 0.42],
+  [470, 230, 120, 100, '#ffc98a', 0.25],
 ];
-export const AMBIENT = '#3b3150';
+// The room's ambient: low enough to keep the late-night mood, high enough that every corner reads.
+export const AMBIENT = '#5a4a68';
 
 let seed = 11;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -159,7 +171,7 @@ export function backgroundSvg(px: number, py: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${py}" viewBox="0 0 ${W} ${H}">
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a3a"/><stop offset="1" stop-color="#4a3040"/></linearGradient>
-    <linearGradient id="floorg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3624"/><stop offset="1" stop-color="#6a432c"/></linearGradient>
+    <linearGradient id="floorg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3a27"/><stop offset="1" stop-color="#7a5034"/></linearGradient>
     <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c4e58"/><stop offset="0.5" stop-color="#2a3a44"/><stop offset="1" stop-color="#34464f"/></linearGradient>
     <linearGradient id="juke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a2e1c"/><stop offset="0.5" stop-color="#9a5a32"/><stop offset="1" stop-color="#5a2e1c"/></linearGradient>
     <pattern id="stripe" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="1.4" height="10" fill="#1d1320" opacity="0.6"/><rect x="9" width="0.8" height="10" fill="#5a4060" opacity="0.5"/></pattern>
@@ -179,6 +191,8 @@ export function backgroundSvg(px: number, py: number) {
   <rect x="40" y="254" width="68" height="94" rx="3" fill="#43241a"/><rect x="40" y="360" width="68" height="100" rx="3" fill="#43241a"/>
   <circle cx="74" cy="296" r="20" fill="#18284a" stroke="#c9a15a" stroke-width="3"/>
   <circle cx="104" cy="368" r="3.4" fill="#e0b86a"/>
+  <!-- a brass wall sconce between door and window -->
+  <rect x="132" y="214" width="6" height="16" fill="#8a6a3a"/><path d="M126 214 h18 l-4 -14 h-10 z" fill="#e8c890"/>
   <!-- coat stand by the door -->
   <line x1="136" y1="470" x2="136" y2="300" stroke="#2a1a12" stroke-width="3"/>
   <path d="M136 306 l-12 -8 M136 306 l12 -8" stroke="#2a1a12" stroke-width="2.4"/>
