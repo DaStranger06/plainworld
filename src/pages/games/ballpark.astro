@@ -76,6 +76,7 @@ import { BALLPARK } from '../../data/games/ballpark';
       }
       strip.innerHTML = html + '<span class="mk mk-you" data-mk-you hidden></span><span class="mk mk-true" data-mk-true hidden></span><span class="mk-gap" data-gap hidden></span>';
       strip.style.width = `${decades * PPD}px`;
+      strip.classList.toggle('zero', lo === 0);
     }
     let lastTick = 0;
     function paint() {
@@ -196,7 +197,11 @@ import { BALLPARK } from '../../data/games/ballpark';
     .bp-tape::before { left: 0; background: linear-gradient(90deg, var(--paper), #0000); }
     .bp-tape::after { right: 0; background: linear-gradient(-90deg, var(--paper), #0000); }
     .bp-tape.grab { cursor: grabbing; }
-    .bp-strip { position: absolute; left: 0; top: 18px; height: 72px; background: var(--tape); border-block: 2px solid #2b2520; box-shadow: 40px 0 0 var(--tape), -40px 0 0 var(--tape); will-change: transform; }
+    .bp-strip { position: absolute; left: 0; top: 18px; height: 72px; background: var(--tape); border-block: 2px solid #2b2520; box-shadow: 40px 0 0 var(--tape), -60px 0 0 var(--tape); will-change: transform; }
+    /* The tape's metal hook at its zero end. */
+    .bp-strip:global(.zero)::before { content: ''; position: absolute; left: -14px; top: -8px; bottom: -8px; width: 12px; border-radius: 3px 0 0 3px; background: linear-gradient(90deg, #8d9299, #c9ced4 60%, #8d9299); border: 2px solid #2b2520; }
+    .bp-strip:global(.zero) { box-shadow: 40px 0 0 var(--tape); }
+    .bp-strip :global(.tk.major:first-child b) { transform: translateX(6px); }
     .bp-strip :global(.tk) { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: #2b2520; }
     .bp-strip :global(.tk.mid) { height: 24px; }
     .bp-strip :global(.tk.major) { height: 36px; width: 3px; margin-left: -1.5px; }

@@ -117,13 +117,14 @@ import GameShell from '../../components/games/GameShell.astro';
       total += secs;
       // Hold the changed version, circle the change.
       apply(true);
-      const svg = pic.querySelector('svg')!, b = target!.getBBox();
+      // The ring sits in the changed shape's own coordinate space, so it lines up at any size.
+      const b = target!.getBBox();
       const ring = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
       ring.setAttribute('cx', String(b.x + b.width / 2)); ring.setAttribute('cy', String(b.y + b.height / 2));
       ring.setAttribute('rx', String(b.width / 2 + 14)); ring.setAttribute('ry', String(b.height / 2 + 14));
       ring.setAttribute('class', 'fl-ring'); ring.setAttribute('pathLength', '1');
-      const m = target!.getCTM(); if (m) ring.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
-      svg.appendChild(ring);
+      const tf = target!.getAttribute('transform'); if (tf) ring.setAttribute('transform', tf);
+      target!.parentNode!.appendChild(ring);
       dots.children[idx].classList.add('done');
       status.textContent = helped ? `Shown. Plus 30 seconds.` : `Found in ${secs.toFixed(1)} s${misses ? ` (including ${misses * 3} s for wrong taps)` : ''}.`;
       if (!helped) { sfx.good(); buzz([10, 40, 10]); }
@@ -142,14 +143,15 @@ import GameShell from '../../components/games/GameShell.astro';
     // Tapping: inside the changed shape's box (plus a margin) counts.
     pic.addEventListener('pointerdown', (e) => {
       if (phase !== 'play' || !target) return;
-      const svg = pic.querySelector('svg')!;
-      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-      const m = target.getCTM()!, b = target.getBBox();
-      // Shape box into the SVG's own coordinates.
-      const corners = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
-      const pad = 16 + 8; // margin plus the size of a move change
-      const xs = corners.map((c) => c.x), ys = corners.map((c) => c.y);
-      const inside = p.x > Math.min(...xs) - pad && p.x < Math.max(...xs) + pad && p.y > Math.min(...ys) - pad && p.y < Math.max(...ys) + pad;
+      // Hit test in screen pixels against the shape in both versions (a moved shape counts in either place).
+      const rects: DOMRect[] = [];
+      const hidden = target.style.visibility;
+      target.style.visibility = '';
+      apply(false); rects.push(target.getBoundingClientRect());
+      apply(true); target.style.visibility = ''; rects.push(target.getBoundingClientRect());
+      apply(false); target.style.visibility = hidden;
+      const pad = 14;
+      const inside = rects.some((r) => e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad);
       if (inside) return foundIt(false);
       misses++; sfx.bad(); buzz(30);
       const r = pic.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -172,7 +174,7 @@ import GameShell from '../../components/games/GameShell.astro';
   <style>
     .fl { --g-ink: #2b2520; }
     .fl-top { display: flex; justify-content: space-between; align-items: center; color: #6b4b0e; max-width: 52rem; }
-    .fl-clock { font: 650 1.4rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .fl-clock { font: 650 1.4rem/1 var(--sans); color: var(--ink); }
     .fl-stage { position: relative; max-width: 52rem; margin-top: 0.6rem; aspect-ratio: 5 / 3; border: 3px solid #2b2520; border-radius: 16px; overflow: hidden; background: #e9e4da; }
     .fl-pic { position: absolute; inset: 0; cursor: crosshair; touch-action: manipulation; }
     .fl-pic :global(svg) { width: 100%; height: 100%; display: block; }
@@ -190,7 +192,7 @@ import GameShell from '../../components/games/GameShell.astro';
     .fl-card .g-btn { --g-ink: #2b2520; --g-on: #fffaf2; }
     .fl-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 52rem; min-height: 56px; margin-top: 0.6rem; }
     .fl-status { margin: 0; font: 550 1rem/1.35 var(--sans); }
-    @media (max-width: 640px) { .fl-stage { margin-inline: -0.4rem; border-radius: 12px; aspect-ratio: 4 / 3; } .fl-card p { font-size: 0.95rem; } }
+    @media (max-width: 640px) { .fl-stage { margin-inline: -0.4rem; border-radius: 12px; } .fl-card p { font-size: 0.95rem; } }
     :global(:root[data-theme='dark']) .fl { --g-ink: #f0e8dc; --g-on: #1c1916; }
     @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .fl { --g-ink: #f0e8dc; --g-on: #1c1916; } }
   </style>

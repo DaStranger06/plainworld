@@ -7,6 +7,7 @@ import Sources from '../../components/Sources.astro';
 import BasicCard from '../../components/BasicCard.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
+import SelectAsk from '../../components/SelectAsk.astro';
 import CheckYourself from '../../components/CheckYourself.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getBasics, getNews, formatDate, slugify, type Basic } from '../../lib/content';
@@ -74,6 +75,7 @@ const jsonLd = [
         <article class="prose" data-pagefind-body>
           <Content />
         </article>
+        <SelectAsk />
         {d.quiz && d.quiz.length > 0 && <CheckYourself quiz={d.quiz} />}
         <div class="finish-box">
           <p><strong>Finished the guide?</strong> Mark it as learned to track your progress.</p>

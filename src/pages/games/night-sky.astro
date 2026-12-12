@@ -288,6 +288,9 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
 
   <style>
     .sky { --g-ink: #26355f; }
+    :global(:root[data-theme='dark']) .sky { --g-ink: #c9d3f5; --g-on: #1d2748; }
+    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .sky { --g-ink: #c9d3f5; --g-on: #1d2748; } }
+    :global(:root[data-theme='dark']) .sky-top { color: #c9d3f5; }
     .sky-top { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; color: #3b4c82; }
     .sky-status { margin: 0; font: 550 1rem/1.35 var(--sans); color: var(--ink); }
     .sky-stage { position: relative; max-width: 58rem; margin-top: 0.6rem; border-radius: 18px; overflow: hidden; background: #26355f; border: 3px solid #26355f; }
