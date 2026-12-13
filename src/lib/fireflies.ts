@@ -39,7 +39,7 @@ export function startFireflies(host: HTMLElement, isNight: () => boolean) {
       x: (i < n * 0.8 ? rnd(0.45, 1) : rnd(0.05, 0.45)) * w, y: rnd(0.45, 0.8) * h, vx: rnd(-8, 8), vy: rnd(-6, 6),
       ph: Math.random(), rate: rnd(0.22, 0.45), seed: Math.random() * 100, sync: 0,
     }));
-    const nb = Math.round(w / 7);
+    const nb = 0; // the painting has its own grasses
     blades = Array.from({ length: nb }, (_, i) => ({ x: (i + Math.random()) / nb * w, h: rnd(0.07, 0.17) * h, w: rnd(1, 2.2), tip: Math.random() < 0.22, ph: Math.random() * 6.28, bend: rnd(-0.18, 0.18), v: 0 }));
     blades.sort((a, b) => a.h - b.h);
   }
