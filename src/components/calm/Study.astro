@@ -33,9 +33,9 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   <!-- Shelf of books: tap to pull out something to read -->
   <g class="st-shelf" data-toy="book" role="button" tabindex="0" aria-label="Pull a book: a guide to read">
     <path class="st-board" d="M690 120h220v10H690zM690 230h220v10H690zM690 340h220v10H690z" />
-    {[[700, 70, 18, '#c8734f'], [720, 80, 14, '#2f6b5a'], [736, 66, 20, '#e0a35f'], [758, 84, 12, '#7fa3c4'], [772, 74, 16, '#8a5a3c'], [806, 88, 30, '#b9a48a'], [840, 70, 14, '#c8734f'], [856, 78, 18, '#2f6b5a'],
-      [700, 184, 16, '#7fa3c4'], [718, 176, 20, '#c8734f'], [740, 190, 12, '#e0a35f'], [790, 180, 18, '#2f6b5a'], [810, 186, 14, '#8a5a3c'], [826, 176, 22, '#b9a48a'], [870, 188, 14, '#c8734f'],
-      [704, 290, 22, '#e0a35f'], [728, 296, 14, '#2f6b5a'], [744, 286, 18, '#c8734f'], [800, 300, 40, '#7fa3c4']].map(([x, y, w, c]) => (
+    {[[700, 70, 18, '#c8734f'], [720, 80, 14, '#6d472d'], [736, 66, 20, '#e0a35f'], [758, 84, 12, '#7fa3c4'], [772, 74, 16, '#8a5a3c'], [806, 88, 30, '#b9a48a'], [840, 70, 14, '#c8734f'], [856, 78, 18, '#6d472d'],
+      [700, 184, 16, '#7fa3c4'], [718, 176, 20, '#c8734f'], [740, 190, 12, '#e0a35f'], [790, 180, 18, '#6d472d'], [810, 186, 14, '#8a5a3c'], [826, 176, 22, '#b9a48a'], [870, 188, 14, '#c8734f'],
+      [704, 290, 22, '#e0a35f'], [728, 296, 14, '#6d472d'], [744, 286, 18, '#c8734f'], [800, 300, 40, '#7fa3c4']].map(([x, y, w, c]) => (
       <rect x={x} y={y} width={w} height={(Math.floor(+y / 110) + 1) * 110 + 10 - +y} rx="2" fill={c as string} class="st-book" />
     ))}
     <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
@@ -99,14 +99,14 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   .calm .st-note-text .empty { fill: #8a6a2a; font-style: italic; }
   .calm .st-note:hover .st-note-p, .calm .st-note:focus-visible .st-note-p { fill: #f7df8c; } .calm .st-note, .calm .st-shelf { cursor: pointer; }
   .calm .st-book.out { transform: translateY(-14px); transition: transform 0.4s cubic-bezier(.2,.8,.3,1.3); }
-  .calm .st-wall { fill: #d8dccb; } .calm.dimmed .st-wall { fill: #c9ccbb; }
+  .calm .st-wall { fill: #dcd5cb; } .calm.dimmed .st-wall { fill: #ccc4bb; }
   .calm .st-city { fill: #3b4259; } .calm[data-phase='day'] .st-city { fill: #8b95a8; }
   .calm .st-lit rect { fill: #ffd98a; opacity: 0; }
   .calm[data-phase='night'] .st-lit rect, .calm[data-phase='dusk'] .st-lit rect { animation: litwin 9s ease-in-out var(--d) infinite; }
   @keyframes litwin { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.9; } 50% { opacity: 0.15; } 60% { opacity: 0.85; } }
   .calm .st-board { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2.5; }
   .calm .st-book { stroke: #2b2520; stroke-width: 2; }
-  .calm .st-plant-pot { fill: #c8734f; stroke: #2b2520; stroke-width: 2.5; } .calm .st-leaf { fill: #4f7a3f; stroke: #2b2520; stroke-width: 2; }
+  .calm .st-plant-pot { fill: #c8734f; stroke: #2b2520; stroke-width: 2.5; } .calm .st-leaf { fill: #7b583e; stroke: #2b2520; stroke-width: 2; }
   .calm .st-face { fill: #fbf7ee; stroke: #2b2520; stroke-width: 4; }
   .calm .st-ticks path { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; }
   .calm .st-hand { stroke: #2b2520; stroke-width: 4; stroke-linecap: round; }
@@ -114,9 +114,9 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   .calm .st-pin { fill: #2b2520; }
   .calm .st-desk { fill: #a87650; stroke: #2b2520; stroke-width: 3; } .calm .st-leg { fill: none; stroke: #2b2520; stroke-width: 6; stroke-linecap: round; }
   .calm .st-arm { fill: none; stroke: #2b2520; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-  .calm .st-shade { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-base { fill: #2b2520; }
+  .calm .st-shade { fill: #6d472d; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-base { fill: #2b2520; }
   .calm .st-laptop { fill: #b9b2a6; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-screen { fill: #2c3561; }
-  .calm .st-code { stroke: #8fc9b3; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+  .calm .st-code { stroke: #caae8e; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
   .calm .st-radio rect { fill: #c8734f; stroke: #2b2520; stroke-width: 3; } .calm .st-cone { fill: #f3ede4; stroke: #2b2520; stroke-width: 2.5; }
   .calm .st-dial, .calm .st-ant { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; fill: none; }
   .calm.on-lofi .st-cone { animation: thump 0.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }

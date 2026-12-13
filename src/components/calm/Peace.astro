@@ -61,14 +61,14 @@ import Light from './Light.astro';
 <style is:global>
   .calm .pc-leaf { fill: #c8573a; opacity: 0; animation: pc-drift var(--t) linear var(--d) infinite; }
   @keyframes pc-drift { 0% { transform: translate(var(--x), 70px) rotate(0); opacity: 0; } 8% { opacity: 0.9; } 50% { transform: translate(calc(var(--x) + 50px), 230px) rotate(200deg); } 90% { opacity: 0.85; } 100% { transform: translate(calc(var(--x) + 10px), 400px) rotate(420deg); opacity: 0; } }
-  .calm .pc-wall { fill: #e9dcc8; } .calm .pc-hill { fill: #7d9a6a; } .calm .pc-moss { fill: #5c7d4c; }
-  .calm[data-phase='night'] .pc-hill { fill: #33452e; } .calm[data-phase='night'] .pc-moss { fill: #26361f; }
+  .calm .pc-wall { fill: #e9dcc8; } .calm .pc-hill { fill: #9b8069; } .calm .pc-moss { fill: #7e614b; }
+  .calm[data-phase='night'] .pc-hill { fill: #46362d; } .calm[data-phase='night'] .pc-moss { fill: #37271e; }
   .calm .pc-trunk { fill: none; stroke: #4d3a2c; stroke-width: 9; stroke-linecap: round; }
   .calm .pc-leaves { fill: #c8573a; } .calm[data-phase='night'] .pc-leaves { fill: #7a3a2a; }
   .calm .pc-leaves { transform-box: fill-box; transform-origin: 50% 100%; animation: rustle 5s ease-in-out infinite alternate; }
   .calm .pc-fall path { fill: #d9683f; opacity: 0; animation: leaf 8s ease-in var(--d) infinite; }
   @keyframes leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: 1; } 50% { transform: translate(-18px, 60px) rotate(140deg); } 100% { opacity: 0; transform: translate(6px, 120px) rotate(300deg); } }
-  .calm .pc-bamboo { fill: #9bb36a; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-post { stroke: #6d4630; stroke-width: 6; }
+  .calm .pc-bamboo { fill: #b58d68; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-post { stroke: #6d4630; stroke-width: 6; }
   .calm .pc-stone { fill: #9a958c; stroke: #2b2520; stroke-width: 3; } .calm .pc-water { fill: #5f8fa8; }
   .calm .pc-drip { stroke: #bcd7e6; stroke-width: 2.5; stroke-dasharray: 4 10; opacity: 0; }
   .calm.on-stream .pc-drip { opacity: 0.9; animation: drip-run 0.6s linear infinite; }
@@ -83,8 +83,8 @@ import Light from './Light.astro';
   .calm .pc-floor { fill: #d6c48f; } .calm .pc-tatami { stroke: #b5a26e; stroke-width: 3; }
   .calm .pc-tray { fill: #e9dcc0; stroke: #4d3a2c; stroke-width: 4; } .calm .pc-rake { fill: none; stroke: #c4b38a; stroke-width: 2.5; } .calm .pc-rock { fill: #8a857c; stroke: #2b2520; stroke-width: 2; }
   .calm .pc-table { fill: #6d4630; stroke: #2b2520; stroke-width: 3; }
-  .calm .pc-teapot { fill: #4f6b5a; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-cupj { fill: #f6f0e2; stroke: #2b2520; stroke-width: 2.5; }
-  .calm .pc-cushion { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; }
+  .calm .pc-teapot { fill: #6c5b4e; stroke: #2b2520; stroke-width: 2.5; } .calm .pc-cupj { fill: #f6f0e2; stroke: #2b2520; stroke-width: 2.5; }
+  .calm .pc-cushion { fill: #6d472d; stroke: #2b2520; stroke-width: 3; }
   .calm .pc-bowlbody { fill: #c9a24a; stroke: #2b2520; stroke-width: 3; } .calm .pc-rim { fill: #8a6a2a; stroke: #2b2520; stroke-width: 2.5; }
   .calm .pc-waves ellipse { fill: none; stroke: #c9a24a; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
   .calm .pc-bowl.ringing .pc-waves ellipse { animation: ring 3s ease-out 2; }

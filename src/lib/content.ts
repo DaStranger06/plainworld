@@ -72,7 +72,7 @@ export function callNumbers(guides: Basic[]): Map<string, string> {
 }
 
 // One deep jewel tone per Basics subject (ivory text sits on it), in BASICS_CATEGORIES order. Used by the catalogue drawers and guide heads.
-export const SUBJECT_COLORS = ['#3d5230', '#9a3b26', '#275f4c', '#6b3346', '#7d5a1e', '#34514f', '#6e4630'];
+export const SUBJECT_COLORS = ['#5c4033', '#9a3b26', '#3b3f5c', '#6b3346', '#7d5a1e', '#3a332e', '#8a4b2a'];
 export function subjectColor(category: string): string {
   const i = Object.keys(BASICS_CATEGORIES).indexOf(category);
   return SUBJECT_COLORS[(i < 0 ? 0 : i) % SUBJECT_COLORS.length];
