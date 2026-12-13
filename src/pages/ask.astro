@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../site.config';
+import { SITE, PAGES } from '../site.config';
 import { breadcrumbLd } from '../lib/schema';
 const aiOn = Boolean(SITE.askApi && SITE.turnstileSiteKey);
 const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How do I tie a bowline?', 'What is a black hole?', 'How does Wi-Fi work?'];
 ---
-<Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Plainworld guides and Wikipedia." image="/og/section/ask.png" jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Ask', href: '/ask/' }])]}>
+<Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Sekai guides and Wikipedia." image="/og/section/ask.png" jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Ask', href: '/ask/' }])]}>
   <div class="wrap ask">
-    <header class="page-head"><h1>Ask anything</h1>
+    <header class="page-head"><h1>{PAGES.ask.name}<span class="h-plain">Ask anything</span></h1>
       </header>
     <form class="search-form ask-form" action="/ask/" method="get" role="search" id="ask-form">
       <label class="visually-hidden" for="ask-q">Your question</label>
@@ -42,7 +42,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
         </div>
       </article>
       <div id="ask-guides" class="ask-guides" hidden>
-        <h2>On Plainworld</h2>
+        <h2>On Sekai</h2>
         <ul id="ask-list" class="ask-list"></ul>
       </div>
     </section>

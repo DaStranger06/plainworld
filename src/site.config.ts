@@ -1,15 +1,15 @@
 // Central site settings. Change these in one place.
-// GUESS: the name "Plainworld" and the domain are placeholders until Siam picks a real name and buys a domain.
+// Siam picked the name Sekai (世界, the world) on 13 Dec 2026. The repo and URL keep the old 'plainworld' path.
 export const SITE = {
-  name: 'Plainworld',
+  name: 'Sekai',
   tagline: 'The news, and the basics behind it, explained plainly.',
   description:
-    'Plainworld explains world news in plain English and pairs every story with beginner guides to the basics behind it, from encryption to tying a knot.',
+    'Sekai explains world news in plain English and pairs every story with beginner guides to the basics behind it, from encryption to tying a knot.',
   url: process.env.SITE_URL ?? 'https://dastranger06.github.io/plainworld',
   locale: 'en',
   ogLocale: 'en_GB',
-  author: 'Plainworld Desk',
-  publisher: 'Plainworld',
+  author: 'Sekai Desk',
+  publisher: 'Sekai',
   // No site mailbox exists yet, so readers write through the public repo's issues.
   contactUrl: 'https://github.com/DaStranger06/plainworld/issues/new',
   twitter: '', // e.g. '@plainworld' once an account exists
@@ -88,3 +88,17 @@ export const PALETTE: Record<string, readonly [string, string, string]> = {
 
 export type NewsCategory = keyof typeof NEWS_CATEGORIES;
 export type BasicsCategory = keyof typeof BASICS_CATEGORIES;
+
+// Fun names for the main sections (Siam, 13 Dec 2026). The plain word sits beside each in small type
+// so first-time visitors still know where they are going. URLs stay the same.
+export const PAGES = {
+  basics: { name: 'Cheat Codes', en: 'Basics' },
+  news: { name: 'The Pulse', en: 'News' },
+  ask: { name: 'Rabbit Hole', en: 'Ask' },
+  games: { name: 'Arcade', en: 'Games' },
+  scores: { name: 'Matchday', en: 'Scores' },
+  nook: { name: 'Hideout', en: 'Nook' },
+  hangout: { name: 'Night Owl', en: 'Hangout' },
+  shelf: { name: 'Stash', en: 'Your shelf' },
+} as const;
+export type PageKey = keyof typeof PAGES;

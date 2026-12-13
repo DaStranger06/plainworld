@@ -21,7 +21,7 @@ export async function ogPng(opts: { kicker: string; title: string; footer: strin
     [
       h('div', { display: 'flex', marginTop: 60, fontSize: 30, fontWeight: 800, color: '#f5cd55' }, opts.kicker),
       h('div', { display: 'flex', marginTop: 48, width: 1056, fontSize: size, fontWeight: 800, lineHeight: 1.12, letterSpacing: -1 }, opts.title),
-      h('div', { display: 'flex', position: 'absolute', left: 72, bottom: 56, width: 1056, fontSize: 30, color: '#c3caf0', borderTop: '4px solid #f5cd55', paddingTop: 24 }, `Plainworld   ·   ${opts.footer}`),
+      h('div', { display: 'flex', position: 'absolute', left: 72, bottom: 56, width: 1056, fontSize: 30, color: '#c3caf0', borderTop: '4px solid #f5cd55', paddingTop: 24 }, `Sekai   ·   ${opts.footer}`),
     ],
   );
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts });

@@ -1,4 +1,4 @@
-# Plainworld
+# Sekai
 
 Static site (Astro 7) that publishes plain-English news explainers and beginner "basics" guides.
 

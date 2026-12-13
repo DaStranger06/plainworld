@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { breadcrumbLd } from '../../lib/schema';
+import { PAGES } from '../../site.config';
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Games', href: '/games/' }];
 const O = 'stroke="#2b2520" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const GAMES = [
@@ -24,7 +25,7 @@ const GAMES = [
 <Base title="Games" description="Five small games that teach something real: redraw constellations, guess big numbers, spot changes, learn Morse code and sort myths from facts. New puzzles daily." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap games">
     <header class="games-head">
-      <h1>Games</h1>
+      <h1>{PAGES.games.name}<span class="h-plain">Games</span></h1>
       <p>New puzzles every day at midnight UTC, the same for everyone. Your scores stay in this browser.</p>
     </header>
     <ul class="shelf">

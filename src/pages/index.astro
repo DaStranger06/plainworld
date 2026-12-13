@@ -117,15 +117,15 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .ruler input[type='range']:active { cursor: grabbing; }
   .ruler input[type='range']::-webkit-slider-runnable-track { height: 44px; background: none; }
   .ruler input[type='range']::-moz-range-track { height: 44px; background: none; }
-  .ruler input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23c8734f' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 12v10M14 12v10M18 12v10' stroke='%232b2520' stroke-width='1.6' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .ruler input[type='range']::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23c8734f' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ruler input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%237a2337' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 12v10M14 12v10M18 12v10' stroke='%232b2520' stroke-width='1.6' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ruler input[type='range']::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%237a2337' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
   .ruler input[type='range']:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
   .ruler input[type='range']:disabled { cursor: default; opacity: 0.85; }
   .ruler-ticks { position: absolute; left: 0; right: 0; top: calc(3.2rem + 20px); height: 22px; border-radius: 4px; background:
       repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 100% no-repeat,
       repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat,
-      #f3d37e; border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
-  .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, #f3d37e; }
+      #faf4e3; border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
+  .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, #faf4e3; }
   .ruler-ends { display: flex; justify-content: space-between; font: 500 0.82rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
   .ruler.log .ruler-ends span::after { content: ''; }
   .g-val { position: absolute; top: 0; left: calc(var(--pad) + var(--t, 0.5) * (100% - 2 * var(--pad))); transform: translateX(-50%); white-space: nowrap; padding: 0.35rem 0.7rem; border-radius: 10px; background: var(--ink); color: var(--paper); font: 700 1.05rem/1 var(--sans); font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -164,8 +164,8 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .planet-copy { position: relative; z-index: 2; width: 100%; pointer-events: none; }
   .planet-copy > * { pointer-events: auto; }
   .planet-date { margin: 0 0 1rem; font: 600 1rem/1.2 var(--sans); color: var(--night-muted); }
-  .kinetic { margin: 0; font: 400 clamp(4.4rem, 17vw, 15.5rem)/0.8 var(--display); letter-spacing: -0.06em; color: var(--night-ink); white-space: nowrap; user-select: none; }
-  .kinetic span { display: inline-block; font-variation-settings: 'wght' var(--wg, 760), 'wdth' var(--wd, 100); transition: font-variation-settings 380ms cubic-bezier(.2,.8,.2,1); }
+  .kinetic { margin: 0; font: 400 clamp(4.4rem, 17vw, 15.5rem)/0.8 var(--display); letter-spacing: -0.021em; color: var(--night-ink); white-space: nowrap; user-select: none; }
+  .kinetic span { display: inline-block; font-variation-settings: 'wght' var(--wg, 600); transition: font-variation-settings 380ms cubic-bezier(.2,.8,.2,1); }
   .planet-sub { margin: 1.6rem 0 0; max-width: 26rem; font: 500 clamp(1.05rem, 1.6vw, 1.25rem)/1.4 var(--sans); color: var(--night-ink); }
   .planet-hint { display: block; color: var(--night-muted); font-weight: 400; }
   .globe-wrap { position: absolute; z-index: 1; right: clamp(-22rem, -14vw, -4rem); bottom: clamp(-26rem, -22vw, -6rem); width: min(78vw, 64rem); aspect-ratio: 1; }
@@ -174,7 +174,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .pin-card { position: absolute; z-index: 3; display: grid; gap: 0.35rem; width: min(20rem, 70vw); padding: 0.95rem 1.1rem 1rem; border-radius: 16px; background: var(--night-ink); color: var(--night); text-decoration: none; box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6); transform-origin: 0 100%; animation: pin-in 360ms cubic-bezier(.2,1.2,.3,1) both; }
   .pin-card:hover { color: var(--night); }
   .pin-label { font: 600 0.82rem/1.2 var(--sans); color: #8a3a1e; }
-  .pin-title { font: 700 1.08rem/1.25 var(--display); letter-spacing: -0.01em; }
+  .pin-title { font: 560 1.08rem/1.25 var(--display); letter-spacing: -0.003em; }
   .pin-go { font: 650 0.9rem/1 var(--sans); color: #b5300b; }
   @keyframes pin-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
   @media (max-width: 760px) {
@@ -189,7 +189,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .field-name { margin: 0 0 1.6rem; font: 650 1rem/1.2 var(--sans); letter-spacing: 0; }
   .field-quote { background: var(--verm); color: var(--verm-ink); }
   .big-quote { margin: 0; }
-  .big-quote p { margin: 0; max-width: 22ch; font: 720 clamp(2.3rem, 6.2vw, 5.4rem)/1.0 var(--display); letter-spacing: -0.04em; text-wrap: balance; }
+  .big-quote p { margin: 0; max-width: 22ch; font: 560 clamp(2.3rem, 6.2vw, 5.4rem)/1.0 var(--display); letter-spacing: -0.014em; text-wrap: balance; }
   .big-quote .w { display: inline-block; white-space: pre; }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -207,10 +207,10 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .field-guess { background: var(--sun); color: var(--sun-ink); }
   .guess-grid { display: grid; grid-template-columns: 14rem minmax(0, 42rem); gap: 0 var(--col-gap); }
   @media (max-width: 760px) { .guess-grid { grid-template-columns: 1fr; } }
-  .field-guess .guess-q { font: 720 clamp(1.8rem, 3.6vw, 2.8rem)/1.05 var(--display); letter-spacing: -0.03em; max-width: 22ch; color: var(--sun-ink); }
+  .field-guess .guess-q { font: 560 clamp(1.8rem, 3.6vw, 2.8rem)/1.05 var(--display); letter-spacing: -0.01em; max-width: 22ch; color: var(--sun-ink); }
   .field-guess .ruler-ticks { background:
       repeating-linear-gradient(90deg, var(--sun-ink) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 100% no-repeat,
-      repeating-linear-gradient(90deg, var(--sun-ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat, #fff4cf; border-color: var(--sun-ink); box-shadow: none; }
+      repeating-linear-gradient(90deg, var(--sun-ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat, #faf4e3; border-color: var(--sun-ink); box-shadow: none; }
   .field-guess .ruler-ends, .field-guess .g-verdict, .field-guess .fact-text, .field-guess .fact p, .field-guess a { color: var(--sun-ink) !important; }
   .field-guess .g-val { background: var(--sun-ink); color: var(--sun); }
   .field-guess .g-val::after { border-top-color: var(--sun-ink); }
@@ -236,7 +236,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .headlines { list-style: none; margin: 0; padding: 0; }
   .headline a { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr) 8.5rem; grid-template-rows: auto auto; column-gap: 1.2rem; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
   .hl-n { grid-row: 1 / span 2; font: 700 2.2rem/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; transition: color 200ms; }
-  .hl-t { font: 680 clamp(1.25rem, 2.4vw, 1.9rem)/1.12 var(--display); letter-spacing: -0.025em; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+  .hl-t { font: 560 clamp(1.25rem, 2.4vw, 1.9rem)/1.12 var(--display); letter-spacing: -0.009em; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
   .hl-s { grid-column: 2; font: 500 0.88rem/1.3 var(--sans); color: var(--muted); margin-top: 0.35rem; }
   .hl-art { grid-column: 3; grid-row: 1 / span 2; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; transform: rotate(0deg) scale(0.92); transition: transform 420ms cubic-bezier(.2,1.3,.3,1); }
   @media (hover: hover) {
@@ -266,7 +266,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   const letters = [...document.querySelectorAll<HTMLElement>('#kinetic span')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce && letters.length) {
-    const set = (fn: (i: number, r: DOMRect) => number) => letters.forEach((l, i) => { const t = fn(i, l.getBoundingClientRect()); l.style.setProperty('--wg', String(Math.round(320 + 480 * t))); l.style.setProperty('--wd', String(Math.round(75 + 25 * t))); });
+    const set = (fn: (i: number, r: DOMRect) => number) => letters.forEach((l, i) => { const t = fn(i, l.getBoundingClientRect()); l.style.setProperty('--wg', String(Math.round(400 + 500 * t))); l.style.setProperty('--wd', String(Math.round(75 + 25 * t))); });
     if (matchMedia('(pointer: fine)').matches) {
       let px = -1e4, py = -1e4, queued = false;
       addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; set((i, r) => { const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py); return Math.max(0, 1 - d / 420); }); }); } }, { passive: true });

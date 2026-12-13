@@ -91,4 +91,4 @@ The **Chinese iQOO 16** has a slightly bigger battery, **8,400 mAh**, than the 8
 
 *Our analysis:* bigger batteries are spreading fast across Chinese-made phones, and they are setting a new expectation: two days of use from one charge. Larger batteries also mean fewer charge cycles over a phone's life, which can help it age better. Watch whether Apple, Samsung and Google follow, and whether these new silicon-anode cells prove as durable over several years as traditional ones.
 
-*Plainworld does not use affiliate links and is not paid by any phone maker.*
+*Sekai does not use affiliate links and is not paid by any phone maker.*

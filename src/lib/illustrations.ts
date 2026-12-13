@@ -1,4 +1,4 @@
-// Plainworld illustration kit.
+// Sekai illustration kit.
 // Every illustration is a small inline SVG scene: a tinted background, soft shapes and one "motif"
 // drawn in a consistent flat style with a dark ink outline. Colours come from the subject palette,
 // so the whole site shares one look. Add new motifs to MOTIFS and use them via `illustration:` in frontmatter.

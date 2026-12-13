@@ -1,24 +1,23 @@
 ---
-import { SITE } from '../site.config';
-import { NOOK_ICON } from '../data/calm-rooms';
+import { SITE, PAGES, type PageKey } from '../site.config';
 interface Props { progress?: boolean }
 const { progress = false } = Astro.props;
 const path = Astro.url.pathname;
 // Seven sections in three groups. On wide screens they sit in one row of tabs; on phones the Menu shows the groups.
 // Gadgets lives inside News (a filter there), so it is not a top-level section.
-const groups: { name: string; links: { href: string; label: string; icon?: string; also?: string[] }[] }[] = [
+const groups: { name: string; links: { href: string; key: PageKey; also?: string[] }[] }[] = [
   { name: 'Read', links: [
-    { href: '/basics/', label: 'Basics' },
-    { href: '/news/', label: 'News', also: ['/gadgets/'] },
-    { href: '/ask/', label: 'Ask', also: ['/search/'] },
+    { href: '/basics/', key: 'basics' },
+    { href: '/news/', key: 'news', also: ['/gadgets/'] },
+    { href: '/ask/', key: 'ask', also: ['/search/'] },
   ] },
   { name: 'Play', links: [
-    { href: '/games/', label: 'Games' },
-    { href: '/scores/', label: 'Scores' },
+    { href: '/games/', key: 'games' },
+    { href: '/scores/', key: 'scores' },
   ] },
   { name: 'Rest', links: [
-    { href: '/calm/', label: 'Nook', icon: NOOK_ICON },
-    { href: '/hangout/', label: 'Hangout' },
+    { href: '/calm/', key: 'nook' },
+    { href: '/hangout/', key: 'hangout' },
   ] },
 ];
 let idx = 0;
@@ -29,7 +28,7 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
   <div class="wrap masthead">
     <a class="brand" href="/" aria-label={`${SITE.name}, front page`}>
       <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"></circle><ellipse cx="16" cy="16" rx="5.6" ry="13" fill="none" stroke="currentColor" stroke-width="1.8"></ellipse><path d="M3.6 16h24.8" stroke="var(--verm)" stroke-width="2.4"></path></svg>
-      <span class="brand-word">Plainworld</span>
+      <span class="brand-word">{SITE.name}</span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main">
       <ul class="nav-list">
@@ -37,15 +36,15 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
           <li class="nav-group">
             <span class="nav-group-name" aria-hidden="true">{g.name}</span>
             <ul class="nav-sub">
-              {g.links.map((l) => <li><a href={l.href} style={`--i:${idx++}`} aria-current={isOn(l) ? 'page' : undefined}>{l.icon && <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={l.icon} /></svg>}{l.label}</a></li>)}
+              {g.links.map((l) => <li><a href={l.href} style={`--i:${idx++}`} aria-current={isOn(l) ? 'page' : undefined}><span class="nav-jp">{PAGES[l.key].name}</span><span class="nav-meta">{PAGES[l.key].en}</span></a></li>)}
             </ul>
           </li>
         ))}
       </ul>
-      <p class="nav-foot">The news and the basics behind it, explained plainly.</p>
+      <p class="nav-foot"><span lang="ja" aria-hidden="true">世界</span> {SITE.name}: the world, explained plainly.</p>
     </nav>
     <div class="header-tools">
-      <a class="icon-btn" href="/saved/" aria-label="Your shelf: saved, learned and due back" title="Your shelf">
+      <a class="icon-btn" href="/saved/" aria-label="Stash: saved, learned and due back" title="Stash">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
       </a>
       <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch between light and dark mode" title="Light or dark">

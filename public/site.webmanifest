@@ -1,6 +1,6 @@
 {
-  "name": "Plainworld",
-  "short_name": "Plainworld",
+  "name": "Sekai",
+  "short_name": "Sekai",
   "description": "The news, and the basics behind it, explained plainly.",
   "start_url": "/",
   "display": "standalone",

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { PAGES } from '../site.config';
 import { getBasics, callNumbers } from '../lib/content';
 const guides = await getBasics();
 const calls = callNumbers(guides);
@@ -9,7 +10,7 @@ const shelf = Object.fromEntries(guides.map((g) => [`/basics/${g.id}/`, { t: g.d
 ---
 <Base title="Your shelf: saved, learned and due back" description="Articles you saved, guides you learned, and the ones due back for a quick check. Stored privately in your browser." noindex>
   <div class="wrap shelf-page" data-total={total}>
-    <header class="page-head"><h1>Your shelf</h1>
+    <header class="page-head"><h1>{PAGES.shelf.name}<span class="h-plain">Saved, learned and due back</span></h1>
       <p class="lede">Kept in this browser only. No account, nothing sent to us.</p></header>
 
     <section id="due" class="shelf-sec" aria-labelledby="due-h">
