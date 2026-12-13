@@ -1,13 +1,13 @@
 // Draws Night Owl on a canvas and moves the visitors around it.
 // The room is a painting (public/art/owl-room-*.webp) with a front layer for the counter
 // (owl-front), scaled once per screen size into canvases at device resolution. Each frame draws
-// those two images plus only what moves: lantern light, rain in the window, steam, the barista,
+// those two images plus only what moves: fireflies in the window, candles, steam, the barista,
 // the cat and the visitors. The room always fills the screen: it is scaled to cover, and the
 // painting runs past the room's sides so wide screens see more wall instead of black bars.
 // Movement is time-based, so a dropped frame never changes speed.
 
 import {
-  W, H, ART_X, ART_W, FLOOR, ENTRY, BAR, GRAMO, WINDOW, LANTERNS, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
+  W, H, ART_X, ART_W, FLOOR, ENTRY, BAR, GRAMO, WINDOW, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
   COLOURS, DRINKS, SEATS, OBSTACLES,
 } from './hangout-art';
 
@@ -25,7 +25,7 @@ export type Dot = {
 export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave' | 'right';
 export type Hit =
   | { kind: 'dot'; dot: Dot } | { kind: 'seat'; seat: number } | { kind: 'bar' } | { kind: 'gramophone' } | { kind: 'cat' }
-  | { kind: 'window' } | { kind: 'lantern'; i: number } | { kind: 'kettle' } | { kind: 'floor' };
+  | { kind: 'window' } | { kind: 'kettle' } | { kind: 'floor' };
 
 const SPEED = 190;
 const STAND_H = 28;
@@ -47,7 +47,7 @@ function glowSprite(col: string, size: number, core = 0.18) {
 
 /** Everything you can tap, sparkled for a few seconds when you arrive (and on demand). */
 const HINTS: [number, number][] = [
-  [WINDOW.x, WINDOW.y - 30], [CAT.x, CAT.y - 8], [LANTERNS[0].x, LANTERNS[0].y], [LANTERNS[1].x, LANTERNS[1].y],
+  [WINDOW.x, WINDOW.y + 40], [CAT.x, CAT.y - 8],
   [GRAMO.horn.x, GRAMO.horn.y], [KETTLE.x, KETTLE.y - 4], [SEATS[6].x, SEATS[6].y + 20], [790, 420],
 ];
 
@@ -70,11 +70,9 @@ export class Room {
   notes: { x: number; y: number; vx: number; age: number; col: string }[] = [];
   flying: { k: number; x0: number; y0: number; to: Dot; at: number; done: () => void }[] = [];
   sparks: { x: number; y: number; at: number; col: string }[] = [];
-  flash = 0; storm = 0;
-  /** Lanterns: lit or not, how far they swing (radians) and how fast. */
-  lamps = LANTERNS.map(() => true);
-  swing = LANTERNS.map(() => ({ a: 0, v: 0 }));
-  lampLevel = LANTERNS.map(() => 1);
+  /** Fireflies over the field outside the round window; a tap makes them flash together. */
+  flies = Array.from({ length: 16 }, () => ({ x: WINDOW.x + (Math.random() - 0.5) * 200, y: WINDOW.y + 20 + Math.random() * 90, ph: Math.random(), rate: 0.25 + Math.random() * 0.2, seed: Math.random() * 50 }));
+  syncUntil = -9;
   cat = { pet: 0, wake: 0 };
   barista = { x: BARISTA_HOME, tx: BARISTA_HOME, busy: 0, queue: [] as { k: number; ready: () => void }[], making: null as null | { k: number; ready: () => void; until: number } };
   look: number | null = null; lookUntil = 0;
@@ -85,6 +83,7 @@ export class Room {
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     COLOURS.forEach((c) => this.glows.set(c, glowSprite(c, 128)));
     this.glows.set('lamp', glowSprite('#ffb36b', 256, 0.12));
+    this.glows.set('fly', glowSprite('#ffe9a8', 64, 0.12));
     this.glows.set('candle', glowSprite('#ffa04a', 128, 0.1));
     this.glows.set('steam', glowSprite('#e8d6c4', 64, 0.05));
   }
@@ -190,7 +189,6 @@ export class Room {
     SEATS.forEach((s, i) => { const dd = Math.hypot(x - s.x, (y - (s.y + 22)) * 1.2); if (dd < sd) { sd = dd; seat = i; } });
     if (seat >= 0) return { kind: 'seat', seat };
     if (Math.hypot(x - CAT.x, (y - CAT.y + 6) * 1.4) < 30 + pad) return { kind: 'cat' };
-    for (let i = 0; i < LANTERNS.length; i++) { const l = LANTERNS[i]; if (Math.abs(x - l.x) < l.r + pad && y > l.y - l.r * 1.5 - pad && y < l.y + l.r * 1.6 + pad) return { kind: 'lantern', i }; }
     if (Math.hypot(x - KETTLE.x - 8, y - KETTLE.y) < 30 + pad) return { kind: 'kettle' };
     if (x >= GRAMO.x0 - pad && x <= GRAMO.x1 + pad && y >= GRAMO.y0 - pad && y <= GRAMO.y1) return { kind: 'gramophone' };
     if (Math.hypot(x - WINDOW.x, y - WINDOW.y) < WINDOW.r + 8) return { kind: 'window' };
@@ -212,10 +210,8 @@ export class Room {
     d.cheer = 1; const o = this.orbAt(d);
     for (let i = 0; i < 10; i++) this.sparks.push({ x: o.x + 12, y: o.y - 4, at: this.t + i * 0.02, col: COLOURS[d.c] });
   }
-  /** Tap the window: thunder far off, and the rain comes harder for a while. */
-  lightning() { this.flash = 1; this.storm = Math.min(1, this.storm + 0.6); }
-  /** Tap a lantern: it swings, and dims or brightens. */
-  tapLantern(i: number) { this.lamps[i] = !this.lamps[i]; this.swing[i].v += (Math.random() < 0.5 ? -1 : 1) * 2.2; }
+  /** Tap the window: the fireflies outside flash together for a few beats. */
+  fliesSync() { this.syncUntil = this.t + 3; }
   toast(x: number, y: number) {
     this.toasts.push({ x, y, at: this.t });
     for (let i = 0; i < 28; i++) this.sparks.push({ x: x + (Math.random() - 0.5) * 60, y: y - 10 + (Math.random() - 0.5) * 30, at: this.t + i * 0.025, col: COLOURS[i % COLOURS.length] });
@@ -259,14 +255,11 @@ export class Room {
     if (this.music && !this.reduced && Math.random() < dt * 1.2) this.notes.push({ x: GRAMO.horn.x + (Math.random() - 0.5) * 16, y: GRAMO.horn.y - 6, vx: 4 + Math.random() * 12, age: 0, col: ['#ffcf8a', '#ffb06b', '#f49ac1', '#f3e6cf'][Math.floor(Math.random() * 4)] });
     this.flying = this.flying.filter((f) => { if (t - f.at >= 1.1) { f.done(); return false; } return true; });
     this.sparks = this.sparks.filter((s) => t - s.at < 0.9);
-    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 1.6);
-    this.storm = Math.max(0, this.storm - dt / 40);
-    // Lanterns: a damped pendulum, and light that eases between lit and dim.
-    this.swing.forEach((s, i) => {
-      s.v += (-s.a * 9 - s.v * 1.2) * dt; s.a += s.v * dt;
-      if (!this.reduced && Math.random() < dt * 0.05) s.v += (Math.random() - 0.5) * 0.15;
-      this.lampLevel[i] += ((this.lamps[i] ? 1 : 0.18) - this.lampLevel[i]) * Math.min(1, dt * 5);
-    });
+    if (!this.reduced) for (const f of this.flies) {
+      f.x += Math.sin(t * 0.6 + f.seed) * 9 * dt; f.y += Math.cos(t * 0.5 + f.seed * 1.7) * 6 * dt;
+      const dx = f.x - WINDOW.x; const dy = f.y - WINDOW.y; const d = Math.hypot(dx, dy);
+      if (d > WINDOW.r - 14) { f.x -= dx / d * 20 * dt; f.y -= dy / d * 20 * dt; }
+    }
     if (this.cat.pet > 0) this.cat.pet = Math.max(0, this.cat.pet - dt / 4);
     const dragging = this.look !== null && this.lookUntil - t > 30;
     this.camX += (this.targetCam() - this.camX) * Math.min(1, dt * (dragging ? 20 : 3));
@@ -304,7 +297,6 @@ export class Room {
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     [...this.dots.values()].sort((a, b) => a.y - b.y).forEach((d) => this.drawDot(g, d));
 
-    this.drawLanterns(g, t);
     this.drawNotes(g);
     this.drawFlying(g, t);
     this.drawSparks(g, t);
@@ -318,7 +310,6 @@ export class Room {
     }
     g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    if (this.flash > 0) { g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,236,210,${(this.flash * 0.1).toFixed(3)})`; g.fillRect(0, 0, this.canvas.width, this.canvas.height); g.globalCompositeOperation = 'source-over'; }
   }
 
   hint() { this.hintAt = this.t; }
@@ -420,23 +411,19 @@ export class Room {
     g.globalAlpha = 1;
   }
 
-  /** Rain on the round window, harder after thunder, and a flash in the sky. */
+  /** Fireflies over the field outside: each blinks on its own beat, or all together after a tap. */
   drawWindow(g: CanvasRenderingContext2D, t: number) {
     const { x: cx, y: cy, r } = WINDOW;
     g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
-    if (this.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = this.flash * 0.6; g.fillStyle = '#ffe9d0'; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over'; }
-    if (!this.reduced) {
-      const n = 26 + Math.round(this.storm * 50);
-      g.strokeStyle = '#f0d9c8'; g.lineWidth = 0.9;
-      for (let i = 0; i < n; i++) {
-        const lane = (i * 97.13) % 1; const sp = 180 + ((i * 53.7) % 1) * 140; const len = 9 + ((i * 31.3) % 1) * 10;
-        const ph = ((t * sp) / (r * 2 + 40) + i * 0.618) % 1;
-        const x = cx - r + lane * r * 2 - ph * 10; const y = cy - r - 20 + ph * (r * 2 + 40);
-        g.globalAlpha = 0.12 + ((i * 17.1) % 1) * 0.16;
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x - len * 0.18, y + len); g.stroke();
-      }
+    g.globalCompositeOperation = 'lighter';
+    const together = t < this.syncUntil;
+    for (const f of this.flies) {
+      let a: number;
+      if (together) { const p = (t * 1.5) % 1; a = p < 0.3 ? Math.sin(p / 0.3 * Math.PI) : 0.08; }
+      else { const p = this.reduced ? 0.1 : (t * f.rate + f.ph) % 1; a = 0.1 + (p < 0.22 ? Math.sin(p / 0.22 * Math.PI) * 0.9 : 0); }
+      const R = 5 + a * 9; g.globalAlpha = a; g.drawImage(this.glows.get('fly')!, f.x - R, f.y - R, R * 2, R * 2);
     }
-    g.restore(); g.globalAlpha = 1;
+    g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 
   drawGramophone(g: CanvasRenderingContext2D, t: number) {
@@ -518,31 +505,6 @@ export class Room {
       }
       g.globalAlpha = 1;
     }
-  }
-
-  /** Woven paper lanterns on cords: they glow, flicker a little, and swing when tapped. */
-  drawLanterns(g: CanvasRenderingContext2D, t: number) {
-    LANTERNS.forEach((l, i) => {
-      const lv = this.lampLevel[i]; const a = this.swing[i].a;
-      const flick = this.reduced ? 1 : 0.94 + 0.06 * Math.sin(t * 7.3 + i * 2) * Math.sin(t * 3.1 + i);
-      g.save(); g.translate(l.x, 26); g.rotate(a);
-      const ly = l.y - 26; const rx = l.r; const ry = l.r * 1.3;
-      g.strokeStyle = '#0e0806'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, ly - ry); g.stroke();
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * lv * flick;
-      const G = this.glows.get('lamp')!; g.drawImage(G, -rx * 6, ly - rx * 6, rx * 12, rx * 12);
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-      const body = g.createRadialGradient(-rx * 0.3, ly - ry * 0.25, 2, 0, ly, ry * 1.1);
-      body.addColorStop(0, lv > 0.5 ? '#fff1c9' : '#8a5a34'); body.addColorStop(0.5, lv > 0.5 ? '#f3b860' : '#6b3a22'); body.addColorStop(1, lv > 0.5 ? '#b8562a' : '#3a1d10');
-      g.fillStyle = body; g.beginPath(); g.ellipse(0, ly, rx, ry, 0, 0, Math.PI * 2); g.fill();
-      g.save(); g.beginPath(); g.ellipse(0, ly, rx, ry, 0, 0, Math.PI * 2); g.clip();
-      g.strokeStyle = 'rgba(90,40,14,0.5)'; g.lineWidth = 1;
-      for (let q = -3; q <= 3; q++) { g.beginPath(); g.ellipse(0, ly, Math.abs(q) * rx / 3.4 + 0.5, ry, 0, 0, Math.PI * 2); g.stroke(); }
-      for (let q = -4; q <= 4; q++) { g.beginPath(); g.moveTo(-rx, ly + q * ry / 4.5); g.quadraticCurveTo(0, ly + q * ry / 4.5 + q * 1.4, rx, ly + q * ry / 4.5); g.stroke(); }
-      g.restore();
-      g.fillStyle = '#0e0806'; g.fillRect(-rx * 0.45, ly - ry - 4, rx * 0.9, 5); g.fillRect(-rx * 0.4, ly + ry - 1, rx * 0.8, 4);
-      g.strokeStyle = '#b5432c'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, ly + ry + 3); g.lineTo(0, ly + ry + 18); g.stroke();
-      g.restore();
-    });
   }
 
   drawCandles(g: CanvasRenderingContext2D, t: number) {

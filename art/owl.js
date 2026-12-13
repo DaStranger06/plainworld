@@ -1,5 +1,5 @@
 // Night Owl: a small painted tea room at night. Room units are 1000 x 700 (the canvas is scaled 2x).
-// The canvas is 1400 x 700 units (x from -200 to 1200). Painted once into public/art/owl-room-*.webp; what moves (lanterns, rain, steam, people, cat) is drawn live.
+// The canvas is 1400 x 700 units (x from -200 to 1200). Painted once into public/art/owl-room-*.webp; what moves (fireflies, candles, steam, people, cat) is drawn live.
 // The counter front is a separate layer (owl-front) so the barista stands behind it.
 // Geometry must match src/lib/hangout-art.ts.
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 707);
@@ -11,8 +11,8 @@ const rect = (x0, y0, x1, y1) => [[x0, y0, .15], [x1, y0, .15], [x1, y1, .15], [
 // --- wall: layered red-lacquer and umber washes, never flat
 const wall = x.createLinearGradient(0, 0, 0, 340); wall.addColorStop(0, '#24130d'); wall.addColorStop(.5, '#3b2015'); wall.addColorStop(1, '#2e1910'); x.fillStyle = wall; x.fillRect(-200, 0, 1400, 700);
 for (const [col, a] of [['#4a2519', .09], ['#5e2e1d', .07], ['#1e100a', .09]]) for (let i = 0; i < 5; i++) P.wash(P.blob(P.R() * 1400 - 200, 60 + P.R() * 240, 120 + P.R() * 120, 60 + P.R() * 50), col, { layers: 4, alpha: a, spread: .45 });
-// warm pools under the two lanterns, painted into the wall
-for (const [lx, ly, r] of [[420, 200, 260], [650, 170, 200]]) { const gr = x.createRadialGradient(lx, ly, 10, lx, ly, r); gr.addColorStop(0, 'rgba(240,140,80,.3)'); gr.addColorStop(.5, 'rgba(200,90,50,.12)'); gr.addColorStop(1, 'rgba(200,90,50,0)'); x.fillStyle = gr; x.fillRect(lx - r, ly - r, r * 2, r * 2); }
+// warm light from the stove on the counter and moonlight from the window, painted into the wall
+for (const [lx, ly, r] of [[700, 360, 300], [260, 240, 240]]) { const gr = x.createRadialGradient(lx, ly, 10, lx, ly, r); gr.addColorStop(0, 'rgba(240,140,80,.3)'); gr.addColorStop(.5, 'rgba(200,90,50,.12)'); gr.addColorStop(1, 'rgba(200,90,50,0)'); x.fillStyle = gr; x.fillRect(lx - r, ly - r, r * 2, r * 2); }
 // ceiling beams
 x.fillStyle = '#120a07'; x.fillRect(-200, 0, 1400, 26);
 for (const bx of [-160, 90, 340, 600, 860, 1110]) { P.wash(rect(bx - 16, 0, bx + 16, 34), '#0e0805', { layers: 10, alpha: .25, spread: .2 }); }
@@ -76,8 +76,8 @@ for (const [col, a] of [['#5e2a1a', .1], ['#24100a', .1]]) for (let i = 0; i < 5
 for (let i = -18; i <= 18; i++) P.stroke([[500 + i * 46, 432], [500 + i * 92, 700]], 'rgba(14,8,5,.45)', 1, 1.6);
 for (const y of [470, 520, 585, 660]) P.stroke([[-200, y], [1200, y]], 'rgba(14,8,5,.2)', .8, .8);
 P.stroke([[-200, 432], [1200, 432]], '#0f0806', 4, 4);
-// lantern light on the floor
-for (const [lx, ly, r] of [[420, 580, 300], [650, 560, 240]]) { const gr = x.createRadialGradient(lx, ly, 10, lx, ly, r); gr.addColorStop(0, 'rgba(235,120,64,.2)'); gr.addColorStop(1, 'rgba(235,120,64,0)'); x.fillStyle = gr; x.save(); x.translate(lx, ly); x.scale(1, .45); x.translate(-lx, -ly); x.fillRect(lx - r, ly - r, r * 2, r * 2); x.restore(); }
+// candle and stove light on the floor
+for (const [lx, ly, r] of [[430, 600, 260], [760, 600, 220], [170, 560, 160]]) { const gr = x.createRadialGradient(lx, ly, 10, lx, ly, r); gr.addColorStop(0, 'rgba(235,120,64,.2)'); gr.addColorStop(1, 'rgba(235,120,64,0)'); x.fillStyle = gr; x.save(); x.translate(lx, ly); x.scale(1, .45); x.translate(-lx, -ly); x.fillRect(lx - r, ly - r, r * 2, r * 2); x.restore(); }
 // moonlight from the round window, falling on the floor as a soft ellipse
 x.save(); x.translate(300, 520); x.scale(1, .32); const ml = x.createRadialGradient(0, 0, 10, 0, 0, 160); ml.addColorStop(0, 'rgba(255,214,190,.14)'); ml.addColorStop(1, 'rgba(255,214,190,0)'); x.fillStyle = ml; x.fillRect(-160, -160, 320, 320); x.restore();
 
