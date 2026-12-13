@@ -44,3 +44,7 @@
 | 2026-12-12 | basics | how-insurance-works | 3 sources (NAIC, Saylor Academy, NIOS India) (catch-up for the cut-off 11 December run) |
 | 2026-12-12 | update | credit-scores-explained | added "Check yourself" quiz |
 | 2026-12-12 | daily | blue sucker fish fact | 1 source (University of Minnesota Duluth) |
+| 2026-12-13 | news | amazon-buried-bread-loaves-study | 3 sources (AAAS/EurekAlert, ScienceAlert, Arkeonews) + Science DOI (held from the 11 Dec catch-up run, published on Siam's go-ahead) |
+| 2026-12-13 | news | attention-flickers-hexagon-pattern-study | 2 sources (University Hospital Bonn via idw, ScienceAlert) + JNeurosci DOI (same) |
+| 2026-12-13 | news | getty-stability-ai-appeal-model-weights | 3 sources (The Next Web, PPC Land, Courthouse News) (same) |
+| 2026-12-13 | note | daily cap | 3 news posts already published for 13 December (curious, research, technology): today's run should add at most 2 (current affairs + gadgets) |
