@@ -17,11 +17,11 @@ export async function ogPng(opts: { kicker: string; title: string; footer: strin
   const size = opts.title.length > 80 ? 56 : opts.title.length > 50 ? 64 : 76;
   const tree = h(
     'div',
-    { width: 1200, height: 630, position: 'relative', display: 'flex', flexDirection: 'column', paddingLeft: 72, background: '#2a3d9c', color: '#f3f4f0', fontFamily: 'Inter' },
+    { width: 1200, height: 630, position: 'relative', display: 'flex', flexDirection: 'column', paddingLeft: 72, background: '#121834', color: '#f1ebdd', fontFamily: 'Inter' },
     [
-      h('div', { display: 'flex', marginTop: 60, fontSize: 30, fontWeight: 800, color: '#f5cd55' }, opts.kicker),
+      h('div', { display: 'flex', marginTop: 60, fontSize: 30, fontWeight: 800, color: '#c2a165' }, opts.kicker),
       h('div', { display: 'flex', marginTop: 48, width: 1056, fontSize: size, fontWeight: 800, lineHeight: 1.12, letterSpacing: -1 }, opts.title),
-      h('div', { display: 'flex', position: 'absolute', left: 72, bottom: 56, width: 1056, fontSize: 30, color: '#c3caf0', borderTop: '4px solid #f5cd55', paddingTop: 24 }, `Sekai   ·   ${opts.footer}`),
+      h('div', { display: 'flex', position: 'absolute', left: 72, bottom: 56, width: 1056, fontSize: 30, color: '#b4b2c4', borderTop: '2px solid #c2a165', paddingTop: 24 }, `Sekai   ·   ${opts.footer}`),
     ],
   );
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts });

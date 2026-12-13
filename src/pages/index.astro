@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getNews } from '../lib/content';
-import { SITE, NEWS_CATEGORIES } from '../site.config';
+import { SITE, NEWS_CATEGORIES, PAGES } from '../site.config';
 import { QUOTES, FACTS, pick } from '../data/daily';
 import { GUESSES } from '../data/guesses';
 import { homeHTML, type Match } from '../lib/scores';
@@ -9,7 +9,7 @@ import scores from '../data/scores.json';
 import wire from '../data/wire.json';
 import Illustration from '../components/Illustration.astro';
 import { headlineArt } from '../lib/headline-motif';
-import { regionPoint } from '../lib/globe';
+import { regionSpot } from '../lib/globe';
 
 // Front page: the Earth with today's stories on it, the day's quote, guess first, scores and the latest headlines.
 const quote = pick(QUOTES);
@@ -17,42 +17,57 @@ const guess = pick(GUESSES);
 const matches = (scores.matches ?? []) as Match[];
 const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
 // Pins: our latest explainers that belong to a place on the map.
-const pins = news.slice(0, 14).map((p) => { const pt = regionPoint(p.data.region, p.id); return pt && { lon: pt[0], lat: pt[1], title: p.data.title, url: `/news/${p.id}/`, label: `${NEWS_CATEGORIES[p.data.category as keyof typeof NEWS_CATEGORIES]} · ${p.data.region}` }; }).filter(Boolean).slice(0, 9);
+const perRegion = new Map<string, number>();
+const pins = news.slice(0, 20).filter((p) => regionSpot(p.data.region, 0)).slice(0, 5).map((p) => { const k = perRegion.get(p.data.region) ?? 0; perRegion.set(p.data.region, k + 1); const pt = regionSpot(p.data.region, k)!; return { lon: pt[0], lat: pt[1], title: p.data.title, url: `/news/${p.id}/`, label: `${NEWS_CATEGORIES[p.data.category as keyof typeof NEWS_CATEGORIES]}, ${p.data.region}` }; }).filter(Boolean).slice(0, 5) as { lon: number; lat: number; title: string; url: string; label: string }[];
 const ours = news.map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString(), art: { motif: p.data.illustration ?? '', category: p.data.category } }));
 const seen = new Set<string>();
 const mixed = (wire.items ?? []).filter((i) => (seen.has(i.source) ? false : (seen.add(i.source), true)));
-const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours].slice(0, 3);
-const word = SITE.name.toLowerCase();
+// Three headlines from three outlets; until the wire has been fetched (it runs at deploy), our own next stories fill in.
+const onGlobe = new Set(pins.slice(0, 5).map((p) => p.url));
+const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours.filter((o) => !onGlobe.has(o.url))].slice(0, 3);
+const wiresTitle = mixed.length ? 'From the wires' : 'More stories';
+// The globe's story list: our newest explainers that sit somewhere on the map, numbered to match the pins.
+const stories = pins.slice(0, 5);
 const quoteWords = `“${quote.text}”`.split(' ');
 ---
 <Base title={SITE.name} description={SITE.description} isHome>
   <h1 class="visually-hidden">{SITE.name}: {SITE.tagline}</h1>
 
-  <section class="planet" aria-label="Today on Earth">
-    <div class="planet-copy wrap">
-      <p class="planet-date" id="planet-date"></p>
-      <p class="kinetic" id="kinetic" aria-hidden="true">{[...word].map((c, i) => <span style={`--k:${i}`}>{c}</span>)}</p>
-      <p class="planet-sub">Today on Earth, explained plainly. <span class="planet-hint">Spin the globe and tap a flag.</span></p>
+  <section class="front" aria-labelledby="h-today">
+    <div class="wrap front-grid">
+      <div class="front-copy">
+        <p class="front-date"><span id="front-date"></span></p>
+        <h2 class="front-title" id="h-today">Today on Earth</h2>
+        <ol class="today" id="today">
+          {stories.map((p, i) => (
+            <li>
+              <a href={p.url} data-i={i}>
+                <span class="t-n" aria-hidden="true">{i + 1}</span>
+                <span class="t-h">{p.title}</span>
+                <span class="t-m">{p.label}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a class="front-more" href="/news/">All of {PAGES.news.name}</a>
+      </div>
+      <div class="globe-wrap">
+        <canvas class="globe" id="globe" aria-label="A globe with today's stories marked by numbered pins. Drag to spin it." role="img"></canvas>
+        <a class="pin-card" id="pin-card" href="#" hidden><span class="pin-label" id="pin-label"></span><span class="pin-title" id="pin-title"></span><span class="pin-go">Read it</span></a>
+        <p class="globe-hint" aria-hidden="true"><span class="hint-fine">Drag to spin. Point at a story to find it.</span><span class="hint-touch">Drag to spin. Tap a pin.</span></p>
+      </div>
     </div>
-    <div class="globe-wrap">
-      <canvas class="globe" id="globe" aria-label="A globe you can spin, with today's stories marked by flags" role="img"></canvas>
-      <a class="pin-card" id="pin-card" href="#" hidden><span class="pin-label" id="pin-label"></span><span class="pin-title" id="pin-title"></span><span class="pin-go">Read it</span></a>
-    </div>
-    <noscript><p class="wrap">Today's stories are listed below.</p></noscript>
   </section>
 
-  <section class="field field-quote" aria-labelledby="h-quote">
-    <div class="wrap">
-      <h2 class="field-name" id="h-quote">Today's line</h2>
+  <section class="almanac wrap" aria-label="The daily almanac">
+    <div class="alm alm-quote" aria-labelledby="h-quote">
+      <h2 class="alm-name" id="h-quote">Today's line</h2>
       <blockquote class="big-quote"><p id="q-text">{quoteWords.map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}</p></blockquote>
       <p class="big-quote-by"><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite></p>
-      <button type="button" class="field-btn" id="q-again">Another line</button>
+      <button type="button" class="alm-btn" id="q-again">Another line</button>
     </div>
-  </section>
-
-  <section class="field field-guess" aria-labelledby="h-guess">
-    <div class="wrap guess-grid">
-      <h2 class="field-name" id="h-guess">Guess first</h2>
+    <div class="alm alm-guess" aria-labelledby="h-guess">
+      <h2 class="alm-name" id="h-guess">Guess first</h2>
       <div class="guess" id="guess">
         <div class="recall" id="recall" hidden>
           <p class="recall-k">From your last visit</p>
@@ -80,32 +95,28 @@ const quoteWords = `“${quote.text}”`.split(' ');
         </div>
       </div>
     </div>
+    <div class="alm alm-scores" aria-labelledby="h-scores">
+      <h2 class="alm-name" id="h-scores">{PAGES.scores.name}</h2>
+      <div id="home-scores" class="home-scores" set:html={homeHTML(matches)} />
+      <a class="alm-btn" href="/scores/">Every score and fixture</a>
+      <p class="due" id="due-row" hidden><span id="due-n"></span> <a href="/saved/#due">Check them</a></p>
+      <p class="streak" id="streak" hidden></p>
+    </div>
   </section>
 
-  <section class="due-strip" id="due-row" aria-labelledby="h-due" hidden>
-    <div class="wrap"><h2 class="visually-hidden" id="h-due">Due back</h2><p><span id="due-n"></span> <a href="/saved/#due">Check them</a></p></div>
-  </section>
-
-  <section class="home-block wrap" aria-labelledby="h-scores">
-    <div class="block-head"><h2 class="plate" id="h-scores">Scores</h2><a class="more" href="/scores/">All scores</a></div>
-    <div id="home-scores" class="home-scores" set:html={homeHTML(matches)} />
-  </section>
-
-  <section class="home-block wrap" aria-labelledby="h-news">
-    <div class="block-head"><h2 class="plate" id="h-news">Latest news</h2><a class="more" href="/news/">All news</a></div>
-    <ol class="headlines">
-      {latest.map((n, i) => (
-        <li class="headline">
+  <section class="wires wrap" aria-labelledby="h-wires">
+    <h2 class="alm-name" id="h-wires">{wiresTitle}</h2>
+    <ol class="wire-list">
+      {latest.map((n) => (
+        <li>
           <a href={n.url} rel={n.url.startsWith('http') ? 'noopener' : undefined}>
-            <span class="hl-n" aria-hidden="true">{i + 1}</span>
-            <span class="hl-t">{n.title}</span>
-            {n.source && <span class="hl-s">{n.source}</span>}
-            <Illustration class="hl-art" compact motif={n.art.motif} category={n.art.category} seed={n.url} />
+            <Illustration class="w-art" compact motif={n.art.motif} category={n.art.category} seed={n.url} />
+            <span class="w-t">{n.title}</span>
+            {n.source && <span class="w-s">{n.source}</span>}
           </a>
         </li>
       ))}
     </ol>
-    <p class="streak" id="streak" hidden></p>
   </section>
 </Base>
 
@@ -124,8 +135,8 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .ruler-ticks { position: absolute; left: 0; right: 0; top: calc(3.2rem + 20px); height: 22px; border-radius: 4px; background:
       repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 100% no-repeat,
       repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat,
-      #faf4e3; border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
-  .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, #faf4e3; }
+      var(--ruler); border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
+  .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, var(--ruler); }
   .ruler-ends { display: flex; justify-content: space-between; font: 500 0.82rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
   .ruler.log .ruler-ends span::after { content: ''; }
   .g-val { position: absolute; top: 0; left: calc(var(--pad) + var(--t, 0.5) * (100% - 2 * var(--pad))); transform: translateX(-50%); white-space: nowrap; padding: 0.35rem 0.7rem; border-radius: 10px; background: var(--ink); color: var(--paper); font: 700 1.05rem/1 var(--sans); font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -150,7 +161,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .recall-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .recall-opts button { min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 0.95rem/1 var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
   .recall-opts button:hover:not(:disabled) { border-color: var(--accent); }
-  .recall-opts .right { background: #2f6b5a; border-color: #2f6b5a; color: #fff; }
+  .recall-opts .right { background: #2f6b5a; border-color: #2f6b5a; color: var(--night-hi); }
   .recall-opts .wrong { text-decoration: line-through; opacity: 0.6; }
   .recall-out { margin: 0.7rem 0 0 !important; font: 500 0.95rem/1.4 var(--sans) !important; }
   .recall-out:empty { display: none; }
@@ -159,93 +170,91 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
 
 <style is:global>
-  /* ---------- The planet: night sky, a huge globe rising from the bottom right, the name moving in the dark ---------- */
-  .planet { position: relative; min-height: min(100svh, 980px); background: var(--night); color: var(--night-ink); overflow: hidden; isolation: isolate; display: grid; align-content: center; padding: 7rem 0 3rem; }
-  .planet-copy { position: relative; z-index: 2; width: 100%; pointer-events: none; }
-  .planet-copy > * { pointer-events: auto; }
-  .planet-date { margin: 0 0 1rem; font: 600 1rem/1.2 var(--sans); color: var(--night-muted); }
-  .kinetic { margin: 0; font: 400 clamp(4.4rem, 17vw, 15.5rem)/0.8 var(--display); letter-spacing: -0.021em; color: var(--night-ink); white-space: nowrap; user-select: none; }
-  .kinetic span { display: inline-block; font-variation-settings: 'wght' var(--wg, 600); transition: font-variation-settings 380ms cubic-bezier(.2,.8,.2,1); }
-  .planet-sub { margin: 1.6rem 0 0; max-width: 26rem; font: 500 clamp(1.05rem, 1.6vw, 1.25rem)/1.4 var(--sans); color: var(--night-ink); }
-  .planet-hint { display: block; color: var(--night-muted); font-weight: 400; }
-  .globe-wrap { position: absolute; z-index: 1; right: clamp(-22rem, -14vw, -4rem); bottom: clamp(-26rem, -22vw, -6rem); width: min(78vw, 64rem); aspect-ratio: 1; }
+  /* ---------- Front: today's stories beside the globe. Point at a story and the Earth turns to it. ---------- */
+  .front { position: relative; background: var(--night); color: var(--night-ink); padding: clamp(6.5rem, 11vw, 8.5rem) 0 clamp(3rem, 6vw, 5rem); overflow: hidden; isolation: isolate; }
+  .front::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 55%, transparent), transparent); }
+  .front-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .front-date { margin: 0 0 0.9rem; font: 500 0.95rem/1.2 var(--sans); letter-spacing: 0.06em; color: var(--gold); }
+  .front-title { margin: 0 0 1.8rem; font: 500 clamp(2.6rem, 5.4vw, 4.6rem)/0.95 var(--display); letter-spacing: -0.012em; color: var(--night-ink); }
+  .front-title::after { content: ''; display: block; width: 3.5rem; height: 1px; margin-top: 1.4rem; background: var(--gold); }
+  .today { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+  .today a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: 1rem; padding: 0.95rem 0; border-top: 1px solid rgb(241 235 221 / 0.12); color: var(--night-ink); text-decoration: none; }
+  .today li:last-child a { border-bottom: 1px solid rgb(241 235 221 / 0.12); }
+  .t-n { grid-row: 1 / span 2; width: 2rem; height: 2rem; margin-top: 0.15rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font: 600 0.85rem/1 var(--sans); transition: background-color 220ms, color 220ms; }
+  .t-h { font: 500 clamp(1.15rem, 1.75vw, 1.45rem)/1.22 var(--display); letter-spacing: -0.004em; text-wrap: pretty; transition: color 220ms; }
+  .t-m { margin-top: 0.35rem; font: 500 0.82rem/1.3 var(--sans); letter-spacing: 0.02em; color: var(--night-muted); }
+  .today a:hover .t-h, .today a:focus-visible .t-h, .today a.is-on .t-h { color: var(--night-hi); }
+  .today a:hover .t-n, .today a:focus-visible .t-n, .today a.is-on .t-n { background: var(--gold); color: var(--night); }
+  .front-more { display: inline-block; margin-top: 1.4rem; font: 550 0.95rem/1 var(--sans); color: var(--gold); text-underline-offset: 0.3em; }
+  .front-more:hover { color: var(--night-hi); }
+  .globe-wrap { position: relative; width: 100%; max-width: 40rem; justify-self: end; aspect-ratio: 1; }
   .globe { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
   .globe:active { cursor: grabbing; }
-  .pin-card { position: absolute; z-index: 3; display: grid; gap: 0.35rem; width: min(20rem, 70vw); padding: 0.95rem 1.1rem 1rem; border-radius: 16px; background: var(--night-ink); color: var(--night); text-decoration: none; box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6); transform-origin: 0 100%; animation: pin-in 360ms cubic-bezier(.2,1.2,.3,1) both; }
+  .globe-hint { position: absolute; left: 0; right: 0; bottom: -0.4rem; margin: 0; text-align: center; font: 500 0.8rem/1 var(--sans); letter-spacing: 0.04em; color: var(--night-muted); }
+  .hint-touch { display: none; }
+  @media (hover: none) { .hint-fine { display: none; } .hint-touch { display: inline; } }
+  .pin-card { position: absolute; z-index: 3; display: grid; gap: 0.35rem; width: min(19rem, 70vw); padding: 0.95rem 1.1rem 1rem; border-radius: 12px; background: var(--night-ink); color: var(--night); text-decoration: none; box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6); transform-origin: 0 100%; animation: pin-in 320ms cubic-bezier(.2,1,.3,1) both; }
   .pin-card:hover { color: var(--night); }
-  .pin-label { font: 600 0.82rem/1.2 var(--sans); color: #8a3a1e; }
-  .pin-title { font: 560 1.08rem/1.25 var(--display); letter-spacing: -0.003em; }
-  .pin-go { font: 650 0.9rem/1 var(--sans); color: #b5300b; }
-  @keyframes pin-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
-  @media (max-width: 760px) {
-    .planet { min-height: auto; align-content: start; padding: 6rem 0 0; }
-    .kinetic { font-size: 23vw; }
-    .globe-wrap { position: relative; right: auto; bottom: auto; width: 128vw; margin: 1rem 0 -42vw -14vw; }
-    .pin-card { left: 50% !important; top: 20% !important; transform: translateX(-50%); width: min(22rem, 86vw); }
+  .pin-label { font: 600 0.8rem/1.2 var(--sans); color: #7a2337; }
+  .pin-title { font: 560 1.08rem/1.25 var(--display); }
+  .pin-go { font: 650 0.88rem/1 var(--sans); color: #7a2337; }
+  @keyframes pin-in { from { opacity: 0; transform: translateY(8px) scale(0.95); } }
+  @media (max-width: 860px) {
+    .front { padding-top: 5.5rem; }
+    .front-grid { grid-template-columns: 1fr; gap: 0; }
+    .front-copy { display: contents; }
+    .front-date { order: 1; } .front-title { order: 2; } .globe-wrap { order: 3; justify-self: center; width: min(100%, 26rem); margin-bottom: 1.6rem; } .today { order: 4; } .front-more { order: 5; justify-self: start; }
+    .front-title { font-size: clamp(2.3rem, 10vw, 3rem); margin-bottom: 1.2rem; }
+    .pin-card { left: 50% !important; top: 18% !important; transform: translateX(-50%); width: min(22rem, 86vw); }
   }
 
-  /* ---------- Colour fields ---------- */
-  .field { padding: clamp(4.5rem, 10vw, 8rem) 0; }
-  .field-name { margin: 0 0 1.6rem; font: 650 1rem/1.2 var(--sans); letter-spacing: 0; }
-  .field-quote { background: var(--verm); color: var(--verm-ink); }
+  /* ---------- Almanac: three columns, set like a printed page ---------- */
+  .almanac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.9fr); margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .alm { padding: 0 clamp(1.2rem, 2.6vw, 2.4rem); border-left: 1px solid var(--line); min-width: 0; }
+  .alm:first-child { padding-left: 0; border-left: 0; }
+  .alm:last-child { padding-right: 0; }
+  .alm-name { margin: 0 0 1.3rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--ink); font: 600 0.82rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
   .big-quote { margin: 0; }
-  .big-quote p { margin: 0; max-width: 22ch; font: 560 clamp(2.3rem, 6.2vw, 5.4rem)/1.0 var(--display); letter-spacing: -0.014em; text-wrap: balance; }
+  .big-quote p { margin: 0; font: italic 500 clamp(1.6rem, 2.4vw, 2.15rem)/1.15 var(--display); letter-spacing: -0.004em; text-wrap: pretty; }
   .big-quote .w { display: inline-block; white-space: pre; }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .big-quote .w { animation: rise linear both; animation-timeline: view(); animation-range: entry calc(var(--w) * 1.5%) cover 32%; }
+      .big-quote .w { animation: rise linear both; animation-timeline: view(); animation-range: entry calc(var(--w) * 1.5%) cover 28%; }
     }
   }
-  @keyframes rise { from { opacity: 0.12; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
-  .big-quote-by { margin: 1.6rem 0 0; font: 500 1.05rem/1.4 var(--sans); }
-  .big-quote-by cite { font-style: normal; opacity: 0.8; }
-  .field-btn { margin-top: 1.8rem; min-height: 48px; padding: 0 1.3rem; border: 2px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: 650 1rem/1 var(--sans); cursor: pointer; transition: background-color 180ms, color 180ms, transform 180ms; }
-  .field-btn:hover { background: var(--verm-ink); color: var(--verm); }
-  .field-btn:active { transform: scale(0.97); }
-  .swapping { opacity: 0; transform: translateY(10px); transition: opacity 200ms, transform 200ms; }
-
-  .field-guess { background: var(--sun); color: var(--sun-ink); }
-  .guess-grid { display: grid; grid-template-columns: 14rem minmax(0, 42rem); gap: 0 var(--col-gap); }
-  @media (max-width: 760px) { .guess-grid { grid-template-columns: 1fr; } }
-  .field-guess .guess-q { font: 560 clamp(1.8rem, 3.6vw, 2.8rem)/1.05 var(--display); letter-spacing: -0.01em; max-width: 22ch; color: var(--sun-ink); }
-  .field-guess .ruler-ticks { background:
-      repeating-linear-gradient(90deg, var(--sun-ink) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 100% no-repeat,
-      repeating-linear-gradient(90deg, var(--sun-ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat, #faf4e3; border-color: var(--sun-ink); box-shadow: none; }
-  .field-guess .ruler-ends, .field-guess .g-verdict, .field-guess .fact-text, .field-guess .fact p, .field-guess a { color: var(--sun-ink) !important; }
-  .field-guess .g-val { background: var(--sun-ink); color: var(--sun); }
-  .field-guess .g-val::after { border-top-color: var(--sun-ink); }
-  .field-guess .btn { background: var(--sun-ink); color: var(--sun); border-color: var(--sun-ink); }
-  .field-guess .btn:hover { background: #000; }
-  .field-guess .g-lock[disabled] { opacity: 1; background: transparent; color: color-mix(in srgb, var(--sun-ink) 55%, var(--sun)); border: 2px dashed color-mix(in srgb, var(--sun-ink) 45%, var(--sun)); }
-  .field-guess .share-fact, .field-guess .again { min-height: 44px; padding: 0 1rem; border: 2px solid var(--sun-ink); border-radius: 999px; background: transparent; color: var(--sun-ink); font: 600 0.95rem/1 var(--sans); cursor: pointer; }
-  .field-guess .fact-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .field-guess .g-true { color: var(--sun-ink) !important; }
-  .field-guess .g-true::before, .field-guess .g-true::after { background: var(--sun-ink) !important; box-shadow: none !important; }
-  .field-guess .recall { border-color: var(--sun-ink); }
-  .field-guess .recall-k, .field-guess .recall-q, .field-guess .recall-out { color: var(--sun-ink) !important; }
-
-  .due-strip { background: var(--night); color: var(--night-ink); padding: 1.1rem 0; font: 550 1.05rem/1.4 var(--sans); }
-  .due-strip p { margin: 0; } .due-strip a { color: var(--sun); margin-left: 0.4rem; }
-
-  /* ---------- Scores and headlines ---------- */
-  .home-block { margin-top: clamp(4rem, 8vw, 6.5rem); }
-  .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 2px solid var(--ink); margin-bottom: 0.4rem; }
-  .block-head .plate { font-size: clamp(2rem, 4.4vw, 3.4rem); letter-spacing: -0.04em; }
-  .more { font: 600 0.98rem/1.3 var(--sans); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--verm); }
-  .home-scores .sport-head { margin-top: 1rem; }
-  .headlines { list-style: none; margin: 0; padding: 0; }
-  .headline a { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr) 8.5rem; grid-template-rows: auto auto; column-gap: 1.2rem; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-  .hl-n { grid-row: 1 / span 2; font: 700 2.2rem/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; transition: color 200ms; }
-  .hl-t { font: 560 clamp(1.25rem, 2.4vw, 1.9rem)/1.12 var(--display); letter-spacing: -0.009em; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
-  .hl-s { grid-column: 2; font: 500 0.88rem/1.3 var(--sans); color: var(--muted); margin-top: 0.35rem; }
-  .hl-art { grid-column: 3; grid-row: 1 / span 2; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; transform: rotate(0deg) scale(0.92); transition: transform 420ms cubic-bezier(.2,1.3,.3,1); }
-  @media (hover: hover) {
-    .headline a:hover .hl-t { transform: translateX(0.5rem); }
-    .headline a:hover .hl-n { color: var(--verm); }
-    .headline a:hover .hl-art { transform: rotate(-4deg) scale(1.04); }
+  @keyframes rise { from { opacity: 0.15; transform: translateY(0.3em); } to { opacity: 1; transform: none; } }
+  .big-quote-by { margin: 1.1rem 0 0; font: 500 0.92rem/1.4 var(--sans); color: var(--muted); }
+  .big-quote-by span { color: var(--ink); }
+  .big-quote-by cite { font-style: normal; }
+  .alm-btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0; border: 0; background: none; color: var(--accent); font: 600 0.92rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; cursor: pointer; }
+  .alm-btn:hover { color: var(--ink); }
+  .swapping { opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; }
+  .alm-guess .guess-q { margin-top: 0; font: 500 clamp(1.35rem, 2vw, 1.7rem)/1.15 var(--display); letter-spacing: -0.004em; }
+  .alm-guess .ruler { max-width: none; }
+  .alm-guess .fact-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .alm-guess .share-fact, .alm-guess .again { min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 0.92rem/1 var(--sans); cursor: pointer; }
+  .home-scores .sport-head:first-child { margin-top: 0; }
+  .due, .streak { margin: 1.2rem 0 0; font: 500 0.92rem/1.4 var(--sans); color: var(--muted); }
+  .due a { color: var(--accent); margin-left: 0.3rem; }
+  @media (max-width: 1000px) {
+    .almanac { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 3rem; }
+    .alm-guess { grid-column: 1 / -1; grid-row: 1; padding: 0; border: 0; }
+    .alm-quote { padding-left: 0; border-left: 0; }
   }
-  @media (max-width: 600px) { .headline a { grid-template-columns: 2rem minmax(0, 1fr) 5.5rem; column-gap: 0.8rem; } .hl-n { font-size: 1.5rem; } }
-  .streak { margin: 1.4rem 0 0; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 640px) {
+    .almanac { grid-template-columns: 1fr; }
+    .alm { padding: 0; border: 0; }
+  }
+
+  /* ---------- From the wires: three outlets, side by side ---------- */
+  .wires { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .wire-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+  .wire-list a { display: grid; gap: 0.7rem; color: var(--ink); text-decoration: none; }
+  .w-art { aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
+  .w-t { font: 500 clamp(1.15rem, 1.6vw, 1.35rem)/1.22 var(--display); text-wrap: pretty; }
+  .w-s { font: 500 0.82rem/1.2 var(--sans); letter-spacing: 0.04em; color: var(--muted); }
+  @media (hover: hover) { .wire-list a:hover .w-art { transform: translateY(-4px); } .wire-list a:hover .w-t { color: var(--accent); } }
+  @media (max-width: 760px) { .wire-list { grid-template-columns: 1fr; gap: 1.6rem; } .wire-list a { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; } .w-art { grid-row: 1 / span 2; aspect-ratio: 1; } }
 </style>
 
 <script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), pins }}>
@@ -260,34 +269,31 @@ const quoteWords = `“${quote.text}”`.split(' ');
   import { href } from '../lib/reader';
   const $ = (id: string) => document.getElementById(id)!;
   const now = new Date();
-  $('planet-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-  // The name breathes: each letter's weight and width follow the pointer (or a slow wave on touch screens).
-  const letters = [...document.querySelectorAll<HTMLElement>('#kinetic span')];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce && letters.length) {
-    const set = (fn: (i: number, r: DOMRect) => number) => letters.forEach((l, i) => { const t = fn(i, l.getBoundingClientRect()); l.style.setProperty('--wg', String(Math.round(400 + 500 * t))); l.style.setProperty('--wd', String(Math.round(75 + 25 * t))); });
-    if (matchMedia('(pointer: fine)').matches) {
-      let px = -1e4, py = -1e4, queued = false;
-      addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; set((i, r) => { const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py); return Math.max(0, 1 - d / 420); }); }); } }, { passive: true });
-      set(() => 0.6);
-    } else {
-      let k = 0;
-      const wave = () => { set((i) => (Math.sin(k - i * 0.7) + 1) / 2); k += 0.9; };
-      wave(); setInterval(wave, 900);
-    }
-  }
+  $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   // Globe and its pins.
   const card = $('pin-card') as HTMLAnchorElement;
   const wrap = card.parentElement!;
   const g = startGlobe($('globe') as HTMLCanvasElement, (window as any).__pwPins as Pin[], (p, x, y) => {
+    document.querySelectorAll('#today a').forEach((r, k) => r.classList.toggle('is-on', !!p && (window as any).__pwPins[k] === p));
     if (!p) { card.hidden = true; return; }
     card.href = href(p.url); $('pin-label').textContent = p.label; $('pin-title').textContent = p.title;
     card.style.left = `${Math.min(x + 16, wrap.clientWidth - 330)}px`; card.style.top = `${Math.max(0, y - 150)}px`;
     card.hidden = false; card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
   });
   document.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('.globe, .pin-card')) { card.hidden = true; g.clear(); } });
+  // Story list and globe talk to each other: point at (or tab to) a story and the Earth turns to its pin.
+  const pinList = (window as any).__pwPins as Pin[];
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>('#today a')];
+  let leaveT = 0;
+  rows.forEach((a) => {
+    const i = Number(a.dataset.i);
+    const on = () => { clearTimeout(leaveT); rows.forEach((r) => r.classList.toggle('is-on', r === a)); g.focus(pinList[i]); };
+    const off = () => { leaveT = window.setTimeout(() => { a.classList.remove('is-on'); g.focus(null); }, 900); };
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
+    a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+    a.addEventListener('focus', on); a.addEventListener('blur', off);
+  });
 
   // Today's line: another quote at random, words rise again.
   const daily = (window as any).__pwDaily;

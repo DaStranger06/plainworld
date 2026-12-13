@@ -22,6 +22,8 @@
   --night-2: #1c2447;
   --night-ink: #f1ebdd;
   --night-muted: #b4b2c4;
+  --night-hi: #fdf8ee;
+  --ruler: #faf4e3;
   --verm: #5e1d30;
   --verm-ink: #f6eee2;
   --sun: #e4d4ae;
@@ -68,7 +70,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; font-feature-settings: 'kern'; caret-color: var(--accent); }
@@ -133,11 +135,11 @@ p { margin: 0 0 1.1em; }
   transform: translateY(40%); opacity: 0; transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 500ms, color 200ms, font-weight 300ms; }
 .menu-open .nav-list a { transform: none; opacity: 1; transition-delay: calc(180ms + var(--i, 0) * 45ms), calc(180ms + var(--i, 0) * 45ms), 0s, 0s; }
 .nav-jp { display: block; line-height: 0.95; }
-.nav-meta { display: inline-flex; align-items: center; gap: 0.6rem; font: 500 0.92rem/1 var(--sans); letter-spacing: 0.04em; color: var(--night-muted); }
+.nav-meta { display: inline-flex; align-items: center; gap: 0.6rem; font: 500 0.92rem/1 var(--sans); color: var(--night-muted); }
 .nav-list a:hover .nav-jp { font-style: italic; color: var(--gold); }
 .nav-list a[aria-current='page'] .nav-jp { color: var(--gold); }
 .nav-list a[aria-current='page'] .nav-meta::after { content: ''; width: 1.6rem; height: 1px; align-self: center; background: var(--gold); }
-.nav-foot span { color: var(--gold); margin-right: 0.4rem; letter-spacing: 0.1em; }
+.nav-foot span { color: var(--gold); margin-right: 0.4rem; }
 .nav-foot { margin: 3rem auto 0; max-width: calc(var(--wrap) - 5rem); width: 100%; color: var(--night-muted); font-size: 0.95rem; }
 @media (max-width: 760px) { .nav-list { grid-template-columns: 1fr; gap: 1.6rem; } .nav-list a { font-size: clamp(2.3rem, 11vw, 3.4rem); } .nav { align-content: start; padding-top: 6.5rem; } }
 @media (max-width: 380px) { .menu-btn .mb-word { display: none; } .menu-btn { padding: 0 0.85rem; } }
