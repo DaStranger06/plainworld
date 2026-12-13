@@ -29,7 +29,7 @@ const mixed = (wire.items ?? []).filter((i) => (seen.has(i.source) ? false : (se
 // Three headlines from three outlets; until the wire has been fetched (it runs at deploy), our own next stories fill in.
 const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours.filter((o) => !shown.has(o.url))].slice(0, 3);
 const wiresTitle = mixed.length ? 'From the wires' : 'More stories';
-const art = (n: string) => `/art/${n}-1440.webp 1440w, /art/${n}-2880.webp 2880w`;
+const art = (n: string) => `/art/${n}-1440.webp 1440w, /art/${n}-2880.webp 2880w`; // night scene only; the day scene is a CSS background chosen by season
 const quoteWords = `“${quote.text}”`.split(' ');
 ---
 <Base title={SITE.name} description={SITE.description} isHome>
@@ -37,14 +37,16 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
   <section class="scene-hero" aria-labelledby="h-lead">
     <div class="scene" aria-hidden="true">
-      <img class="scene-img scene-day" src="/art/day-1440.webp" srcset={art('day')} sizes="100vw" width="1440" height="720" alt="" fetchpriority="high" />
+      <div class="scene-img scene-day"></div>
       <img class="scene-img scene-night" src="/art/night-1440.webp" srcset={art('night')} sizes="100vw" width="1440" height="720" alt="" />
       <div class="komorebi"></div>
       <div class="lantern-glow"></div>
+      <div class="rain"></div>
+      <div class="fog"><i></i><i></i></div>
       <div class="petals">{Array.from({ length: 9 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
     </div>
     <div class="wrap lead-copy">
-      <p class="front-date"><span id="front-date"></span></p>
+      <p class="front-date"><span id="front-date"></span><button type="button" class="season-chip" id="season-chip" hidden aria-live="polite" title="Try another season"></button></p>
       <h2 class="lead-title" id="h-lead"><a href={`/news/${lead.id}/`}>{leadHead} {leadTail && <em>{leadTail}</em>}</a></h2>
       <p class="lead-dek">{lead.data.description}</p>
     </div>
@@ -201,6 +203,36 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .lead-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; text-decoration-color: var(--accent); }
   .lead-dek { margin: 0; font: 400 clamp(1.05rem, 1.4vw, 1.2rem)/1.55 var(--serif); color: var(--ink-2); text-shadow: 0 0 1rem var(--paper); }
 
+  /* ---------- Seasons: the day scene follows the visitor's season (src/lib/season.ts) ---------- */
+  .scene-day { background: 70% 0 / cover no-repeat; opacity: 0; transition: opacity 700ms ease; }
+  html[data-season] .scene-day { opacity: 1; }
+  html[data-season='maple'] .scene-day { background-image: image-set(url(/art/day-1440.webp) 1x, url(/art/day-2880.webp) 2x); }
+  html[data-season='grishsho'] .scene-day { background-image: image-set(url(/art/grishsho-1440.webp) 1x, url(/art/grishsho-2880.webp) 2x); }
+  html[data-season='borsha'] .scene-day { background-image: image-set(url(/art/borsha-1440.webp) 1x, url(/art/borsha-2880.webp) 2x); }
+  html[data-season='shorot'] .scene-day { background-image: image-set(url(/art/shorot-1440.webp) 1x, url(/art/shorot-2880.webp) 2x); }
+  html[data-season='hemonto'] .scene-day { background-image: image-set(url(/art/hemonto-1440.webp) 1x, url(/art/hemonto-2880.webp) 2x); }
+  html[data-season='sheet'] .scene-day { background-image: image-set(url(/art/sheet-1440.webp) 1x, url(/art/sheet-2880.webp) 2x); }
+  html[data-season='boshonto'] .scene-day { background-image: image-set(url(/art/boshonto-1440.webp) 1x, url(/art/boshonto-2880.webp) 2x); }
+  .season-chip { margin-left: 0.7rem; padding: 0.3rem 0.7rem; min-height: 32px; border: 0; border-radius: 3px; background: var(--card) var(--washi); box-shadow: 0 6px 14px -10px rgb(60 40 20 / 0.6); color: var(--ink); font: 600 0.82rem/1 var(--sans); cursor: pointer; transform: rotate(-1deg); transition: transform 200ms; }
+  .season-chip:hover { transform: rotate(0deg) translateY(-1px); }
+  .season-chip b { color: var(--accent); font-weight: 650; }
+  /* Weather for each season: monsoon rain, winter fog, kash fluff in autumn, gold in the harvest, red petals in spring and summer. */
+  .rain, .fog { display: none; position: absolute; inset: 0; pointer-events: none; }
+  html[data-season='borsha'] .rain { display: block; background: repeating-linear-gradient(103deg, transparent 0 22px, rgb(110 104 112 / 0.22) 22px 23px, transparent 23px 61px) 0 0 / 61px 61px; animation: rainfall 0.5s linear infinite; -webkit-mask: linear-gradient(90deg, transparent 35%, #000 60%); mask: linear-gradient(90deg, transparent 35%, #000 60%); }
+  @keyframes rainfall { to { background-position: -14px 61px; } }
+  html[data-season='sheet'] .fog { display: block; }
+  .fog i { position: absolute; left: -20%; width: 140%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgb(242 236 224 / 0.7), transparent); animation: mist 28s ease-in-out infinite alternate; }
+  .fog i:first-child { top: 55%; } .fog i:last-child { top: 68%; animation-duration: 36s; animation-direction: alternate-reverse; }
+  @keyframes mist { to { transform: translateX(12%); } }
+  html[data-season='borsha'] .petals, html[data-season='sheet'] .petals, html[data-season='borsha'] .komorebi, html[data-season='sheet'] .komorebi { display: none; }
+  html[data-season='grishsho'] .petals i, html[data-season='boshonto'] .petals i { background: #d9442a; box-shadow: none; }
+  html[data-season='hemonto'] .petals i { background: #d9a03a; box-shadow: none; border-radius: 50% 10%; }
+  html[data-season='shorot'] .petals i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #fffdf6 20%, rgb(255 253 246 / 0)); box-shadow: none; animation-name: float; }
+  @keyframes float { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(-30rem, 8rem); opacity: 0; } }
+  :root[data-theme='dark'] .fog i { background: radial-gradient(closest-side, rgb(60 44 36 / 0.6), transparent); }
+  :root[data-theme='dark'][data-season='borsha'] .rain { display: block; }
+  @media (prefers-reduced-motion: reduce) { .rain, .fog i { animation: none; } }
+
   /* Four more stories on torn strips, each set a touch off square like paper laid by hand */
   .strips-wrap { position: relative; z-index: 2; margin-top: -2.5rem; }
   .strips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
@@ -214,7 +246,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   @media (max-width: 640px) {
     .scene-hero { padding-top: 0; min-height: 0; display: flex; flex-direction: column-reverse; }
     .scene { position: relative; inset: auto; height: 62vw; margin: -1rem 0 -1.5rem; }
-    .scene-img { object-position: 78% 0; }
+    .scene-img { object-position: 78% 0; } .scene-day { background-position: 78% 0; }
     .lead-title { font-size: clamp(2rem, 8.4vw, 2.6rem); }
     .strips-wrap { margin-top: 2rem; }
     .strips { grid-template-columns: 1fr; gap: 0.9rem; }
@@ -273,8 +305,24 @@ const quoteWords = `“${quote.text}”`.split(' ');
 <script>
   import { startScores } from '../lib/scores-client';
   import { initGuess } from '../lib/guess';
+  import { seasonFor, ALL_SCENES, SCENE_LABEL } from '../lib/season';
   const $ = (id: string) => document.getElementById(id)!;
   const now = new Date();
+  // The scene follows the visitor's own season, worked out from their time zone. Tap the chip to visit the others.
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const own = seasonFor(now, tz);
+  const chip = $('season-chip') as HTMLButtonElement;
+  const showSeason = (scene: string, name: string, en: string, place = '') => {
+    document.documentElement.dataset.season = scene;
+    chip.innerHTML = `<b>${name}</b>${name.toLowerCase() === en ? '' : ` · ${en}`}${place ? ` in ${place}` : ''}`; chip.hidden = false;
+  };
+  showSeason(own.scene, own.name, own.en, own.place);
+  let si = -1;
+  chip.addEventListener('click', () => {
+    si = (si + 1) % (ALL_SCENES.length + 1);
+    if (si === ALL_SCENES.length) { showSeason(own.scene, own.name, own.en, own.place); return; }
+    const sc = ALL_SCENES[si]; const [n, e] = SCENE_LABEL[sc]; showSeason(sc, n, e, 'Bangladesh');
+  });
   $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   // Today's line: another quote at random, words rise again.

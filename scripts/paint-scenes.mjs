@@ -6,13 +6,18 @@ import sharp from 'sharp';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const lib = ['art/paint.js', 'art/figures.js'].map((f) => readFileSync(f, 'utf8')).join('\n');
-const scenes = { day: 'art/scene-day.js', night: 'art/scene-night.js' };
+const SEASONS = ['grishsho', 'borsha', 'shorot', 'hemonto', 'sheet', 'boshonto'];
+const seasons = readFileSync('art/seasons.js', 'utf8');
+const scenes = { day: readFileSync('art/scene-day.js', 'utf8'), night: readFileSync('art/scene-night.js', 'utf8') };
+for (const s of SEASONS) scenes[s] = `${seasons}\nconst x = document.getElementById('scene').getContext('2d'); SCENES.${s}(x, painter(x, ${SEASONS.indexOf(s) + 41}));`;
+const only = process.argv.slice(2);
 mkdirSync('public/art', { recursive: true });
 const browser = await chromium.launch();
-for (const [name, file] of Object.entries(scenes)) {
+for (const [name, code] of Object.entries(scenes)) {
+  if (only.length && !only.includes(name)) continue;
   const page = await browser.newPage(); // fresh page each time: the scene scripts declare top-level consts
   await page.setContent('<canvas id="scene" width="2880" height="1440"></canvas>');
-  await page.addScriptTag({ content: `${lib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n${readFileSync(file, 'utf8')}` });
+  await page.addScriptTag({ content: `${lib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n${code}` });
   const data = await page.evaluate(() => document.getElementById('scene').toDataURL('image/png'));
   const png = Buffer.from(data.split(',')[1], 'base64');
   for (const w of [1440, 2880]) {

@@ -13,7 +13,8 @@
     "new:basics": "node scripts/new-post.mjs basics",
     "check:site": "node scripts/check-site.mjs",
     "shoot": "node scripts/shoot.mjs",
-    "paint": "node scripts/paint-scenes.mjs"
+    "paint": "node scripts/paint-scenes.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "engines": {
     "node": ">=22"
