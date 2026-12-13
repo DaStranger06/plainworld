@@ -15,7 +15,7 @@ export const ENTRY = { x: 30, y: 520 };
 export const BAR = { x0: 600, x1: 976, top: 392, front: 482 };
 /** The gramophone on its cabinet: tap it for the record crate. */
 export const GRAMO = { x0: 456, x1: 612, y0: 258, y1: 446, horn: { x: 596, y: 276 }, plate: { x: 500, y: 350 } };
-/** The round moon window, with fireflies over the field outside. */
+/** The round moon window, with stars over the field outside. */
 export const WINDOW = { x: 250, y: 205, r: 128 };
 export const KETTLE = { x: 700, y: 356, spout: { x: 735, y: 340 } };
 export const CAT = { x: 186, y: 332 };

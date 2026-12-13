@@ -1,7 +1,7 @@
 // Draws Night Owl on a canvas and moves the visitors around it.
 // The room is a painting (public/art/owl-room-*.webp) with a front layer for the counter
 // (owl-front), scaled once per screen size into canvases at device resolution. Each frame draws
-// those two images plus only what moves: fireflies in the window, candles, steam, the barista,
+// those two images plus only what moves: stars and shooting stars in the window, candles, steam, the barista,
 // the cat and the visitors. The room always fills the screen: it is scaled to cover, and the
 // painting runs past the room's sides so wide screens see more wall instead of black bars.
 // Movement is time-based, so a dropped frame never changes speed.
@@ -70,9 +70,9 @@ export class Room {
   notes: { x: number; y: number; vx: number; age: number; col: string }[] = [];
   flying: { k: number; x0: number; y0: number; to: Dot; at: number; done: () => void }[] = [];
   sparks: { x: number; y: number; at: number; col: string }[] = [];
-  /** Fireflies over the field outside the round window; a tap makes them flash together. */
-  flies = Array.from({ length: 16 }, () => ({ x: WINDOW.x + (Math.random() - 0.5) * 200, y: WINDOW.y + 20 + Math.random() * 90, ph: Math.random(), rate: 0.25 + Math.random() * 0.2, seed: Math.random() * 50 }));
-  syncUntil = -9;
+  /** Stars in the sky outside the round window; a tap sends a shooting star across it. */
+  stars = Array.from({ length: 22 }, () => ({ x: WINDOW.x + (Math.random() - 0.5) * 210, y: WINDOW.y - 110 + Math.random() * 90, ph: Math.random() * 6, rate: 0.6 + Math.random() * 1.2 }));
+  syncUntil = -9; // when the last shooting star started
   cat = { pet: 0, wake: 0 };
   barista = { x: BARISTA_HOME, tx: BARISTA_HOME, busy: 0, queue: [] as { k: number; ready: () => void }[], making: null as null | { k: number; ready: () => void; until: number } };
   look: number | null = null; lookUntil = 0;
@@ -83,7 +83,6 @@ export class Room {
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     COLOURS.forEach((c) => this.glows.set(c, glowSprite(c, 128)));
     this.glows.set('lamp', glowSprite('#ffb36b', 256, 0.12));
-    this.glows.set('fly', glowSprite('#ffe9a8', 64, 0.12));
     this.glows.set('candle', glowSprite('#ffa04a', 128, 0.1));
     this.glows.set('steam', glowSprite('#e8d6c4', 64, 0.05));
   }
@@ -210,8 +209,8 @@ export class Room {
     d.cheer = 1; const o = this.orbAt(d);
     for (let i = 0; i < 10; i++) this.sparks.push({ x: o.x + 12, y: o.y - 4, at: this.t + i * 0.02, col: COLOURS[d.c] });
   }
-  /** Tap the window: the fireflies outside flash together for a few beats. */
-  fliesSync() { this.syncUntil = this.t + 3; }
+  /** Tap the window: a shooting star crosses the sky outside. */
+  shootingStar() { this.syncUntil = this.t; }
   toast(x: number, y: number) {
     this.toasts.push({ x, y, at: this.t });
     for (let i = 0; i < 28; i++) this.sparks.push({ x: x + (Math.random() - 0.5) * 60, y: y - 10 + (Math.random() - 0.5) * 30, at: this.t + i * 0.025, col: COLOURS[i % COLOURS.length] });
@@ -255,11 +254,6 @@ export class Room {
     if (this.music && !this.reduced && Math.random() < dt * 1.2) this.notes.push({ x: GRAMO.horn.x + (Math.random() - 0.5) * 16, y: GRAMO.horn.y - 6, vx: 4 + Math.random() * 12, age: 0, col: ['#ffcf8a', '#ffb06b', '#f49ac1', '#f3e6cf'][Math.floor(Math.random() * 4)] });
     this.flying = this.flying.filter((f) => { if (t - f.at >= 1.1) { f.done(); return false; } return true; });
     this.sparks = this.sparks.filter((s) => t - s.at < 0.9);
-    if (!this.reduced) for (const f of this.flies) {
-      f.x += Math.sin(t * 0.6 + f.seed) * 9 * dt; f.y += Math.cos(t * 0.5 + f.seed * 1.7) * 6 * dt;
-      const dx = f.x - WINDOW.x; const dy = f.y - WINDOW.y; const d = Math.hypot(dx, dy);
-      if (d > WINDOW.r - 14) { f.x -= dx / d * 20 * dt; f.y -= dy / d * 20 * dt; }
-    }
     if (this.cat.pet > 0) this.cat.pet = Math.max(0, this.cat.pet - dt / 4);
     const dragging = this.look !== null && this.lookUntil - t > 30;
     this.camX += (this.targetCam() - this.camX) * Math.min(1, dt * (dragging ? 20 : 3));
@@ -411,19 +405,18 @@ export class Room {
     g.globalAlpha = 1;
   }
 
-  /** Fireflies over the field outside: each blinks on its own beat, or all together after a tap. */
+  /** The night sky outside: stars twinkle; after a tap, a shooting star crosses for a second. */
   drawWindow(g: CanvasRenderingContext2D, t: number) {
     const { x: cx, y: cy, r } = WINDOW;
     g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
-    g.globalCompositeOperation = 'lighter';
-    const together = t < this.syncUntil;
-    for (const f of this.flies) {
-      let a: number;
-      if (together) { const p = (t * 1.5) % 1; a = p < 0.3 ? Math.sin(p / 0.3 * Math.PI) : 0.08; }
-      else { const p = this.reduced ? 0.1 : (t * f.rate + f.ph) % 1; a = 0.1 + (p < 0.22 ? Math.sin(p / 0.22 * Math.PI) * 0.9 : 0); }
-      const R = 5 + a * 9; g.globalAlpha = a; g.drawImage(this.glows.get('fly')!, f.x - R, f.y - R, R * 2, R * 2);
+    for (const s of this.stars) { const a = this.reduced ? 0.6 : 0.45 + 0.4 * Math.sin(t * s.rate + s.ph); g.globalAlpha = a; g.fillStyle = '#f6ecd6'; g.fillRect(s.x, s.y, 1.6, 1.6); }
+    const k = t - this.syncUntil;
+    if (k >= 0 && k < 1.1) {
+      const x = cx - r * 0.8 + k * r * 1.6, y = cy - r * 0.75 + k * r * 0.5;
+      const grad = g.createLinearGradient(x, y, x - 60, y - 19); grad.addColorStop(0, `rgba(255,248,230,${1 - k / 1.1})`); grad.addColorStop(1, 'rgba(255,248,230,0)');
+      g.globalAlpha = 1; g.strokeStyle = grad; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 60, y - 19); g.stroke();
     }
-    g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.restore(); g.globalAlpha = 1;
   }
 
   drawGramophone(g: CanvasRenderingContext2D, t: number) {

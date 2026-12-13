@@ -11,10 +11,10 @@ const SKY = {
   autumn: { day: [[0, '#cbc6c2'], [0.5, '#eadfcd'], [1, '#f2e3c8']], golden: [[0, '#62577a'], [0.45, '#c98d82'], [0.8, '#eea873'], [1, '#f5c88e']], night: [[0, '#100d18'], [0.55, '#1f1826'], [1, '#382a35']] },
 };
 const LOOK = {
-  winter: { haze: { day: '#e2d3c6', golden: '#dcaa98', night: '#2a2232' }, cloud: { day: '#f5f1ea', golden: '#f0bfa2', night: '#2a2232' } },
-  spring: { haze: { day: '#e6e2d6', golden: '#e2b39a', night: '#2c2434' }, cloud: { day: '#f7f3ea', golden: '#f3c7a6', night: '#2a2232' } },
-  summer: { haze: { day: '#eee5cf', golden: '#e8b48c', night: '#2e2533' }, cloud: { day: '#fbf6ea', golden: '#f6c79b', night: '#2b2331' } },
-  autumn: { haze: { day: '#e6dccb', golden: '#dfa98a', night: '#2b2230' }, cloud: { day: '#f6efe3', golden: '#f2bd96', night: '#292130' } },
+  winter: { water: { day: ['#c9c6c0', '#a9a5a0', '#efebe2'], golden: ['#e2b09a', '#a58584', '#f8d4ae'], night: ['#231e2a', '#16131b', '#463c4a'] }, haze: { day: '#e2d3c6', golden: '#dcaa98', night: '#2a2232' }, cloud: { day: '#f5f1ea', golden: '#f0bfa2', night: '#2a2232' } },
+  spring: { water: { day: ['#c9c6c0', '#a9a5a0', '#efebe2'], golden: ['#e2b09a', '#a58584', '#f8d4ae'], night: ['#231e2a', '#16131b', '#463c4a'] }, haze: { day: '#e6e2d6', golden: '#e2b39a', night: '#2c2434' }, cloud: { day: '#f7f3ea', golden: '#f3c7a6', night: '#2a2232' } },
+  summer: { water: { day: ['#c9c6c0', '#a9a5a0', '#efebe2'], golden: ['#e2b09a', '#a58584', '#f8d4ae'], night: ['#231e2a', '#16131b', '#463c4a'] }, haze: { day: '#eee5cf', golden: '#e8b48c', night: '#2e2533' }, cloud: { day: '#fbf6ea', golden: '#f6c79b', night: '#2b2331' } },
+  autumn: { water: { day: ['#c9c6c0', '#a9a5a0', '#efebe2'], golden: ['#e2b09a', '#a58584', '#f8d4ae'], night: ['#231e2a', '#16131b', '#463c4a'] }, haze: { day: '#e6dccb', golden: '#dfa98a', night: '#2b2230' }, cloud: { day: '#f6efe3', golden: '#f2bd96', night: '#292130' } },
 };
 
 // One valley, four seasons. Far downs, a patchwork of fields with hedgerows, a cottage up the lane, a big oak.
@@ -239,3 +239,127 @@ function bengal(P, ctx, season) {
   P.birds(4, 600, 160, 400, 100, '#2b2426');
 }
 for (const s of ['grishsho', 'borsha', 'shorot', 'hemonto', 'sheet', 'boshonto']) PLACES[s] = { look: BENGAL_LOOK[s], paint: (P, c) => bengal(P, c, s) };
+
+
+// ---------- More temperate places: a harbour under chalk cliffs, and a lake under the fells ----------
+const TURF = { winter: ['#8f8670', '#a89c80', '#bdb294'], spring: ['#8e8a62', '#a8a274', '#c2bb8c'], summer: ['#a89a5a', '#c2ae68', '#d8c27e'], autumn: ['#8a5e3e', '#a8744a', '#c89a62'] };
+function cottageRow(P, xs, base, d, s = 1) {
+  const roofs = ['#5b5058', '#6a4a40', '#54525a', '#7a5a46'], walls = ['#e2d8c6', '#cfc2aa', '#d8c8b0', '#bfae96'];
+  xs.forEach((x, i) => { const w = (26 + (i % 3) * 6) * s, h = (20 + (i % 2) * 6) * s, y = base(x);
+    P.poly([[x - w / 2, y], [x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y]], walls[i % 4], d);
+    P.poly([[x - w / 2 - 3, y - h + 1], [x, y - h - 14 * s], [x + w / 2 + 3, y - h + 1]], roofs[i % 4], d);
+    P.window(x - w / 4 - 2, y - h * 0.65, 5 * s, 5 * s, d); if (i % 2) P.window(x + w / 4 - 3, y - h * 0.65, 5 * s, 5 * s, d); });
+}
+function coast(P, ctx, season) {
+  const { R, light } = P;
+  P.sky(SKY[season], 6);
+  if (light === 'golden') P.glow(240, 430, 640, '#ffcf8a', 0.55);
+  if (light === 'night') P.glow(180, 440, 520, '#6a4a5a', 0.3);
+  const hz = 430;
+  P.water(hz, 720, 0.4, { n: 1400 });
+  // a far headland on the horizon
+  P.land(P.ridge(hz + 2, 26, 0.004, 71), hz + 6, '#9d97a6', '#a9a2aa', 0.95, { n: 60, size: 10, a: 0.1 });
+  // Chalk cliffs side-on, a run of white faces with turf on top, stepping down to a cove where the village sits.
+  const hump = (x) => (x < 960 ? 0 : 1) * (60 + 70 * Math.abs(Math.sin((x - 960) * 0.0075)) + (x - 960) * 0.12) + (x < 960 && x > 760 ? 34 + 24 * Math.abs(Math.sin((x - 760) * 0.016)) : 0);
+  const cove = (x) => (x > 880 && x < 990) ? Math.max(0, 1 - Math.abs(x - 935) / 55) : 0;
+  const foot = (x) => 470 + (x - 760) * 0.12;
+  const top = (x) => foot(x) - hump(x) * (1 - cove(x)) - P.fbm(x * 0.02, 1, 81) * 6;
+  // downland behind the cliff tops
+  ctx.beginPath(); ctx.moveTo(760, foot(760)); for (let x = 760; x <= 1450; x += 4) ctx.lineTo(x, Math.min(top(x), foot(x)) - 10 - (x - 760) * 0.015 - 5 * Math.sin(x * 0.006)); for (let x = 1450; x >= 760; x -= 4) ctx.lineTo(x, top(x) + 2); ctx.closePath(); ctx.fillStyle = P.C(TURF[season][2], 0.55); ctx.fill();
+  // the white face
+  ctx.beginPath(); ctx.moveTo(760, foot(760)); for (let x = 760; x <= 1450; x += 3) ctx.lineTo(x, top(x)); for (let x = 1450; x >= 760; x -= 3) ctx.lineTo(x, foot(x)); ctx.closePath();
+  ctx.fillStyle = P.C('#e9e3d6', 0.35); ctx.fill();
+  for (let i = 0; i < 1600; i++) { const x = 762 + R() * 690, t0 = top(x), f0 = foot(x); if (f0 - t0 < 6) continue; const y = t0 + R() * (f0 - t0); P.path([[x, y], [x + P.G(), Math.min(f0, y + 6 + R() * 16)]], 1.2, 0.4, R() < 0.55 ? '#bdb2a0' : '#f6f2ea', 0.35, 0.45); }
+  // shadowed base and surf where the chalk meets the sea
+  for (let x = 760; x < 1450; x += 2) { const f = foot(x); if (f - top(x) < 4) continue; ctx.fillStyle = P.C('#9e9484', 0.35, 0.5); ctx.fillRect(x, f - 6, 2.2, 6); if (P.fbm(x * 0.03, 2, 3) > 0.45) { ctx.fillStyle = P.C('#f6f3ec', 0.35, 0.7); ctx.fillRect(x, f + R() * 3, 3, 1.4); } }
+  // turf lip along the cliff tops
+  for (let x = 760; x < 1440; x += 1.6) { const y = top(x); if (foot(x) - y < 4) continue; ctx.fillStyle = P.C(TURF[season][Math.floor(R() * 3)], 0.4, 0.9); ctx.beginPath(); ctx.ellipse(x, y - 1, 3, 2 + R() * 2.5, 0, 0, 7); ctx.fill(); }
+  if (season === 'spring') for (let i = 0; i < 200; i++) { const x = 760 + R() * 680, y = top(x) - 4 - R() * 20; ctx.fillStyle = P.C('#e8a2b4', 0.4, 0.9); ctx.beginPath(); ctx.arc(x, y, 1.4 + R(), 0, 7); ctx.fill(); }
+  // The village in the cove, a stone pier, boats inside it.
+  const quay = (x) => foot(x) + 6;
+  cottageRow(P, [905, 935, 965], (x) => quay(x) - 22, 0.45, 0.75);
+  cottageRow(P, [890, 918, 948, 978], quay, 0.42, 0.85);
+  P.path(P.spline([[900, quay(900) + 6], [860, quay(900) + 12], [820, quay(900) + 8]], 10), 6, 6, '#8f8478', 0.4);
+  for (const [bx, sc] of [[850, 0.4], [880, 0.35]]) { const by = quay(900) + 4; boat(P, bx, by, sc, 0.4); if (light !== 'night') P.path([[bx, by - 4], [bx + 2, by - 60 * sc]], 1.2, 0.7, '#3e2e26', 0.4); }
+  if (season === 'winter' || light !== 'day') for (const x of [918, 978]) P.smoke(x + 5, quay(x) - 34, 80, light === 'night' ? '#7a6a76' : '#ece6dc', 0.12, 1);
+  // Shingle and marram grass in front.
+  const beach = (x) => 660 + Math.sin(x * 0.005) * 10 + P.fbm(x * 0.01, 2, 31) * 16;
+  P.land(beach, 730, '#cbbca0', '#a8977c', 0.12, { n: 1800, size: 4, a: 0.35, flat: 0.8, cols: ['#d9ccb2', '#9e8f78', '#b8aa90', '#e6dccb'] });
+  P.blades((x) => beach(x) - 6, 730, 900, ['#a89a6a', '#8a7c52', '#c8b88a'], 0.08, 14, 36, 0.35, 1.2);
+  // foam along the shore
+  for (let x = 0; x < 1440; x += 3) { if (P.fbm(x * 0.02, 4, 9) < 0.45) continue; ctx.fillStyle = P.C('#f4f0e8', 0.2, 0.5); ctx.fillRect(x, beach(x) - 3 - R() * 3, 4, 1.4); }
+  P.birds(5, 520, 180, 420, 120, '#2b2426');
+}
+function lake(P, ctx, season) {
+  const { R, light } = P;
+  P.sky(SKY[season], 7);
+  if (light === 'golden') P.glow(300, 380, 620, '#ffcf8a', 0.5);
+  if (light === 'night') P.glow(200, 400, 480, '#6a4a5a', 0.3);
+  // Fells: two ranges, snow on the tops in winter, bracken in autumn.
+  const far = P.ridge(340, 170, 0.0018, 91), near = P.ridge(410, 120, 0.0024, 97);
+  const fell = { winter: ['#8e8698', '#a69eae'], spring: ['#8f8a86', '#a8a092'], summer: ['#9a9078', '#b0a588'], autumn: ['#94705e', '#ad8468'] }[season];
+  P.land(far, 470, fell[0], fell[1], 0.85, { n: 600, size: 10, a: 0.14 });
+  if (season === 'winter') for (let x = 0; x < 1440; x += 2) { const y = far(x); if (y > 250 || P.fbm(x * 0.03, 2, 5) < 0.5) continue; for (let k = 0; k < 3; k++) { ctx.fillStyle = P.C('#f4f1ec', 0.8, 0.6); ctx.beginPath(); ctx.ellipse(x + P.G() * 2, y + 2 + R() * (250 - y) * 0.5, 2.5, 1.4, 0, 0, 7); ctx.fill(); } }
+  P.land(near, 470, fell[1], season === 'autumn' ? '#8a5a40' : '#8a8068', 0.55, { n: 1400, size: 9, a: 0.18, cols: fell.concat(season === 'autumn' ? ['#b0623a', '#7a4a30'] : ['#7a7262']) });
+  // gullies down the near fell
+  for (let k = 0; k < 9; k++) { const x0 = 200 + R() * 1100; const pts = []; for (let t = 0; t <= 1; t += 0.1) pts.push([x0 + t * 30 + P.G() * 3, near(x0) + t * (468 - near(x0))]); P.path(pts, 0.8, 1.8, '#5e564e', 0.55, 0.35); }
+  // The lake, with the fells and sky reflected and a jetty with a boathouse on the right.
+  const shore = 472;
+  P.water(shore, 640, 0.4, { n: 900 });
+  for (let x = 0; x < 1440; x += 3) { const h = Math.max(0, 470 - near(x)) * 0.5; ctx.fillStyle = P.C(fell[0], 0.5, 0.25); ctx.fillRect(x, shore, 3, h); }
+  const rs = (x) => 512 - (x - 1040) * 0.03 + P.fbm(x * 0.02, 1, 63) * 6;
+  ctx.beginPath(); ctx.moveTo(1040, 530); for (let x = 1040; x <= 1450; x += 4) ctx.lineTo(x, rs(x)); ctx.lineTo(1450, 660); ctx.lineTo(1100, 660); ctx.closePath(); ctx.fillStyle = P.C('#8a7e66', 0.3); ctx.fill();
+  for (let i = 0; i < 500; i++) { const x = 1050 + R() * 400, y = rs(x) + R() * 140; if (y > 650) continue; ctx.fillStyle = P.C(R() < 0.5 ? '#9a8c70' : '#6e6450', 0.3, 0.35); ctx.beginPath(); ctx.ellipse(x, y, 5, 2, 0, 0, 7); ctx.fill(); }
+  P.poly([[1060, 520], [1060, 494], [1100, 482], [1140, 494], [1140, 520]], '#6e5a4c', 0.3); P.poly([[1056, 496], [1100, 474], [1144, 496]], '#4e4448', 0.3);
+  P.window(1092, 500, 7, 8, 0.3);
+  P.path([[1040, 522], [960, 530]], 4, 4, '#5a4a40', 0.3); for (const x of [970, 995, 1020]) P.path([[x, 528], [x, 540]], 1.6, 1.6, '#3e2e26', 0.3);
+  boat(P, 930, 538, 0.45, 0.3);
+  // Birches and pines on the right shore.
+  for (const [x, h] of [[1200, 230], [1250, 280], [1310, 250], [1380, 300]]) { const y0 = rs(x) + 30;
+    if (x % 2) { const t = P.bare(x, y0, h, '#d8d0c4', 0.2, (R() - 0.5) * 0.1, 6, 0.4); if (season !== 'winter') P.foliage(t, season === 'autumn' ? ['#a05a2a', '#d0903e', '#e8b85a'] : ['#6a6644', '#8a8458', '#aaa274'], 0.2, { r: 14, dabs: 24, dab: 3.5 }); }
+    else { P.path([[x, y0], [x, y0 - h]], 6, 1, '#3a2e28', 0.2); for (let k = 0; k < 16; k++) { const y = y0 - h + k * h / 18, w = 6 + k * 3.2; P.poly([[x - w, y + 10], [x, y - 6], [x + w, y + 10]], k % 2 ? '#3e3e30' : '#4e4c3a', 0.2, 0.95); } }
+  }
+  // Reeds and a stony bank in front.
+  const bank = (x) => 640 + Math.sin(x * 0.006) * 8;
+  P.land(bank, 730, '#9a8c74', '#7a6c58', 0.1, { n: 900, size: 6, a: 0.3 });
+  P.blades(bank, 730, 1200, season === 'autumn' ? ['#b07a44', '#8a5a34', '#d0a060'] : ['#8a8058', '#a89a6a', '#6e6648'], 0.08, 20, 60, 0.1, 1.2);
+  P.birds(3, 600, 200, 300, 80, '#2b2426');
+}
+
+// ---------- Another Bengal place: a river ghat with sailing boats ----------
+function ghat(P, ctx, season) {
+  const { R, light } = P;
+  P.sky(BSKY[season], season === 'borsha' ? 12 : 6);
+  if (light === 'golden') P.glow(260, 460, 640, '#ffc47a', 0.5);
+  if (light === 'night') P.glow(200, 470, 480, '#5a3e48', 0.3);
+  const hz = 455;
+  // the far bank: a thin line of groves and palms, kash in autumn
+  const grove = { grishsho: ['#4d4a36', '#6a6446', '#8c8460'], borsha: ['#3f4334', '#555a44', '#717558'], shorot: ['#4a4c3a', '#66674c', '#8a8a66'], hemonto: ['#544a34', '#71654a', '#958863'], sheet: ['#6b6770', '#837d84', '#9c969a'], boshonto: ['#584c3a', '#78684c', '#9b8a64'] }[season];
+  for (let i = 0; i < 22; i++) { const x = R() * 1500 - 30; P.crown(x, hz - 4, 30 + R() * 50, 10 + R() * 8, grove, 0.9, { clumps: 3, dabs: 40, dab: 3 }); }
+  for (let i = 0; i < 6; i++) palm(P, ctx, 200 + R() * 1200, hz, 40 + R() * 24, (R() - 0.5) * 0.15, 0.88);
+  if (season === 'shorot') for (let i = 0; i < 400; i++) { const x = R() * 1440; ctx.fillStyle = P.C('#fbf7ee', 0.7, 0.4); ctx.beginPath(); ctx.ellipse(x, hz + 2 - R() * 6, 2, 5, 0.4, 0, 7); ctx.fill(); }
+  P.water(hz + 4, 720, 0.5, { n: 1600 });
+  // Sailing boats out on the river by day and evening; at night they are moored by the steps.
+  if (light !== 'night') for (const [bx, by, sc] of [[520, 520, 0.6], [760, 500, 0.45], [380, 560, 0.85]]) {
+    boat(P, bx, by, sc, 0.45, true);
+    P.path([[bx, by - 4], [bx, by - 120 * sc]], 1.6, 1, '#3e2e26', 0.45);
+    P.poly([[bx + 2, by - 118 * sc], [bx + 58 * sc, by - 70 * sc], [bx + 50 * sc, by - 20 * sc], [bx + 2, by - 18 * sc]], R() < 0.5 ? '#d9c8a6' : '#c9a07a', 0.45, 0.95);
+    for (let k = 1; k < 4; k++) P.path([[bx + 2, by - (18 + k * 25) * sc], [bx + (50 + k) * sc, by - (20 + k * 24) * sc]], 0.6, 0.6, '#8a7458', 0.45, 0.6);
+  }
+  // Brick ghat steps on the right running down into the water: lit treads, shadowed risers, a side wall.
+  for (let i = 0; i < 8; i++) { const y = 500 + i * 24, x0 = 1060 - i * 22;
+    P.poly([[x0, y], [1450, y], [1450, y + 8], [x0 - 4, y + 8]], '#c99a7c', 0.2);
+    P.poly([[x0 - 4, y + 8], [1450, y + 8], [1450, y + 24], [x0 - 8, y + 24]], i % 2 ? '#8e4e3a' : '#9a5842', 0.2); }
+  P.poly([[1060, 500], [1040, 470], [1450, 470], [1450, 500]], '#a8987a', 0.25);
+  P.poly([[1060, 500], [1078, 488], [1078, 500], [906, 700], [890, 700]], '#7a4232', 0.2); // side wall
+  // water laps over the lowest steps
+  ctx.fillStyle = P.C(BENGAL_LOOK[season].water[light][0], 0.2, 0.55); ctx.fillRect(870, 668, 580, 52);
+  const bt = P.bare(1300, 470, 300, '#4a3a30', 0.25, -0.05, 7, 0.8);
+  P.foliage(bt, ['#3f3e2c', '#57553a', '#777250'], 0.25, { r: 26, dabs: 46, dab: 5, keep: 0.75 });
+  for (let k = 0; k < 6; k++) { const [x, y] = bt[Math.floor(R() * bt.length)]; if (y > 360) continue; P.path([[x, y + 10], [x + P.G() * 3, 470]], 1.6, 1.2, '#4a3a30', 0.25, 0.7); } // aerial roots
+  if (light === 'night') { boat(P, 940, 690, 1, 0.1, true); boat(P, 860, 660, 0.8, 0.15); }
+  else { boat(P, 930, 700, 1, 0.1); }
+  P.birds(5, 500, 160, 400, 100, '#2b2426');
+}
+for (const s of ['winter', 'spring', 'summer', 'autumn']) { PLACES[`coast-${s}`] = { look: LOOK[s], paint: (P, c) => coast(P, c, s) }; PLACES[`lake-${s}`] = { look: LOOK[s], paint: (P, c) => lake(P, c, s) }; }
+for (const s of ['grishsho', 'borsha', 'shorot', 'hemonto', 'sheet', 'boshonto']) { PLACES[`ghat-${s}`] = { look: BENGAL_LOOK[s], paint: (P, c) => ghat(P, c, s) }; }

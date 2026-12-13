@@ -139,7 +139,7 @@ const siteLd = {
           var r = document.documentElement, m = JSON.parse(localStorage.getItem('pw-mood') || 'null');
           var t = localStorage.getItem('theme'), at = Number(localStorage.getItem('theme-at') || 0);
           if (m && Date.now() - m.t < 3 * 3600000) {
-            var b = document.querySelector('meta[name="pw-art"]').content, u = function (w) { return 'url(' + b + m.scene + '-' + m.light + '-' + w + '.webp)'; };
+            var b = document.querySelector('meta[name="pw-art"]').content, u = function (w) { return 'url(' + b + (m.place || m.scene) + '-' + m.light + '-' + w + '.webp)'; };
             r.dataset.season = m.scene; r.dataset.light = m.light; r.dataset.weather = m.weather;
             r.style.setProperty('--scene', 'image-set(' + u(1440) + ' 1x, ' + u(2880) + ' 2x)'); r.style.setProperty('--scene-1x', u(1440));
             if (!(t && Date.now() - at < 8 * 3600000)) r.dataset.theme = m.light === 'night' ? 'dark' : 'light';
