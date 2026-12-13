@@ -28,6 +28,8 @@ interface Props {
   progress?: boolean;
   isHome?: boolean;
   nativeScroll?: boolean;
+  /** Paint the visitor's season behind the top of the page (off on the home page and the full-screen rooms). */
+  scene?: boolean;
 }
 
 const {
@@ -48,6 +50,7 @@ const {
   progress = false,
   isHome = false,
   nativeScroll = false,
+  scene = !isHome && !nativeScroll,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -187,10 +190,17 @@ const siteLd = {
     <a class="skip-link" href="#main">Skip to content</a>
     <Header progress={progress} />
     <main id="main" tabindex="-1">
+      {scene && <div class="season-band" aria-hidden="true"><div class="season-art"></div></div>}
       <slot />
     </main>
     <Footer />
     <LearnedMarks />
+    <script>
+      // Every page wears the visitor's season (src/lib/season.ts): worked out from the time zone, nothing sent anywhere.
+      import { seasonFor } from '../lib/season';
+      const root = document.documentElement;
+      if (!root.dataset.season) root.dataset.season = seasonFor(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone || '').scene;
+    </script>
     <script>
       // Smooth, weighted scrolling for mouse wheels and trackpads (Lenis, MIT). Touch keeps the phone's own scrolling.
       import Lenis from 'lenis';
