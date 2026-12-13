@@ -31,6 +31,16 @@ Vetted copies; each folder has its licence and source. One skill owns each job, 
 | Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
 | All copy | `unslop`; scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
 | Cited links support their claims | `source-audit` |
+| Find your way around the code (where is X, what calls Y, what breaks if I change Z) | `graphify`; see "Code map" below |
 | Find outdated rules in CLAUDE.md, AUTOPILOT.md and these skills | `/claude-api prompt-audit` (built into Claude Code, so not copied here). It proposes a diff; apply only the hunks Siam approves. |
 
 If skills disagree: Siam's rules first, then the existing design tokens, then `impeccable`, then `hallmark`.
+
+## Code map (graphify)
+
+Saves tokens on code work: ask the map, then read only the lines it points to.
+
+- Before exploring code, build or refresh the map: `uvx --from graphifyy==0.9.129 graphify update .` (about 6 seconds, no AI, no key). It writes `graphify-out/`, which git ignores. `.graphifyignore` keeps out skills, articles and sound files.
+- Exact lookups: `graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`, `graphify outline FILE`. Broad questions: `graphify query "<question>" --budget 1500`. Prefix each with `uvx --from graphifyy==0.9.129` if `graphify` is not installed.
+- Run `graphify update .` again after changing code. Do not run the full `/graphify` pipeline: it sends docs to subagents and costs tokens.
+- Skip it for content-only work (posts, guides): read those files directly.
