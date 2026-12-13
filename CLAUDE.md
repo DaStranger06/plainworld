@@ -28,5 +28,6 @@ Vetted copies; each folder has its licence and source. One skill owns each job, 
 | Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
 | All copy | `unslop`; scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
 | Cited links support their claims | `source-audit` |
+| Find outdated rules in CLAUDE.md, AUTOPILOT.md and these skills | `/claude-api prompt-audit` (built into Claude Code, so not copied here). It proposes a diff; apply only the hunks Siam approves. |
 
 If skills disagree: Siam's rules first, then the existing design tokens, then `impeccable`, then `hallmark`.

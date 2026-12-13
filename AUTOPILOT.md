@@ -6,7 +6,7 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
 ## Each daily run
 
 1. **Get your bearings.**
-   - `ls -t src/content/news | head -30` and read the titles of the last 14 days of news, so you do not repeat a story.
+   - Read the last 14 days of `content-log.md` so you do not repeat a story.
    - Note which basics guides exist (`ls src/content/basics`).
 2. **Find candidate stories** from the last 24 to 48 hours. Search widely, across regions. The daily mix the owner asked for:
    - **Tech**: AI, software, devices, cybersecurity, the internet (category `technology`).
@@ -70,9 +70,9 @@ If an error is reported or found: fix it, add a short italic note at the end of 
 - Never publish health, legal or financial advice beyond general education.
 - When unsure whether something is true, leave it out.
 
-## Front page: quote, strange fact, learn one thing
+## Daily quote and strange fact
 
-The front page shows one quote, one strange-but-true fact and one basics guide each day (rotating at midnight UTC; see `src/data/daily.ts`). The "Learn one thing" pick rotates through the basics guides automatically.
+The front page shows one quote and one strange-but-true fact each day (rotating at midnight UTC; see `src/data/daily.ts`).
 
 - Each daily run, add **one new fact** and, when you find a good one, **one new quote** to the end of the lists in `src/data/daily.ts`.
 - Quotes: only with a checkable original source (book, speech, letter, with year). Skip anything that is commonly misattributed (many "Einstein", "Gandhi" and "Twain" quotes are).
