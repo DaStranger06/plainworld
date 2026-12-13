@@ -4,24 +4,24 @@
 /* Hallmark · answered F15 · list grids share --col-gap; the thumbnail row and the article sidebar are inner splits, not sections */
 /*
   Design system v9 ("painted").
-  Washi paper and ink by day, ink-green night lit by a lantern after dark. Sage, moss and jade greens, one vermilion
-  seal colour, lamplight amber in the dark. Cards are torn paper (.torn), the home page opens on a painted scene
+  Washi paper and sumi ink by day, a black-lacquer night lit by a lantern after dark. Vermilion seal, persimmon,
+  ochre and lamplight amber. No greens (Siam, 13 Dec). Cards are torn paper (.torn), the home page opens on a painted scene
   (art/scene-*.js, rendered by `npm run paint`). Type: Literata for titles and reading, Geist for small interface text.
   No dot patterns, no glossy gradients, no eyebrows above headings.
 */
 :root {
-  --paper: #f1ede1;
-  --paper-2: #e6e0cf;
-  --card: #f8f4ea;
-  --ink: #21271d;
-  --ink-2: #3f4433;
-  --muted: #625e4c;
-  --line: #d6cdb8;
-  --rule: #21271d;
-  --night: #141b12;
-  --night-2: #1d2619;
-  --night-ink: #efe6d2;
-  --night-muted: #b3ad96;
+  --paper: #f2ece0;
+  --paper-2: #e8dfcf;
+  --card: #f9f5ec;
+  --ink: #241e19;
+  --ink-2: #463c33;
+  --muted: #6b5f52;
+  --line: #dccfbb;
+  --rule: #241e19;
+  --night: #17120f;
+  --night-2: #221a15;
+  --night-ink: #f1e6d3;
+  --night-muted: #b9ab95;
   --night-hi: #fbf5e6;
   --ruler: #f8f2e2;
   --verm: #8a3424;
@@ -29,9 +29,9 @@
   --sun: #ead9b0;
   --sun-ink: #2a2414;
   --gold: #d9a25a;
-  --moss: #324422;
-  --sage: #c9d3b4;
-  --jade: #2c6f58;
+  --moss: #5a4632;
+  --sage: #efd5c3;
+  --jade: #9a3b26;
   --kraft: #ead9bf;
   --seal: #b5432c;
   --seal-ink: #fbf3e6;
@@ -39,21 +39,21 @@
   --lamp: rgb(217 162 90 / 0.16);
   --door-edge: rgb(0 0 0 / 0.35);
   --door-lit: rgb(239 230 210 / 0.1);
-  --hill-1: #bfcdad;
-  --hill-2: #7f9a64;
-  --kite-ink: #21271d;
+  --hill-1: #dcc6a6;
+  --hill-2: #a87b54;
+  --kite-ink: #241e19;
   --kite: #b5432c;
   --accent: #a83f28;
   --accent-2: #8a3424;
   --stamp: #a83f28;
   --live: #b3382a;
-  --link: #21271d;
+  --link: #241e19;
   --focus: #a83f28;
   --hl: #ecdca6;
-  --ok: #2d6a4f;
+  --ok: #34507a;
   --on-accent: #fbf7ee;
-  --img-bg: #f8f4ea;
-  --crest-bg: #ebe5d6;
+  --img-bg: #f9f5ec;
+  --crest-bg: #ece4d6;
   --warn: #8c6a1c;
   --warn-bg: #ead39a;
   --lift: 0 12px 26px -18px rgb(70 58 36 / 0.55);
@@ -72,22 +72,22 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #10150e; --paper-2: #1a2217; --card: #1b2418; --ink: #ece4d0; --ink-2: #d0c9b4; --muted: #a8a28c; --line: #2f3a2a; --rule: #ece4d0;
-    --hill-1: #22301d; --hill-2: #1a2416; --kite-ink: #0b0e09; --kite: #e6ab5e;
-    --hill-1: #22301d; --hill-2: #1a2416; --kite-ink: #0b0e09; --kite: #e6ab5e;
-  --sage: #23311e; --kraft: #2c271b; --ruler: #232c1f; --card: #1e2719;
+    --paper: #15110e; --paper-2: #1f1915; --card: #221b16; --ink: #efe5d2; --ink-2: #d6cab6; --muted: #ab9f8c; --line: #3a2f27; --rule: #efe5d2;
+    --hill-1: #2e231b; --hill-2: #221a15; --kite-ink: #0b0e09; --kite: #e6ab5e;
+    --hill-1: #2e231b; --hill-2: #221a15; --kite-ink: #0b0e09; --kite: #e6ab5e;
+  --sage: #3a231c; --kraft: #2e2519; --ruler: #2a211b; --card: #241c17;
     --washi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .045' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .45 0 0 0 .07 -.01'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
-    --accent: #e6ab5e; --accent-2: #f2c07a; --stamp: #e6ab5e; --link: #ece4d0; --focus: #e6ab5e; --hl: #4d3c17; --ok: #79c49b; --live: #ee7f63;
-    --on-accent: #10150e; --crest-bg: #e6e0d2; --lift: 0 14px 30px -16px rgb(0 0 0 / 0.8); color-scheme: dark;
+    --accent: #e6ab5e; --accent-2: #f2c07a; --stamp: #e6ab5e; --link: #efe5d2; --focus: #e6ab5e; --hl: #4d3c17; --ok: #a7bce4; --live: #ee7f63;
+    --on-accent: #15110e; --crest-bg: #e6e0d2; --lift: 0 14px 30px -16px rgb(0 0 0 / 0.8); color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --paper: #10150e; --paper-2: #1a2217; --card: #1b2418; --ink: #ece4d0; --ink-2: #d0c9b4; --muted: #a8a28c; --line: #2f3a2a; --rule: #ece4d0;
-  --hill-1: #22301d; --hill-2: #1a2416; --kite-ink: #0b0e09; --kite: #e6ab5e;
-  --sage: #23311e; --kraft: #2c271b; --ruler: #232c1f; --card: #1e2719;
+  --paper: #15110e; --paper-2: #1f1915; --card: #221b16; --ink: #efe5d2; --ink-2: #d6cab6; --muted: #ab9f8c; --line: #3a2f27; --rule: #efe5d2;
+  --hill-1: #2e231b; --hill-2: #221a15; --kite-ink: #0b0e09; --kite: #e6ab5e;
+  --sage: #3a231c; --kraft: #2e2519; --ruler: #2a211b; --card: #241c17;
   --washi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .045' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .45 0 0 0 .07 -.01'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
-  --accent: #e6ab5e; --accent-2: #f2c07a; --stamp: #e6ab5e; --link: #ece4d0; --focus: #e6ab5e; --hl: #4d3c17; --ok: #79c49b; --live: #ee7f63;
-  --on-accent: #10150e; --crest-bg: #e6e0d2; --lift: 0 14px 30px -16px rgb(0 0 0 / 0.8); color-scheme: dark;
+  --accent: #e6ab5e; --accent-2: #f2c07a; --stamp: #e6ab5e; --link: #efe5d2; --focus: #e6ab5e; --hl: #4d3c17; --ok: #a7bce4; --live: #ee7f63;
+  --on-accent: #15110e; --crest-bg: #e6e0d2; --lift: 0 14px 30px -16px rgb(0 0 0 / 0.8); color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

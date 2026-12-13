@@ -17,11 +17,11 @@ export async function ogPng(opts: { kicker: string; title: string; footer: strin
   const size = opts.title.length > 80 ? 56 : opts.title.length > 50 ? 64 : 76;
   const tree = h(
     'div',
-    { width: 1200, height: 630, position: 'relative', display: 'flex', flexDirection: 'column', paddingLeft: 72, background: '#141b12', color: '#efe6d2', fontFamily: 'Inter' },
+    { width: 1200, height: 630, position: 'relative', display: 'flex', flexDirection: 'column', paddingLeft: 72, background: '#17120f', color: '#f1e6d3', fontFamily: 'Inter' },
     [
       h('div', { display: 'flex', marginTop: 60, fontSize: 30, fontWeight: 800, color: '#d9a25a' }, opts.kicker),
       h('div', { display: 'flex', marginTop: 48, width: 1056, fontSize: size, fontWeight: 800, lineHeight: 1.12, letterSpacing: -1 }, opts.title),
-      h('div', { display: 'flex', position: 'absolute', left: 72, bottom: 56, width: 1056, fontSize: 30, color: '#b3ad96', borderTop: '2px solid #d9a25a', paddingTop: 24 }, `Sekai   ·   ${opts.footer}`),
+      h('div', { display: 'flex', position: 'absolute', left: 72, bottom: 56, width: 1056, fontSize: 30, color: '#b9ab95', borderTop: '2px solid #d9a25a', paddingTop: 24 }, `Sekai   ·   ${opts.footer}`),
     ],
   );
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts });
