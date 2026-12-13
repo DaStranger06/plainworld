@@ -25,6 +25,23 @@ sources:
     publisher: "US Federal Deposit Insurance Corporation"
     url: "https://www.fdic.gov/resources/consumers/consumer-news/2021-08.html"
 related: ["how-loans-and-interest-work", "money-basics-budget-save-grow"]
+quiz:
+  - q: "Does checking your own credit report lower your score?"
+    options: ["Yes, every check costs points", "No, it is a soft check that lenders cannot see"]
+    answer: 1
+    why: "Checking your own report is a soft check; only applications for credit leave hard marks."
+  - q: "Which habit matters most for a good credit score?"
+    options: ["Earning a high income", "Having many different cards", "Paying every bill on time", "Carrying a small balance on your card"]
+    answer: 2
+    why: "Payment history counts most, and income is not directly part of the score."
+  - q: "You have a 1,000 limit on your card. Which balance looks least risky to lenders?"
+    options: ["200", "900", "1,000"]
+    answer: 0
+    why: "Using a small share of your available credit looks less stretched than using most of it."
+  - q: "Someone who has never borrowed asks why lenders are cautious. What is the likely reason?"
+    options: ["Their income is too low", "A thin file: there is little record to judge them by", "They checked their own score too often"]
+    answer: 1
+    why: "With no borrowing history, there is little evidence of how they repay, so lenders cannot judge the risk."
 ---
 
 When you ask to borrow money, rent a flat or sign a phone contract, the company wants to know one thing: will you pay back on time? In many countries the answer comes partly from your **credit history**, a record of how you have handled borrowing in the past.

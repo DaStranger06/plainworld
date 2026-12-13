@@ -22,6 +22,23 @@ sources:
     publisher: "Encyclopaedia Britannica"
     url: "https://www.britannica.com/topic/United-Nations/Principal-organs"
 related: ["rules-of-war-explained", "how-elections-work", "spot-misinformation"]
+quiz:
+  - q: "The Security Council votes 14 to 1 for a resolution, and the one 'no' is from France. What happens?"
+    options: ["It passes, because it has more than nine votes", "It is blocked, because France is a permanent member and its 'no' is a veto"]
+    answer: 1
+    why: "Important decisions need nine votes in favour and no 'no' vote from any of the five permanent members. One permanent member voting against blocks it."
+  - q: "Which UN body's decisions must every member state obey?"
+    options: ["The Security Council", "The General Assembly", "The Economic and Social Council"]
+    answer: 0
+    why: "The Security Council is the only UN body whose decisions all members must obey. General Assembly resolutions are mostly recommendations."
+  - q: "A country wants to put an individual war crimes suspect on trial. Is that the job of the International Court of Justice?"
+    options: ["Yes, the ICJ tries individuals for war crimes", "No, the ICJ settles disputes between countries; the separate International Criminal Court tries individuals"]
+    answer: 1
+    why: "The ICJ handles disputes between countries and gives legal opinions. The International Criminal Court, which is not a UN body, tries individuals."
+  - q: "How does a permanent member avoid blocking a resolution it does not support?"
+    options: ["It abstains", "It votes no", "It leaves the Council"]
+    answer: 0
+    why: "Abstaining does not count as a veto, so a permanent member can let a resolution pass without voting for it."
 ---
 
 The **United Nations (UN)** was founded in 1945, after the Second World War, with the aim of preventing another global war. Its founding document, the **UN Charter**, sets out its goals: to keep international peace and security, develop friendly relations between nations, promote human rights, and help solve economic, social and humanitarian problems.

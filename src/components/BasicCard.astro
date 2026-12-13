@@ -8,8 +8,7 @@ const d = guide.data;
 ---
 <article class:list={['story', `story-${variant}`]}>
   <Illustration motif={d.illustration} category={d.category} seed={guide.id} />
-  {showSubject && <span class="kicker">{BASICS_CATEGORIES[d.category as keyof typeof BASICS_CATEGORIES].label}</span>}
   <h3><a href={`/basics/${guide.id}/`}>{d.title}</a></h3>
   <p>{d.description}</p>
-  <div class="meta"><span>{d.level}</span><span>{d.timeToLearn}</span><span class="learned-badge">✓ Learned</span></div>
+  <div class="meta">{showSubject && <span class="meta-cat">{BASICS_CATEGORIES[d.category as keyof typeof BASICS_CATEGORIES].label}</span>}<span>{d.timeToLearn}</span><span class="learned-badge"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3 8.5 3 3 7-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Learned</span></div>
 </article>

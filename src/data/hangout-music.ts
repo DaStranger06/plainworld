@@ -5,7 +5,7 @@
 //         Source: the Great 78 Project transfers on the Internet Archive.
 //   musopen  Recordings Musopen released into the public domain.
 //   ccby  Kevin MacLeod (incompetech.com), Creative Commons Attribution 4.0.
-//   ccbync  Blue Dot Sessions, Creative Commons Attribution-NonCommercial 4.0. Plainworld carries no
+//   ccbync  Blue Dot Sessions, Creative Commons Attribution-NonCommercial 4.0. Sekai carries no
 //         ads and sells nothing; if that ever changes, these records must come out.
 // Lengths are in seconds and drive the shared schedule, so everyone hears the same moment of a song.
 // The worker only checks that station and track numbers are in range (worker/src/hangout.js STATIONS).

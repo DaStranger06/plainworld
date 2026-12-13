@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../site.config';
+import { SITE, PAGES } from '../site.config';
 import { COLOURS, DRINKS } from '../lib/hangout-art';
 import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
@@ -27,11 +27,11 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 ---
 
-<Base title="Hangout" description="A dim late-night jazz cafe you share with whoever else is here. Everyone is a glowing light: order a coffee, send one to someone, play the piano, pet the cat.">
+<Base nativeScroll title="Hangout" description="A dim late-night jazz cafe you share with whoever else is here. Everyone is a glowing light: order a coffee, send one to someone, play the piano, pet the cat.">
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
-    <h1 class="sr-only">Hangout</h1>
+    <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
     <canvas id="hang-canvas" role="img" aria-label="A dim jazz cafe at night: a neon sign over a backlit bar, a barista, candlelit tables, a jukebox, a piano with a sleeping cat, and rain on the window. Each visitor is a glowing light."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>

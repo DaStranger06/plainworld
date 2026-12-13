@@ -1,12 +1,12 @@
-# Plainworld autopilot: the daily publishing routine
+# Sekai autopilot: the daily publishing routine
 
-This file is the standing brief for the AI (Claude) that researches, writes and publishes Plainworld.
+This file is the standing brief for the AI (Claude) that researches, writes and publishes Sekai.
 Every automated run follows it exactly. Humans can edit it to change how the site is run.
 
 ## Each daily run
 
 1. **Get your bearings.**
-   - `ls -t src/content/news | head -30` and read the titles of the last 14 days of news, so you do not repeat a story.
+   - Read the last 14 days of `content-log.md` so you do not repeat a story.
    - Note which basics guides exist (`ls src/content/basics`).
 2. **Find candidate stories** from the last 24 to 48 hours. Search widely, across regions. The daily mix the owner asked for:
    - **Tech**: AI, software, devices, cybersecurity, the internet (category `technology`).
@@ -20,7 +20,7 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - explainable: there is a "why does this matter" and a basics concept underneath;
    - not already covered in the last 14 days (if there is a major new development on a covered story, update that article instead: edit it, add `updatedDate`, add sources).
    Avoid celebrity gossip, unverified rumours, crime stories about private individuals, and pure outrage.
-4. **Verify.** Open and read at least two independent sources for every story (different publishers; prefer primary sources such as official statements, reports, court rulings and studies, plus established news organisations). Every number, date, name and quotation in the article must appear in a source you actually read. If sources conflict, say so in the article. Never invent a quote.
+4. **Verify.** Open and read at least two independent sources for every story (different publishers; prefer primary sources such as official statements, reports, court rulings and studies, plus established news organisations). Every number, date, name and quotation in the article must appear in a source you actually read; the `source-audit` skill checks this link by link. If sources conflict, say so in the article. Never invent a quote.
 5. **Write** with `npm run new:news -- "Headline"`, then fill it in. Rules:
    - 600 to 1,100 words. Cover the event, its consequences, background and what to watch next, but give each section a heading that states its actual point ("Elected on the second ballot", not "What happened"; "Nothing changes during a 60-day review", not "Why it matters"). "What to watch next" may stay as is.
    - Follow the **Writing rules** below.
@@ -29,7 +29,7 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - 3 to 5 `takeaways`, each a full sentence.
    - `description` 50 to 170 characters; `seoTitle` of 65 characters or fewer if the headline is over 60.
    - Search: put the words people would type (the name, place, product or thing) early in the headline, `seoTitle`, slug and description. Every title and description must be unique. Keep slugs short (3 to 7 keywords).
-   - Link the body to at least one earlier Plainworld article or guide (`/news/<slug>/` or `/basics/<slug>/`) with descriptive link text, never "click here". Every image needs alt text that says what it shows.
+   - Link the body to at least one earlier Sekai article or guide (`/news/<slug>/` or `/basics/<slug>/`) with descriptive link text, never "click here". Every image needs alt text that says what it shows.
    - Link at least one basics guide in `basics:` and in the body. If no suitable guide exists, write one (see below) in the same run.
    - Unique angle: say something useful that a reader would not get from the wire headline (the explainer, the numbers in context, the "what it means for you").
    - Set `illustration:` to a motif from src/lib/illustrations.ts that shows *this* story (dolphins for a dolphin study, not a generic chart). If no existing motif fits, draw a new one in the same flat style (ink outline, palette colours, 400x240) and use it. Never reuse a motif for two stories in the same week.
@@ -70,9 +70,9 @@ If an error is reported or found: fix it, add a short italic note at the end of 
 - Never publish health, legal or financial advice beyond general education.
 - When unsure whether something is true, leave it out.
 
-## Front page: quote, strange fact, learn one thing
+## Daily quote and strange fact
 
-The front page shows one quote, one strange-but-true fact and one basics guide each day (rotating at midnight UTC; see `src/data/daily.ts`). The "Learn one thing" pick rotates through the basics guides automatically.
+The front page shows one quote and one strange-but-true fact each day (rotating at midnight UTC; see `src/data/daily.ts`).
 
 - Each daily run, add **one new fact** and, when you find a good one, **one new quote** to the end of the lists in `src/data/daily.ts`.
 - Quotes: only with a checkable original source (book, speech, letter, with year). Skip anything that is commonly misattributed (many "Einstein", "Gandhi" and "Twain" quotes are).

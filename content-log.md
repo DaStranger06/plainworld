@@ -34,3 +34,21 @@
 | 2026-12-10 | news | garter-snake-1965-specimen-new-species | 2 sources (UIUC release via ScienceDaily, ZooKeys paper) |
 | 2026-12-10 | news (gadgets) | iqoo-16-malaysia-launch-battery-phones | 4 sources (SoyaCincau, PhoneBunch, My Mobile India, Beebom) |
 | 2026-12-10 | basics | what-is-a-species-and-how-are-new-ones-named | 3 sources (ICZN, Royal Belgian Institute of Natural Sciences, Britannica) |
+| 2026-12-12 | news | russia-ukraine-holiday-ceasefire-explained | 4 sources (ABC News Australia, Al Jazeera, Axios, AP via Times of Israel) |
+| 2026-12-12 | news | nvidia-jensen-huang-1-dollar-pay-explained | 3 sources (Al Jazeera, Wccftech, Newser) |
+| 2026-12-12 | news | bennu-asteroid-triphosphate-phosphorus-life | 3 sources (University of Arizona/EurekAlert, NASA Goddard via Astrobiology.com, Nature press release) |
+| 2026-12-12 | news | slime-mold-travelling-salesperson-study | 4 sources (Howard University/EurekAlert, ALLATRA Media, Archyde, AAAS/ScienceDaily 2010) |
+| 2026-12-12 | news (gadgets) | xiaomi-ai-glasses-pro-china-launch | 3 sources (Gagadget, Smartprix, The Neuron) |
+| 2026-12-12 | basics | how-ceasefires-work | 4 sources (American Red Cross, UN DPPA, ICRC, National Geographic) |
+| 2026-12-12 | quiz | how-the-un-works | added "Check yourself" quiz |
+| 2026-12-12 | basics | how-insurance-works | 3 sources (NAIC, Saylor Academy, NIOS India) (catch-up for the cut-off 11 December run) |
+| 2026-12-12 | update | credit-scores-explained | added "Check yourself" quiz |
+| 2026-12-12 | daily | blue sucker fish fact | 1 source (University of Minnesota Duluth) |
+| 2026-12-13 | news | amazon-buried-bread-loaves-study | 3 sources (AAAS/EurekAlert, ScienceAlert, Arkeonews) + Science DOI (held from the 11 Dec catch-up run, published on Siam's go-ahead) |
+| 2026-12-13 | news | attention-flickers-hexagon-pattern-study | 2 sources (University Hospital Bonn via idw, ScienceAlert) + JNeurosci DOI (same) |
+| 2026-12-13 | news | getty-stability-ai-appeal-model-weights | 3 sources (The Next Web, PPC Land, Courthouse News) (same) |
+| 2026-12-13 | note | daily cap | 3 news posts already published for 13 December (curious, research, technology): today's run should add at most 2 (current affairs + gadgets) |
+| 2026-12-13 | news | israel-eisenkot-minority-government-explained | 8 sources (Times of Israel, Al Jazeera, Jerusalem Post, The National, Euronews, Knesset Basic Law, IDI x2) |
+| 2026-12-13 | news (gadgets) | xiaomi-18-launch-price-specs | 3 sources (Android Authority, 91mobiles, Gizmochina) |
+| 2026-12-13 | basics | how-coalition-governments-work | 4 sources (Institute for Government, Israel Democracy Institute, Knesset Basic Law, Guinness World Records) |
+| 2026-12-13 | daily | Belgium 541 days without a government fact | 1 source (Guinness World Records) |

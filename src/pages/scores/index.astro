@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SITE } from '../../site.config';
+import { SITE, PAGES } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
 import { pageHTML, sportsIn, SPORTS, type Match } from '../../lib/scores';
 import scores from '../../data/scores.json';
@@ -15,7 +15,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
 <Base title="Live scores, results and fixtures" description="Live scores, recent results and the next 7 days of fixtures for football, cricket, basketball, American football and ice hockey." image="/og/section/scores.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap scores-page">
     <header class="scores-head">
-      <h1>Scores</h1>
+      <h1>{PAGES.scores.name}<span class="h-plain">Scores and fixtures</span></h1>
       <p class="updated" id="scores-updated" aria-live="polite">{scores.updated && <time datetime={scores.updated}>{scores.updated.slice(11, 16)} UTC</time>}</p>
     </header>
     <ul class="tabs" aria-label="Sport" id="sport-tabs">

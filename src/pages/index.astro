@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getNews } from '../lib/content';
-import CozyWindow from '../components/CozyWindow.astro';
-import { SITE } from '../site.config';
+import { SITE, NEWS_CATEGORIES, PAGES } from '../site.config';
 import { QUOTES, FACTS, pick } from '../data/daily';
 import { GUESSES } from '../data/guesses';
 import { homeHTML, type Match } from '../lib/scores';
@@ -11,38 +10,67 @@ import wire from '../data/wire.json';
 import Illustration from '../components/Illustration.astro';
 import { headlineArt } from '../lib/headline-motif';
 
-// The front page holds four things only: a quote, a guess-first fact, 3 scores and 3 latest news items.
+// Front page: a painted scene (komorebi by day, a lantern at night) under today's lead story, four more stories on
+// torn strips, the day's quote, guess first, scores, and three headlines from three outlets.
 const quote = pick(QUOTES);
 const guess = pick(GUESSES);
 const matches = (scores.matches ?? []) as Match[];
-// Latest news: the hourly headlines from major outlets; our own explainers if the feed is empty.
-const ours = (await getNews()).filter((p) => p.data.category !== 'gadgets')
-  .map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString(), art: { motif: p.data.illustration ?? '', category: p.data.category } }));
-// One headline per outlet, so a single busy source can't fill all three slots.
+const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
+const cat = (c: string) => NEWS_CATEGORIES[c as keyof typeof NEWS_CATEGORIES] ?? c;
+const lead = news[0];
+const leadWords = lead.data.title.split(' ');
+const cut = leadWords.length >= 7 ? leadWords.length - 3 : leadWords.length;
+const leadHead = leadWords.slice(0, cut).join(' '), leadTail = leadWords.slice(cut).join(' ');
+const strips = news.slice(1, 5).map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, label: cat(p.data.category) }));
+const shown = new Set([`/news/${lead.id}/`, ...strips.map((x) => x.url)]);
+const ours = news.map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString(), art: { motif: p.data.illustration ?? '', category: p.data.category } }));
 const seen = new Set<string>();
 const mixed = (wire.items ?? []).filter((i) => (seen.has(i.source) ? false : (seen.add(i.source), true)));
-const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours].slice(0, 3);
-const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+// Three headlines from three outlets; until the wire has been fetched (it runs at deploy), our own next stories fill in.
+const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours.filter((o) => !shown.has(o.url))].slice(0, 3);
+const wiresTitle = mixed.length ? 'From the wires' : 'More stories';
+const art = (n: string) => `/art/${n}-1440.webp 1440w, /art/${n}-2880.webp 2880w`;
+const quoteWords = `“${quote.text}”`.split(' ');
 ---
-<Base title={SITE.name} description={SITE.description}>
-  <div class="wrap sheet">
-    <h1 class="visually-hidden">{SITE.name}</h1>
-    <div class="hero">
-      <div>
-        <p class="sheet-day" id="sheet-day">{today}</p>
-        <figure class="hero-quote">
-          <blockquote><p id="q-text">“{quote.text}”</p></blockquote>
-          <figcaption><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite></figcaption>
-        </figure>
-        <button type="button" class="again" id="q-again" aria-label="Show another quote"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.5M13 9.5c1-2 2-2.5 4-2.5h3M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Another quote</button>
-        <p class="streak" id="streak" hidden></p>
-      </div>
-      <CozyWindow />
-    </div>
+<Base title={SITE.name} description={SITE.description} isHome>
+  <h1 class="visually-hidden">{SITE.name}: {SITE.tagline}</h1>
 
-    <section class="row" aria-labelledby="h-guess">
-      <h2 class="row-name" id="h-guess">Guess first</h2>
-      <div class="row-body guess" id="guess">
+  <section class="scene-hero" aria-labelledby="h-lead">
+    <div class="scene" aria-hidden="true">
+      <img class="scene-img scene-day" src="/art/day-1440.webp" srcset={art('day')} sizes="100vw" width="1440" height="720" alt="" fetchpriority="high" />
+      <img class="scene-img scene-night" src="/art/night-1440.webp" srcset={art('night')} sizes="100vw" width="1440" height="720" alt="" />
+      <div class="komorebi"></div>
+      <div class="lantern-glow"></div>
+      <div class="petals">{Array.from({ length: 9 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+    </div>
+    <div class="wrap lead-copy">
+      <p class="front-date"><span id="front-date"></span></p>
+      <h2 class="lead-title" id="h-lead"><a href={`/news/${lead.id}/`}>{leadHead} {leadTail && <em>{leadTail}</em>}</a></h2>
+      <p class="lead-dek">{lead.data.description}</p>
+    </div>
+  </section>
+
+  <section class="wrap strips-wrap" aria-label="More of today's stories">
+    <ol class="strips">
+      {strips.map((x, i) => (
+        <li class="torn strip" style={`--r:${[-0.6, 0.5, -0.3, 0.7][i]}deg`}>
+          <a href={x.url}><span class="s-t">{x.title}</span><span class="s-l">{x.label}</span></a>
+        </li>
+      ))}
+    </ol>
+    <a class="front-more" href="/news/">All of {PAGES.news.name}</a>
+  </section>
+
+  <section class="almanac wrap" aria-label="The daily almanac">
+    <div class="alm alm-quote torn sage" aria-labelledby="h-quote">
+      <h2 class="alm-name" id="h-quote">Today's line</h2>
+      <blockquote class="big-quote"><p id="q-text">{quoteWords.map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}</p></blockquote>
+      <p class="big-quote-by"><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite></p>
+      <button type="button" class="alm-btn" id="q-again">Another line</button>
+    </div>
+    <div class="alm alm-guess torn" aria-labelledby="h-guess">
+      <h2 class="alm-name" id="h-guess">Guess first</h2>
+      <div class="guess" id="guess">
         <div class="recall" id="recall" hidden>
           <p class="recall-k">From your last visit</p>
           <p class="recall-q" id="recall-q"></p>
@@ -64,38 +92,34 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
           <p><span id="f-why"></span> <a id="f-src" href="#" rel="noopener">Source</a></p>
           <div class="fact-tools">
             <button type="button" class="share-fact" id="share-fact">Share this</button>
-            <button type="button" class="again" id="g-again"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.5M13 9.5c1-2 2-2.5 4-2.5h3M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Another one</button>
+            <button type="button" class="again" id="g-again">Another one</button>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+    <div class="alm alm-scores torn kraft" aria-labelledby="h-scores">
+      <h2 class="alm-name" id="h-scores">{PAGES.scores.name}</h2>
+      <div id="home-scores" class="home-scores" set:html={homeHTML(matches)} />
+      <a class="alm-btn" href="/scores/">Every score and fixture</a>
+      <p class="due" id="due-row" hidden><span id="due-n"></span> <a href="/saved/#due">Check them</a></p>
+      <p class="streak" id="streak" hidden></p>
+    </div>
+  </section>
 
-    <section class="row" aria-labelledby="h-scores">
-      <h2 class="row-name" id="h-scores">Scores</h2>
-      <div class="row-body">
-        <div id="home-scores" set:html={homeHTML(matches)} />
-        <a class="more" href="/scores/">All scores</a>
-      </div>
-    </section>
-
-    <section class="row" aria-labelledby="h-news">
-      <h2 class="row-name" id="h-news">Latest news</h2>
-      <div class="row-body">
-        <ul class="brief brief-tight">
-          {latest.map((n) => (
-            <li class="brief-illo">
-              <Illustration class="wire-illo" compact motif={n.art.motif} category={n.art.category} seed={n.url} />
-              <div>
-              <a class="brief-title" href={n.url} rel={n.url.startsWith('http') ? 'noopener' : undefined}>{n.title}</a>
-              {n.source && <span class="brief-source">{n.source}, <time class="ago" datetime={n.date}>{n.date.slice(11, 16)} UTC</time></span>}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <a class="more" href="/news/">All news</a>
-      </div>
-    </section>
-  </div>
+  <section class="wires wrap" aria-labelledby="h-wires">
+    <h2 class="alm-name" id="h-wires">{wiresTitle}</h2>
+    <ol class="wire-list">
+      {latest.map((n) => (
+        <li>
+          <a href={n.url} rel={n.url.startsWith('http') ? 'noopener' : undefined}>
+            <Illustration class="w-art" compact motif={n.art.motif} category={n.art.category} seed={n.url} />
+            <span class="w-t">{n.title}</span>
+            {n.source && <span class="w-s">{n.source}</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
 </Base>
 
 <style is:global>
@@ -106,15 +130,15 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   .ruler input[type='range']:active { cursor: grabbing; }
   .ruler input[type='range']::-webkit-slider-runnable-track { height: 44px; background: none; }
   .ruler input[type='range']::-moz-range-track { height: 44px; background: none; }
-  .ruler input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23c8734f' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 12v10M14 12v10M18 12v10' stroke='%232b2520' stroke-width='1.6' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .ruler input[type='range']::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23c8734f' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ruler input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23b5432c' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 12v10M14 12v10M18 12v10' stroke='%232b2520' stroke-width='1.6' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ruler input[type='range']::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23b5432c' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
   .ruler input[type='range']:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
   .ruler input[type='range']:disabled { cursor: default; opacity: 0.85; }
   .ruler-ticks { position: absolute; left: 0; right: 0; top: calc(3.2rem + 20px); height: 22px; border-radius: 4px; background:
       repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 100% no-repeat,
       repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat,
-      #f3d37e; border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
-  .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, #f3d37e; }
+      var(--ruler); border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
+  .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, var(--ruler); }
   .ruler-ends { display: flex; justify-content: space-between; font: 500 0.82rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
   .ruler.log .ruler-ends span::after { content: ''; }
   .g-val { position: absolute; top: 0; left: calc(var(--pad) + var(--t, 0.5) * (100% - 2 * var(--pad))); transform: translateX(-50%); white-space: nowrap; padding: 0.35rem 0.7rem; border-radius: 10px; background: var(--ink); color: var(--paper); font: 700 1.05rem/1 var(--sans); font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -139,11 +163,107 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   .recall-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .recall-opts button { min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 0.95rem/1 var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
   .recall-opts button:hover:not(:disabled) { border-color: var(--accent); }
-  .recall-opts .right { background: #2f6b5a; border-color: #2f6b5a; color: #fff; }
+  .recall-opts .right { background: #2f6b5a; border-color: #2f6b5a; color: var(--night-hi); }
   .recall-opts .wrong { text-decoration: line-through; opacity: 0.6; }
   .recall-out { margin: 0.7rem 0 0 !important; font: 500 0.95rem/1.4 var(--sans) !important; }
   .recall-out:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .g-true.land, .g-reveal { animation: none; } }
+</style>
+
+
+<style is:global>
+  /* ---------- Scene: a painted morning (or lantern night) under the lead story ---------- */
+  .scene-hero { position: relative; isolation: isolate; min-height: clamp(30rem, 50vw, 46rem); padding-top: clamp(2rem, 6vw, 5rem); overflow: hidden; }
+  .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 9%, #000 76%, transparent); mask: linear-gradient(transparent, #000 9%, #000 76%, transparent); }
+  .scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 0; }
+  .scene-night, .lantern-glow { display: none; }
+  .komorebi { position: absolute; inset: -6%; background: url(/art/leaves.svg) center / cover no-repeat; mix-blend-mode: multiply; opacity: 0.11; animation: sway 16s ease-in-out infinite alternate; }
+  @keyframes sway { to { transform: translate(2.5rem, 1rem) rotate(1deg); } }
+  .petals i { position: absolute; top: -2%; left: calc(48% + var(--i) * 5.6%); width: 11px; height: 7px; border-radius: 70% 10% 70% 10%; background: #f3dfd3; box-shadow: inset -1px -1px 0 #d8b9a8; animation: fall calc(11s + var(--i) * 1.3s) linear calc(var(--i) * -2.3s) infinite; }
+  @keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(-14rem, 38rem) rotate(340deg); opacity: 0; } }
+  .lantern-glow { position: absolute; left: 78.5%; top: 34.7%; width: 34rem; height: 34rem; margin: -17rem 0 0 -17rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 196 110 / 0.22), rgb(238 160 80 / 0.06) 55%, transparent); mix-blend-mode: screen; animation: flicker 5.5s ease-in-out infinite; }
+  @keyframes flicker { 0%, 100% { opacity: 0.85; } 30% { opacity: 1; } 47% { opacity: 0.78; } 70% { opacity: 0.95; } }
+  :root[data-theme='dark'] .scene-day, :root[data-theme='dark'] .komorebi, :root[data-theme='dark'] .petals { display: none; }
+  :root[data-theme='dark'] .scene-night, :root[data-theme='dark'] .lantern-glow { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .scene-day, :root:not([data-theme='light']) .komorebi, :root:not([data-theme='light']) .petals { display: none; }
+    :root:not([data-theme='light']) .scene-night, :root:not([data-theme='light']) .lantern-glow { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { .komorebi, .lantern-glow { animation: none; } .petals { display: none; } }
+  .lead-copy { position: relative; }
+  .lead-copy > * { max-width: 36rem; }
+  .front-date { margin: 0 0 1rem; font: 500 0.95rem/1.2 var(--sans); color: var(--accent); }
+  .lead-title { margin: 0 0 1.1rem; font: 500 clamp(2.3rem, 4.4vw, 3.7rem)/1.04 var(--display); letter-spacing: -0.025em; text-shadow: 0 0 1.4rem var(--paper), 0 0 0.4rem var(--paper); }
+  .lead-title a { color: var(--ink); text-decoration: none; }
+  .lead-title em { color: var(--jade); }
+  :root[data-theme='dark'] .lead-title em { color: var(--accent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .lead-title em { color: var(--accent); } }
+  .lead-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; text-decoration-color: var(--accent); }
+  .lead-dek { margin: 0; font: 400 clamp(1.05rem, 1.4vw, 1.2rem)/1.55 var(--serif); color: var(--ink-2); text-shadow: 0 0 1rem var(--paper); }
+
+  /* Four more stories on torn strips, each set a touch off square like paper laid by hand */
+  .strips-wrap { position: relative; z-index: 2; margin-top: -2.5rem; }
+  .strips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+  .strip { padding: 0; transform: rotate(var(--r)); transition: transform 320ms cubic-bezier(.2,.8,.2,1); }
+  .strip a { display: grid; align-content: space-between; gap: 0.8rem; height: 100%; min-height: 9.5rem; padding: 1.3rem 1.35rem 1.4rem; color: var(--ink); text-decoration: none; }
+  .s-t { font: 500 1.1rem/1.3 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+  .s-l { font: 600 0.8rem/1.2 var(--sans); color: var(--accent); }
+  @media (hover: hover) { .strip:hover { transform: rotate(0deg) translateY(-4px); } }
+  .front-more { display: inline-block; margin-top: 1.4rem; font: 600 0.95rem/1 var(--sans); color: var(--accent); text-underline-offset: 0.3em; min-height: 44px; padding-top: 0.8rem; }
+  @media (max-width: 900px) { .strips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .scene-hero { padding-top: 0; min-height: 0; display: flex; flex-direction: column-reverse; }
+    .scene { position: relative; inset: auto; height: 62vw; margin: -1rem 0 -1.5rem; }
+    .scene-img { object-position: 78% 0; }
+    .lead-title { font-size: clamp(2rem, 8.4vw, 2.6rem); }
+    .strips-wrap { margin-top: 2rem; }
+    .strips { grid-template-columns: 1fr; gap: 0.9rem; }
+    .strip a { min-height: 0; }
+  }
+
+  /* ---------- Almanac: three columns, set like a printed page ---------- */
+  .almanac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 1.8rem; align-items: start; margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .alm { min-width: 0; padding: clamp(1.4rem, 2.4vw, 2rem); }
+  .alm-name { margin: 0 0 1.1rem; font: 600 0.85rem/1.2 var(--sans); color: var(--accent); }
+  .big-quote { margin: 0; }
+  .big-quote p { margin: 0; font: italic 500 clamp(1.6rem, 2.4vw, 2.15rem)/1.15 var(--display); letter-spacing: -0.004em; text-wrap: pretty; }
+  .big-quote .w { display: inline-block; white-space: pre; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .big-quote .w { animation: rise linear both; animation-timeline: view(); animation-range: entry calc(var(--w) * 1.5%) cover 28%; }
+    }
+  }
+  @keyframes rise { from { opacity: 0.15; transform: translateY(0.3em); } to { opacity: 1; transform: none; } }
+  .big-quote-by { margin: 1.1rem 0 0; font: 500 0.92rem/1.4 var(--sans); color: var(--muted); }
+  .big-quote-by span { color: var(--ink); }
+  .big-quote-by cite { font-style: normal; }
+  .alm-btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0; border: 0; background: none; color: var(--accent); font: 600 0.92rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; cursor: pointer; }
+  .alm-btn:hover { color: var(--ink); }
+  .swapping { opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; }
+  .alm-guess .guess-q { margin-top: 0; font: 500 clamp(1.35rem, 2vw, 1.7rem)/1.15 var(--display); letter-spacing: -0.004em; }
+  .alm-guess .ruler { max-width: none; }
+  .alm-guess .fact-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .alm-guess .share-fact, .alm-guess .again { min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 0.92rem/1 var(--sans); cursor: pointer; }
+  .home-scores .sport-head:first-child { margin-top: 0; }
+  .due, .streak { margin: 1.2rem 0 0; font: 500 0.92rem/1.4 var(--sans); color: var(--muted); }
+  .due a { color: var(--accent); margin-left: 0.3rem; }
+  @media (max-width: 1000px) {
+    .almanac { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 3rem; }
+    .alm-guess { grid-column: 1 / -1; grid-row: 1; }
+  }
+  @media (max-width: 640px) {
+    .almanac { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- From the wires: three outlets, side by side ---------- */
+  .wires { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .wire-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+  .wire-list a { display: grid; gap: 0.7rem; color: var(--ink); text-decoration: none; }
+  .w-art { aspect-ratio: 16 / 10; border-radius: 3px; overflow: hidden; transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
+  .w-t { font: 500 clamp(1.15rem, 1.6vw, 1.35rem)/1.22 var(--display); text-wrap: pretty; }
+  .w-s { font: 500 0.82rem/1.2 var(--sans); letter-spacing: 0.04em; color: var(--muted); }
+  @media (hover: hover) { .wire-list a:hover .w-art { transform: translateY(-4px); } .wire-list a:hover .w-t { color: var(--accent); } }
+  @media (max-width: 760px) { .wire-list { grid-template-columns: 1fr; gap: 1.6rem; } .wire-list a { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; } .w-art { grid-row: 1 / span 2; aspect-ratio: 1; } }
 </style>
 
 <script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess) }}>
@@ -153,50 +273,36 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
 <script>
   import { startScores } from '../lib/scores-client';
   import { initGuess } from '../lib/guess';
-  // Greeting and date in the reader's own time.
-  const now = new Date();
-  const h = now.getHours();
-  const hello = h < 5 ? 'Up late?' : h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
-  const day = document.getElementById('sheet-day');
-  if (day) day.innerHTML = `<strong>${hello}</strong> ${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`;
-
-  // A gentle visit streak, kept only in this browser.
-  try {
-    const key = now.toLocaleDateString('en-CA');
-    const yest = new Date(now.getTime() - 86400000).toLocaleDateString('en-CA');
-    const st = JSON.parse(localStorage.getItem('pw-streak') || '{}');
-    if (st.last !== key) { st.count = st.last === yest ? (st.count || 0) + 1 : 1; st.last = key; localStorage.setItem('pw-streak', JSON.stringify(st)); }
-    const el = document.getElementById('streak');
-    if (el && st.count >= 2) { el.textContent = `Day ${st.count} in a row. A new quote and question arrive at midnight.`; el.hidden = false; }
-  } catch {}
-
-  // Quote shuffle: step through the pool in a random order without repeats.
-  const daily = (window as any).__pwDaily;
-  const order = (n: number, first: number) => {
-    const a = [...Array(n).keys()].filter((i) => i !== first);
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return [first, ...a];
-  };
-  const swap = (els: HTMLElement[], set: () => void) => {
-    els.forEach((e) => e.classList.add('swapping'));
-    setTimeout(() => { set(); els.forEach((e) => e.classList.remove('swapping')); }, 180);
-  };
   const $ = (id: string) => document.getElementById(id)!;
+  const now = new Date();
+  $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Today's line: another quote at random, words rise again.
+  const daily = (window as any).__pwDaily;
   if (daily) {
-    const qo = order(daily.quotes.length, daily.qi); let qn = 0;
+    let qi = daily.qi;
     $('q-again').addEventListener('click', () => {
-      const q = daily.quotes[qo[(qn = (qn + 1) % qo.length)]];
-      swap([$('q-text'), $('q-who').parentElement!], () => { $('q-text').textContent = `“${q.text}”`; $('q-who').textContent = q.who; $('q-where').textContent = q.where; });
+      let n = qi; while (n === qi && daily.quotes.length > 1) n = Math.floor(Math.random() * daily.quotes.length); qi = n;
+      const q = daily.quotes[qi], t = $('q-text');
+      t.classList.add('swapping');
+      setTimeout(() => {
+        t.innerHTML = ''; `“${q.text}”`.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', String(i)); s.textContent = w + ' '; t.appendChild(s); });
+        $('q-who').textContent = q.who; $('q-where').textContent = q.where; t.classList.remove('swapping');
+      }, 200);
     });
     initGuess(daily);
   }
-  const fmt = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-  document.querySelectorAll<HTMLTimeElement>('time.ago').forEach((t) => {
-    const mins = Math.round((Date.now() - Date.parse(t.dateTime)) / 60000);
-    if (mins >= 0 && mins < 60) t.textContent = fmt.format(-mins, 'minute');
-    else if (mins >= 60 && mins < 48 * 60) t.textContent = fmt.format(-Math.round(mins / 60), 'hour');
+
+  try {
+    const key = now.toLocaleDateString('en-CA'), yest = new Date(now.getTime() - 86400000).toLocaleDateString('en-CA');
+    const st = JSON.parse(localStorage.getItem('pw-streak') || '{}');
+    if (st.last !== key) { st.count = st.last === yest ? (st.count || 0) + 1 : 1; st.last = key; localStorage.setItem('pw-streak', JSON.stringify(st)); }
+    if (st.count >= 2) { $('streak').textContent = `${st.count} days in a row`; $('streak').hidden = false; }
+  } catch {}
+  import('../lib/review').then(({ dueList }) => {
+    const n = dueList().length; if (!n) return;
+    $('due-n').textContent = n === 1 ? '1 guide is due back today.' : `${n} guides are due back today.`; $('due-row').hidden = false;
   });
-  const el = document.getElementById('home-scores');
-  const cfg = (window as any).__pwScores;
+  const el = document.getElementById('home-scores'); const cfg = (window as any).__pwScores;
   if (el && cfg) startScores({ api: cfg.api, mode: 'home', el, initial: cfg.initial });
 </script>
