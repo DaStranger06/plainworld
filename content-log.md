@@ -48,3 +48,7 @@
 | 2026-12-13 | news | attention-flickers-hexagon-pattern-study | 2 sources (University Hospital Bonn via idw, ScienceAlert) + JNeurosci DOI (same) |
 | 2026-12-13 | news | getty-stability-ai-appeal-model-weights | 3 sources (The Next Web, PPC Land, Courthouse News) (same) |
 | 2026-12-13 | note | daily cap | 3 news posts already published for 13 December (curious, research, technology): today's run should add at most 2 (current affairs + gadgets) |
+| 2026-12-13 | news | israel-eisenkot-minority-government-explained | 8 sources (Times of Israel, Al Jazeera, Jerusalem Post, The National, Euronews, Knesset Basic Law, IDI x2) |
+| 2026-12-13 | news (gadgets) | xiaomi-18-launch-price-specs | 3 sources (Android Authority, 91mobiles, Gizmochina) |
+| 2026-12-13 | basics | how-coalition-governments-work | 4 sources (Institute for Government, Israel Democracy Institute, Knesset Basic Law, Guinness World Records) |
+| 2026-12-13 | daily | Belgium 541 days without a government fact | 1 source (Guinness World Records) |
