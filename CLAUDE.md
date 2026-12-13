@@ -25,6 +25,9 @@ Vetted copies; each folder has its licence and source. One skill owns each job, 
 | Motion and interaction detail | `animate`, `choreograph`, `emil-design-eng`; check with `/review-animations` |
 | Final checks in a real browser | `design-qa`, `break-ui`, `fix-layout-shift` |
 | Diagrams and line figures for guides | `diagram-design`, `hairline-create`, `hairline-adopt` |
+| UX rule lookup, font pairings, pre-delivery checklist | `ui-ux-pro-max` (`python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux`); ignore its stock palettes |
+| Several layout options side by side before choosing | `prototype` (UI branch, `?variant=` on the real page) |
+| Painted scenes and generative art (watercolour washes, page art) | `algorithmic-art` (vanilla canvas, not p5: p5 is LGPL), `canvas-design` for static pieces |
 | Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
 | All copy | `unslop`; scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
 | Cited links support their claims | `source-audit` |

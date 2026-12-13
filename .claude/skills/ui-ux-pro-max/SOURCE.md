@@ -1,0 +1,2 @@
+Source: npm ui-ux-pro-max-cli 2.15.0 (github.com/nextlevelbuilder/ui-ux-pro-max-skill), installed with `uipro init --ai claude --offline`. MIT. Read before installing: Python standard library only, no network calls. Test folder left out.
+Use: `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux|typography|color|style` for UX rules, font pairings and checklists. Its generated palettes are generic; Sekai's own art direction and tokens win.
