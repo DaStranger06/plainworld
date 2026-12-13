@@ -6,9 +6,9 @@ import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
 import '@fontsource/big-shoulders-display/800';
 
-// Hangout: a shared late-night jazz cafe. Everyone on the page is a glowing light. Walk about,
-// sit down, order a drink from the barista, send one to someone, play the piano for the room,
-// pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
+// Night Owl: a shared late-night tea room, painted like the rest of the site. Everyone on the
+// page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
+// pick a record on the gramophone, swing a lantern, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
 // There is no chat, so there is nothing to moderate.
 const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
 const cup = (fill: string, tall = false) => tall
@@ -24,15 +24,16 @@ const REACTS = [
 ];
 const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist, cover: st.cover, n: st.tracks.length })),
   { i: HOUSE, name: 'House band', artist: 'Played live on your phone', cover: HOUSE_COVER, n: 3 }];
-const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 ---
 
-<Base nativeScroll title="Hangout" description="A dim late-night jazz cafe you share with whoever else is here. Everyone is a glowing light: order a coffee, send one to someone, play the piano, pet the cat.">
+<Base nativeScroll title="Hangout" description="A painted late-night tea room you share with whoever else is up. Everyone is a glowing light: order chai, send someone a cup, pick a record, pet the cat.">
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
+  <meta name="pw-art-base" content="/" slot="head" />
+  <link rel="preload" as="image" href="/art/owl-room-1400.webp" slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
     <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
-    <canvas id="hang-canvas" role="img" aria-label="A dim jazz cafe at night: a neon sign over a backlit bar, a barista, candlelit tables, a jukebox, a piano with a sleeping cat, and rain on the window. Each visitor is a glowing light."></canvas>
+    <canvas id="hang-canvas" role="img" aria-label="A painted tea room at night: a round window with the moon and rain, two paper lanterns, a barista at a counter with a kettle, a gramophone, a cat asleep on the sill, and low tables on a woven mat. Each visitor is a glowing light."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
@@ -87,9 +88,6 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
         <p class="n-line" id="night-line"></p>
       </div>
     </div>
-    <div class="hang-keys" id="hang-keys" hidden role="group" aria-label="Piano">
-      {KEYS.map((k, i) => <button type="button" data-n={i} aria-label={`${k}${i < 5 ? 4 : 5}`}><span>{i < 9 ? i + 1 : 0}</span></button>)}
-    </div>
 
     <div class="hang-bar" role="toolbar" aria-label="What to do">
       <button type="button" class="hb hb-help" id="hb-help" aria-label="Show what you can tap" title="What can I tap?">?</button>
@@ -105,7 +103,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 
 <style is:global>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #07050a; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; color: #efe4cf; }
+  .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #1a0e09; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; color: #efe4cf; }
   .hang canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
   .hang-vig { position: absolute; inset: 0; pointer-events: none; background: var(--washi), radial-gradient(ellipse 75% 70% at 50% 52%, rgba(5,3,10,0) 45%, rgba(5,3,10,0.32) 100%); background-blend-mode: soft-light, normal; }
   /* The whole page goes dark around the bar; the header and the hills at the foot follow. */
@@ -227,7 +225,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 
 <script>
   import { Room, type Dot, type Bubble } from '../lib/hangout-room';
-  import { COLOURS, SEATS, DOOR, DRINKS, PIANO_SEAT } from '../lib/hangout-art';
+  import { COLOURS, SEATS, DRINKS, KETTLE } from '../lib/hangout-art';
   import { Engine, type RecordId } from '../lib/calm-audio';
   import { Jukebox } from '../lib/hangout-jukebox';
   import { STATIONS, HOUSE, credit, trackUrl } from '../data/hangout-music';
@@ -237,12 +235,11 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   const countEl = $('hang-count'); const nEl = $('hang-n'); const hint = $('hang-hint');
   const bColour = $('hb-colour'); const bDrink = $('hb-drink'); const bReact = $('hb-react'); const bMusic = $('hb-music');
   const pops = { drinks: $('pop-drinks'), reacts: $('pop-reacts'), colours: $('pop-colours'), person: $('pop-person'), juke: $('pop-juke')};
-  const keysEl = $('hang-keys');
   const api = document.querySelector<HTMLMetaElement>('meta[name="pw-hang-api"]')?.content || '';
   const audioBase = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-hang';
-  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number; visits?: number; day?: string; darts?: number } = {};
+  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number; visits?: number; day?: string } = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
   if (typeof saved.c !== 'number' || saved.c < 0 || saved.c >= COLOURS.length) { saved.c = Math.floor(Math.random() * COLOURS.length); remember(); }
@@ -253,16 +250,14 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 
   // One cut-paper card as you walk in, once per visit: which night this is for you, and a line for it.
   const LINES = [
-    'Rain on the roof. The coffee is still hot.',
-    'The last ferry left an hour ago. Stay a while.',
-    'The piano is a little out of tune. Nobody minds.',
-    'Wet coats by the door, warm cups on the bar.',
+    'Rain on the roof. The chai is still hot.',
+    'The kettle has been on since nine.',
     'Somebody left a record on. Let it play.',
     'The cat has the best seat again.',
-    'The neon hums along in B flat.',
-    'Tip the bottles. They ring.',
-    'The bass player stepped out. Pluck a string.',
+    'Wet shoes by the door, warm cups on the counter.',
+    'The moon is out, and so are you.',
     'Nobody here is in a hurry.',
+    'Tap a lantern. It swings.',
   ];
   const night = $('night');
   try {
@@ -280,7 +275,8 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
 
   const room = new Room(canvas);
   document.getElementById('hb-help')?.addEventListener('click', () => room.hint());
-  const spawn = { x: DOOR.x + 80 + Math.random() * 60, y: 540 + Math.random() * 90 };
+  const spawn = { x: 300 + Math.random() * 240, y: 490 + Math.random() * 40 };
+  room.loadArt(document.querySelector<HTMLMetaElement>('meta[name="pw-art-base"]')?.content || '/');
   const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true, v: saved.visits || 1 }, true);
   let myId = '';
   const paintSwatch = () => {
@@ -294,16 +290,13 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     const top = stage.getBoundingClientRect().top + window.scrollY;
     const h = window.innerHeight < 500 ? window.innerHeight : Math.max(340, Math.floor(window.innerHeight - Math.min(top, window.innerHeight * 0.3)));
     stage.style.height = h + 'px';
-    const bar = stage.querySelector<HTMLElement>('.hang-bar')!;
-    const padB = h - (bar.getBoundingClientRect().top - stage.getBoundingClientRect().top) + 8;
-    room.resize(stage.clientWidth, h, Math.max(0, Math.min(h * 0.3, padB)));
+    room.resize(stage.clientWidth, h);
   };
   let rt = 0;
   addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(fit, 120); });
   fit();
   // Short landscape phones: bring the whole room into view instead of leaving its floor below the fold.
   if (window.innerHeight < 500) requestAnimationFrame(() => stage.scrollIntoView({ block: 'start' }));
-  document.fonts?.load('italic 600 46px "Literata Variable"').then(() => { room.neon = []; }).catch(() => {});
   room.start();
   if (import.meta.env.DEV) (window as any).__hang = room; // for local testing only
 
@@ -316,11 +309,6 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   const live = () => (eng && eng.ctx.state === 'running' ? eng : null);
   const out = (e: Engine, v: number) => { const g = e.gain(v); g.connect(e.master); g.connect(e.verbIn); return g; };
   const sfx = {
-    thunk(level = 0.5) {
-      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, level);
-      e.burst(t, 0.06, 0.5, 'bandpass', 900, 1.5, g, 0, 'white', 0.002);
-      e.tone(t, 140, 0.14, 0.35, g);
-    },
     chime(ok: boolean) {
       const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, 0.25);
       (ok ? [659, 880, 1319] : [330, 311]).forEach((f, i) => e.tone(t + i * 0.09, f, 0.5, 0.14, g));
@@ -345,36 +333,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
       const lp = e.filter('lowpass', 160); const env = e.gain(0); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.9, t + 0.35); env.gain.setTargetAtTime(0, t + 0.6, 1.2);
       s.connect(lp).connect(env).connect(e.master); s.start(t, Math.random() * 3); s.stop(t + 6);
     },
-    // A tuned bottle: a soft sine with the bright inharmonic partials of struck glass.
-    glass(n: number, level = 0.5) {
-      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.005; const g = out(e, level);
-      const f = 440 * Math.pow(2, (GLASS[n % GLASS.length] - 69) / 12);
-      e.tone(t, f, 1.4, 0.22, g); e.tone(t, f * 2.76, 0.5, 0.06, g); e.tone(t, f * 5.4, 0.18, 0.03, g);
-    },
-    bass(n: number, level = 0.6) { const e = live(); if (e) e.note('bass', BASS_LINE[n % BASS_LINE.length], level, 1.1); },
-    // The ferry's horn across the harbour: two low reeds a fifth apart, swelling and fading.
-    horn() {
-      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.05; const lp = e.filter('lowpass', 420); const env = e.gain(0);
-      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.16, t + 0.35); env.gain.setValueAtTime(0.16, t + 1.5); env.gain.linearRampToValueAtTime(0, t + 2.4);
-      lp.connect(env); env.connect(e.master); env.connect(e.verbIn);
-      for (const f of [98, 147]) { const o = e.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(t); o.stop(t + 2.5); }
-    },
-    knock() {
-      const e = live(); if (!e) return; const g = out(e, 0.7);
-      [0, 0.2, 0.34].forEach((d) => { const t = e.ctx.currentTime + 0.01 + d; e.burst(t, 0.05, 0.5, 'lowpass', 420, 1, g, -0.6, 'white', 0.001); e.tone(t, 96, 0.12, 0.3, g); });
-    },
-    whoosh() { const e = live(); if (!e) return; const g = out(e, 0.5); e.burst(e.ctx.currentTime + 0.01, 0.9, 0.12, 'bandpass', 520, 0.8, g, -0.2, 'pink', 0.2); },
-    click() { const e = live(); if (!e) return; const g = out(e, 0.4); e.tone(e.ctx.currentTime + 0.005, 1800, 0.03, 0.12, g, 'square'); },
-    buzz() {
-      const e = live(); if (!e) return; const t = e.ctx.currentTime; const o = e.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 120;
-      const bp = e.filter('bandpass', 240, 3); const env = e.gain(0); env.gain.setValueAtTime(0.03, t); env.gain.setTargetAtTime(0, t + 0.4, 0.08);
-      o.connect(bp).connect(env).connect(e.master); o.start(t); o.stop(t + 0.9);
-    },
   };
-  const NOTES = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
-  // Bottles: low shelf then high shelf, a major pentatonic run. Bass: a walking line in F.
-  const GLASS = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100, 103, 105, 108];
-  const BASS_LINE = [41, 45, 48, 50, 41, 43, 46, 48];
   // ---------- The jukebox: a crate of records and a turntable ----------
   // Real records, shared by the room (see hangout-jukebox.ts). The house band is generated here.
   const HOUSE_RECORDS: RecordId[] = ['club', 'lounge', 'bossa'];
@@ -513,16 +472,14 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
           const by = dotOf(m.by); if (by && by !== me) room.bubble(by, 'note');
           break;
         }
-        case 'dart': if (d) { room.dart(d, m.x / 40, m.y / 40, m.v); window.setTimeout(() => sfx.thunk(0.3), 450); } break;
         case 'go': if (d) room.walk(d, m.x, m.y); break;
         case 'sit': if (d) room.sit(d, m.s); break;
         case 'col': if (d) d.c = m.c; break;
         case 'cup': if (d) d.cup = m.k; break;
-        case 'key': if (d) { room.pianoKey(m.n, d); live()?.key(NOTES[m.n % NOTES.length] ?? 60, 0.35); } break;
         case 'gift': {
           if (m.from === myId) break; // already shown when we sent it
           const to = dotOf(m.to); if (!to) break;
-          room.send(m.k, { x: 600, y: 380 }, to, () => { to.cup = m.k; if (to === me) { setCup(m.k); room.bubble(me, 'heart'); } sfx.clink(0.5); });
+          room.send(m.k, KETTLE, to, () => { to.cup = m.k; if (to === me) { setCup(m.k); room.bubble(me, 'heart'); } sfx.clink(0.5); });
           const from = dotOf(m.from); if (from) room.bubble(from, 'heart');
           break;
         }
@@ -601,35 +558,10 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     cheered.clear();
   }
 
-  // ---------- Games in the room ----------
-  // Darts: tap the board by the door (or pick Darts). Where it lands is luck with a little skill:
-  // most throws land near the middle. Scores follow a real board.
-  const SEGS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
-  let lastDart = 0;
-  function throwDart() {
-    const now = performance.now(); if (now - lastDart < 700) return; lastDart = now; walked();
-    const r = Math.min(1.12, Math.abs((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.4 + Math.random() * 0.12);
-    const ang = Math.random() * Math.PI * 2; const bx = Math.cos(ang) * r; const by = Math.sin(ang) * r;
-    let v = 0;
-    if (r < 0.07) v = 50; else if (r < 0.16) v = 25;
-    else if (r <= 1) {
-      const deg = (Math.atan2(bx, -by) * 180 / Math.PI + 360 + 9) % 360; const seg = SEGS[Math.floor(deg / 18)];
-      v = r > 0.9 ? seg * 2 : r > 0.55 && r < 0.62 ? seg * 3 : seg;
-    }
-    room.dart(me, bx, by, v); send({ t: 'dart', x: Math.round(bx * 40), y: Math.round(by * 40), v });
-    window.setTimeout(() => { sfx.thunk(0.55); if (v > (saved.darts || 0)) { saved.darts = v; remember(); } }, 450);
-  }
-
-  // Things anyone can play or poke. Everyone in the room sees and hears them.
+  // Things anyone can poke. Everyone in the room sees and hears them.
   function playFx(d: Dot | null, f: string, n: number, mine: boolean) {
-    const col = COLOURS[(d ?? me).c];
-    if (f === 'glass') { room.ring(n, col); sfx.glass(n, mine ? 0.55 : 0.35); }
-    else if (f === 'bass') { room.pluck(n); sfx.bass(n, mine ? 0.7 : 0.45); }
-    else if (f === 'lamp') { room.lamps[n] = !room.lamps[n]; sfx.click(); }
-    else if (f === 'fan') { room.spinFan(); sfx.whoosh(); }
-    else if (f === 'horn') { room.sail(); sfx.horn(); }
-    else if (f === 'knock') { room.knock(); sfx.knock(); }
-    else if (f === 'steam') { room.puff(10, { x: 590, y: 378 }); sfx.hiss(); }
+    if (f === 'lamp') { room.tapLantern(n); sfx.click(); }
+    else if (f === 'steam') { room.puff(10); sfx.hiss(); }
     if (mine) send({ t: 'fx', f, n });
   }
   const order = (k: number) => {
@@ -672,7 +604,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     if (b.dataset.p === 'wave') actOn(me, 'wave', true);
     else if (b.dataset.p === 'gift') {
       const k = saved.drink ?? 1;
-      room.order(k, () => room.send(k, { x: 600, y: 380 }, d, () => { d.cup = k; sfx.clink(0.5); }));
+      room.order(k, () => room.send(k, KETTLE, d, () => { d.cup = k; sfx.clink(0.5); }));
       room.bubble(me, 'heart'); sfx.hiss(); send({ t: 'gift', to: d.id, k });
     } else if (b.dataset.p === 'cheers') {
       const near = room.clampFloor(d.x + (me.x < d.x ? -36 : 36), d.y + 4);
@@ -680,13 +612,6 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     }
   });
 
-  // The piano: sit on the bench and the keys appear; everyone in the room hears what you play.
-  const play = (n: number) => {
-    if (me.seat !== PIANO_SEAT) return;
-    room.pianoKey(n, me); live()?.key(NOTES[n], 0.55); send({ t: 'key', n });
-    const b = keysEl.querySelector<HTMLElement>(`[data-n="${n}"]`); if (b) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); }
-  };
-  keysEl.addEventListener('pointerdown', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-n]'); if (b) { e.preventDefault(); play(Number(b.dataset.n)); } });
 
   const tap = (px: number, py: number) => {
     room.look = null;
@@ -699,21 +624,14 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     if (hit.kind === 'seat') {
       if (room.seatTaken(hit.seat, me)) return;
       room.sit(me, hit.seat); send({ t: 'sit', s: hit.seat });
-    } else if (hit.kind === 'jukebox') openJuke();
-    else if (hit.kind === 'dart') throwDart();
-    else if (hit.kind === 'board') toggle(pops.drinks, bDrink);
-    else if (hit.kind === 'glass' || hit.kind === 'bass') playFx(me, hit.kind, hit.n, true);
-    else if (hit.kind === 'lamp') playFx(me, 'lamp', hit.i, true);
-    else if (hit.kind === 'fan' || hit.kind === 'steam') playFx(me, hit.kind, 0, true);
-    else if (hit.kind === 'ship') playFx(me, 'horn', 0, true);
-    else if (hit.kind === 'door') playFx(me, 'knock', 0, true);
+    } else if (hit.kind === 'gramophone') openJuke();
+    else if (hit.kind === 'lantern') playFx(me, 'lamp', hit.i, true);
+    else if (hit.kind === 'kettle') playFx(me, 'steam', 0, true);
     else if (hit.kind === 'bar') {
       if (me.cup < 0) toggle(pops.drinks, bDrink);
       else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
     } else if (hit.kind === 'cat') actOn(me, 'pet', true);
     else if (hit.kind === 'window') { room.lightning(); sfx.thunder(); }
-    else if (hit.kind === 'neon') { room.neonBurst = 0.7; sfx.buzz(); }
-    else if (hit.kind === 'candle') { room.candles[hit.i] = !room.candles[hit.i]; }
     else { const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y); }
   };
 
@@ -741,14 +659,13 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   });
   addEventListener('pointercancel', () => { if (drag?.moved) room.lookUntil = room.t + 6; drag = null; });
 
-  // Keyboard: arrows or WASD walk, Space sips or orders, H waves, 1 to 0 play the piano when seated.
+  // Keyboard: arrows or WASD walk, Space sips or orders, H waves.
   const keys = new Set<string>();
   const DIRS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
   addEventListener('keydown', (e) => {
     const tag = (e.target as HTMLElement)?.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Escape') { closePops(); return; }
-    if (/^[0-9]$/.test(k) && me.seat === PIANO_SEAT) { play((Number(k) + 9) % 10); e.preventDefault(); return; }
     if (DIRS[k]) { keys.add(k); e.preventDefault(); walked(); }
     else if (k === ' ' && document.activeElement === document.body) { e.preventDefault(); me.cup >= 0 ? sip() : order(saved.drink ?? 1); }
     else if (k === 'h') actOn(me, 'wave', true);
@@ -763,8 +680,6 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
         if (performance.now() - keySent > 200) { keySent = performance.now(); const a = room.clampFloor(me.x + (dx / n) * 60, me.y + (dy / n) * 44); sendGo(a.x, a.y); }
       }
     }
-    const atPiano = me.seat === PIANO_SEAT && Math.hypot(me.tx - me.x, me.ty - me.y) < 2;
-    if (keysEl.hidden === atPiano) keysEl.hidden = !atPiano;
     let n = 0; for (const d of room.dots.values()) if (!d.leaving) n++;
     if (nEl.textContent !== String(n)) nEl.textContent = String(n);
     if (target && !pops.person.hidden && !room.dots.has(target.id)) closePops();
