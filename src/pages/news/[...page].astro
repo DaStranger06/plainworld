@@ -27,6 +27,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }]
       <h1>{page.currentPage === 1 ? 'News' : `News, page ${page.currentPage}`}</h1>
       <ul class="subnav" aria-label="News sections">
         {Object.entries(NEWS_CATEGORIES).filter(([k]) => used.has(k)).map(([k, v]) => <li><a href={`/news/category/${k}/`}>{v}</a></li>)}
+        <li><a href="/gadgets/">Gadgets</a></li>
       </ul>
     </header>
     <div class="list-2">{page.data.map((p) => <NewsCard post={p} variant="row" />)}</div>

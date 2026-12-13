@@ -4,47 +4,66 @@ import { NOOK_ICON } from '../data/calm-rooms';
 interface Props { progress?: boolean }
 const { progress = false } = Astro.props;
 const path = Astro.url.pathname;
-const links: { href: string; label: string; icon?: string }[] = [
-  // The two places to spend time come first; news is not the site's main draw.
-  { href: '/calm/', label: 'Nook', icon: NOOK_ICON },
-  { href: '/hangout/', label: 'Hangout' },
-  { href: '/games/', label: 'Games' },
-  { href: '/basics/', label: 'Basics' },
-  { href: '/ask/', label: 'Ask' },
-  { href: '/news/', label: 'News' },
-  { href: '/gadgets/', label: 'Gadgets' },
-  { href: '/scores/', label: 'Scores' },
+// Seven sections in three groups. On wide screens they sit in one row of tabs; on phones the Menu shows the groups.
+// Gadgets lives inside News (a filter there), so it is not a top-level section.
+const groups: { name: string; links: { href: string; label: string; icon?: string; also?: string[] }[] }[] = [
+  { name: 'Read', links: [
+    { href: '/basics/', label: 'Basics' },
+    { href: '/news/', label: 'News', also: ['/gadgets/'] },
+    { href: '/ask/', label: 'Ask', also: ['/search/'] },
+  ] },
+  { name: 'Play', links: [
+    { href: '/games/', label: 'Games' },
+    { href: '/scores/', label: 'Scores' },
+  ] },
+  { name: 'Rest', links: [
+    { href: '/calm/', label: 'Nook', icon: NOOK_ICON },
+    { href: '/hangout/', label: 'Hangout' },
+  ] },
 ];
+const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? [])].some((h) => path.startsWith(h));
 ---
 
 <header class="site-header">
   <div class="wrap masthead">
     <a class="brand" href="/" aria-label={`${SITE.name}, front page`}>
-      <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.6"></circle><path d="M3 16h26" stroke="var(--accent)" stroke-width="2.6"></path></svg>
+      <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.6"></circle><path d="M3 16h26" stroke="var(--brass)" stroke-width="2.6"></path></svg>
       <span class="brand-word">Plainworld</span>
     </a>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" id="site-nav" aria-label="Main">
       <ul class="nav-list">
-        {links.map((l) => {
-          const on = path.startsWith(l.href);
-          return <li><a href={l.href} aria-current={on ? 'page' : undefined}>{l.icon && <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={l.icon} /></svg>}{l.label}</a></li>;
-        })}
+        {groups.map((g) => (
+          <li class="nav-group">
+            <span class="nav-group-name" aria-hidden="true">{g.name}</span>
+            <ul class="nav-sub">
+              {g.links.map((l) => <li><a href={l.href} aria-current={isOn(l) ? 'page' : undefined}>{l.icon && <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={l.icon} /></svg>}{l.label}</a></li>)}
+            </ul>
+          </li>
+        ))}
       </ul>
     </nav>
     <div class="header-tools">
-      <a class="icon-btn" href="/saved/" aria-label="Saved and learned" title="Saved and learned">
+      <a class="icon-btn" href="/saved/" aria-label="Your shelf: saved, learned and due back" title="Your shelf">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
       </a>
       <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch between light and dark mode" title="Light or dark">
         <svg class="moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
         <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
       </button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="mb-a" d="M4 9h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mb-b" d="M4 15h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="mb-word">Menu</span></button>
     </div>
   </div>
   {progress && <div class="progress" id="read-progress" aria-hidden="true"></div>}
 </header>
 
 <script>
+  // Phone menu: opens under the band, closes on a second tap, Escape, or a tap outside.
+  const menu = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const nav = document.getElementById('site-nav');
+  const setMenu = (open: boolean) => { menu?.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('open', open); };
+  menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); } });
+  addEventListener('click', (e) => { if (menu?.getAttribute('aria-expanded') === 'true' && !(e.target as Element).closest('.site-header')) setMenu(false); });
   const btn = document.getElementById('theme-toggle');
   btn?.addEventListener('click', () => {
     const root = document.documentElement;

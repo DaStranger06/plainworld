@@ -7,6 +7,7 @@ import Sources from '../../components/Sources.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
 import SelectAsk from '../../components/SelectAsk.astro';
+import FollowUp from '../../components/FollowUp.astro';
 import Illustration from '../../components/Illustration.astro';
 import { getNews, getBasics, sectionHref, formatDate, readingMinutes, slugify, type News } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
@@ -60,11 +61,10 @@ const jsonLd = [
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="article-head">
-      <a class="kicker" href={sectionHref(d.category)}>{section} <span class="sep">/</span> <span class="muted">{d.region}</span></a>
       <h1>{d.title}</h1>
       <p class="dek">{d.description}</p>
       <div class="byline">
-        <span class="byline-text">By <strong>{d.author}</strong><span class="dot">·</span><time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>{d.updatedDate && <><span class="dot">·</span>Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></>}<span class="dot">·</span>{minutes} min read</span>
+        <span class="byline-text"><a class="shelf" href={sectionHref(d.category)}>{section}</a><span class="dot">·</span>{d.region}<span class="dot">·</span><time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>{d.updatedDate && <><span class="dot">·</span>Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></>}<span class="dot">·</span>{minutes} min read</span>
         <ArticleTools kind="news" title={d.title} description={d.description} category={d.category} />
       </div>
     </header>
@@ -81,6 +81,7 @@ const jsonLd = [
           <Content />
         </article>
         <SelectAsk />
+        <FollowUp tags={d.tags} />
         {basics.length > 0 && (
           <section class="box basics-link" aria-labelledby="bg">
             <h2 id="bg">New to this? The basics behind the story</h2>

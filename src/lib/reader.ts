@@ -5,7 +5,7 @@ const KEY = (n: ListName) => `pw-${n}`;
 
 // Store paths without the site's base folder so lists survive a domain change.
 export const base = (): string => (document.querySelector<HTMLAnchorElement>('a.brand')?.pathname ?? '/').replace(/\/$/, '');
-const norm = (url: string) => { const b = base(); return b && url.startsWith(b + '/') ? url.slice(b.length) : url; };
+export const norm = (url: string) => { const b = base(); return b && url.startsWith(b + '/') ? url.slice(b.length) : url; };
 
 export function getList(n: ListName): Item[] {
   try { const v = JSON.parse(localStorage.getItem(KEY(n)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }

@@ -1,51 +1,67 @@
 ---
 import Base from '../../layouts/Base.astro';
-import BasicCard from '../../components/BasicCard.astro';
 import BasicsMap from '../../components/BasicsMap.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { getBasics } from '../../lib/content';
+import { getBasics, callNumbers } from '../../lib/content';
 import { BASICS_CATEGORIES } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
 const guides = await getBasics();
+const calls = callNumbers(guides);
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Basics', href: '/basics/' }];
+// The catalogue: one drawer per subject, every guide listed by call number. Titles only, so the whole
+// library fits on a screen or two (the old page listed four cards per subject and ran to 7,800px).
 const groups = Object.entries(BASICS_CATEGORIES)
-  .map(([k, v]) => ({ k, v, items: guides.filter((g) => g.data.category === k) }))
+  .map(([k, v]) => ({ k, v, items: guides.filter((g) => g.data.category === k).sort((a, b) => (calls.get(a.id)! < calls.get(b.id)! ? -1 : 1)) }))
   .filter((g) => g.items.length > 0);
 ---
 <Base title="The basics: beginner guides to everything" description="Short, plain-English beginner guides to how things work and how to do things, from coding and money to first aid and tying knots." image="/og/section/basics.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <header class="page-head">
+    <header class="page-head basics-head">
       <h1>Basics</h1>
-      <div class="basics-actions" style="display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;margin-top:1.3rem">
+      <div class="basics-actions">
         <button type="button" class="btn" id="surprise">Surprise me</button>
         <a class="learn-progress" href="/saved/" id="learn-progress" hidden><span class="meter"><span id="lp-fill"></span></span><span id="lp-text"></span></a>
       </div>
-      <BasicsMap guides={guides.map((g) => ({ id: g.id, title: g.data.title, category: g.data.category }))} />
-      <ul class="subnav" aria-label="Jump to a subject">
-        {groups.map((g) => <li><a href={`#${g.k}`}>{g.v.label} <span class="muted">{g.items.length}</span></a></li>)}
-      </ul>
     </header>
-    {groups.map((g) => (
-      <section class="section" aria-labelledby={g.k}>
-        <div class="section-head"><div><h2 id={g.k}>{g.v.label}</h2><p>{g.v.blurb}</p></div><a href={`/basics/category/${g.k}/`}>Subject page →</a></div>
-        <div class="list-2">{g.items.map((x, i) => (i < 4 ? <BasicCard guide={x} showSubject={false} /> : <div class="more-card" hidden><BasicCard guide={x} showSubject={false} /></div>))}</div>
-        {g.items.length > 4 && <button type="button" class="show-more" data-more>Show all {g.items.length}</button>}
-      </section>
-    ))}
+    <BasicsMap guides={guides.map((g) => ({ id: g.id, title: g.data.title, category: g.data.category }))} />
+    <div class="catalogue">
+      {groups.map((g) => (
+        <section class="drawer" id={g.k} aria-labelledby={`h-${g.k}`}>
+          <header class="drawer-head">
+            <h2 id={`h-${g.k}`} class="plate">{g.v.label}</h2>
+            <a class="drawer-all" href={`/basics/category/${g.k}/`} aria-label={`${g.v.label}: subject page with all ${g.items.length} guides`}>{g.items.length} guides</a>
+          </header>
+          <ol class="drawer-list">
+            {g.items.map((x) => (
+              <li class="story"><span class="callno">{calls.get(x.id)}</span><h3><a href={`/basics/${x.id}/`}>{x.data.title}</a></h3><span class="learned-badge" aria-label="Learned"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3 8.5 3 3 7-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
   </div>
   <style>
-    .more-card { display: contents; } .more-card[hidden] { display: none; }
-    .show-more { margin-top: 1rem; font: 600 0.92rem/1 var(--sans); min-height: 40px; padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+    .basics-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding-bottom: 0.4rem; }
+    .basics-head h1 { margin-bottom: 0; }
+    .basics-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
+    .catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 2.8rem var(--col-gap); margin-top: 3rem; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 2px solid var(--ink); }
+    .drawer-head h2 { font-stretch: 100%; }
+    .drawer-all { font: 500 0.9rem/1 var(--sans); color: var(--muted); white-space: nowrap; }
+    .drawer-list { list-style: none; margin: 0; padding: 0; }
+    .drawer-list li { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding: 0.62rem 0; border-bottom: 1px solid var(--line); }
+    .drawer-list h3 { margin: 0; font: 520 1rem/1.35 var(--sans); letter-spacing: 0; text-wrap: pretty; }
+    .drawer-list h3 a { color: var(--ink); text-decoration: none; }
+    .drawer-list li:hover h3 a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1.5px; }
+    .drawer-list .learned-badge { color: var(--stamp); align-self: center; }
+    .drawer-list li.is-learned h3 a { color: var(--ink-2); }
   </style>
   <script>
     import { getList, base } from '../../lib/reader';
-    document.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) => b.addEventListener('click', () => {
-      b.previousElementSibling?.querySelectorAll<HTMLElement>('.more-card').forEach((m) => (m.hidden = false)); b.remove();
-    }));
     const b = base();
     const strip = (p: string) => (p.startsWith(b + '/') ? p.slice(b.length) : p);
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.story h3 a')];
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.drawer-list h3 a')];
     const learned = new Set(getList('learned').map((i) => i.url));
     const surprise = () => {
       const fresh = links.filter((a) => !learned.has(strip(a.pathname)));
@@ -58,7 +74,7 @@ const groups = Object.entries(BASICS_CATEGORIES)
     if (n > 0) {
       document.getElementById('learn-progress')!.hidden = false;
       document.getElementById('lp-fill')!.style.transform = `scaleX(${n / links.length})`;
-      document.getElementById('lp-text')!.textContent = `You've learned ${n} of ${links.length}`;
+      document.getElementById('lp-text')!.textContent = `${n} of ${links.length} learned`;
     }
   </script>
 </Base>

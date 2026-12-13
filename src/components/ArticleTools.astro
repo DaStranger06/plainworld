@@ -27,7 +27,8 @@ const { kind, title, description, category } = Astro.props;
 </div>
 
 <script>
-  import { getList, toggleItem, hasItem } from '../lib/reader';
+  import { getList, toggleItem, hasItem, norm } from '../lib/reader';
+  import { lend, unlend, loan, stampDate } from '../lib/review';
 
   for (const box of document.querySelectorAll<HTMLElement>('[data-tools]')) {
     const path = location.pathname;
@@ -41,7 +42,7 @@ const { kind, title, description, category } = Astro.props;
     const save = box.querySelector<HTMLButtonElement>('[data-save]')!;
     const paintSave = () => { const on = hasItem('saved', path); save.setAttribute('aria-pressed', String(on)); save.querySelector('[data-label]')!.textContent = on ? 'Saved' : 'Save'; };
     paintSave();
-    save.addEventListener('click', () => { const on = toggleItem('saved', item); paintSave(); mark(save, on); say(on ? 'Saved. Find it under the bookmark icon.' : 'Removed from saved.'); });
+    save.addEventListener('click', () => { const on = toggleItem('saved', item); paintSave(); mark(save, on); say(on ? 'Saved to your shelf.' : 'Removed from your shelf.'); });
 
     // Mark as learned (guides)
     const learned = box.querySelector<HTMLButtonElement>('[data-learned]');
@@ -49,10 +50,22 @@ const { kind, title, description, category } = Astro.props;
     const paintLearned = () => {
       const on = hasItem('learned', path);
       if (learned) { learned.setAttribute('aria-pressed', String(on)); learned.querySelector('[data-label]')!.textContent = on ? 'Learned' : 'Mark as learned'; }
-      if (finish) { finish.setAttribute('aria-pressed', String(on)); finish.textContent = on ? '✓ You learned this' : "I've learned this"; }
+      if (finish) { finish.setAttribute('aria-pressed', String(on)); finish.textContent = on ? 'Learned. Undo?' : 'Stamp it learned'; }
+      // The violet date stamp on the guide's card, with the day it comes back for a quick check.
+      document.querySelectorAll<HTMLElement>('[data-stamp]').forEach((st) => {
+        st.hidden = !on;
+        const it = getList('learned').find((i) => i.url === norm(path));
+        const l = loan(norm(path));
+        const d = st.querySelector('[data-stamp-date]'); if (d) d.textContent = stampDate(it?.at ?? Date.now());
+        const due = st.querySelector('[data-stamp-due]'); if (due) due.textContent = l ? `Due back ${stampDate(l.due)}` : '';
+      });
     };
     paintLearned();
-    const toggleLearned = () => { const on = toggleItem('learned', item); paintLearned(); mark(learned, on); { const n = getList("learned").length; say(on ? `Nice! ${n} ${n === 1 ? "guide" : "guides"} learned so far.` : "Unmarked."); } };
+    const toggleLearned = () => {
+      const on = toggleItem('learned', item);
+      if (on) lend(norm(path)); else unlend(norm(path));
+      paintLearned(); mark(learned, on);
+      if (on) document.querySelectorAll('[data-stamp]').forEach((st) => { st.classList.remove('thud'); void (st as HTMLElement).offsetWidth; st.classList.add('thud'); }); { const n = getList("learned").length; say(on ? `${n} ${n === 1 ? "guide" : "guides"} on your shelf. This one comes back tomorrow for a quick check.` : "Unmarked."); } };
     learned?.addEventListener('click', toggleLearned);
     finish?.addEventListener('click', toggleLearned);
 

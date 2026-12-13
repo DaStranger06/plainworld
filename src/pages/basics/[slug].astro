@@ -10,7 +10,7 @@ import ArticleTools from '../../components/ArticleTools.astro';
 import SelectAsk from '../../components/SelectAsk.astro';
 import CheckYourself from '../../components/CheckYourself.astro';
 import Illustration from '../../components/Illustration.astro';
-import { getBasics, getNews, formatDate, slugify, type Basic } from '../../lib/content';
+import { getBasics, getNews, formatDate, callNumbers, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
 import { BASICS_CATEGORIES } from '../../site.config';
 
@@ -27,6 +27,7 @@ const url = new URL(`/basics/${guide.id}/`, Astro.site).toString();
 const image = `/og/basics/${guide.id}.png`;
 
 const all = await getBasics();
+const callno = callNumbers(all).get(guide.id);
 const explicit = d.related.map((s) => all.find((g) => g.id === s)).filter((g) => g !== undefined);
 const sameCat = all.filter((g) => g.id !== guide.id && g.data.category === d.category && !d.related.includes(g.id));
 const related = [...explicit, ...sameCat].slice(0, 3);
@@ -52,11 +53,11 @@ const jsonLd = [
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
     <header class="article-head">
-      <a class="kicker" href={`/basics/category/${d.category}/`}>The basics <span class="sep">/</span> {cat.label}</a>
+      <div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>
       <h1>{d.title}</h1>
       <p class="dek">{d.description}</p>
       <div class="byline">
-        <span class="byline-text"><strong>{d.level}</strong><span class="dot">·</span>{d.timeToLearn} to learn<span class="dot">·</span>Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
+        <span class="byline-text"><a class="shelf" href={`/basics/category/${d.category}/`}>{cat.label} <span class="callno">{callno}</span></a><span class="dot">·</span><strong>{d.level}</strong><span class="dot">·</span>{d.timeToLearn} to learn<span class="dot">·</span>Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
         <ArticleTools kind="basics" title={d.title} description={d.description} category={d.category} />
       </div>
     </header>
@@ -65,8 +66,9 @@ const jsonLd = [
     </figure>
     <div class="article-layout">
       <div>
-        <section class="box takeaways learn" aria-labelledby="ywl">
+        <section class="index-card ywl" aria-labelledby="ywl">
           <h2 id="ywl">In this guide</h2>
+          <span class="callno card-callno" aria-hidden="true">{callno}</span>
           <ul>{d.youWillLearn.map((t) => <li>{t}</li>)}</ul>
         </section>
         {d.safetyNote && (
@@ -77,10 +79,15 @@ const jsonLd = [
         </article>
         <SelectAsk />
         {d.quiz && d.quiz.length > 0 && <CheckYourself quiz={d.quiz} />}
-        <div class="finish-box">
-          <p><strong>Finished the guide?</strong> Mark it as learned to track your progress.</p>
-          <button type="button" class="btn" data-finish aria-pressed="false">I've learned this</button>
-        </div>
+        <section class="index-card sayback" aria-labelledby="sayback" data-sayback>
+          <h2 id="sayback">Say it back</h2>
+          <p class="sb-how">Cover the page and explain each point out loud. Tick the ones you could.</p>
+          <ul>{d.youWillLearn.map((t) => <li><label><input type="checkbox" /><span>{t}</span></label></li>)}</ul>
+          <div class="sb-foot">
+            <button type="button" class="btn" data-finish aria-pressed="false">Stamp it learned</button>
+            <div class="stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span><span data-stamp-due></span></div>
+          </div>
+        </section>
         <Sources sources={d.sources} heading="Sources and further reading" />
         <p class="disclosure">
           Guides are researched and drafted with AI assistance and checked against reputable references. They are a starting point, not professional advice. Found a mistake? See our <a href="/corrections/">corrections policy</a>.
@@ -101,4 +108,10 @@ const jsonLd = [
       </section>
     )}
   </div>
+  <script>
+    // Say it back: once every point is ticked, the stamp button is the obvious next step.
+    const box = document.querySelector<HTMLElement>('[data-sayback]');
+    const boxes = [...(box?.querySelectorAll<HTMLInputElement>('input[type=checkbox]') ?? [])];
+    boxes.forEach((b) => b.addEventListener('change', () => box?.classList.toggle('all-ticked', boxes.every((x) => x.checked))));
+  </script>
 </Base>

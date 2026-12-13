@@ -57,3 +57,16 @@ export function allTags(entries: Array<News | Basic>): Map<string, { label: stri
 export function absolute(path: string, site: URL | undefined): string {
   return new URL(path, site).toString();
 }
+
+// Library call numbers for guides: subject number (order in BASICS_CATEGORIES) and the guide's place in that subject
+// by publication date, e.g. "4.07". New guides take the next number, so existing numbers never change.
+import { BASICS_CATEGORIES } from '../site.config';
+export function callNumbers(guides: Basic[]): Map<string, string> {
+  const map = new Map<string, string>();
+  Object.keys(BASICS_CATEGORIES).forEach((cat, ci) => {
+    guides.filter((g) => g.data.category === cat)
+      .sort((a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime() || a.id.localeCompare(b.id))
+      .forEach((g, i) => map.set(g.id, `${ci + 1}.${String(i + 1).padStart(2, '0')}`));
+  });
+  return map;
+}
