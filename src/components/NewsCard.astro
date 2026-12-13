@@ -11,10 +11,11 @@ const H = hLevel;
 ---
 <article class:list={['story', `story-${variant}`]}>
   {!noImage && <Illustration motif={d.illustration} category={d.category} seed={post.id} />}
-  <span class="kicker">{label}<span class="sep">/</span><span class="muted">{d.region}</span></span>
   <H><a href={`/news/${post.id}/`}>{d.title}</a></H>
   {variant !== 'row' && <p>{d.description}</p>}
   <div class="meta">
+    <span class="meta-cat">{label}</span>
+    <span>{d.region}</span>
     <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
     <span>{readingMinutes(post.body)} min read</span>
   </div>

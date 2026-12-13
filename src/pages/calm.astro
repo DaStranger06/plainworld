@@ -17,7 +17,7 @@ import Light from '../components/calm/Light.astro';
 import '../styles/quran-fonts.css';
 import { ROOMS, RECITERS, SURAHS, TRANSLATIONS, NOOK_ICON } from '../data/calm-rooms';
 import { getCollection } from 'astro:content';
-import { BASICS_CATEGORIES, type BasicsCategory } from '../site.config';
+import { BASICS_CATEGORIES, PAGES, type BasicsCategory } from '../site.config';
 // Guides you can pull off the study shelf.
 const SHELF = (await getCollection('basics')).map((g) => ({ t: g.data.title, u: `/basics/${g.id}/`, d: g.data.description, cat: g.data.category, c: BASICS_CATEGORIES[g.data.category as BasicsCategory].label })).sort((a, b) => a.c.localeCompare(b.c) || a.t.localeCompare(b.t));
 const SOUNDS = [
@@ -84,17 +84,17 @@ const BREATHS = [
 const calmLd = [
   breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Nook', href: '/calm/' }]),
   {
-    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Plainworld Nook',
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Sekai Hideout',
     url: new URL('/calm/', Astro.site).toString(), applicationCategory: 'HealthApplication', operatingSystem: 'Any (web browser)',
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
 ];
 ---
-<Base title="Nook: calm rooms with rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation with translation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
+<Base nativeScroll title="Nook: calm rooms with rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation with translation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <div class="wrap calm-page">
     <div class="calm-head">
-      <h1><svg class="nook-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={NOOK_ICON} /></svg>Nook</h1>
+      <h1><svg class="nook-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={NOOK_ICON} /></svg>{PAGES.nook.name}</h1>
       <p class="calm-hint">Tap anything in the room.</p>
     </div>
     <nav class="room-nav" aria-label="Rooms">
@@ -388,8 +388,12 @@ const calmLd = [
   html[data-nook='train'] { --nook-tint: #3c2d27; }
   /* The prayer room has no music, no bells and no chimes: recitation, and nature only if you ask for it. */
   html[data-nook='prayer'] .music-only { display: none !important; }
-  html[data-nook] body, html[data-nook] .site-header { background-color: color-mix(in srgb, var(--paper) 86%, var(--nook-tint)); transition: background-color 1.2s ease; }
-  html[data-nook='sleep'] body, html[data-nook='sleep'] .site-header, html[data-nook='train'] body, html[data-nook='train'] .site-header { background-color: color-mix(in srgb, var(--paper) 78%, var(--nook-tint)); }
+  /* The Nook keeps its own warm pine accent; the cloth masthead stays as it is on every page. */
+  html[data-nook] { --accent: #2f6b5a; --accent-2: #22503f; --focus: #2f6b5a; }
+  html[data-nook][data-theme='dark'] { --accent: #8fc9b3; --accent-2: #b5dccd; --focus: #8fc9b3; }
+  @media (prefers-color-scheme: dark) { html[data-nook]:not([data-theme='light']) { --accent: #8fc9b3; --accent-2: #b5dccd; --focus: #8fc9b3; } }
+  html[data-nook] body { background-color: color-mix(in srgb, var(--paper) 86%, var(--nook-tint)); transition: background-color 1.2s ease; }
+  html[data-nook='sleep'] body, html[data-nook='train'] body { background-color: color-mix(in srgb, var(--paper) 78%, var(--nook-tint)); }
   .calm-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .calm-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
   .calm-hint { margin: 0; color: var(--muted); font: 500 1rem/1.4 var(--sans); }
@@ -864,7 +868,7 @@ const calmLd = [
     e.set(id, on);
     on ? state.add(id) : state.delete(id);
     paint();
-    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Nook', artist: 'Plainworld' });
+    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Nook', artist: 'Sekai' });
   };
 
   // Tap targets. Some ask for a particular version or record (the music box plays the lullaby):
