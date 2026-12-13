@@ -8,7 +8,7 @@ import '@fontsource/big-shoulders-display/800';
 
 // Night Owl: a shared late-night tea room, painted like the rest of the site. Everyone on the
 // page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
-// pick a record on the gramophone, make the fireflies flash, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
+// pick a record on the gramophone, send a shooting star across the window, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
 // There is no chat, so there is nothing to moderate.
 const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
 const cup = (fill: string, tall = false) => tall
@@ -33,7 +33,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   <link rel="preload" as="image" href="/art/owl-room-1400.webp" slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
     <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
-    <canvas id="hang-canvas" role="img" aria-label="A painted tea room at night: a round window with the moon and fireflies over a field, a barista at a counter with a kettle, a gramophone, a cat asleep on the sill, and low tables on a woven mat. Each visitor is a glowing light."></canvas>
+    <canvas id="hang-canvas" role="img" aria-label="A painted tea room at night: a round window with the moon and stars over a field, a barista at a counter with a kettle, a gramophone, a cat asleep on the sill, and low tables on a woven mat. Each visitor is a glowing light."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
@@ -250,14 +250,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 
   // One cut-paper card as you walk in, once per visit: which night this is for you, and a line for it.
   const LINES = [
-    'Fireflies over the field. The chai is still hot.',
+    'Stars over the field. The chai is still hot.',
     'The kettle has been on since nine.',
     'Somebody left a record on. Let it play.',
     'The cat has the best seat again.',
     'Wet shoes by the door, warm cups on the counter.',
     'The moon is out, and so are you.',
     'Nobody here is in a hurry.',
-    'Tap the window. The fireflies answer.',
+    'Tap the window and make a wish.',
   ];
   const night = $('night');
   try {
@@ -629,7 +629,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       if (me.cup < 0) toggle(pops.drinks, bDrink);
       else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
     } else if (hit.kind === 'cat') actOn(me, 'pet', true);
-    else if (hit.kind === 'window') { room.fliesSync(); sfx.chime(true); }
+    else if (hit.kind === 'window') { room.shootingStar(); sfx.chime(true); }
     else { const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y); }
   };
 

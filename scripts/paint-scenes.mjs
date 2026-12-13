@@ -7,7 +7,9 @@ import sharp from 'sharp';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const read = (f) => readFileSync(f, 'utf8');
-const PLACES = ['winter', 'spring', 'summer', 'autumn', 'grishsho', 'borsha', 'shorot', 'hemonto', 'sheet', 'boshonto'];
+const SEASONS = { temperate: ['winter', 'spring', 'summer', 'autumn'], bengal: ['grishsho', 'borsha', 'shorot', 'hemonto', 'sheet', 'boshonto'] };
+// Three places per season, one a day in turn (src/lib/ambient.ts placeFor): '' is the valley or the village plain.
+const PLACES = [...['', 'coast-', 'lake-'].flatMap((v) => SEASONS.temperate.map((s) => v + s)), ...['', 'ghat-'].flatMap((v) => SEASONS.bengal.map((s) => v + s))];
 const LIGHTS = ['day', 'golden', 'night'];
 const jobs = [];
 const places = `${read('art/gouache.js')}\n${read('art/places.js')}`;

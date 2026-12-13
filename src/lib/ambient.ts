@@ -6,10 +6,11 @@
 // The result lands on <html> as data-season, data-light and data-weather, the painted scene as --scene,
 // and the page goes dark at night unless the visitor picked a theme in the last 8 hours.
 import { seasonFor, zoneInfo, type Scene } from './season';
+import { occasionOn, type Occasion } from '../data/occasions';
 
 export type Light = 'day' | 'golden' | 'night';
 export type Weather = 'clear' | 'cloud' | 'fog' | 'drizzle' | 'rain' | 'storm' | 'snow';
-export interface Ambient { scene: Scene; light: Light; weather: Weather; lat: number; lon: number; temp?: number; wind?: number; moon: number; sunAlt: number; moonAlt: number; country: string }
+export interface Ambient { scene: Scene; light: Light; weather: Weather; lat: number; lon: number; temp?: number; wind?: number; moon: number; sunAlt: number; moonAlt: number; country: string; place: string; occasion: Occasion | null }
 
 const RAD = Math.PI / 180;
 /** The sun's altitude in degrees (NOAA's simplified solar position; good to about a degree). */
@@ -63,17 +64,25 @@ async function weather(lat: number, lon: number): Promise<Wx | null> {
   } catch { return null; }
 }
 
+// Each season has three places, one a day in turn: the valley, the coast and the lake for temperate seasons;
+// the village plain and the river ghat for the Bengal seasons.
+const TEMPERATE = ['winter', 'spring', 'summer', 'autumn'];
+export function placeFor(scene: Scene, dayNo: number): string {
+  const set = TEMPERATE.includes(scene) ? ['', 'coast-', 'lake-'] : ['', 'ghat-'];
+  return set[((dayNo % set.length) + set.length) % set.length] + scene;
+}
+
 /** Apply a mood to the page: data attributes, the painted scene, and the automatic theme. */
-export function apply(a: Pick<Ambient, 'scene' | 'light' | 'weather'>) {
+export function apply(a: Pick<Ambient, 'scene' | 'light' | 'weather' | 'place'> & { occasion?: Occasion | null }) {
   const root = document.documentElement; const base = (document.querySelector('meta[name="pw-art"]') as HTMLMetaElement | null)?.content ?? '/art/scene/';
   root.dataset.season = a.scene; root.dataset.light = a.light; root.dataset.weather = a.weather;
-  const f = (w: number) => `url(${base}${a.scene}-${a.light}-${w}.webp)`;
+  const f = (w: number) => `url(${base}${a.place}-${a.light}-${w}.webp)`;
   root.style.setProperty('--scene', `image-set(${f(1440)} 1x, ${f(2880)} 2x)`);
   root.style.setProperty('--scene-1x', f(1440));
   let manual = false;
   try { const m = JSON.parse(localStorage.getItem('theme-at') || 'null'); manual = !!m && Date.now() - m < 8 * 3600000 && !!localStorage.getItem('theme'); } catch {}
   if (!manual) root.dataset.theme = a.light === 'night' ? 'dark' : 'light';
-  try { localStorage.setItem('pw-mood', JSON.stringify({ scene: a.scene, light: a.light, weather: a.weather, t: Date.now() })); } catch {}
+  try { localStorage.setItem('pw-mood', JSON.stringify({ scene: a.scene, place: a.place, light: a.light, weather: a.weather, t: Date.now() })); } catch {}
 }
 
 /** Work out the visitor's mood now; calls back once at once (season and sun) and again when the weather arrives. */
@@ -83,9 +92,13 @@ export async function readAmbient(onChange: (a: Ambient) => void, now = new Date
   const make = (lat: number, lon: number, wx: Wx | null): Ambient => {
     const sunAlt = sunAltitude(now, lat, lon);
     const moon = moonPhase(now);
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz || 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const [y, m, d] = ['year', 'month', 'day'].map((k) => Number(parts.find((p) => p.type === k)?.value));
+    const dayNo = Math.floor(Date.UTC(y, m - 1, d) / 86400000); const country = z?.[2] ?? '';
+    const scene = seasonFor(now, tz, lat).scene;
     // The moon trails the sun by its phase (about 50 minutes a day), so its height is roughly the sun's that long ago.
     const moonAlt = sunAltitude(new Date(now.getTime() - moon * 24.84 * 3600000), lat, lon);
-    return { scene: seasonFor(now, tz, lat).scene, light: lightFor(sunAlt), weather: wx ? weatherFor(wx.code, wx.cloud) : 'clear', lat, lon, temp: wx?.temp, wind: wx?.wind, moon, sunAlt, moonAlt, country: z?.[2] ?? '' };
+    return { scene, place: placeFor(scene, dayNo), occasion: occasionOn(y, m, d, country), light: lightFor(sunAlt), weather: wx ? weatherFor(wx.code, wx.cloud) : 'clear', lat, lon, temp: wx?.temp, wind: wx?.wind, moon, sunAlt, moonAlt, country };
   };
   let cached: Wx | null = null; try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); if (cached && Date.now() - cached.t > 1800000) cached = null; } catch {}
   onChange(make(lat0, lon0, cached));
