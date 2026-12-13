@@ -1,10 +1,10 @@
-/* Hallmark · redesign: painted · washi and ink by day, lantern night, torn-paper cards, Literata titles */
+/* Hallmark · redesign: painted · washi and ink by day, firefly night, torn-paper cards, Literata titles */
 /* Hallmark · dismissed 40 · the linter pairs light and dark theme tokens; rendered states measured in the browser in both themes */
 /* Hallmark · dismissed 41 · hover fills are paper-2 behind ink text, measured above 11:1 in both themes */
 /* Hallmark · answered F15 · list grids share --col-gap; the thumbnail row and the article sidebar are inner splits, not sections */
 /*
   Design system v9 ("painted").
-  Washi paper and sumi ink by day, a black-lacquer night lit by a lantern after dark. Vermilion seal, persimmon,
+  Washi paper and sumi ink by day, a firefly night over the paddy after dark. Vermilion seal, persimmon,
   ochre and lamplight amber. No greens (Siam, 13 Dec). Cards are torn paper (.torn), the home page opens on a painted scene
   (art/scene-*.js, rendered by `npm run paint`). Type: Literata for titles and reading, Geist for small interface text.
   No dot patterns, no glossy gradients, no eyebrows above headings.

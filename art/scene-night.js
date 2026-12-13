@@ -1,34 +1,30 @@
-// Night: a woven lantern under plum blossom, two walkers on the path, lit from the lantern side.
-const c=document.getElementById('scene'),x=c.getContext('2d');const P=painter(x,1213);
-// night washes: the dark is painted too, never flat
-for(const [col,a] of [['#2c1813',.06],['#3a1f17',.05],['#4b261b',.035]]){for(let i=0;i<6;i++){P.wash(P.blob(P.R()*1440,P.R()*720,300+P.R()*300,160+P.R()*160),col,{layers:20,alpha:a,spread:.6})}}
-// distant hills, misty
+// Night: fireflies (jonaki) over a Bengal paddy field. The moon sits in a pond; date palms on the far bank.
+// No lanterns: the fireflies are the only light. The home page draws live fireflies and swaying paddy over this (src/lib/fireflies.ts).
+const c=document.getElementById('scene'),x=c.getContext('2d');const P=painter(x,4242);
 const ridge=(y0,amp,f,ph,yb)=>{const p=[];for(let X=0;X<=1440;X+=40)p.push([X,y0+Math.sin(X*f+ph)*amp+Math.sin(X*f*2.7+ph*2)*amp*.4]);p.push([1440,yb],[0,yb]);return p};
-P.wash(ridge(520,40,.003,2,720),'#3a2119',{layers:30,alpha:.05,seg:40,spread:.5});
-P.wash(ridge(580,22,.005,4,720),'#1a120d',{layers:30,alpha:.07,seg:40,spread:.5});
-// plum branch from the top left, ink
-const ink='#0d0907';
-P.stroke(curve([[-20,20],[57,45],[134,55],[222,85],[288,95]]),ink,10,2);
-P.stroke(curve([[101,52],[134,20],[173,5]]),ink,5,1.2);
-P.stroke(curve([[200,78],[228,115],[250,140]]),ink,4,1);
-// blossoms: five-petal plum flowers in bone, a few in vermilion, with ink buds
-const flower=(fx,fy,r,col)=>{x.fillStyle=col;for(let k=0;k<5;k++){const a=k/5*Math.PI*2+P.R();x.globalAlpha=.82;x.beginPath();x.ellipse(fx+Math.cos(a)*r*.62,fy+Math.sin(a)*r*.62,r*.55,r*.46,a,0,Math.PI*2);x.fill()}x.globalAlpha=1;x.fillStyle='#7a2a1c';for(let k=0;k<5;k++){const a=k/5*Math.PI*2;x.beginPath();x.arc(fx+Math.cos(a)*r*.28,fy+Math.sin(a)*r*.28,.9,0,7);x.fill()}x.fillStyle='#e9b04f';x.beginPath();x.arc(fx,fy,r*.18,0,7);x.fill()};
-const twig=[[-20,20],[57,45],[134,55],[222,85],[288,95]],twigs=[curve(twig),curve([[101,52],[134,20],[173,5]]),curve([[200,78],[228,115],[250,140]])];
-for(let i=0;i<26;i++){const tw=twigs[i%3],p=tw[Math.floor(P.R()*tw.length)];const r=5+P.R()*3.5;flower(p[0]+P.g()*14,p[1]+P.g()*12,r,P.R()<.22?'#c2553a':'#efe6d4')}
-x.fillStyle='#0d0907';for(let i=0;i<16;i++){const tw=twigs[i%3],p=tw[Math.floor(P.R()*tw.length)];x.beginPath();x.ellipse(p[0]+P.g()*8,p[1]+P.g()*8,2.6,3.6,P.R()*3,0,7);x.fill()}
-// lantern: glow first, then the woven body
-const lx=1130,ly=250;const gl=x.createRadialGradient(lx,ly,10,lx,ly,330);gl.addColorStop(0,'rgba(255,178,100,.5)');gl.addColorStop(.35,'rgba(232,130,70,.16)');gl.addColorStop(1,'rgba(232,130,70,0)');x.fillStyle=gl;x.fillRect(0,0,1440,720);
-x.strokeStyle='#0d0907';x.lineWidth=2;x.beginPath();x.moveTo(lx,0);x.lineTo(lx,ly-100);x.stroke();
-// woven lantern: a lit paper body, curved ribs clipped to it, dark caps and a tassel
-const body=new Path2D();body.ellipse(lx,ly,72,96,0,0,Math.PI*2);
-const lg=x.createRadialGradient(lx-12,ly-18,8,lx,ly,100);lg.addColorStop(0,'#fff1c9');lg.addColorStop(.5,'#f6c777');lg.addColorStop(1,'#c98a3e');x.fillStyle=lg;x.fill(body);
-x.save();x.clip(body);x.strokeStyle='rgba(110,66,24,.55)';x.lineWidth=1.4;
-for(let k=-5;k<=5;k++){x.beginPath();x.ellipse(lx,ly,Math.abs(k)*14+1,96,0,0,Math.PI*2);x.stroke()}
-x.lineWidth=1;for(let k=-6;k<=6;k++){x.beginPath();x.moveTo(lx-80,ly+k*15);x.quadraticCurveTo(lx,ly+k*15+(k*3),lx+80,ly+k*15);x.stroke()}
-P.wash(P.blob(lx+30,ly+30,50,70,10),'#a8692a',{layers:10,alpha:.05,spread:.3});x.restore();
-x.fillStyle='#0d0907';x.beginPath();x.ellipse(lx,ly-94,30,8,0,0,Math.PI*2);x.fill();x.fillRect(lx-26,ly-102,52,8);
-x.beginPath();x.ellipse(lx,ly+94,26,7,0,0,Math.PI*2);x.fill();x.fillRect(lx-22,ly+94,44,6);
-x.strokeStyle='#b5432c';x.lineWidth=2.5;x.beginPath();x.moveTo(lx,ly+100);x.lineTo(lx,ly+128);x.stroke();
-for(let k=-3;k<=3;k++){x.beginPath();x.moveTo(lx,ly+126);x.lineTo(lx+k*2.2,ly+160);x.stroke()}
-// two small figures walking, lit from the lantern side
-drawFig(x,'walker',890,650,1.05,{color:'#0d0907',rim:'#f2b866'});drawFig(x,'walker',935,652,1.0,{color:'#e9e0cc',shadow:false});
+const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)};
+const ink='#0b0907';
+
+  // deep indigo-brown night over a paddy field; fireflies are the only light; the moon sits in the pond
+  const sky=x.createLinearGradient(0,0,0,720);sky.addColorStop(0,'#14121c');sky.addColorStop(.55,'#22192a');sky.addColorStop(1,'#120f0c');x.fillStyle=sky;x.fillRect(0,0,1440,720);
+  for(let i=0;i<5;i++)P.wash(P.blob(700+P.R()*700,120+P.R()*200,260,80),'#3a2838',{layers:4,alpha:.09,spread:.5});
+  x.fillStyle='#efe3c4';x.beginPath();x.arc(1180,150,30,0,7);x.fill();glow(1180,150,120,'rgba(240,226,196,.18)');
+  for(let i=0;i<120;i++){x.fillStyle=`rgba(240,230,210,${.2+P.R()*.5})`;x.fillRect(P.R()*1440,P.R()*330,1.2,1.2)}
+  P.wash(ridge(430,16,.004,1,720),'#0f0d10',{layers:4,alpha:.5,seg:40,spread:.3});
+  // tree line and date palms
+  for(const [px,h] of [[820,170],[905,210],[1330,190]]){P.stroke(curve([[px,450],[px+6,450-h*.5],[px+2,450-h]]),ink,6,3);for(let k=0;k<9;k++){const a=-Math.PI/2+(k-4)*.4;P.stroke(curve([[px+2,450-h],[px+2+Math.cos(a)*30,450-h+Math.sin(a)*20-4],[px+2+Math.cos(a)*55,450-h+Math.sin(a)*30+18]]),ink,3,.6)}}
+  // paddy field rows
+  const fld=x.createLinearGradient(0,450,0,720);fld.addColorStop(0,'#1d1310');fld.addColorStop(1,'#120c09');x.fillStyle=fld;x.fillRect(0,450,1440,270);
+  // low mist over the field, plum, catching the moon
+  for(let i=0;i<6;i++)P.wash(P.blob(500+P.R()*940,455+P.R()*20,240,22),'#4a3040',{layers:3,alpha:.05,spread:.4});
+  for(let i=0;i<260;i++){const X=P.R()*1440,Y=470+P.R()*240,h=8+P.R()*16;P.stroke([[X,Y],[X+2,Y-h*.6],[X+5,Y-h]],P.R()<.18&&X>700?'rgba(214,170,110,.55)':'rgba(74,48,32,.9)',1.2,.3)}
+  // pond with the moon in it
+  x.save();x.translate(1150,560);x.scale(1,.22);const pg=x.createRadialGradient(30,-40,10,0,0,190);pg.addColorStop(0,'#3a3040');pg.addColorStop(1,'#16121a');x.fillStyle=pg;x.beginPath();x.arc(0,0,190,0,7);x.fill();x.restore();
+  glow(1180,556,60,'rgba(240,226,196,.18)');x.fillStyle='rgba(239,227,196,.8)';x.beginPath();x.ellipse(1180,554,16,4,0,0,7);x.fill();
+  x.fillStyle='rgba(239,227,196,.35)';for(let k=0;k<5;k++)x.fillRect(1160+P.g()*6,562+k*5,40-k*7,1.2);
+  // a few faint fireflies are painted in for pages without the live ones; the home page adds live ones
+  for(let i=0;i<24;i++){const X=600+P.R()*840+P.g()*40,Y=360+P.R()*300;glow(X,Y,10+P.R()*10,'rgba(255,214,120,.22)');x.fillStyle='#fff0bf';x.beginPath();x.arc(X,Y,1.4+P.R(),0,7);x.fill()}
+  drawFig(x,'sitter',1000,560,.9,{color:ink});
+
+// paper grain
+for(let i=0;i<6000;i++){x.fillStyle=P.R()<.5?'rgba(255,230,200,.025)':'rgba(0,0,0,.05)';x.fillRect(P.R()*1440,P.R()*720,1+P.R()*2,1)}
