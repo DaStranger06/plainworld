@@ -21,13 +21,14 @@ const groups: { name: string; links: { href: string; label: string; icon?: strin
     { href: '/hangout/', label: 'Hangout' },
   ] },
 ];
+let idx = 0;
 const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? [])].some((h) => path.startsWith(h));
 ---
 
 <header class="site-header">
   <div class="wrap masthead">
     <a class="brand" href="/" aria-label={`${SITE.name}, front page`}>
-      <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"></circle><ellipse cx="16" cy="16" rx="5.6" ry="13" fill="none" stroke="currentColor" stroke-width="1.8"></ellipse><path d="M3.6 16h24.8" stroke="var(--brass)" stroke-width="2.4"></path></svg>
+      <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"></circle><ellipse cx="16" cy="16" rx="5.6" ry="13" fill="none" stroke="currentColor" stroke-width="1.8"></ellipse><path d="M3.6 16h24.8" stroke="var(--verm)" stroke-width="2.4"></path></svg>
       <span class="brand-word">Plainworld</span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main">
@@ -36,11 +37,12 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
           <li class="nav-group">
             <span class="nav-group-name" aria-hidden="true">{g.name}</span>
             <ul class="nav-sub">
-              {g.links.map((l) => <li><a href={l.href} aria-current={isOn(l) ? 'page' : undefined}>{l.icon && <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={l.icon} /></svg>}{l.label}</a></li>)}
+              {g.links.map((l) => <li><a href={l.href} style={`--i:${idx++}`} aria-current={isOn(l) ? 'page' : undefined}>{l.icon && <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={l.icon} /></svg>}{l.label}</a></li>)}
             </ul>
           </li>
         ))}
       </ul>
+      <p class="nav-foot">The news and the basics behind it, explained plainly.</p>
     </nav>
     <div class="header-tools">
       <a class="icon-btn" href="/saved/" aria-label="Your shelf: saved, learned and due back" title="Your shelf">
@@ -57,13 +59,18 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
 </header>
 
 <script>
-  // Phone menu: opens under the band, closes on a second tap, Escape, or a tap outside.
+  // Menu: the night sky opens from the button; Escape, a link or the button closes it.
   const menu = document.querySelector<HTMLButtonElement>('.menu-btn');
   const nav = document.getElementById('site-nav');
-  const setMenu = (open: boolean) => { menu?.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('open', open); };
+  const setMenu = (open: boolean) => {
+    menu?.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('menu-open', open);
+    (window as any).__lenis?.[open ? 'stop' : 'start']?.();
+    if (open) setTimeout(() => nav?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true }), 400);
+  };
   menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); } });
-  addEventListener('click', (e) => { if (menu?.getAttribute('aria-expanded') === 'true' && !(e.target as Element).closest('.site-header')) setMenu(false); });
+  nav?.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
   const btn = document.getElementById('theme-toggle');
   btn?.addEventListener('click', () => {
     const root = document.documentElement;

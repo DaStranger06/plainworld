@@ -12,8 +12,9 @@ const links = [
 ];
 ---
 <footer class="site-footer">
+  <div class="wrap"><span class="footer-brand" aria-hidden="true">{SITE.name.toLowerCase()}</span></div>
   <div class="wrap footer-row">
-    <p class="footer-note"><span class="footer-brand">{SITE.name}</span></p>
+    <p class="footer-note">{SITE.tagline}</p>
     <nav aria-label="Site">
       <ul class="footer-links">
         {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
