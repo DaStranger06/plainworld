@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 .DS_Store
+
+# Graphify code map, rebuilt per session (see CLAUDE.md)
+graphify-out/

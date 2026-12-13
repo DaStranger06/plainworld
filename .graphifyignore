@@ -1,0 +1,9 @@
+# Graphify maps the site's code only (see CLAUDE.md).
+# Vendored skills: not site code.
+.claude/
+# Articles and guides: read them directly; mapping them would cost tokens.
+src/content/
+# Sound files and generated or locked files.
+public/calm/
+package-lock.json
+graphify-out/
