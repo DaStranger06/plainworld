@@ -27,6 +27,7 @@ Vetted copies; each folder has its licence and source. One skill owns each job, 
 | Diagrams and line figures for guides | `diagram-design`, `hairline-create`, `hairline-adopt` |
 | UX rule lookup, font pairings, pre-delivery checklist | `ui-ux-pro-max` (`python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux`); ignore its stock palettes |
 | Several layout options side by side before choosing | `prototype` (UI branch, `?variant=` on the real page) |
+| Adding an animation, canvas, 3D, particle or GIF library | `animation-tools`: approved free ones with page weight; plain CSS and canvas come first |
 | Painted scenes and generative art (watercolour washes, page art) | `algorithmic-art` (vanilla canvas, not p5: p5 is LGPL), `canvas-design` for static pieces |
 | Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
 | Current HTML/CSS/JS patterns before writing front-end code (dialogs, popovers, view transitions, scroll animation, forms) | `modern-web-guidance` (local Google Chrome guides; open its `INDEX.md`) |
