@@ -7,14 +7,26 @@ Static site (Astro 7) that publishes plain-English news explainers and beginner 
 - `npm run build` validates content (`scripts/validate-content.mjs`), builds, and indexes search (Pagefind). `npm run check:site` audits the built HTML.
 - Site name, URL and categories: `src/site.config.ts`. Set the real domain with the `SITE_URL` env var.
 
-## Design and writing skills (in `.claude/skills/`, loaded automatically)
+## Always
 
-Vendored copies; update by re-copying from the source repo.
+- Plans, decisions, ideas, research and rewrites: use `sharp-thinking` without being asked (Siam's standing order).
+- Change only what the task needs. Say how you will know it worked, then check that.
+- **Any visual change:** `npm run build && npm run shoot`, then open the screenshots (phone and desktop, light and dark) and fix what looks wrong before merging. Pass paths to shoot only some pages: `npm run shoot -- /basics/`.
+- Free tools only, with permissive licences. Never copy another site's design, text or images.
 
-| Skill | Source | Use it for |
-|---|---|---|
-| `hallmark` | github.com/Nutlope/hallmark (MIT) | New pages and sections. On an existing page only via `/hallmark redesign <path>` or `/hallmark audit <path>`. Lint: `node .claude/skills/hallmark/scripts/sloplint.mjs <file>`. Its `imagegen.mjs` needs `TOGETHER_API_KEY` (not set). |
-| `astryx` | github.com/meta/astryx (MIT) | Meta's React design system. This site is Astro, not React, so keep the current stack; use it only for a new React app/widget. CLI: `npx @astryxdesign/cli`. |
-| `hairline-create`, `hairline-adopt` | github.com/lucasmarkes/hairline (MIT) | Isometric line figures that react to the pointer, as single HTML files. Good for guide illustrations. |
-| `unslop` | github.com/theclaymethod/unslop (MIT) | All copy. Scanner: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>`. |
-| `21st` MCP | 21st.dev (`.mcp.json`) | React/Tailwind component search. Needs `API_KEY_21ST` in the environment; without it the server fails to connect and nothing else breaks. |
+## Skills (in `.claude/skills/`, loaded automatically)
+
+Vetted copies; each folder has its licence and source. One skill owns each job, so they do not argue:
+
+| Job | Skill |
+|---|---|
+| Review, polish or redesign an existing page | `impeccable` (guides only; its helper program is left out on purpose) |
+| A brand-new page or section, and the slop lint | `hallmark`; lint: `node .claude/skills/hallmark/scripts/sloplint.mjs <file>` |
+| Motion and interaction detail | `animate`, `choreograph`, `emil-design-eng`; check with `/review-animations` |
+| Final checks in a real browser | `design-qa`, `break-ui`, `fix-layout-shift` |
+| Diagrams and line figures for guides | `diagram-design`, `hairline-create`, `hairline-adopt` |
+| Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
+| All copy | `unslop`; scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
+| Cited links support their claims | `source-audit` |
+
+If skills disagree: Siam's rules first, then the existing design tokens, then `impeccable`, then `hallmark`.

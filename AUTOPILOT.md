@@ -20,7 +20,7 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - explainable: there is a "why does this matter" and a basics concept underneath;
    - not already covered in the last 14 days (if there is a major new development on a covered story, update that article instead: edit it, add `updatedDate`, add sources).
    Avoid celebrity gossip, unverified rumours, crime stories about private individuals, and pure outrage.
-4. **Verify.** Open and read at least two independent sources for every story (different publishers; prefer primary sources such as official statements, reports, court rulings and studies, plus established news organisations). Every number, date, name and quotation in the article must appear in a source you actually read. If sources conflict, say so in the article. Never invent a quote.
+4. **Verify.** Open and read at least two independent sources for every story (different publishers; prefer primary sources such as official statements, reports, court rulings and studies, plus established news organisations). Every number, date, name and quotation in the article must appear in a source you actually read; the `source-audit` skill checks this link by link. If sources conflict, say so in the article. Never invent a quote.
 5. **Write** with `npm run new:news -- "Headline"`, then fill it in. Rules:
    - 600 to 1,100 words. Cover the event, its consequences, background and what to watch next, but give each section a heading that states its actual point ("Elected on the second ballot", not "What happened"; "Nothing changes during a 60-day review", not "Why it matters"). "What to watch next" may stay as is.
    - Follow the **Writing rules** below.

@@ -1,0 +1,2 @@
+Source: https://github.com/emilkowalski/skills @8191efe (MIT)
+Vetted and copied 2026-12-13. The description line was shortened to save context.

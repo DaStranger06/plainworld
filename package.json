@@ -11,7 +11,8 @@
     "validate": "node scripts/validate-content.mjs && node scripts/check-slop.mjs",
     "new:news": "node scripts/new-post.mjs news",
     "new:basics": "node scripts/new-post.mjs basics",
-    "check:site": "node scripts/check-site.mjs"
+    "check:site": "node scripts/check-site.mjs",
+    "shoot": "node scripts/shoot.mjs"
   },
   "engines": {
     "node": ">=22"

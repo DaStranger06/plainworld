@@ -1,0 +1,2 @@
+Source: https://github.com/pbakaus/impeccable @d5d8b75 (Apache-2.0), guides only, modified: helper program and live mode removed
+Vetted and copied 2026-12-13. The description line was shortened to save context.
