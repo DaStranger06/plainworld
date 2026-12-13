@@ -839,6 +839,32 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M150 178c10 4 20 4 30 0M210 186c10 4 20 4 30 0M180 150c8 3 16 3 24 0" fill="none" ${thin}/>
     <path d="M210 96V46" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
     <path d="M210 70c-18-14-38-10-44 0 12 8 30 10 44 0zM210 56c16-16 36-14 44-4-12 10-30 12-44 4z" fill="${LEAF}" ${thin}/>`,
+  // A vote board reading 58 to 50 above a short row of chamber seats, a few left empty: a government approved without a majority.
+  'vote-board': (p) => `${shadow(200, 140)}
+    <rect x="96" y="30" width="208" height="110" rx="10" fill="${INK}" ${o}/>
+    <rect x="108" y="42" width="88" height="86" rx="6" fill="${p.d}"/><rect x="204" y="42" width="88" height="86" rx="6" fill="${GREY}"/>
+    <text x="152" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="44" fill="${W}">58</text>
+    <text x="248" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="44" fill="${INK}">50</text>
+    <path d="M200 140v26" stroke="${INK}" stroke-width="6"/>
+    ${Array.from({ length: 12 }, (_, i) => { const x = 68 + i * 24; const fill = i < 6 ? p.m : (i < 10 ? GREY : CREAM); return `<rect x="${x}" y="176" width="18" height="24" rx="5" fill="${fill}" ${thin}/>`; }).join('')}
+    <path d="M52 204h296" ${o}/>`,
+
+  // The back of a compact phone with two big round camera lenses stacked in an island: a dual 200 MP camera phone.
+  'dual-camera-phone': (p) => `${shadow(200, 80)}
+    <rect x="132" y="22" width="136" height="196" rx="26" fill="${p.d}" ${o}/>
+    <rect x="148" y="38" width="70" height="132" rx="20" fill="${INK}" ${thin}/>
+    ${[72, 136].map((y) => `<circle cx="183" cy="${y}" r="26" fill="${GREY}" ${thin}/><circle cx="183" cy="${y}" r="15" fill="${SKY}" ${thin}/><circle cx="178" cy="${y - 5}" r="4" fill="${W}"/>`).join('')}
+    <circle cx="242" cy="56" r="8" fill="${SUN}" ${thin}/><circle cx="242" cy="82" r="6" fill="${CREAM}" ${thin}/>
+    <path d="M300 60l18-10M306 90h20M300 120l18 10" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // Three party jigsaw pieces in different colours locked together into one block: parties forming a coalition.
+  'coalition-puzzle': (p) => `${shadow(200, 130)}
+    <path d="M80 60h70v30a14 14 0 1 1 0 28v32H80z" fill="${p.d}" ${o}/>
+    <path d="M150 60h100v30a14 14 0 1 0 0 28v32H150v-32a14 14 0 1 0 0-28z" fill="${SUN}" ${o}/>
+    <path d="M250 60h70v90h-70v-32a14 14 0 1 1 0-28z" fill="${p.m}" ${o}/>
+    <path d="M80 150h240v50H80z" fill="${CREAM}" ${o}/>
+    ${[110, 160, 210, 260, 290].map((x) => `<circle cx="${x}" cy="175" r="9" fill="${W}" ${thin}/>`).join('')}
+    <path d="M100 82c10-6 22-8 32-6M176 82c10-6 22-8 32-6M272 82c10-6 22-8 32-6" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
