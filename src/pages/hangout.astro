@@ -92,6 +92,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
     </div>
 
     <div class="hang-bar" role="toolbar" aria-label="What to do">
+      <button type="button" class="hb hb-help" id="hb-help" aria-label="Show what you can tap" title="What can I tap?">?</button>
       <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span></button>
       <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /></button>
       <button type="button" class="hb" id="hb-react" aria-label="React" aria-haspopup="menu" title="React"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[0].svg} /></svg></button>
@@ -106,13 +107,16 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #07050a; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; color: #efe4cf; }
   .hang canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
-  .hang-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(5,3,10,0) 45%, rgba(5,3,10,0.32) 100%); }
+  .hang-vig { position: absolute; inset: 0; pointer-events: none; background: var(--washi), radial-gradient(ellipse 75% 70% at 50% 52%, rgba(5,3,10,0) 45%, rgba(5,3,10,0.32) 100%); background-blend-mode: soft-light, normal; }
+  /* The whole page goes dark around the bar; the header and the hills at the foot follow. */
+  body:has(#hang) { color-scheme: dark; --paper: #0d0a0b; --paper-2: #1a1416; --card: #1d1719; --ink: #efe4cf; --ink-2: #d6c9b3; --muted: #ab9f8c; --line: #3a2f2b; --accent: #e6ab5e; --link: #efe4cf; --focus: #e6ab5e; --hill-1: #2a1d18; --hill-2: #1d1512; --kite-ink: #000; --kite: #e6ab5e; --washi: none; background-color: var(--paper); }
+  .hb-help { font: 700 1.05rem/1 var(--display); }
   .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
   .hang-pip { width: 8px; height: 8px; border-radius: 50%; background: #ffb44d; box-shadow: 0 0 10px 2px #ffb44d88; }
   .hang-count.offline .hang-pip { background: #7d7466; box-shadow: none; }
   .hang-hint { position: absolute; left: 50%; bottom: 5.4rem; transform: translateX(-50%); margin: 0; font: 500 0.95rem/1.3 var(--sans); opacity: 0.85; transition: opacity 1.2s ease; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 8px #000; }
   .hang-hint.gone { opacity: 0; }
-  .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(14, 9, 14, 0.92); border: 1px solid rgba(255, 122, 184, 0.18); box-shadow: 0 0 24px rgba(255, 79, 163, 0.08); }
+  .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(14, 9, 14, 0.92); border: 1px solid rgba(230, 171, 94, 0.18); box-shadow: 0 0 24px rgba(255, 79, 163, 0.08); }
   .hb { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0; background: transparent; color: #efe4cf; display: grid; place-items: center; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.15s; }
   .hb:hover, .hb[aria-expanded='true'] { background: rgba(239, 228, 207, 0.1); }
   .hb:active { transform: scale(0.92); }
@@ -120,7 +124,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   .hb[aria-pressed='true'] { color: #ffd38a; background: rgba(255, 211, 138, 0.12); }
   .hb.has-cup { color: #ffd38a; }
   .hb-swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--me, #ffb44d); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--me, #ffb44d) 55%, transparent); }
-  .hang-pop { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 0.3rem; padding: 0.4rem; border-radius: 22px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 122, 184, 0.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: pop-in 0.18s ease-out; }
+  .hang-pop { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 0.3rem; padding: 0.4rem; border-radius: 22px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(230, 171, 94, 0.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: pop-in 0.18s ease-out; }
   .hang-pop[hidden], .hang-keys[hidden] { display: none; }
   @keyframes pop-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .hang-pop button { border: 0; background: transparent; color: #efe4cf; cursor: pointer; border-radius: 16px; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; }
@@ -133,7 +137,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   .hang-keys { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 12px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 211, 138, 0.25); }
   .hang-keys button { width: 2.4rem; height: 6rem; border: 0; border-radius: 0 0 6px 6px; background: linear-gradient(#f4ede0, #ddd3c0); color: #6a5a48; font: 600 0.7rem/1 var(--sans); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.4rem; cursor: pointer; touch-action: none; }
   .hang-keys button.on, .hang-keys button:active { background: linear-gradient(#ffd38a, #f2b85a); }
-  .hang-np { position: absolute; top: 0.7rem; left: 0.8rem; max-width: min(62vw, 22rem); display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem 0.35rem 0.6rem; border: 1px solid rgba(255, 122, 184, 0.2); border-radius: 18px; background: rgba(14, 9, 14, 0.8); color: #efe4cf; font: 500 0.85rem/1.2 var(--sans); cursor: pointer; }
+  .hang-np { position: absolute; top: 0.7rem; left: 0.8rem; max-width: min(62vw, 22rem); display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem 0.35rem 0.6rem; border: 1px solid rgba(230, 171, 94, 0.2); border-radius: 18px; background: rgba(14, 9, 14, 0.8); color: #efe4cf; font: 500 0.85rem/1.2 var(--sans); cursor: pointer; }
   .hang-np[hidden] { display: none; }
   .np-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .np-eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
@@ -195,10 +199,10 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   .night[hidden] { display: none; }
   .nc { position: relative; width: min(21rem, 84vw); aspect-ratio: 1.25; }
   .pp { position: absolute; display: block; }
-  .p1 { inset: 0 18% 22% 0; background: #c8402e; clip-path: polygon(0 3%, 97% 0, 100% 96%, 2% 100%); animation: paper-l 0.5s cubic-bezier(.2,.75,.25,1) both; }
-  .p2 { inset: 30% 0 0 34%; background: #e9b334; clip-path: polygon(3% 0, 100% 4%, 98% 100%, 0 97%); animation: paper-r 0.5s cubic-bezier(.2,.75,.25,1) 0.12s both; }
-  .p3 { left: 12%; top: 14%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: #2c4fc2; animation: paper-d 0.5s cubic-bezier(.2,.75,.25,1) 0.24s both; }
-  .n-no { position: absolute; left: 8%; bottom: 30%; margin: 0; font: 800 clamp(3.2rem, 15vw, 5.2rem)/0.9 'Big Shoulders Display', 'Arial Narrow', sans-serif; color: #f1e8d4; letter-spacing: -0.01em; animation: paper-l 0.45s cubic-bezier(.2,.75,.25,1) 0.36s both; text-shadow: 3px 3px 0 #1d1a22; }
+  .p1 { inset: 0 18% 22% 0; background: #9a2e20 var(--washi); filter: url(#torn); animation: paper-l 0.5s cubic-bezier(.2,.75,.25,1) both; }
+  .p2 { inset: 30% 0 0 34%; background: #d9963f var(--washi); filter: url(#torn); animation: paper-r 0.5s cubic-bezier(.2,.75,.25,1) 0.12s both; }
+  .p3 { left: 10%; top: 12%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff1c9, #f4b860 55%, #c46a28); box-shadow: 0 0 40px 10px rgb(255 180 90 / 0.35); animation: paper-d 0.5s cubic-bezier(.2,.75,.25,1) 0.24s both; }
+  .n-no { position: absolute; left: 8%; bottom: 30%; margin: 0; font: italic 500 clamp(3rem, 13vw, 4.6rem)/0.9 var(--display); color: #f6ead4; letter-spacing: -0.03em; animation: paper-l 0.45s cubic-bezier(.2,.75,.25,1) 0.36s both; text-shadow: 3px 3px 0 #1d1a22; }
   .n-line { position: absolute; left: 8%; right: 6%; bottom: 7%; margin: 0; padding: 0.45rem 0.6rem; background: #f1e8d4; color: #1d1a22; font: 500 0.98rem/1.3 var(--sans); transform: rotate(-1.2deg); animation: paper-r 0.45s cubic-bezier(.2,.75,.25,1) 0.5s both; }
   @keyframes paper-l { from { transform: translateX(-40px) rotate(-4deg); opacity: 0; } }
   @keyframes paper-r { from { transform: translateX(40px) rotate(3deg); opacity: 0; } }
@@ -275,6 +279,7 @@ const KEYS = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A'];
   } catch {}
 
   const room = new Room(canvas);
+  document.getElementById('hb-help')?.addEventListener('click', () => room.hint());
   const spawn = { x: DOOR.x + 80 + Math.random() * 60, y: 540 + Math.random() * 90 };
   const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true, v: saved.visits || 1 }, true);
   let myId = '';

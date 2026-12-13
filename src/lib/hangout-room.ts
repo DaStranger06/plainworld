@@ -47,7 +47,16 @@ function glowSprite(col: string, size: number, core = 0.18) {
   return c;
 }
 
+// Places worth tapping, sparkled for a few seconds when you arrive (and on demand), so the room explains itself.
+const HINTS: [number, number][] = [
+  [NEON.x, NEON.y], [(WINDOW.x0 + WINDOW.x1) / 2, WINDOW.y0 + 40], [(WINDOW.x0 + WINDOW.x1) / 2, WINDOW.blinds + 90], [CAT.x, CAT.y],
+  [DART.x, DART.y], [(JUKEBOX.x0 + JUKEBOX.x1) / 2, JUKEBOX.y0 + 50], [(BOTTLES.x0 + BOTTLES.x1) / 2, BOTTLES.rows[0].y0 + 20],
+  [BASS.cx, (BASS.y0 + BASS.y1) / 2], [(STEAMER.x0 + STEAMER.x1) / 2, STEAMER.y0 + 20], [(DOORWAY.x0 + DOORWAY.x1) / 2, DOORWAY.y0 + 90],
+  [FAN.x, FAN.y], [LAMPS[0].x, LAMPS[0].y], [LAMPS[1].x, LAMPS[1].y], [(BOARD.x0 + BOARD.x1) / 2, (BOARD.y0 + BOARD.y1) / 2],
+  [(PIANO.x0 + PIANO.x1) / 2, PIANO.keysY], ...CANDLES.slice(0, 3).map((c) => [c.x, c.y] as [number, number]),
+];
 export class Room {
+  hintAt = 1.2;
   ctx: CanvasRenderingContext2D;
   dpr = 1; scale = 1; vw = 0; vh = 0; camX = 0;
   /** Screen pixels kept free under the room for the toolbar, and room units cropped off the ceiling on tall screens. */
@@ -390,6 +399,7 @@ export class Room {
     this.drawSparks(g, t);
     if (!this.reduced) this.drawFan(g, t);
     for (const d of this.dots.values()) this.drawBubbles(g, d);
+    this.drawHints(g, t);
     this.taps = this.taps.filter((p) => t - p.at < 0.6);
     for (const p of this.taps) {
       const k2 = (t - p.at) / 0.6; g.strokeStyle = '#ffe9c4'; g.globalAlpha = (1 - k2) * 0.7; g.lineWidth = 1.5 / this.scale;
@@ -410,6 +420,21 @@ export class Room {
     if (this.flash > 0) { g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(150,170,255,${(this.flash * 0.12).toFixed(3)})`; g.fillRect(0, 0, this.canvas.width, this.canvas.height); g.globalCompositeOperation = 'source-over'; }
   }
 
+  hint() { this.hintAt = this.t; }
+  drawHints(g: CanvasRenderingContext2D, t: number) {
+    const e = t - this.hintAt; if (e < 0 || e > 5) return;
+    g.globalCompositeOperation = 'lighter';
+    HINTS.forEach(([x, y], i) => {
+      const k = e - i * 0.12; if (k < 0 || k > 3.2) return;
+      const a = Math.sin(Math.min(1, k / 3.2) * Math.PI) * (0.55 + 0.45 * Math.sin(k * 6));
+      const r = 9 + 3 * Math.sin(k * 3);
+      g.globalAlpha = Math.max(0, a) * 0.5; const halo = g.createRadialGradient(x, y, 0, x, y, r * 2.6); halo.addColorStop(0, 'rgba(255,200,120,0.9)'); halo.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * 2.6, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = Math.max(0, a); g.strokeStyle = '#ffd08a'; g.fillStyle = '#ffe2b0'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x - r * 2, y); g.lineTo(x + r * 2, y); g.moveTo(x, y - r * 2); g.lineTo(x, y + r * 2); g.stroke();
+      g.beginPath(); g.arc(x, y, r * 0.5, 0, Math.PI * 2); g.fill();
+    });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
   depth(y: number) { return 0.86 + 0.3 * ((y - 470) / 230); }
   alpha(d: Dot) {
     let a = Math.min(1, (this.t - d.born) / 0.8);
@@ -565,7 +590,7 @@ export class Room {
     g.beginPath(); g.moveTo(hx + 1, hy - 6); g.lineTo(hx + 5, hy - 11); g.lineTo(hx + 6, hy - 3); g.fill();
     g.strokeStyle = 'rgba(200,222,255,0.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, -6 - br * 0.5, 20, 8 + br, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
     g.beginPath(); g.arc(hx, hy, 7.2, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-    if (awake) { g.fillStyle = '#d8ff6a'; g.fillRect(hx - 4, hy - 1, 2.2, 1.6); g.fillRect(hx + 1.5, hy - 1, 2.2, 1.6); }
+    if (awake) { g.fillStyle = '#ecb97d'; g.fillRect(hx - 4, hy - 1, 2.2, 1.6); g.fillRect(hx + 1.5, hy - 1, 2.2, 1.6); }
     else { g.strokeStyle = '#6a6070'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(hx - 4, hy); g.lineTo(hx - 1.5, hy + 0.8); g.moveTo(hx + 1.5, hy + 0.8); g.lineTo(hx + 4, hy); g.stroke(); }
     g.restore();
     if (awake && !this.reduced) {
@@ -699,7 +724,7 @@ export class Room {
           const dk = g.createRadialGradient(0, 0, 0, 0, 0, rx); dk.addColorStop(0, '#6a5a70'); dk.addColorStop(1, '#ffffff');
           g.fillStyle = dk; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
         }
-        g.globalCompositeOperation = 'source-over'; g.fillStyle = '#2a3626';
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = '#362c26';
         g.beginPath(); g.moveTo(l.x - 16, l.y); g.quadraticCurveTo(l.x, l.y - 26, l.x + 16, l.y); g.closePath(); g.fill();
         g.fillStyle = '#4a4036'; g.beginPath(); g.ellipse(l.x, l.y, 13, 2.6, 0, 0, Math.PI * 2); g.fill();
         g.globalCompositeOperation = 'lighter'; return;
@@ -709,7 +734,7 @@ export class Room {
       g.fillStyle = grd; g.beginPath(); g.moveTo(l.x - 12, l.y); g.lineTo(l.x + 12, l.y); g.lineTo(l.x + 70, 600); g.lineTo(l.x - 70, 600); g.closePath(); g.fill();
       g.globalAlpha = 0.9; g.drawImage(lamp, l.x - 30, l.y - 14, 60, 30); g.globalAlpha = 1;
       g.fillStyle = '#fff1d0'; g.beginPath(); g.ellipse(l.x, l.y, 13, 2.6, 0, 0, Math.PI * 2); g.fill();
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#2a3626';
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#362c26';
       g.beginPath(); g.moveTo(l.x - 16, l.y); g.quadraticCurveTo(l.x, l.y - 26, l.x + 16, l.y); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(255,200,130,0.6)'; g.lineWidth = 1; g.stroke(); g.globalCompositeOperation = 'lighter';
     });
@@ -770,10 +795,10 @@ export class Room {
       g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0, a1); g.closePath(); g.fill();
     }
     g.lineWidth = 2.2;
-    for (const [rr, cols] of [[r * 0.97, ['#6e2a26', '#2f5a3e']], [r * 0.6, ['#6e2a26', '#2f5a3e']]] as [number, string[]][]) {
+    for (const [rr, cols] of [[r * 0.97, ['#6e2a26', '#5b402e']], [r * 0.6, ['#6e2a26', '#5b402e']]] as [number, string[]][]) {
       for (let i = 0; i < 20; i++) { const a0 = (i - 0.5) * (Math.PI / 10) - Math.PI / 2; g.strokeStyle = cols[i % 2]; g.beginPath(); g.arc(x, y, rr - 1.1, a0, a0 + Math.PI / 10); g.stroke(); }
     }
-    g.fillStyle = '#2f5a3e'; g.beginPath(); g.arc(x, y, r * 0.16, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5b402e'; g.beginPath(); g.arc(x, y, r * 0.16, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#7a2a26'; g.beginPath(); g.arc(x, y, r * 0.07, 0, Math.PI * 2); g.fill();
     // Darts: fly in an arc for 0.45 s, then stay put; the score floats up from the board.
     for (const d of this.darts) {

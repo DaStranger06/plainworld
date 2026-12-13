@@ -33,7 +33,7 @@ export const BASS = { x0: 952, x1: 1000, y0: 288, y1: 432, cx: 975 };
 export const DOORWAY = { x0: 30, x1: 118, y0: 242, y1: 470 };
 export const STEAMER = { x0: 544, x1: 610, y0: 334, y1: 396 };
 
-export const COLOURS = ['#ffb44d', '#ff6f61', '#ff7ab8', '#b98cff', '#6fa8ff', '#57e3ff', '#5cf2a6', '#d8ff6a'];
+export const COLOURS = ['#ffb44d', '#ff6f61', '#ff7ab8', '#b98cff', '#6fa8ff', '#57e3ff', '#e9a965', '#ecb97d'];
 export const DRINKS = [
   { id: 'espresso', name: 'Espresso', fill: '#3a1d10' },
   { id: 'latte', name: 'Latte', fill: '#c99a6b' },
@@ -130,7 +130,7 @@ function cityAndSky() {
 
 function shelves() {
   let s = '';
-  const cols = ['#c98a2e', '#5f8f4a', '#d9d2c0', '#8a3a2c', '#3d6c7a', '#b46a2a', '#e0c37a'];
+  const cols = ['#c98a2e', '#916848', '#d9d2c0', '#8a3a2c', '#3d6c7a', '#b46a2a', '#e0c37a'];
   for (const sy of [246, 300]) {
     s += `<rect x="540" y="${sy}" width="240" height="5" fill="#5a3522"/><rect x="540" y="${sy + 5}" width="240" height="2" fill="#2a160e"/>`;
     for (let x = 548; x < 770;) {
@@ -181,9 +181,9 @@ export function backgroundSvg(px: number, py: number) {
   <rect width="${W}" height="46" fill="#1a1218"/>
   ${[90, 330, 600, 860].map((x) => `<rect x="${x}" y="0" width="34" height="50" fill="#24181c"/>`).join('')}
   <!-- wainscot -->
-  <rect y="352" width="${W}" height="118" fill="#22392e"/>
+  <rect y="352" width="${W}" height="118" fill="#3a2a21"/>
   <rect y="350" width="${W}" height="5" fill="#c9a15a" opacity="0.8"/>
-  ${Array.from({ length: 13 }, (_, i) => `<rect x="${i * 80 + 8}" y="366" width="64" height="92" rx="2" fill="none" stroke="#132019" stroke-width="2"/>`).join('')}
+  ${Array.from({ length: 13 }, (_, i) => `<rect x="${i * 80 + 8}" y="366" width="64" height="92" rx="2" fill="none" stroke="#201713" stroke-width="2"/>`).join('')}
   <rect y="462" width="${W}" height="10" fill="#140d0a"/>
   <!-- door -->
   <rect x="26" y="238" width="96" height="234" fill="#120b0a"/>
@@ -209,7 +209,7 @@ export function backgroundSvg(px: number, py: number) {
     <rect x="${(WINDOW.x0 + WINDOW.x1) / 2 - 3}" y="${WINDOW.y0}" width="6" height="${WINDOW.y1 - WINDOW.y0}"/>
   </g>
   <rect x="${WINDOW.x0 - 16}" y="${WINDOW.y1 + 8}" width="${WINDOW.x1 - WINDOW.x0 + 32}" height="9" fill="#6a3a24"/>
-  <path d="M${WINDOW.x0 + 18} ${WINDOW.y1 + 8} q6 -24 2 -40 M${WINDOW.x0 + 22} ${WINDOW.y1 + 8} q-14 -18 -10 -30 M${WINDOW.x0 + 20} ${WINDOW.y1 + 8} q14 -14 12 -30" stroke="#3f7a4a" stroke-width="3" fill="none"/>
+  <path d="M${WINDOW.x0 + 18} ${WINDOW.y1 + 8} q6 -24 2 -40 M${WINDOW.x0 + 22} ${WINDOW.y1 + 8} q-14 -18 -10 -30 M${WINDOW.x0 + 20} ${WINDOW.y1 + 8} q14 -14 12 -30" stroke="#7b583e" stroke-width="3" fill="none"/>
   <rect x="${WINDOW.x0 + 10}" y="${WINDOW.y1 - 4}" width="20" height="12" rx="2" fill="#9a4a2c"/>
   <!-- a stack of records and a little radio on the sill -->
   <rect x="${WINDOW.x1 - 70}" y="${WINDOW.y1 - 2}" width="40" height="10" fill="#1a1a1a"/><rect x="${WINDOW.x1 - 68}" y="${WINDOW.y1 - 6}" width="36" height="4" fill="#8a3a2c"/>
@@ -227,7 +227,7 @@ export function backgroundSvg(px: number, py: number) {
   ${Array.from({ length: 6 }, (_, i) => `<rect x="${JUKEBOX.x0 + 17}" y="${414 + i * 6.5}" width="28" height="2" fill="#7a4a2c"/>`).join('')}
   <!-- chalkboard menu above the piano -->
   <rect x="${BOARD.x0 - 5}" y="${BOARD.y0 - 5}" width="${BOARD.x1 - BOARD.x0 + 10}" height="${BOARD.y1 - BOARD.y0 + 10}" rx="3" fill="#6a4228"/>
-  <rect x="${BOARD.x0}" y="${BOARD.y0}" width="${BOARD.x1 - BOARD.x0}" height="${BOARD.y1 - BOARD.y0}" fill="#1f2a26"/>
+  <rect x="${BOARD.x0}" y="${BOARD.y0}" width="${BOARD.x1 - BOARD.x0}" height="${BOARD.y1 - BOARD.y0}" fill="#2a231f"/>
   <g font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive" fill="#ece6d6" opacity="0.88">
     <text x="${(BOARD.x0 + BOARD.x1) / 2}" y="${BOARD.y0 + 20}" font-size="15" text-anchor="middle" font-style="italic">tonight</text>
     ${['espresso', 'latte', 'hot chocolate', 'jasmine tea', 'night soda'].map((t, i) => `<text x="${BOARD.x0 + 9}" y="${BOARD.y0 + 42 + i * 16}" font-size="10.5">${t}</text>`).join('')}
@@ -258,7 +258,7 @@ export function backgroundSvg(px: number, py: number) {
   <rect x="828" y="362" width="8" height="13" rx="4" fill="#6a7276"/>
   ${floor()}
   <!-- pendant lamps and fan rod -->
-  ${LAMPS.map((l) => `<line x1="${l.x}" y1="46" x2="${l.x}" y2="${l.y - 12}" stroke="#0b0709" stroke-width="2"/><path d="M${l.x - 16} ${l.y} q16 -24 32 0 z" fill="#3a4a3a"/><path d="M${l.x - 16} ${l.y} q16 -24 32 0" fill="none" stroke="#e0b86a" stroke-width="1.2" opacity="0.8"/>`).join('')}
+  ${LAMPS.map((l) => `<line x1="${l.x}" y1="46" x2="${l.x}" y2="${l.y - 12}" stroke="#0b0709" stroke-width="2"/><path d="M${l.x - 16} ${l.y} q16 -24 32 0 z" fill="#4a403a"/><path d="M${l.x - 16} ${l.y} q16 -24 32 0" fill="none" stroke="#e0b86a" stroke-width="1.2" opacity="0.8"/>`).join('')}
   <line x1="${FAN.x}" y1="46" x2="${FAN.x}" y2="${FAN.y}" stroke="#0b0709" stroke-width="3"/>
   <ellipse cx="${FAN.x}" cy="${FAN.y + 3}" rx="10" ry="5" fill="#3a2a22"/>
   <rect x="${SPOT.x - 9}" y="40" width="18" height="16" rx="3" fill="#2a2a2a" transform="rotate(10 ${SPOT.x} 48)"/>
@@ -318,7 +318,7 @@ const counter: Prop = {
     <rect x="120" y="36" width="16" height="26" rx="2" fill="#2a2a2a"/><path d="M118 36 l10 -14 l10 14 z" fill="#5a3a24" opacity="0.8"/>
     ${[148, 160].map((x) => `<path d="M${x} 54 h10 l-1.5 8 h-7 z" fill="#f4ecdc"/>`).join('')}
     <rect x="196" y="44" width="14" height="18" rx="2" fill="#bfe8ff" opacity="0.35"/><rect x="198" y="54" width="10" height="7" fill="#c9a15a" opacity="0.6"/>
-    <path d="M244 62 v-20 M236 42 h16 l-3 -10 h-10 z" stroke="#c9a15a" stroke-width="1.4" fill="#2f4a3a"/>
+    <path d="M244 62 v-20 M236 42 h16 l-3 -10 h-10 z" stroke="#c9a15a" stroke-width="1.4" fill="#4b392e"/>
     <rect x="276" y="44" width="30" height="18" rx="2" fill="#4a2a1a"/><rect x="279" y="47" width="24" height="3" fill="#e0b86a" opacity="0.5"/>`,
 };
 
