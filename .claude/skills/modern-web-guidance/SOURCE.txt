@@ -1,0 +1,4 @@
+Source: https://github.com/GoogleChrome/modern-web-guidance @583b65a (skills/modern-web-guidance/guides), npm package modern-web-guidance 1.0.4. Apache-2.0 (see LICENSE). Found via a reel by @okaashish on Instagram (13 Dec 2026) listing six Google design skills.
+Vetted and copied 2026-12-13. The guides are 215 plain Markdown files, with no scripts. Some code samples load polyfills from unpkg/esm.sh; SKILL.md says to install those from npm instead.
+Changed: SKILL.md is rewritten to read the local guides. The original tells the agent to run `npx -y modern-web-guidance@latest search|retrieve` on every front-end task, which downloads an unpinned package from npm each time. INDEX.md is generated from the guide titles.
+Not copied: the repo's plugin manifests, Gemini policy file and CLI.
