@@ -18,6 +18,8 @@ const rules = [
   [new RegExp(`${origin}/(?!${b}/)`, 'g'), `${url.origin}${base}/`],
   // Root-relative attributes.
   [new RegExp(`(\\s(?:href|src|action|content|srcset)=")/(?!/|${b}/)`, 'g'), `$1${base}/`],
+  // Later candidates in a srcset list ("/a.webp 1x, /b.webp 2x").
+  [new RegExp(`(\\d[wx], )/(?!/|${b}/)`, 'g'), `$1${base}/`],
   // CSS url(/...).
   [new RegExp(`url\\(/(?!/|${b}/)`, 'g'), `url(${base}/`],
   // Web manifest and other JSON paths.

@@ -12,7 +12,8 @@
     "new:news": "node scripts/new-post.mjs news",
     "new:basics": "node scripts/new-post.mjs basics",
     "check:site": "node scripts/check-site.mjs",
-    "shoot": "node scripts/shoot.mjs"
+    "shoot": "node scripts/shoot.mjs",
+    "paint": "node scripts/paint-scenes.mjs"
   },
   "engines": {
     "node": ">=22"

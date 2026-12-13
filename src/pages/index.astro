@@ -9,64 +9,66 @@ import scores from '../data/scores.json';
 import wire from '../data/wire.json';
 import Illustration from '../components/Illustration.astro';
 import { headlineArt } from '../lib/headline-motif';
-import { regionSpot } from '../lib/globe';
 
-// Front page: the Earth with today's stories on it, the day's quote, guess first, scores and the latest headlines.
+// Front page: a painted scene (komorebi by day, a lantern at night) under today's lead story, four more stories on
+// torn strips, the day's quote, guess first, scores, and three headlines from three outlets.
 const quote = pick(QUOTES);
 const guess = pick(GUESSES);
 const matches = (scores.matches ?? []) as Match[];
 const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
-// Pins: our latest explainers that belong to a place on the map.
-const perRegion = new Map<string, number>();
-const pins = news.slice(0, 20).filter((p) => regionSpot(p.data.region, 0)).slice(0, 5).map((p) => { const k = perRegion.get(p.data.region) ?? 0; perRegion.set(p.data.region, k + 1); const pt = regionSpot(p.data.region, k)!; return { lon: pt[0], lat: pt[1], title: p.data.title, url: `/news/${p.id}/`, label: `${NEWS_CATEGORIES[p.data.category as keyof typeof NEWS_CATEGORIES]}, ${p.data.region}` }; }).filter(Boolean).slice(0, 5) as { lon: number; lat: number; title: string; url: string; label: string }[];
+const cat = (c: string) => NEWS_CATEGORIES[c as keyof typeof NEWS_CATEGORIES] ?? c;
+const lead = news[0];
+const leadWords = lead.data.title.split(' ');
+const cut = leadWords.length >= 7 ? leadWords.length - 3 : leadWords.length;
+const leadHead = leadWords.slice(0, cut).join(' '), leadTail = leadWords.slice(cut).join(' ');
+const strips = news.slice(1, 5).map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, label: cat(p.data.category) }));
+const shown = new Set([`/news/${lead.id}/`, ...strips.map((x) => x.url)]);
 const ours = news.map((p) => ({ title: p.data.title, url: `/news/${p.id}/`, source: '', date: p.data.pubDate.toISOString(), art: { motif: p.data.illustration ?? '', category: p.data.category } }));
 const seen = new Set<string>();
 const mixed = (wire.items ?? []).filter((i) => (seen.has(i.source) ? false : (seen.add(i.source), true)));
 // Three headlines from three outlets; until the wire has been fetched (it runs at deploy), our own next stories fill in.
-const onGlobe = new Set(pins.slice(0, 5).map((p) => p.url));
-const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours.filter((o) => !onGlobe.has(o.url))].slice(0, 3);
+const latest = [...mixed.map((i) => ({ ...i, art: headlineArt(i.title) })), ...ours.filter((o) => !shown.has(o.url))].slice(0, 3);
 const wiresTitle = mixed.length ? 'From the wires' : 'More stories';
-// The globe's story list: our newest explainers that sit somewhere on the map, numbered to match the pins.
-const stories = pins.slice(0, 5);
+const art = (n: string) => `/art/${n}-1440.webp 1440w, /art/${n}-2880.webp 2880w`;
 const quoteWords = `“${quote.text}”`.split(' ');
 ---
 <Base title={SITE.name} description={SITE.description} isHome>
   <h1 class="visually-hidden">{SITE.name}: {SITE.tagline}</h1>
 
-  <section class="front" aria-labelledby="h-today">
-    <div class="wrap front-grid">
-      <div class="front-copy">
-        <p class="front-date"><span id="front-date"></span></p>
-        <h2 class="front-title" id="h-today">Today on Earth</h2>
-        <ol class="today" id="today">
-          {stories.map((p, i) => (
-            <li>
-              <a href={p.url} data-i={i}>
-                <span class="t-n" aria-hidden="true">{i + 1}</span>
-                <span class="t-h">{p.title}</span>
-                <span class="t-m">{p.label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <a class="front-more" href="/news/">All of {PAGES.news.name}</a>
-      </div>
-      <div class="globe-wrap">
-        <canvas class="globe" id="globe" aria-label="A globe with today's stories marked by numbered pins. Drag to spin it." role="img"></canvas>
-        <a class="pin-card" id="pin-card" href="#" hidden><span class="pin-label" id="pin-label"></span><span class="pin-title" id="pin-title"></span><span class="pin-go">Read it</span></a>
-        <p class="globe-hint" aria-hidden="true"><span class="hint-fine">Drag to spin. Point at a story to find it.</span><span class="hint-touch">Drag to spin. Tap a pin.</span></p>
-      </div>
+  <section class="scene-hero" aria-labelledby="h-lead">
+    <div class="scene" aria-hidden="true">
+      <img class="scene-img scene-day" src="/art/day-1440.webp" srcset={art('day')} sizes="100vw" width="1440" height="720" alt="" fetchpriority="high" />
+      <img class="scene-img scene-night" src="/art/night-1440.webp" srcset={art('night')} sizes="100vw" width="1440" height="720" alt="" />
+      <div class="komorebi"></div>
+      <div class="lantern-glow"></div>
+      <div class="petals">{Array.from({ length: 9 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+    </div>
+    <div class="wrap lead-copy">
+      <p class="front-date"><span id="front-date"></span></p>
+      <h2 class="lead-title" id="h-lead"><a href={`/news/${lead.id}/`}>{leadHead} {leadTail && <em>{leadTail}</em>}</a></h2>
+      <p class="lead-dek">{lead.data.description}</p>
     </div>
   </section>
 
+  <section class="wrap strips-wrap" aria-label="More of today's stories">
+    <ol class="strips">
+      {strips.map((x, i) => (
+        <li class="torn strip" style={`--r:${[-0.6, 0.5, -0.3, 0.7][i]}deg`}>
+          <a href={x.url}><span class="s-t">{x.title}</span><span class="s-l">{x.label}</span></a>
+        </li>
+      ))}
+    </ol>
+    <a class="front-more" href="/news/">All of {PAGES.news.name}</a>
+  </section>
+
   <section class="almanac wrap" aria-label="The daily almanac">
-    <div class="alm alm-quote" aria-labelledby="h-quote">
+    <div class="alm alm-quote torn sage" aria-labelledby="h-quote">
       <h2 class="alm-name" id="h-quote">Today's line</h2>
       <blockquote class="big-quote"><p id="q-text">{quoteWords.map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}</p></blockquote>
       <p class="big-quote-by"><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite></p>
       <button type="button" class="alm-btn" id="q-again">Another line</button>
     </div>
-    <div class="alm alm-guess" aria-labelledby="h-guess">
+    <div class="alm alm-guess torn" aria-labelledby="h-guess">
       <h2 class="alm-name" id="h-guess">Guess first</h2>
       <div class="guess" id="guess">
         <div class="recall" id="recall" hidden>
@@ -95,7 +97,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
         </div>
       </div>
     </div>
-    <div class="alm alm-scores" aria-labelledby="h-scores">
+    <div class="alm alm-scores torn kraft" aria-labelledby="h-scores">
       <h2 class="alm-name" id="h-scores">{PAGES.scores.name}</h2>
       <div id="home-scores" class="home-scores" set:html={homeHTML(matches)} />
       <a class="alm-btn" href="/scores/">Every score and fixture</a>
@@ -128,8 +130,8 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .ruler input[type='range']:active { cursor: grabbing; }
   .ruler input[type='range']::-webkit-slider-runnable-track { height: 44px; background: none; }
   .ruler input[type='range']::-moz-range-track { height: 44px; background: none; }
-  .ruler input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%237a2337' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 12v10M14 12v10M18 12v10' stroke='%232b2520' stroke-width='1.6' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .ruler input[type='range']::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%237a2337' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ruler input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23b5432c' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M10 12v10M14 12v10M18 12v10' stroke='%232b2520' stroke-width='1.6' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ruler input[type='range']::-moz-range-thumb { width: 28px; height: 44px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 44'%3E%3Cpath d='M3 4h22v24L14 41 3 28z' fill='%23b5432c' stroke='%232b2520' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
   .ruler input[type='range']:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
   .ruler input[type='range']:disabled { cursor: default; opacity: 0.85; }
   .ruler-ticks { position: absolute; left: 0; right: 0; top: calc(3.2rem + 20px); height: 22px; border-radius: 4px; background:
@@ -170,50 +172,59 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
 
 <style is:global>
-  /* ---------- Front: today's stories beside the globe. Point at a story and the Earth turns to it. ---------- */
-  .front { position: relative; background: var(--night); color: var(--night-ink); padding: clamp(6.5rem, 11vw, 8.5rem) 0 clamp(3rem, 6vw, 5rem); overflow: hidden; isolation: isolate; }
-  .front::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 55%, transparent), transparent); }
-  .front-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-  .front-date { margin: 0 0 0.9rem; font: 500 0.95rem/1.2 var(--sans); letter-spacing: 0.06em; color: var(--gold); }
-  .front-title { margin: 0 0 1.8rem; font: 500 clamp(2.6rem, 5.4vw, 4.6rem)/0.95 var(--display); letter-spacing: -0.012em; color: var(--night-ink); }
-  .front-title::after { content: ''; display: block; width: 3.5rem; height: 1px; margin-top: 1.4rem; background: var(--gold); }
-  .today { list-style: none; margin: 0; padding: 0; counter-reset: t; }
-  .today a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: 1rem; padding: 0.95rem 0; border-top: 1px solid rgb(241 235 221 / 0.12); color: var(--night-ink); text-decoration: none; }
-  .today li:last-child a { border-bottom: 1px solid rgb(241 235 221 / 0.12); }
-  .t-n { grid-row: 1 / span 2; width: 2rem; height: 2rem; margin-top: 0.15rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font: 600 0.85rem/1 var(--sans); transition: background-color 220ms, color 220ms; }
-  .t-h { font: 500 clamp(1.15rem, 1.75vw, 1.45rem)/1.22 var(--display); letter-spacing: -0.004em; text-wrap: pretty; transition: color 220ms; }
-  .t-m { margin-top: 0.35rem; font: 500 0.82rem/1.3 var(--sans); letter-spacing: 0.02em; color: var(--night-muted); }
-  .today a:hover .t-h, .today a:focus-visible .t-h, .today a.is-on .t-h { color: var(--night-hi); }
-  .today a:hover .t-n, .today a:focus-visible .t-n, .today a.is-on .t-n { background: var(--gold); color: var(--night); }
-  .front-more { display: inline-block; margin-top: 1.4rem; font: 550 0.95rem/1 var(--sans); color: var(--gold); text-underline-offset: 0.3em; }
-  .front-more:hover { color: var(--night-hi); }
-  .globe-wrap { position: relative; width: 100%; max-width: 40rem; justify-self: end; aspect-ratio: 1; }
-  .globe { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-  .globe:active { cursor: grabbing; }
-  .globe-hint { position: absolute; left: 0; right: 0; bottom: -0.4rem; margin: 0; text-align: center; font: 500 0.8rem/1 var(--sans); letter-spacing: 0.04em; color: var(--night-muted); }
-  .hint-touch { display: none; }
-  @media (hover: none) { .hint-fine { display: none; } .hint-touch { display: inline; } }
-  .pin-card { position: absolute; z-index: 3; display: grid; gap: 0.35rem; width: min(19rem, 70vw); padding: 0.95rem 1.1rem 1rem; border-radius: 12px; background: var(--night-ink); color: var(--night); text-decoration: none; box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6); transform-origin: 0 100%; animation: pin-in 320ms cubic-bezier(.2,1,.3,1) both; }
-  .pin-card:hover { color: var(--night); }
-  .pin-label { font: 600 0.8rem/1.2 var(--sans); color: #7a2337; }
-  .pin-title { font: 560 1.08rem/1.25 var(--display); }
-  .pin-go { font: 650 0.88rem/1 var(--sans); color: #7a2337; }
-  @keyframes pin-in { from { opacity: 0; transform: translateY(8px) scale(0.95); } }
-  @media (max-width: 860px) {
-    .front { padding-top: 5.5rem; }
-    .front-grid { grid-template-columns: 1fr; gap: 0; }
-    .front-copy { display: contents; }
-    .front-date { order: 1; } .front-title { order: 2; } .globe-wrap { order: 3; justify-self: center; width: min(100%, 26rem); margin-bottom: 1.6rem; } .today { order: 4; } .front-more { order: 5; justify-self: start; }
-    .front-title { font-size: clamp(2.3rem, 10vw, 3rem); margin-bottom: 1.2rem; }
-    .pin-card { left: 50% !important; top: 18% !important; transform: translateX(-50%); width: min(22rem, 86vw); }
+  /* ---------- Scene: a painted morning (or lantern night) under the lead story ---------- */
+  .scene-hero { position: relative; isolation: isolate; min-height: clamp(30rem, 50vw, 46rem); padding-top: clamp(2rem, 6vw, 5rem); overflow: hidden; }
+  .scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 9%, #000 76%, transparent); mask: linear-gradient(transparent, #000 9%, #000 76%, transparent); }
+  .scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 0; }
+  .scene-night, .lantern-glow { display: none; }
+  .komorebi { position: absolute; inset: -6%; background: url(/art/leaves.svg) center / cover no-repeat; mix-blend-mode: multiply; opacity: 0.11; animation: sway 16s ease-in-out infinite alternate; }
+  @keyframes sway { to { transform: translate(2.5rem, 1rem) rotate(1deg); } }
+  .petals i { position: absolute; top: -2%; left: calc(48% + var(--i) * 5.6%); width: 11px; height: 7px; border-radius: 70% 10% 70% 10%; background: #f3dfd3; box-shadow: inset -1px -1px 0 #d8b9a8; animation: fall calc(11s + var(--i) * 1.3s) linear calc(var(--i) * -2.3s) infinite; }
+  @keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(-14rem, 38rem) rotate(340deg); opacity: 0; } }
+  .lantern-glow { position: absolute; left: 78.5%; top: 34.7%; width: 34rem; height: 34rem; margin: -17rem 0 0 -17rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 196 110 / 0.22), rgb(238 160 80 / 0.06) 55%, transparent); mix-blend-mode: screen; animation: flicker 5.5s ease-in-out infinite; }
+  @keyframes flicker { 0%, 100% { opacity: 0.85; } 30% { opacity: 1; } 47% { opacity: 0.78; } 70% { opacity: 0.95; } }
+  :root[data-theme='dark'] .scene-day, :root[data-theme='dark'] .komorebi, :root[data-theme='dark'] .petals { display: none; }
+  :root[data-theme='dark'] .scene-night, :root[data-theme='dark'] .lantern-glow { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .scene-day, :root:not([data-theme='light']) .komorebi, :root:not([data-theme='light']) .petals { display: none; }
+    :root:not([data-theme='light']) .scene-night, :root:not([data-theme='light']) .lantern-glow { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { .komorebi, .lantern-glow { animation: none; } .petals { display: none; } }
+  .lead-copy { position: relative; }
+  .lead-copy > * { max-width: 36rem; }
+  .front-date { margin: 0 0 1rem; font: 500 0.95rem/1.2 var(--sans); color: var(--accent); }
+  .lead-title { margin: 0 0 1.1rem; font: 500 clamp(2.3rem, 4.4vw, 3.7rem)/1.04 var(--display); letter-spacing: -0.025em; text-shadow: 0 0 1.4rem var(--paper), 0 0 0.4rem var(--paper); }
+  .lead-title a { color: var(--ink); text-decoration: none; }
+  .lead-title em { color: var(--jade); }
+  :root[data-theme='dark'] .lead-title em { color: var(--accent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .lead-title em { color: var(--accent); } }
+  .lead-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; text-decoration-color: var(--accent); }
+  .lead-dek { margin: 0; font: 400 clamp(1.05rem, 1.4vw, 1.2rem)/1.55 var(--serif); color: var(--ink-2); text-shadow: 0 0 1rem var(--paper); }
+
+  /* Four more stories on torn strips, each set a touch off square like paper laid by hand */
+  .strips-wrap { position: relative; z-index: 2; margin-top: -2.5rem; }
+  .strips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+  .strip { padding: 0; transform: rotate(var(--r)); transition: transform 320ms cubic-bezier(.2,.8,.2,1); }
+  .strip a { display: grid; align-content: space-between; gap: 0.8rem; height: 100%; min-height: 9.5rem; padding: 1.3rem 1.35rem 1.4rem; color: var(--ink); text-decoration: none; }
+  .s-t { font: 500 1.1rem/1.3 var(--display); letter-spacing: -0.01em; text-wrap: pretty; }
+  .s-l { font: 600 0.8rem/1.2 var(--sans); color: var(--accent); }
+  @media (hover: hover) { .strip:hover { transform: rotate(0deg) translateY(-4px); } }
+  .front-more { display: inline-block; margin-top: 1.4rem; font: 600 0.95rem/1 var(--sans); color: var(--accent); text-underline-offset: 0.3em; min-height: 44px; padding-top: 0.8rem; }
+  @media (max-width: 900px) { .strips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .scene-hero { padding-top: 0; min-height: 0; display: flex; flex-direction: column-reverse; }
+    .scene { position: relative; inset: auto; height: 62vw; margin: -1rem 0 -1.5rem; }
+    .scene-img { object-position: 78% 0; }
+    .lead-title { font-size: clamp(2rem, 8.4vw, 2.6rem); }
+    .strips-wrap { margin-top: 2rem; }
+    .strips { grid-template-columns: 1fr; gap: 0.9rem; }
+    .strip a { min-height: 0; }
   }
 
   /* ---------- Almanac: three columns, set like a printed page ---------- */
-  .almanac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.9fr); margin-top: clamp(3.5rem, 7vw, 5.5rem); }
-  .alm { padding: 0 clamp(1.2rem, 2.6vw, 2.4rem); border-left: 1px solid var(--line); min-width: 0; }
-  .alm:first-child { padding-left: 0; border-left: 0; }
-  .alm:last-child { padding-right: 0; }
-  .alm-name { margin: 0 0 1.3rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--ink); font: 600 0.82rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+  .almanac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 1.8rem; align-items: start; margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .alm { min-width: 0; padding: clamp(1.4rem, 2.4vw, 2rem); }
+  .alm-name { margin: 0 0 1.1rem; font: 600 0.85rem/1.2 var(--sans); color: var(--accent); }
   .big-quote { margin: 0; }
   .big-quote p { margin: 0; font: italic 500 clamp(1.6rem, 2.4vw, 2.15rem)/1.15 var(--display); letter-spacing: -0.004em; text-wrap: pretty; }
   .big-quote .w { display: inline-block; white-space: pre; }
@@ -238,62 +249,33 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .due a { color: var(--accent); margin-left: 0.3rem; }
   @media (max-width: 1000px) {
     .almanac { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 3rem; }
-    .alm-guess { grid-column: 1 / -1; grid-row: 1; padding: 0; border: 0; }
-    .alm-quote { padding-left: 0; border-left: 0; }
+    .alm-guess { grid-column: 1 / -1; grid-row: 1; }
   }
   @media (max-width: 640px) {
     .almanac { grid-template-columns: 1fr; }
-    .alm { padding: 0; border: 0; }
   }
 
   /* ---------- From the wires: three outlets, side by side ---------- */
   .wires { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
   .wire-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
   .wire-list a { display: grid; gap: 0.7rem; color: var(--ink); text-decoration: none; }
-  .w-art { aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
+  .w-art { aspect-ratio: 16 / 10; border-radius: 3px; overflow: hidden; transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
   .w-t { font: 500 clamp(1.15rem, 1.6vw, 1.35rem)/1.22 var(--display); text-wrap: pretty; }
   .w-s { font: 500 0.82rem/1.2 var(--sans); letter-spacing: 0.04em; color: var(--muted); }
   @media (hover: hover) { .wire-list a:hover .w-art { transform: translateY(-4px); } .wire-list a:hover .w-t { color: var(--accent); } }
   @media (max-width: 760px) { .wire-list { grid-template-columns: 1fr; gap: 1.6rem; } .wire-list a { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; } .w-art { grid-row: 1 / span 2; aspect-ratio: 1; } }
 </style>
 
-<script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), pins }}>
+<script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess) }}>
   window.__pwScores = { api, initial };
   window.__pwDaily = { quotes, facts, guesses, qi, gi };
-  window.__pwPins = pins;
 </script>
 <script>
   import { startScores } from '../lib/scores-client';
   import { initGuess } from '../lib/guess';
-  import { startGlobe, type Pin } from '../lib/globe';
-  import { href } from '../lib/reader';
   const $ = (id: string) => document.getElementById(id)!;
   const now = new Date();
   $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-  // Globe and its pins.
-  const card = $('pin-card') as HTMLAnchorElement;
-  const wrap = card.parentElement!;
-  const g = startGlobe($('globe') as HTMLCanvasElement, (window as any).__pwPins as Pin[], (p, x, y) => {
-    document.querySelectorAll('#today a').forEach((r, k) => r.classList.toggle('is-on', !!p && (window as any).__pwPins[k] === p));
-    if (!p) { card.hidden = true; return; }
-    card.href = href(p.url); $('pin-label').textContent = p.label; $('pin-title').textContent = p.title;
-    card.style.left = `${Math.min(x + 16, wrap.clientWidth - 330)}px`; card.style.top = `${Math.max(0, y - 150)}px`;
-    card.hidden = false; card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-  });
-  document.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('.globe, .pin-card')) { card.hidden = true; g.clear(); } });
-  // Story list and globe talk to each other: point at (or tab to) a story and the Earth turns to its pin.
-  const pinList = (window as any).__pwPins as Pin[];
-  const rows = [...document.querySelectorAll<HTMLAnchorElement>('#today a')];
-  let leaveT = 0;
-  rows.forEach((a) => {
-    const i = Number(a.dataset.i);
-    const on = () => { clearTimeout(leaveT); rows.forEach((r) => r.classList.toggle('is-on', r === a)); g.focus(pinList[i]); };
-    const off = () => { leaveT = window.setTimeout(() => { a.classList.remove('is-on'); g.focus(null); }, 900); };
-    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
-    a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
-    a.addEventListener('focus', on); a.addEventListener('blur', off);
-  });
 
   // Today's line: another quote at random, words rise again.
   const daily = (window as any).__pwDaily;
