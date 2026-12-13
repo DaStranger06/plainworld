@@ -130,11 +130,21 @@ const siteLd = {
     <meta name="twitter:card" content="summary_large_image" />
     {SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
 
+    <meta name="pw-art" content="/art/scene/" />
     <script is:inline>
+      // Before first paint: the last known mood (season, sun, weather; src/lib/ambient.ts refreshes it), and the theme.
+      // A theme the visitor picked holds for 8 hours; otherwise night means dark.
       (function () {
         try {
-          var t = localStorage.getItem('theme');
-          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+          var r = document.documentElement, m = JSON.parse(localStorage.getItem('pw-mood') || 'null');
+          var t = localStorage.getItem('theme'), at = Number(localStorage.getItem('theme-at') || 0);
+          if (m && Date.now() - m.t < 3 * 3600000) {
+            var b = document.querySelector('meta[name="pw-art"]').content, u = function (w) { return 'url(' + b + m.scene + '-' + m.light + '-' + w + '.webp)'; };
+            r.dataset.season = m.scene; r.dataset.light = m.light; r.dataset.weather = m.weather;
+            r.style.setProperty('--scene', 'image-set(' + u(1440) + ' 1x, ' + u(2880) + ' 2x)'); r.style.setProperty('--scene-1x', u(1440));
+            if (!(t && Date.now() - at < 8 * 3600000)) r.dataset.theme = m.light === 'night' ? 'dark' : 'light';
+          }
+          if ((t === 'dark' || t === 'light') && Date.now() - at < 8 * 3600000) r.dataset.theme = t;
         } catch (e) {}
       })();
     </script>
@@ -196,10 +206,9 @@ const siteLd = {
     <Footer />
     <LearnedMarks />
     <script>
-      // Every page wears the visitor's season (src/lib/season.ts): worked out from the time zone, nothing sent anywhere.
-      import { seasonFor } from '../lib/season';
-      const root = document.documentElement;
-      if (!root.dataset.season) root.dataset.season = seasonFor(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone || '').scene;
+      // Every page wears the visitor's season, sun and weather (src/lib/ambient.ts).
+      import { readAmbient, apply } from '../lib/ambient';
+      readAmbient((a) => { apply(a); (window as any).__pwAmbient = a; dispatchEvent(new CustomEvent('pw-ambient', { detail: a })); });
     </script>
     <script>
       // Smooth, weighted scrolling for mouse wheels and trackpads (Lenis, MIT). Touch keeps the phone's own scrolling.
