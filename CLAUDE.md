@@ -29,6 +29,7 @@ Vetted copies; each folder has its licence and source. One skill owns each job, 
 | Several layout options side by side before choosing | `prototype` (UI branch, `?variant=` on the real page) |
 | Painted scenes and generative art (watercolour washes, page art) | `algorithmic-art` (vanilla canvas, not p5: p5 is LGPL), `canvas-design` for static pieces |
 | Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
+| Current HTML/CSS/JS patterns before writing front-end code (dialogs, popovers, view transitions, scroll animation, forms) | `modern-web-guidance` (local Google Chrome guides; open its `INDEX.md`) |
 | All copy | `unslop`; scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
 | Cited links support their claims | `source-audit` |
 | Find your way around the code (where is X, what calls Y, what breaks if I change Z) | `graphify`; see "Code map" below |
