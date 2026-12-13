@@ -1,5 +1,5 @@
 ---
-// Reader tools under an article's byline: listen aloud, save for later, share, and (guides) mark as learned.
+// Reader tools under an article's byline: listen aloud (the paragraph being read is marked), save for later, share, and (guides) mark as learned.
 // Everything stays in the visitor's own browser (localStorage). No accounts, no tracking.
 interface Props { kind: 'news' | 'basics'; title: string; description: string; category: string }
 const { kind, title, description, category } = Astro.props;
@@ -9,6 +9,7 @@ const { kind, title, description, category } = Astro.props;
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
     <span data-label>Listen</span>
   </button>
+  <button type="button" class="tool tool-speed" data-speed hidden>1×</button>
   <button type="button" class="tool" data-save aria-pressed="false">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg>
     <span data-label>Save</span>
@@ -24,6 +25,10 @@ const { kind, title, description, category } = Astro.props;
     </button>
   )}
   <span class="tools-status" role="status" aria-live="polite"></span>
+  <div class="listen-dock" data-dock hidden>
+    <button type="button" class="tool" data-dock-stop>Stop reading</button>
+    <button type="button" class="tool tool-speed" data-dock-speed>1×</button>
+  </div>
 </div>
 
 <script>
@@ -78,37 +83,111 @@ const { kind, title, description, category } = Astro.props;
       } catch { /* user cancelled */ }
     });
 
-    // Listen: read the article aloud with the browser's built-in voices
+    // Listen: read the article aloud with the browser's built-in voices.
+    // One utterance per paragraph, so the paragraph being read can be marked on the page and followed.
     const listen = box.querySelector<HTMLButtonElement>('[data-listen]')!;
+    const speed = box.querySelector<HTMLButtonElement>('[data-speed]')!;
     const synth = window.speechSynthesis;
     if (synth && 'SpeechSynthesisUtterance' in window) {
       listen.hidden = false;
-      let speaking = false;
       const label = listen.querySelector('[data-label]')!;
-      const stop = () => { synth.cancel(); speaking = false; listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; };
-      listen.addEventListener('click', () => {
-        if (speaking) { stop(); return; }
+      const RATES = [1, 1.25, 1.5, 0.8];
+      let rate = Number(localStorage.getItem('pw-listen-rate')) || 1;
+      if (!RATES.includes(rate)) rate = 1;
+      const dock = box.querySelector<HTMLElement>('[data-dock]')!;
+      const dockSpeed = dock.querySelector<HTMLButtonElement>('[data-dock-speed]')!;
+      const paintRate = () => { for (const b of [speed, dockSpeed]) { b.textContent = `${rate}×`; b.setAttribute('aria-label', `Reading speed ${rate} times. Change speed`); } };
+      // Once the tools row scrolls away, a small Stop and speed pair stays at the bottom of the screen while reading.
+      let toolsInView = true;
+      const paintDock = () => { dock.hidden = !(listen.getAttribute('aria-pressed') === 'true' && !toolsInView); };
+      new IntersectionObserver(([e]) => { toolsInView = e.isIntersecting; paintDock(); }).observe(listen);
+      paintRate();
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let blocks: { el: HTMLElement | null; text: string }[] = [];
+      let at = 0;
+      let run = 0; // bumps on every start or stop, so callbacks from a cancelled run do nothing
+      let current: HTMLElement | null = null;
+      const pickVoice = () => { const v = synth.getVoices(); return v.find((x) => x.lang?.startsWith('en') && x.localService) ?? v.find((x) => x.lang?.startsWith('en')); };
+      // Text of an element without the nested lists inside it (those are read as their own blocks).
+      const own = (el: Element) => { const c = el.cloneNode(true) as Element; c.querySelectorAll('ul, ol').forEach((n) => n.remove()); return c.textContent?.replace(/\s+/g, ' ').trim() ?? ''; };
+      // Split long paragraphs at sentence ends: very long utterances get cut off in some browsers.
+      const split = (t: string) => { if (t.length <= 600) return [t]; const out: string[] = []; let cur = ''; for (const s of t.match(/[^.!?]+[.!?]+["')\]]*\s*|.+$/g) ?? [t]) { if (cur && (cur + s).length > 600) { out.push(cur.trim()); cur = s; } else cur += s; } if (cur.trim()) out.push(cur.trim()); return out; };
+      const collect = () => {
         const root = document.querySelector('.prose');
-        if (!root) return;
-        const parts = [item.title + '.', item.desc, ...[...root.querySelectorAll('h2, h3, p, li')].map((n) => n.textContent?.trim() ?? '')].filter(Boolean);
-        // Speak in chunks: long single utterances get cut off in some browsers.
-        const chunks: string[] = [];
-        let cur = '';
-        for (const p of parts) { if ((cur + ' ' + p).length > 900) { chunks.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }
-        if (cur) chunks.push(cur);
-        const voice = synth.getVoices().find((v) => v.lang?.startsWith('en') && v.localService) ?? synth.getVoices().find((v) => v.lang?.startsWith('en'));
+        const list: { el: HTMLElement | null; text: string }[] = [{ el: null, text: item.title + '.' }];
+        if (item.desc) list.push({ el: null, text: item.desc });
+        if (!root) return list;
+        for (const el of root.querySelectorAll<HTMLElement>('h2, h3, h4, p, li, blockquote')) {
+          if (el.matches('li') && el.querySelector(':scope > p')) continue; // its paragraphs are read instead
+          if (el.matches('blockquote') && el.querySelector('p')) continue;
+          if (el.closest('pre, figure, table, [aria-hidden="true"], [hidden]')) continue;
+          const text = own(el);
+          if (text) for (const t of split(text)) list.push({ el, text: t });
+        }
+        return list;
+      };
+      const follow = (el: HTMLElement | null) => {
+        if (current === el) return;
+        current?.classList.remove('is-read-aloud');
+        current = el;
+        if (!el) return;
+        el.classList.add('is-read-aloud');
+        const r = el.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
+      };
+      const stop = () => {
+        run++; synth.cancel(); follow(null);
+        listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; speed.hidden = true; paintDock();
+      };
+      const speakFrom = (i: number) => {
+        const me = ++run;
         synth.cancel();
-        chunks.forEach((text, i) => {
-          const u = new SpeechSynthesisUtterance(text);
+        const voice = pickVoice();
+        const next = (j: number) => {
+          if (me !== run) return;
+          if (j >= blocks.length) { stop(); return; }
+          at = j;
+          const b = blocks[j];
+          const u = new SpeechSynthesisUtterance(b.text);
           if (voice) u.voice = voice;
           u.lang = voice?.lang ?? 'en-GB';
-          u.rate = 1;
-          if (i === chunks.length - 1) u.onend = stop;
+          u.rate = rate;
+          u.onstart = () => { if (me === run) follow(b.el); };
+          u.onend = () => next(j + 1);
+          u.onerror = (e) => { if (me === run && e.error !== 'interrupted' && e.error !== 'canceled') next(j + 1); };
           synth.speak(u);
-        });
-        speaking = true; listen.setAttribute('aria-pressed', 'true'); label.textContent = 'Stop';
+        };
+        next(i);
+        listen.setAttribute('aria-pressed', 'true'); label.textContent = 'Stop'; speed.hidden = false; paintDock();
+      };
+      listen.addEventListener('click', () => {
+        if (listen.getAttribute('aria-pressed') === 'true') { stop(); return; }
+        blocks = collect();
+        speakFrom(0);
       });
-      addEventListener('pagehide', () => synth.cancel());
+      // A new speed starts again from the paragraph being read.
+      const nextRate = () => {
+        rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+        localStorage.setItem('pw-listen-rate', String(rate));
+        paintRate();
+        if (listen.getAttribute('aria-pressed') === 'true') speakFrom(at);
+      };
+      speed.addEventListener('click', nextRate);
+      dockSpeed.addEventListener('click', nextRate);
+      dock.querySelector('[data-dock-stop]')!.addEventListener('click', () => { stop(); listen.focus({ preventScroll: true }); });
+      addEventListener('pagehide', () => { run++; synth.cancel(); });
     }
   }
 </script>
+
+<style is:global>
+  /* The paragraph being read aloud: a highlighter stroke behind it, padded with shadows so nothing moves. */
+  .prose .is-read-aloud { background: var(--hl); box-shadow: -0.5rem 0 0 var(--hl), 0.5rem 0 0 var(--hl); border-radius: 2px; transition: background-color 0.25s ease, box-shadow 0.25s ease; }
+  .listen-dock { position: fixed; z-index: 40; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.15rem; padding: 0.2rem; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 18%, transparent); }
+  .listen-dock[hidden] { display: none; }
+  .listen-dock .tool { border-radius: 999px; color: var(--ink); }
+  .listen-dock .tool:active { background: var(--paper-2); }
+  .tool-speed { font-variant-numeric: tabular-nums; min-width: 3.2rem; justify-content: center; }
+  @media (prefers-reduced-motion: reduce) { .prose .is-read-aloud { transition: none; } }
+  @media print { .prose .is-read-aloud { background: none; box-shadow: none; } .listen-dock { display: none !important; } }
+</style>
