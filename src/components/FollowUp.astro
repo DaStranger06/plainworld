@@ -3,7 +3,7 @@
 // (42%, Reuters Institute Digital News Report 2026). The questions go to our Ask page (Wikipedia plus the AI answer).
 interface Props { tags: string[] }
 const { tags } = Astro.props;
-const starters = tags.slice(0, 3).map((t) => `What is ${/^[A-Z]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)}?`);
+const starters = tags.slice(0, 4);
 ---
 <form class="followup" action="/ask/" method="get" role="search" aria-labelledby="fu-h">
   <h2 id="fu-h">Ask a follow-up</h2>
@@ -13,8 +13,8 @@ const starters = tags.slice(0, 3).map((t) => `What is ${/^[A-Z]{2,}/.test(t) ? t
     <button class="btn" type="submit">Ask</button>
   </div>
   {starters.length > 0 && (
-    <ul class="fu-starters">
-      {starters.map((q) => <li><a href={`/ask/?q=${encodeURIComponent(q)}`}>{q}</a></li>)}
+    <ul class="fu-starters" aria-label="Look up a topic from this story">
+      {starters.map((q) => <li><a href={`/ask/?q=${encodeURIComponent(q)}`}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{q}</a></li>)}
     </ul>
   )}
 </form>
@@ -26,6 +26,6 @@ const starters = tags.slice(0, 3).map((t) => `What is ${/^[A-Z]{2,}/.test(t) ? t
   .fu-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   .fu-row input::placeholder { color: var(--muted); }
   .fu-starters { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0; padding: 0; }
-  .fu-starters a { display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--paper-2); color: var(--ink); text-decoration: none; font: 500 0.92rem/1.2 var(--sans); }
+  .fu-starters a { display: inline-flex; align-items: center; min-height: 40px; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--paper-2); color: var(--ink); text-decoration: none; font: 500 0.92rem/1.2 var(--sans); }
   .fu-starters a:hover { background: var(--accent); color: var(--on-accent); }
 </style>
