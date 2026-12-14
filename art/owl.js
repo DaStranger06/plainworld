@@ -1,5 +1,5 @@
 // Night Owl: a small painted tea room at night. Room units are 1000 x 700 (the canvas is scaled 2x).
-// The canvas is 1400 x 700 units (x from -200 to 1200). Painted once into public/art/owl-room-*.webp; what moves (fireflies, candles, steam, people, cat) is drawn live.
+// The canvas is 1400 x 700 units (x from -200 to 1200). Painted once into public/art/owl-room-*.webp; what moves (stars, candles, steam, people, cat) is drawn live.
 // The counter front is a separate layer (owl-front) so the barista stands behind it.
 // Geometry must match src/lib/hangout-art.ts.
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 707);

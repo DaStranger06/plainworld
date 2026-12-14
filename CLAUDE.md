@@ -9,7 +9,7 @@ Static site (Astro 7) that publishes plain-English news explainers and beginner 
 
 ## Always
 
-- Plans, decisions, ideas, research and rewrites: use `sharp-thinking` without being asked (Siam's standing order).
+- Plans, decisions, ideas, research and rewrites: use `sharp-thinking` without being asked (Siam's standing order). For any big task, start with its depth pass and end with an outside check, never Claude grading its own work.
 - Change only what the task needs. Say how you will know it worked, then check that.
 - **Any visual change:** `npm run build && npm run shoot`, then open the screenshots (phone and desktop, light and dark) and fix what looks wrong before merging. Pass paths to shoot only some pages: `npm run shoot -- /basics/`.
 - Free tools only, with permissive licences. Never copy another site's design, text or images.

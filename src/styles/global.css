@@ -179,6 +179,8 @@ p { margin: 0 0 1.1em; }
 .hills { position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); height: clamp(4.5rem, 8vw, 7rem); pointer-events: none; }
 .hills-paper { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hills .h1 { fill: var(--hill-1); } .hills .h2 { fill: var(--hill-2); } .hills .h3 { fill: var(--night); }
+/* Kites fly by day in dry weather only: none after dark, in rain, snow or storms. */
+:root[data-light='night'] .kite-flyer, :root[data-weather='rain'] .kite-flyer, :root[data-weather='storm'] .kite-flyer, :root[data-weather='snow'] .kite-flyer, :root[data-theme='dark'] .kite-flyer { display: none; }
 .kite-flyer { position: absolute; right: 14%; bottom: 38%; width: clamp(3.6rem, 6vw, 5rem); height: auto; color: var(--kite-ink); }
 .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem 3rem; }
 .footer-note { margin: 0; }
@@ -617,18 +619,10 @@ h1 .h-plain { display: block; margin-top: 0.9rem; font: 500 clamp(1rem, 1.6vw, 1
 .guide-top .article-figure { margin: 0; border-radius: 16px; overflow: hidden; }
 @media (max-width: 900px) { .guide-top { grid-template-columns: 1fr; padding: 1.2rem; } .guide-top .article-figure { order: -1; } }
 
-/* ---------- Season art: the painted scene for the visitor's season (art/seasons.js, `npm run paint`) ---------- */
-html[data-season='maple'] .season-art { background-image: image-set(url(/art/day-1440.webp) 1x, url(/art/day-2880.webp) 2x); }
-html[data-season='grishsho'] .season-art { background-image: image-set(url(/art/grishsho-1440.webp) 1x, url(/art/grishsho-2880.webp) 2x); }
-html[data-season='borsha'] .season-art { background-image: image-set(url(/art/borsha-1440.webp) 1x, url(/art/borsha-2880.webp) 2x); }
-html[data-season='shorot'] .season-art { background-image: image-set(url(/art/shorot-1440.webp) 1x, url(/art/shorot-2880.webp) 2x); }
-html[data-season='hemonto'] .season-art { background-image: image-set(url(/art/hemonto-1440.webp) 1x, url(/art/hemonto-2880.webp) 2x); }
-html[data-season='sheet'] .season-art { background-image: image-set(url(/art/sheet-1440.webp) 1x, url(/art/sheet-2880.webp) 2x); }
-html[data-season='boshonto'] .season-art { background-image: image-set(url(/art/boshonto-1440.webp) 1x, url(/art/boshonto-2880.webp) 2x); }
+/* ---------- Season art: the painted scene for the visitor's season, sun and weather (art/places.js, src/lib/ambient.ts) ---------- */
+.season-art { background-image: var(--scene, image-set(url(/art/scene/winter-day-1440.webp) 1x, url(/art/scene/winter-day-2880.webp) 2x)); }
 .season-band { position: absolute; top: 0; right: 0; z-index: -1; width: min(64vw, 60rem); height: clamp(14rem, 30vw, 24rem); pointer-events: none;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 40%) intersect, linear-gradient(#000 55%, transparent); }
-.season-band .season-art { position: absolute; inset: 0; background: 100% 0 / cover no-repeat; opacity: 0.9; }
+-webkit-mask: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 40%) intersect, linear-gradient(#000 55%, transparent); }
+.season-band .season-art { position: absolute; inset: 0; background-position: 100% 0; background-size: cover; background-repeat: no-repeat; opacity: 0.9; }
 main:has(> .season-band) { position: relative; isolation: isolate; }
-:root[data-theme='dark'] .season-band .season-art { background-image: image-set(url(/art/night-1440.webp) 1x, url(/art/night-2880.webp) 2x); opacity: 0.75; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .season-band .season-art { background-image: image-set(url(/art/night-1440.webp) 1x, url(/art/night-2880.webp) 2x); opacity: 0.75; } }
 @media (max-width: 640px) { .season-band { width: 100vw; height: 13rem; } .season-band .season-art { opacity: 0.45; background-position: 85% 0; } }
