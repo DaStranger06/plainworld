@@ -7,7 +7,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
   how="Study the constellation, then join its stars from memory. Drag from star to star, or tap one and then another.">
   <section class="sky" data-sky aria-label="Night sky game">
     <div class="sky-top">
-      <ol class="g-dots" data-dots aria-hidden="true"></ol>
+      <ol class="g-steps" data-dots aria-hidden="true"></ol>
       <p class="sky-status" data-status aria-live="polite">Press Start to see the first constellation.</p>
     </div>
     <div class="sky-stage" data-stage>
@@ -48,10 +48,12 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
 
   <script define:vars={{ CONS: CONSTELLATIONS }}>window.__pwSky = CONS;</script>
   <script>
-    import { dailyPick, finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey } from '../../lib/games/common';
+    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey } from '../../lib/games/common';
     import type { Constellation } from '../../data/games/constellations';
     const ALL = (window as any).__pwSky as Constellation[];
-    const ROUND = dailyPick('night-sky', ALL, 5);
+    // Tonight's shared five first, then sets of figures this browser has seen least recently.
+    let daily = !playedToday('night-sky'), ROUND: Constellation[] = [];
+    const deal = () => { ROUND = daily ? dailyPick('night-sky', ALL, 5) : freshPick('night-sky', ALL, 5, (c) => c.id); if (daily) markSeen('night-sky', ROUND, (c) => c.id); };
     // Phones get a taller sky so stars sit further apart under a finger.
     const W = 1000, H = innerWidth < 600 ? 1150 : 800, NS = 'http://www.w3.org/2000/svg';
     const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
@@ -66,7 +68,8 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     $('[data-ground]').setAttribute('transform', `translate(0 ${H - 800})`);
     const BIG = innerWidth < 600 ? 1.5 : 1; // star size boost on small screens
     showBest('night-sky', (n) => `${n} of 500`);
-    dots.innerHTML = ROUND.map(() => '<li></li>').join('');
+    dots.innerHTML = '<li></li>'.repeat(5);
+    if (!daily) { $('[data-card-k]').textContent = 'A fresh sky'; $('[data-card-p]').textContent = `You have drawn tonight’s five. Here are five more from ${ALL.length} constellations, the ones you have not drawn yet first.`; }
 
     const el = (tag: string, attrs: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
     type P = { x: number; y: number; r: number; fig: boolean; name: string };
@@ -86,12 +89,16 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       }
     }
 
-    // Flat projection around the figure's centre; east is to the left, as on a sky chart.
+    // Tangent-plane projection around the figure's centre (works across RA 0h and near the pole); east is to the left, as on a sky chart.
     function project(c: Constellation): P[] {
-      const ra0 = c.stars.reduce((s, x) => s + x.ra, 0) / c.stars.length;
-      const dec0 = c.stars.reduce((s, x) => s + x.dec, 0) / c.stars.length;
-      const cos = Math.cos((dec0 * Math.PI) / 180);
-      const raw = c.stars.map((s) => ({ x: -(s.ra - ra0) * 15 * cos, y: -(s.dec - dec0) }));
+      const rad = Math.PI / 180;
+      const v = c.stars.map((s) => { const a = s.ra * 15 * rad, d = s.dec * rad; return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]; });
+      const m = [0, 1, 2].map((k) => v.reduce((t, p) => t + p[k], 0));
+      const a0 = Math.atan2(m[1], m[0]), d0 = Math.atan2(m[2], Math.hypot(m[0], m[1]));
+      const raw = c.stars.map((s) => {
+        const a = s.ra * 15 * rad, d = s.dec * rad, cc = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(a - a0);
+        return { x: -(Math.cos(d) * Math.sin(a - a0)) / cc, y: -(Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(a - a0)) / cc };
+      });
       const xs = raw.map((p) => p.x), ys = raw.map((p) => p.y);
       const bw = Math.max(...xs) - Math.min(...xs) || 1, bh = Math.max(...ys) - Math.min(...ys) || 1;
       const k = Math.min((W - 260) / bw, (H - 330) / bh);
@@ -206,20 +213,20 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     }
     function end() {
       phase = 'end';
-      const best = finish('night-sky', total);
+      const best = finish('night-sky', total, false, daily);
       gStars.textContent = ''; gTruth.textContent = '';
       card.hidden = false;
       $('[data-card-k]').textContent = best ? 'New best score' : 'Tonight’s sky';
       $('[data-card-h]').textContent = `${total} of 500`;
-      $('[data-card-p]').textContent = `A new set of constellations rises in ${untilTomorrow()}. You can play this set again for practice.`;
-      btnGo.textContent = 'Play again';
+      $('[data-card-p]').textContent = daily ? `Tomorrow’s shared sky rises in ${untilTomorrow()}. Keep going with five you have not drawn.` : 'Keep going with five more.';
+      btnGo.textContent = 'Five more constellations'; daily = false;
       status.textContent = `Finished with ${total} points.`;
       learn.hidden = true; btnCheck.disabled = true; btnCheck.textContent = 'Check';
       showBest('night-sky', (n) => `${n} of 500`);
       sfx.done();
     }
 
-    btnGo.addEventListener('click', () => { idx = 0; total = 0; [...dots.children].forEach((d) => d.className = ''); startOne(); });
+    btnGo.addEventListener('click', () => { deal(); idx = 0; total = 0; [...dots.children].forEach((d) => d.className = ''); startOne(); });
     btnCheck.addEventListener('click', () => {
       if (phase === 'look') return toDraw();
       if (phase === 'draw') return check();

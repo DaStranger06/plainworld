@@ -1,0 +1,142 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+---
+<GameShell slug="even-split" title="Even split" seoTitle="Even split: a daily six-by-six logic grid"
+  description="A daily logic puzzle. Fill a six-by-six grid with red and ink tiles: three of each per row and column, never three alike in a line. One answer."
+  how="Tap a square to make it red, tap again for ink, again to clear. Every row and column needs three of each, and never three alike side by side.">
+  <section class="es" data-es aria-label="Even split game">
+    <div class="es-top"><span data-label>Today’s grid</span><span class="es-clock" data-clock aria-hidden="true">0:00</span></div>
+    <div class="es-grid" data-grid role="grid" aria-label="Six by six grid"></div>
+    <p class="es-msg" data-msg aria-live="polite"></p>
+    <div class="es-act" data-act>
+      <button type="button" class="g-btn ghost" data-undo disabled>Undo</button>
+      <button type="button" class="g-btn ghost" data-hint>Hint</button>
+    </div>
+    <div class="g-after" data-after hidden>
+      <button type="button" class="g-btn" data-more>New grid</button>
+      <button type="button" class="g-btn ghost" data-share>Share my time</button>
+    </div>
+    <p class="g-streak" data-streak></p>
+  </section>
+
+  <script>
+    import { rng, todayKey, finish, sfx, buzz, showBest, playedToday, shareButton, dayLabel, untilTomorrow, streak } from '../../lib/games/common';
+    import { makeSplit, broken, N, type Cell } from '../../lib/games/split';
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const grid = $('[data-grid]'), msg = $('[data-msg]'), clock = $('[data-clock]'), label = $('[data-label]');
+    const bUndo = $<HTMLButtonElement>('[data-undo]'), bHint = $<HTMLButtonElement>('[data-hint]'), act = $('[data-act]'), after = $('[data-after]');
+    const more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    let daily = !playedToday('even-split'), start: Cell[] = [], answer: (0 | 1)[] = [], cur: Cell[] = [], hist: Cell[][] = [];
+    let t0 = 0, tick = 0, done = false, hints = 0, errT = 0;
+    showBest('even-split', (n) => fmt(n));
+    const NAME = ['red', 'ink'];
+
+    function load() {
+      ({ start, answer } = makeSplit(daily ? rng(`even-split:${todayKey()}`) : Math.random));
+      cur = start.slice(); hist = []; done = false; hints = 0;
+      label.textContent = daily ? `Today’s grid, ${dayLabel()}` : 'Fresh grid';
+      msg.textContent = ''; act.hidden = false; after.hidden = true; bUndo.disabled = true;
+      build(); t0 = 0; clock.textContent = '0:00'; clearInterval(tick);
+    }
+    function build() {
+      grid.textContent = '';
+      for (let r = 0; r < N; r++) {
+        const row = document.createElement('div'); row.setAttribute('role', 'row'); row.className = 'es-row';
+        for (let c = 0; c < N; c++) {
+          const i = r * N + c, b = document.createElement('button');
+          b.type = 'button'; b.className = 'es-cell'; b.dataset.i = String(i); b.setAttribute('role', 'gridcell');
+          if (start[i] != null) b.classList.add('given');
+          b.addEventListener('click', () => tap(i));
+          b.addEventListener('keydown', (e) => key(e, i));
+          row.appendChild(b);
+        }
+        grid.appendChild(row);
+      }
+      paint();
+    }
+    function paint(showErr = false) {
+      const bad = broken(cur);
+      grid.querySelectorAll<HTMLButtonElement>('.es-cell').forEach((b) => {
+        const i = +b.dataset.i!, v = cur[i];
+        b.dataset.v = v == null ? '' : String(v);
+        b.classList.toggle('bad', showErr && bad.has(i));
+        b.setAttribute('aria-label', `Row ${Math.floor(i / N) + 1}, column ${(i % N) + 1}: ${v == null ? 'empty' : NAME[v]}${start[i] != null ? ', fixed' : ''}`);
+      });
+    }
+    function tap(i: number) {
+      if (done || start[i] != null) return;
+      if (!t0) { t0 = performance.now(); tick = window.setInterval(() => { if (!done) clock.textContent = fmt((performance.now() - t0) / 1000); }, 250); }
+      hist.push(cur.slice()); bUndo.disabled = false;
+      cur[i] = cur[i] == null ? 0 : cur[i] === 0 ? 1 : null;
+      sfx.tick(); buzz(5);
+      paint(); clearTimeout(errT);
+      // Point out a broken rule after a short pause, so it doesn't flash while you're still tapping.
+      errT = window.setTimeout(() => { paint(true); const bad = broken(cur); msg.textContent = bad.size ? 'Something breaks a rule: look for the marked squares.' : ''; }, 650);
+      check();
+    }
+    function key(e: KeyboardEvent, i: number) {
+      const r = Math.floor(i / N), c = i % N;
+      const mv: Record<string, number> = { ArrowUp: r > 0 ? i - N : -1, ArrowDown: r < N - 1 ? i + N : -1, ArrowLeft: c > 0 ? i - 1 : -1, ArrowRight: c < N - 1 ? i + 1 : -1 };
+      if (e.key in mv) { e.preventDefault(); if (mv[e.key] >= 0) grid.querySelector<HTMLElement>(`[data-i="${mv[e.key]}"]`)!.focus(); }
+    }
+    function check() {
+      if (cur.includes(null) || broken(cur).size) return;
+      done = true; clearInterval(tick); clearTimeout(errT);
+      const secs = Math.round((performance.now() - t0) / 1000) + hints * 30;
+      const best = finish('even-split', secs, true, daily);
+      grid.classList.add('won'); paint();
+      msg.textContent = `${best ? 'Your fastest yet: ' : 'Solved in '}${fmt(secs)}${hints ? ` (with ${hints} hint${hints > 1 ? 's' : ''}, 30 s each)` : ''}.${daily ? ` Tomorrow’s grid in ${untilTomorrow()}.` : ''}`;
+      clock.textContent = fmt(secs);
+      act.hidden = true; after.hidden = false; shareB.hidden = !daily; sfx.done(); buzz([10, 40, 10, 40, 10]);
+      const s = streak(); streakEl.textContent = s.now > 1 ? `${s.now} days in a row playing Arcade games` : '';
+      showBest('even-split', (n) => fmt(n));
+      shareB.dataset.t = fmt(secs);
+    }
+    bUndo.addEventListener('click', () => { if (done || !hist.length) return; cur = hist.pop()!; bUndo.disabled = !hist.length; paint(true); });
+    bHint.addEventListener('click', () => {
+      if (done) return;
+      // A hint fixes one wrong square if there is one, otherwise fills one empty square.
+      const wrong = cur.findIndex((v, i) => v != null && v !== answer[i]);
+      const empty = cur.map((v, i) => (v == null ? i : -1)).filter((i) => i >= 0);
+      const i = wrong >= 0 ? wrong : empty[Math.floor(Math.random() * empty.length)];
+      if (i == null) return;
+      if (!t0) { t0 = performance.now(); tick = window.setInterval(() => { if (!done) clock.textContent = fmt((performance.now() - t0) / 1000); }, 250); }
+      hints++; hist.push(cur.slice()); cur[i] = answer[i]; paint(true);
+      const b = grid.querySelector<HTMLElement>(`[data-i="${i}"]`)!; b.classList.add('hinted'); setTimeout(() => b.classList.remove('hinted'), 900);
+      msg.textContent = wrong >= 0 ? `That square was wrong. It is ${NAME[answer[i]]}. Plus 30 seconds.` : 'One square filled in. Plus 30 seconds.';
+      check();
+    });
+    shareButton(shareB, () => `Sekai Even split, ${dayLabel()}: solved in ${shareB.dataset.t}${hints ? `, ${hints} hint${hints > 1 ? 's' : ''}` : ', no hints'}`);
+    more.addEventListener('click', () => { daily = false; grid.classList.remove('won'); load(); });
+    load();
+  </script>
+
+  <style is:global>
+    .es { --g-ink: var(--ink); --g-on: var(--paper); --red: var(--seal); --inkt: #241e19; max-width: 30rem; }
+    .es-top { display: flex; justify-content: space-between; font: 600 0.95rem/1.2 var(--sans); color: var(--ink-2); }
+    .es-clock { font-variant-numeric: tabular-nums; color: var(--ink); }
+    .es-grid { display: grid; gap: 5px; margin-top: 0.7rem; padding: 8px; background: var(--kraft) var(--washi); border: 1.5px solid var(--ink); border-radius: 6px; }
+    .es-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .es-cell { position: relative; aspect-ratio: 1; border: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent); border-radius: 3px; background: var(--card); cursor: pointer; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background var(--t-quick), transform var(--t-quick) var(--ease-out); }
+    .es-cell:active:not(.given) { transform: scale(0.93); }
+    .es-cell::after { content: ''; position: absolute; inset: 0; margin: auto; background: #fbf3e6; border-radius: 1px; opacity: 0; }
+    .es-cell[data-v='0'] { background: var(--red); border-color: var(--red); }
+    .es-cell[data-v='0']::after { width: 46%; height: 12%; opacity: 0.92; }
+    .es-cell[data-v='1'] { background: var(--inkt); border-color: var(--inkt); }
+    .es-cell[data-v='1']::after { width: 12%; height: 46%; opacity: 0.92; }
+    .es-cell.given { cursor: default; box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.18); }
+    .es-cell.given::before { content: ''; position: absolute; right: 4px; top: 4px; width: 7px; height: 2px; background: #fbf3e6; opacity: 0.7; }
+    .es-cell.bad { outline: 3px dashed #d98a2b; outline-offset: -1px; }
+    .es-cell.hinted { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .es-grid.won .es-cell { animation: es-won 600ms var(--ease-out) both; }
+    @keyframes es-won { 40% { transform: scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { .es-grid.won .es-cell { animation: none; } }
+    .es-msg { min-height: 1.5em; margin: 0.8rem 0 0; font: 500 1rem/1.4 var(--serif); color: var(--ink-2); }
+    .es-act { display: flex; gap: 0.6rem; }
+    .es-act[hidden] { display: none; }
+    :root[data-theme='dark'] .es { --inkt: #0b0907; }
+    :root[data-theme='dark'] .es-cell[data-v='1'] { border-color: #6b5f52; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .es { --inkt: #0b0907; } :root:not([data-theme='light']) .es-cell[data-v='1'] { border-color: #6b5f52; } }
+  </style>
+</GameShell>

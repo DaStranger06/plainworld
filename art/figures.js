@@ -10,19 +10,19 @@ const FIG={
   // kneeling, tying a kite
   kneeler:'M2 -44 C-2.5 -44 -5 -40.5 -5 -37 C-5 -34 -3.5 -31.8 -1.5 -31 L-2 -29 C-7.5 -28 -11 -24 -11.5 -18 L-12.5 -6 L-19 -5 C-21 -4.6 -21 -1 -19 -0.5 L14 0 C16 0 16.5 -3 14.5 -4 L8 -7 L9 -15 L17 -14 C19 -14 19 -17 17 -17.5 L8.5 -20 C8 -25 5.5 -28.5 4.5 -29 L4.6 -31 C6.6 -32 8.5 -34.5 8.5 -37.5 C8.5 -41 6 -44 2 -44 Z',
 };
-function drawFig(ctx,kind,x,y,s,{color='#1c1d14',flip=false,shadow=true,rim=null}={}){
+function drawFig(ctx,kind,x,y,s,{color='#221a14',flip=false,shadow=true,rim=null}={}){
   ctx.save();ctx.translate(x,y);ctx.scale(flip?-s:s,s);
-  if(shadow){ctx.fillStyle='rgba(30,30,20,.18)';ctx.beginPath();ctx.ellipse(4,0,22,3.2,0,0,7);ctx.fill();}
+  if(shadow){ctx.fillStyle='rgba(40,28,20,.18)';ctx.beginPath();ctx.ellipse(4,0,22,3.2,0,0,7);ctx.fill();}
   const p=new Path2D(FIG[kind]);ctx.fillStyle=color;ctx.fill(p);
   if(rim){ctx.clip(p);ctx.fillStyle=rim;ctx.globalAlpha=.55;ctx.fill(new Path2D('M8 -70 L30 -70 L30 4 L6 4 Z'));}
   ctx.restore();
 }
 
 // a park bench seen from behind: back rail, slats, iron legs
-function drawBench(ctx,x,y,s,color='#1c1d14'){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=color;
+function drawBench(ctx,x,y,s,color='#221a14'){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=color;
  ctx.fillRect(-46,-30,92,3.2);ctx.fillRect(-46,-24,92,3.2);ctx.fillRect(-48,-8,96,3.5);
  ctx.beginPath();ctx.moveTo(-42,-31);ctx.lineTo(-39,-31);ctx.lineTo(-37,14);ctx.lineTo(-41,14);ctx.fill();
  ctx.beginPath();ctx.moveTo(42,-31);ctx.lineTo(39,-31);ctx.lineTo(37,14);ctx.lineTo(41,14);ctx.fill();
  ctx.beginPath();ctx.moveTo(-40,-6);ctx.quadraticCurveTo(-46,4,-48,14);ctx.lineTo(-45,14);ctx.quadraticCurveTo(-43,5,-37,-5);ctx.fill();
  ctx.beginPath();ctx.moveTo(40,-6);ctx.quadraticCurveTo(46,4,48,14);ctx.lineTo(45,14);ctx.quadraticCurveTo(43,5,37,-5);ctx.fill();
- ctx.fillStyle='rgba(30,30,20,.16)';ctx.beginPath();ctx.ellipse(4,15,58,4,0,0,7);ctx.fill();ctx.restore();}
+ ctx.fillStyle='rgba(40,28,20,.16)';ctx.beginPath();ctx.ellipse(4,15,58,4,0,0,7);ctx.fill();ctx.restore();}
