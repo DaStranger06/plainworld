@@ -57,17 +57,18 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
 </header>
 
 <script>
-  // Menu: three colour slabs cut in from the button; Escape, a link or the button closes it.
+  // Menu: a small card drops from the button. Escape, a link, the button or a tap anywhere else closes it.
   const menu = document.querySelector<HTMLButtonElement>('.menu-btn');
   const nav = document.getElementById('site-nav');
+  const isOpen = () => menu?.getAttribute('aria-expanded') === 'true';
   const setMenu = (open: boolean) => {
     menu?.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('menu-open', open);
-    (window as any).__lenis?.[open ? 'stop' : 'start']?.();
-    if (open) setTimeout(() => nav?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true }), 300);
+    if (open) requestAnimationFrame(() => nav?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true }));
   };
-  menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); } });
+  menu?.addEventListener('click', () => setMenu(!isOpen()));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setMenu(false); menu?.focus(); } });
+  addEventListener('pointerdown', (e) => { if (isOpen() && !(e.target as Element).closest('#site-nav, .menu-btn')) setMenu(false); });
   nav?.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
   const btn = document.getElementById('theme-toggle');
   btn?.addEventListener('click', () => {

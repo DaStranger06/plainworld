@@ -2,7 +2,6 @@
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
 import '@fontsource-variable/geist/wght.css';
-import '@fontsource/big-shoulders-display/800';
 import literataUrl from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/motion.css';
@@ -135,6 +134,10 @@ const siteLd = {
     <script is:inline>
       // Before first paint: the last known mood (season, sun, weather; src/lib/ambient.ts refreshes it), and the theme.
       // A theme the visitor picked holds for 8 hours; otherwise night means dark.
+      (function () {
+        // Menu prototype: ?menu=card|bar|sheet (remembered for the visit). Remove once one is chosen.
+        try { var q = new URLSearchParams(location.search).get('menu'); if (q) sessionStorage.setItem('pw-menu', q); document.documentElement.dataset.menu = sessionStorage.getItem('pw-menu') || 'card'; } catch (e) {}
+      })();
       (function () {
         try {
           var r = document.documentElement, m = JSON.parse(localStorage.getItem('pw-mood') || 'null');

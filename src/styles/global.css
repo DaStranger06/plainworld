@@ -35,7 +35,6 @@
   --kraft: #ead9bf;
   --seal: #b5432c;
   --seal-ink: #fbf3e6;
-  --menu-claret: #6e2230;
   --hill-1: #dcc6a6;
   --hill-2: #a87b54;
   --kite-ink: #241e19;
@@ -117,7 +116,7 @@ p { margin: 0 0 1.1em; }
 .skip-link { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; z-index: 90; }
 .skip-link:focus { top: 1rem; }
 
-/* ---------- Masthead: the seal, the name, two tools, and a Menu of three colour slabs ---------- */
+/* ---------- Masthead: the seal, the name, two tools, and a Menu card ---------- */
 .site-header { position: relative; z-index: 60; color: var(--ink); }
 .masthead { display: flex; align-items: center; gap: 1rem; min-height: 4.8rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: inherit; text-decoration: none; flex: none; }
@@ -133,69 +132,66 @@ p { margin: 0 0 1.1em; }
 .icon-btn .sun { display: none; }
 :root[data-theme='dark'] .icon-btn .sun { display: block; } :root[data-theme='dark'] .icon-btn .moon { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .icon-btn .sun { display: block; } :root:not([data-theme='light']) .icon-btn .moon { display: none; } }
-.menu-btn { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 46px; margin-left: 0.3rem; padding: 0 1.1rem 0 0.95rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 650 0.98rem/1 var(--sans); cursor: pointer; transition: transform 200ms var(--ease-out, ease-out), background-color 200ms; }
+.menu-btn { -webkit-tap-highlight-color: transparent; position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 46px; margin-left: 0.3rem; padding: 0 1.1rem 0 0.95rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 650 0.98rem/1 var(--sans); cursor: pointer; transition: transform 200ms var(--ease-out, ease-out), background-color 200ms; }
 .menu-btn:hover { transform: scale(1.04); }
 .menu-btn:active { transform: scale(0.97); }
 .menu-btn svg path { transition: transform 260ms var(--ease-out, ease-out); transform-origin: 12px 12px; }
 .menu-open .menu-btn { background: var(--sun); color: var(--sun-ink); }
 .menu-open .menu-btn .mb-a { transform: translateY(3px) rotate(45deg); }
 .menu-open .menu-btn .mb-b { transform: translateY(-3px) rotate(-45deg); }
-.menu-open .site-header { color: var(--night-ink); }
-/* The menu: three colour slabs cut in like a late-night title card, one per group.
-   Each slab arrives from its own side with its links riding on it (one entrance per container, no per-link stagger).
-   Delays are uneven on purpose (0, 55, 120 ms); the exit is quicker and leaves in reverse. */
-.nav { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; color: var(--night-ink); isolation: isolate; overflow: hidden auto; overscroll-behavior: contain;
-  visibility: hidden; transition: visibility 0s linear 340ms; }
-.menu-open .nav { visibility: visible; transition: visibility 0s; }
-.menu-open { overflow: hidden; }
-.nav-list { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; grid-template-columns: 1.15fr 1fr 1fr; min-height: 100%; }
-.nav-group { --slab: var(--night); --slab-ink: var(--night-ink); --slab-muted: var(--night-muted); --wipe: var(--gold); --wipe-ink: var(--sun-ink);
-  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; padding: 7rem clamp(1.1rem, 3vw, 2.6rem) 3.5rem;
-  background: var(--slab) var(--washi); color: var(--slab-ink);
-  transform: translateY(-101%); transition: transform 300ms cubic-bezier(.4,0,.2,1) calc(var(--g-out) * 1ms); }
-.nav-group:nth-child(1) { --g-in: 0; --g-out: 60; }
-.nav-group:nth-child(2) { --slab: var(--gold); --slab-ink: var(--sun-ink); --slab-muted: rgb(42 36 20 / 0.72); --wipe: var(--sun-ink); --wipe-ink: var(--gold); --g-in: 55; --g-out: 30; transform: translateY(101%); }
-.nav-group:nth-child(3) { --slab: var(--menu-claret); --slab-ink: var(--seal-ink); --slab-muted: rgb(251 243 230 / 0.72); --wipe: var(--sun); --wipe-ink: var(--menu-claret); --g-in: 120; --g-out: 0; }
-.menu-open .nav-list .nav-group { transform: none; transition: transform 560ms cubic-bezier(.16,1,.3,1) calc(var(--g-in) * 1ms); }
-/* The giant group word, cut out of the slab: it drifts the other way as the slab lands, which gives the title-card snap. */
-.nav-group-name { position: absolute; left: clamp(0.6rem, 2vw, 1.6rem); bottom: -0.12em; z-index: -1; font: 800 clamp(7rem, 16vw, 15rem)/0.8 'Big Shoulders Display', var(--sans); text-transform: uppercase; letter-spacing: -0.01em;
-  color: transparent; -webkit-text-stroke: 1.5px var(--slab-muted); opacity: 0.55; pointer-events: none; user-select: none;
-  transform: translateY(18%); transition: transform 300ms cubic-bezier(.4,0,.2,1); }
-.menu-open .nav-group-name { transform: none; transition: transform 900ms cubic-bezier(.16,1,.3,1) calc(var(--g-in) * 1ms + 90ms); }
-.nav-sub { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
-.nav-list a { position: relative; display: inline-flex; align-items: baseline; gap: 0.85rem; padding: 0.3rem 0.5rem 0.4rem; margin-left: -0.5rem; color: var(--slab-ink); text-decoration: none; isolation: isolate; -webkit-tap-highlight-color: transparent; }
-.nav-num { font: 600 0.8rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--slab-muted); min-width: 1.4rem; }
-.nav-word { display: grid; gap: 0.35rem; }
-.nav-jp { display: block; font: 500 clamp(2rem, 3.6vw, 3.6rem)/1 var(--display); letter-spacing: -0.015em; white-space: nowrap; }
-.nav-meta { font: 500 0.9rem/1 var(--sans); color: var(--slab-muted); }
-/* Hover and focus: a bar of the slab's opposite colour wipes in under the word from the left and the word flips colour with it. */
-.nav-list a::before { content: ''; position: absolute; inset: 0.15rem 0; z-index: -1; background: var(--wipe); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(.23,1,.32,1); }
-.nav-list a:is(:hover, :focus-visible)::before { transform: scaleX(1); }
-.nav-list a:is(:hover, :focus-visible), .nav-list a:is(:hover, :focus-visible) :is(.nav-meta, .nav-num) { color: var(--wipe-ink); transition: color 120ms 60ms; }
-.nav-list a:active { transform: scale(0.98); transition: transform 120ms; }
-.nav-list a[aria-current='page'] .nav-num::before { content: '\25CF\00a0'; font-size: 0.6em; vertical-align: 0.2em; }
-.nav-list a[aria-current='page'] .nav-jp { text-decoration: underline 2px; text-underline-offset: 0.16em; }
-/* The slab you are not pointing at steps back a little, so the choice reads at a glance. */
-@media (hover: hover) and (pointer: fine) {
-  .nav-list:has(.nav-group:hover) .nav-group:not(:hover) .nav-sub { opacity: 0.55; }
-  .nav-sub { transition: opacity 200ms ease; }
-  .nav-group:hover .nav-group-name { opacity: 0.85; }
+/* The menu: a small paper card that drops from the Menu button. The page stays put and visible behind it.
+   Opens in 180 ms from the button's corner, closes in 120 ms; a tap outside, Escape or a link closes it.
+   Prototype options (pick one, then delete the rest): data-menu="card" (default), "bar" (links in the header on wide screens),
+   "sheet" (a bottom sheet on phones, a strip under the header on desktop). */
+.masthead { position: relative; }
+.nav { position: absolute; z-index: 30; top: calc(100% - 0.3rem); right: 0; width: min(40rem, calc(100vw - 2rem));
+  padding: 0.9rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card) var(--washi); color: var(--ink);
+  box-shadow: 0 28px 50px -26px rgb(40 28 16 / 0.5), 0 2px 8px rgb(40 28 16 / 0.08);
+  transform-origin: calc(100% - 3rem) 0; opacity: 0; transform: translateY(-6px) scale(0.97); visibility: hidden;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms; }
+.menu-open .nav { opacity: 1; transform: none; visibility: visible; transition: opacity 150ms cubic-bezier(.23,1,.32,1), transform 180ms cubic-bezier(.23,1,.32,1), visibility 0s; }
+.nav-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.nav-group { display: grid; align-content: start; gap: 0.1rem; min-width: 0; }
+.nav-group-name { padding: 0.3rem 0.6rem 0.35rem; font: 600 0.78rem/1 var(--sans); color: var(--muted); }
+.nav-sub { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
+.nav-list a { -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.55rem 0.6rem; border-radius: 9px; color: var(--ink); text-decoration: none; transition: background-color 120ms; }
+.nav-list a:hover { background: var(--paper-2); color: var(--ink); }
+.nav-list a:active { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.nav-num { display: none; }
+.nav-word { display: contents; }
+.nav-jp { font: 560 1.14rem/1.15 var(--display); letter-spacing: -0.01em; }
+.nav-meta { font: 500 0.8rem/1.2 var(--sans); color: var(--muted); }
+.nav-list a[aria-current='page'] { background: var(--paper-2); }
+.nav-list a[aria-current='page'] .nav-jp { color: var(--accent); }
+@media (max-width: 640px) {
+  .nav { right: -0.35rem; width: calc(100vw - 1.5rem); }
+  .nav-list { grid-template-columns: 1fr; gap: 0.2rem; }
+  .nav-group + .nav-group { border-top: 1px solid var(--line); padding-top: 0.3rem; }
+  .nav-sub { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 760px) {
-  .nav-list { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
-  .nav-group { justify-content: flex-start; padding: 1.3rem 1.2rem 1.5rem 3.3rem; transform: translateX(-101%); }
-  .nav-group:first-child { padding-top: 5.6rem; }
-  .nav-group:nth-child(2) { transform: translateX(101%); }
-  .nav-group-name { left: auto; right: -0.06em; bottom: auto; top: 50%; translate: 0 -50%; font-size: clamp(5.5rem, 30vw, 8rem); transform: translateX(12%); }
-  .nav-group:first-child .nav-group-name { top: calc(50% + 2.2rem); }
-  .nav-jp { font-size: clamp(1.75rem, 8.4vw, 2.4rem); }
-  .nav-num { position: absolute; left: -2.3rem; top: 0.95rem; }
-  .nav-list a { margin-left: 0; }
+/* Option "bar": on wide screens the seven names simply sit in the header; no button, nothing opens. */
+@media (min-width: 1000px) {
+  :root[data-menu='bar'] .menu-btn { display: none; }
+  :root[data-menu='bar'] .nav { position: static; width: auto; margin-left: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; opacity: 1; transform: none; visibility: visible; transition: none; }
+  :root[data-menu='bar'] .header-tools { margin-left: 0.6rem; }
+  :root[data-menu='bar'] .nav-list { display: flex; gap: 0; }
+  :root[data-menu='bar'] .nav-group { display: flex; align-items: center; }
+  :root[data-menu='bar'] .nav-group + .nav-group { margin-left: 0.6rem; padding-left: 0.6rem; border-left: 1px solid var(--line); }
+  :root[data-menu='bar'] .nav-group-name, :root[data-menu='bar'] .nav-meta { display: none; }
+  :root[data-menu='bar'] .nav-sub { display: flex; }
+  :root[data-menu='bar'] .nav-list a { padding: 0.5rem 0.6rem; }
+  :root[data-menu='bar'] .nav-jp { font: 600 0.95rem/1 var(--sans); letter-spacing: 0; }
+  :root[data-menu='bar'] .nav-list a[aria-current='page'] { background: none; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nav-group, .menu-open .nav-list .nav-group, .nav-group-name, .menu-open .nav-group-name { transform: none; transition: opacity 150ms; }
-  .nav-group { opacity: 0; } .menu-open .nav-list .nav-group { opacity: 1; }
+/* Option "sheet": phones get a sheet from the bottom edge (thumb reach); desktop gets a strip under the header. */
+:root[data-menu='sheet'] .nav { left: 0; right: 0; width: auto; top: 100%; border-radius: 0 0 14px 14px; transform: none; clip-path: inset(0 0 100% 0); opacity: 1; transition: clip-path 140ms ease-in, visibility 0s linear 140ms; }
+:root[data-menu='sheet'].menu-open .nav { clip-path: inset(0 0 -40px 0); transition: clip-path 200ms cubic-bezier(.23,1,.32,1), visibility 0s; }
+@media (max-width: 640px) {
+  :root[data-menu='sheet'] .nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; padding: 1.4rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; clip-path: none; transform: translateY(102%); transition: transform 160ms ease-in, visibility 0s linear 160ms; }
+  :root[data-menu='sheet'] .nav::before { content: ''; position: absolute; top: 0.55rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 4px; background: var(--line); }
+  :root[data-menu='sheet'].menu-open .nav { clip-path: none; transform: none; transition: transform 220ms cubic-bezier(.32,.72,0,1), visibility 0s; }
 }
+@media (prefers-reduced-motion: reduce) { .nav, .menu-open .nav { transform: none !important; clip-path: none !important; transition: opacity 120ms, visibility 0s !important; } }
 @media (max-width: 380px) { .menu-btn .mb-word { display: none; } .menu-btn { padding: 0 0.85rem; } }
 .progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--verm); z-index: 70; }
 
