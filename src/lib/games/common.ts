@@ -3,24 +3,8 @@
 
 export const todayKey = () => new Date().toISOString().slice(0, 10);
 
-/** Small fast seeded random generator (mulberry32). */
-export function rng(seed: string | number) {
-  let h = typeof seed === 'number' ? seed : 0;
-  if (typeof seed === 'string') for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 2654435761);
-  let a = h >>> 0;
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function shuffle<T>(arr: T[], r: () => number): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
+import { rng, shuffle } from './rand.ts';
+export { rng, shuffle };
 
 /** Today's picks from a pool: the same for everyone on the same UTC day. */
 export const dailyPick = <T,>(game: string, pool: T[], n: number) => shuffle(pool, rng(`${game}:${todayKey()}`)).slice(0, n);
@@ -33,12 +17,78 @@ export function write(game: string, rec: Rec) {
   try { const all = readAll(); all[game] = { ...all[game], ...rec }; localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
 }
 /** Record a finished round. `lower` = lower is better (times). Returns whether it is a new best. */
-export function finish(game: string, score: number, lower = false): boolean {
+export function finish(game: string, score: number, lower = false, daily = true): boolean {
   const r = read(game);
   const better = r.best == null || (lower ? score < r.best : score > r.best);
-  write(game, { best: better ? score : r.best, plays: (r.plays ?? 0) + 1, last: todayKey(), today: score });
+  // `today` keeps the first daily score, so the shared result is the honest first try.
+  const first = daily && r.last !== todayKey();
+  write(game, { best: better ? score : r.best, plays: (r.plays ?? 0) + 1, last: todayKey(), today: first ? score : r.today });
+  markDay();
   return better;
 }
+
+/** Record a round that ended without a score (a lost puzzle): counts as played today, keeps the best. */
+export function played(game: string, daily = true) {
+  const r = read(game);
+  write(game, { plays: (r.plays ?? 0) + 1, last: todayKey(), today: daily && r.last !== todayKey() ? -1 : r.today });
+  markDay();
+}
+
+// ---------- no repeats ----------
+/** Items this browser has not seen yet, shuffled. When fewer than `n` are left, the deck starts over
+ *  (leaving out what was just shown) so a player never sees the same card twice in a row of decks. */
+export function freshPick<T>(game: string, pool: T[], n: number, id: (t: T) => string): T[] {
+  const r = read(game);
+  const seen = new Set<string>(((r.extra?.seen as string[]) ?? []));
+  let left = pool.filter((t) => !seen.has(id(t)));
+  if (left.length < n) { const last = new Set(((r.extra?.lastDeal as string[]) ?? [])); seen.clear(); left = pool.filter((t) => !last.has(id(t))); }
+  const out = shuffle(left, Math.random).slice(0, n);
+  out.forEach((t) => seen.add(id(t)));
+  write(game, { extra: { ...r.extra, seen: [...seen], lastDeal: out.map(id) } });
+  return out;
+}
+/** Mark items as seen without dealing them (the shared daily set counts too). */
+export function markSeen<T>(game: string, items: T[], id: (t: T) => string) {
+  const r = read(game);
+  const seen = new Set<string>(((r.extra?.seen as string[]) ?? []));
+  items.forEach((t) => seen.add(id(t)));
+  write(game, { extra: { ...r.extra, seen: [...seen] } });
+}
+/** Played today's shared set already? Then the game should open on a fresh set instead. */
+export const playedToday = (game: string) => read(game).last === todayKey();
+
+// ---------- streak ----------
+/** Days in a row with at least one game finished. Kept under the `_days` key. */
+export function markDay() {
+  const d = read('_days'), t = todayKey();
+  if (d.last === t) return;
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const streak = d.last === y ? (d.today ?? 0) + 1 : 1;
+  write('_days', { last: t, today: streak, best: Math.max(streak, d.best ?? 0) });
+}
+export function streak(): { now: number; best: number } {
+  const d = read('_days'), t = todayKey(), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const alive = d.last === t || d.last === y;
+  return { now: alive ? d.today ?? 0 : 0, best: d.best ?? 0 };
+}
+
+// ---------- sharing ----------
+/** Share a plain-text result: the phone's share sheet, or copy to the clipboard. Returns what happened. */
+export async function shareText(text: string): Promise<'shared' | 'copied' | 'failed'> {
+  const url = location.origin + location.pathname;
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text: `${text}\n${url}` }); return 'shared'; }
+  } catch (e) { if ((e as Error).name === 'AbortError') return 'failed'; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); return 'copied'; } catch { return 'failed'; }
+}
+/** Wire a share button: label flips to "Copied" for a moment. */
+export function shareButton(btn: HTMLButtonElement, text: () => string) {
+  btn.onclick = async () => {
+    const r = await shareText(text());
+    if (r === 'copied') { const was = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = was), 1600); }
+  };
+}
+export const dayLabel = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 // ---------- sound ----------
 let ctx: AudioContext | null = null;

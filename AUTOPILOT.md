@@ -36,9 +36,15 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - Where a picture explains better than words, add a simple SVG diagram to public/diagrams/ (see existing ones for the style) and embed it with an HTML `<img src="/diagrams/name.svg" alt="..." width=".." height=".." loading="lazy">` tag using the viewBox size.
    - Remove `draft: true` when finished.
 6. **Basics guides.** Write **one new guide every day** on "the basics of literally everything": rotate through all seven subjects (tech-and-coding, money, health-and-safety, home-and-practical, science-and-nature, society-and-world, life-and-work) and keep widening the range (hobbies, languages, arts, sport rules, nature, history, law, careers). Check `ls src/content/basics` so you never duplicate a topic. Before writing, do the `sharp-thinking` depth pass on the guide: what would a top teacher of this skill add that a beginner would not think to ask for, which primary source they would use (the official standard, the manufacturer's manual, the health body's guidance), and what outside check proves the steps right. Alternate practical skills (cooking, repairs, outdoors, first aid, digital skills) and understanding (science, money, law, technology). Use `npm run new:basics -- "Title"`. 650 to 1,600 words, set `illustration:` to a motif from src/lib/illustrations.ts that fits, step-by-step where relevant, a "Key words to remember" section, sources or further reading from authoritative references, and a `safetyNote` for anything involving health, safety, money or law. Add a `quiz:` of 3 to 4 multiple-choice questions ("Check yourself", shown after the guide): each has `q`, 2 to 4 `options`, `answer` (0-based index; vary its position) and a one-sentence `why`. Every answer must be stated in the guide itself; test the ideas that matter in practice, not trivia. While quizzes are missing from older guides, also add one to an existing guide each run (the build prints how many are left).
-7. **Check.** Run `npm run build` (it validates content first) and `npm run check:site`. Fix every error. Do not weaken the validator to make something pass.
-8. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site.
-9. **Log.** Append one line per article to `content-log.md`: date, type, slug, sources used.
+7. **Arcade top-up** (every run, about 10 minutes). The games at /games/ must never feel stale. Add, with a real source URL for each:
+   - 5 new **Myth or fact** cards (`src/data/games/myths.ts`; mix true and false, roughly 1 true in 3; a card from today's research is ideal),
+   - 3 new **Ballpark** numbers (`src/data/games/ballpark.ts`),
+   - 3 new **Sooner** events with a year (`src/data/games/events.ts`; spread them across eras and regions, not only Europe and the US),
+   - 1 new **Quartets** group of 6 to 8 words (`src/data/games/quartets.ts`). Write every other meaning of each word into the other groups it fits, and add a `CLASH` pair when every word of one group also fits another. `npm test` checks that no puzzle can hide a second group of four.
+   Never duplicate an existing entry (`npm test` fails on duplicates). Check facts as strictly as for articles.
+8. **Check.** Run `npm test`, `npm run build` (it validates content first) and `npm run check:site`. Fix every error. Do not weaken the validator to make something pass.
+9. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site.
+10. **Log.** Append one line per article to `content-log.md`: date, type, slug, sources used.
 
 ## Writing rules (unslop)
 
@@ -51,6 +57,15 @@ Every word on the site follows these rules: articles, guides, front matter, inte
 - No em-dashes. Few exclamation marks. Bold only the facts a skimmer needs, not every phrase.
 - Headings name the point of the section (see step 5). Not every list has three items; not every paragraph ends on a punchline.
 - When editing, change only what is actually wrong. Keep every fact, number, name, quotation, hedge and attribution. Never add a claim, judgement or flourish the sources do not support.
+
+## Arcade: new and better games (daily improvement run)
+
+The daily improvement run spends at least every other day on the Arcade (/games/), the rest on the rest of the site:
+- **Play every game first** on a phone-sized and a desktop window, as a reader would, twice in a row. Look for anything that repeats, runs out, stalls, looks generic or breaks. Fix that before adding anything new.
+- **Then research** what casual and daily web games people are playing now (daily puzzle round-ups, LinkedIn and newspaper game launches, indie "-dle" games, app store charts). Take a *mechanic* that is working (daily shared puzzle, streaks, spoiler-free share text, ordering, grouping, logic grids, estimation, deduction from clues) and build an **original** game on it: own name, own look, own content. Never copy a game's name, art, wording or layout.
+- Every game: a shared daily round (same for everyone, seeded by UTC date via `dailyPick` or `rng`), then unlimited fresh rounds that never repeat (`freshPick` remembers what this browser has seen), a spoiler-free share line (`shareButton`), the day streak (`finish`/`played` keep it), sound and haptics from `src/lib/games/common.ts`, works by touch, mouse and keyboard, honours reduced motion, no dots as decoration, no greens, the site's paper, ink and seal colours.
+- A new game needs: its page in `src/pages/games/`, an object on the hub shelf (`src/pages/games/index.astro`, same flat ink-outline style), content of at least 100 rounds or a generator with a test in `tests/games.test.ts`, and screenshots looked at in light and dark.
+- Log the game or fix in IMPROVEMENTS.md so ideas are not repeated.
 
 ## Weekly (Mondays)
 

@@ -1,0 +1,137 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+import { EVENTS } from '../../data/games/events';
+---
+<GameShell slug="sooner" title="Sooner" seoTitle="Sooner: put history in order, one card at a time"
+  description="A daily history timeline game. Each card is a real event. Slot it into your timeline before or after the others. Eight cards a day, then fresh rounds that never repeat."
+  how="Read the card, then tap the gap where it belongs on your timeline. Older is at the top.">
+  <section class="so" data-so aria-label="Sooner game">
+    <div class="so-top"><ol class="g-steps" data-dots aria-hidden="true"></ol><span class="so-score" data-score></span></div>
+    <div class="so-hand" data-hand aria-live="polite">
+      <p class="so-k" data-k>Today’s eight</p>
+      <p class="so-e" data-e>Eight real events. Build a timeline by slotting each one where it belongs.</p>
+      <button type="button" class="g-btn" data-go>Start</button>
+    </div>
+    <ol class="so-line" data-line aria-label="Your timeline, oldest first"></ol>
+    <p class="so-msg" data-msg aria-live="polite"></p>
+    <div class="g-after" data-after hidden>
+      <button type="button" class="g-btn" data-more>Eight more cards</button>
+      <button type="button" class="g-btn ghost" data-share>Share my score</button>
+    </div>
+    <p class="g-streak" data-streak></p>
+  </section>
+
+  <script define:vars={{ POOL: EVENTS }}>window.__pwSo = POOL;</script>
+  <script>
+    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, shareButton, dayLabel, streak } from '../../lib/games/common';
+    import type { Event } from '../../data/games/events';
+    const POOL = (window as any).__pwSo as Event[], id = (e: Event) => e.e, K = 8;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const hand = $('[data-hand]'), kEl = $('[data-k]'), eEl = $('[data-e]'), go = $<HTMLButtonElement>('[data-go]'), line = $('[data-line]');
+    const msg = $('[data-msg]'), dots = $('[data-dots]'), scoreEl = $('[data-score]'), after = $('[data-after]');
+    const more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
+    const yr = (y: number) => (y < 0 ? `${-y} BC` : String(y));
+    let daily = !playedToday('sooner'), ROUND: Event[] = [], placed: Event[] = [], idx = 0, right = 0, marks: boolean[] = [], busy = false;
+    showBest('sooner', (n) => `${n} of ${K - 1}`);
+    dots.innerHTML = '<li></li>'.repeat(K - 1);
+    if (!daily) { kEl.textContent = 'A fresh deck'; eEl.textContent = `You have played today’s eight. ${POOL.length} events in the box: here come eight you have not seen.`; }
+
+    // No two cards in a round share a year, so every gap has one right answer.
+    function distinct(list: Event[]) { const ys = new Set<number>(); return list.filter((e) => !ys.has(e.y) && ys.add(e.y)); }
+    function deal() {
+      if (daily) { ROUND = distinct(dailyPick('sooner', POOL, 20)).slice(0, K); markSeen('sooner', ROUND, id); }
+      else ROUND = freshPick('sooner', POOL, K, id); // same-year ties count as right either way
+    }
+    function start() {
+      deal(); placed = [ROUND[0]]; idx = 1; right = 0; marks = []; scoreEl.textContent = ''; msg.textContent = '';
+      [...dots.children].forEach((d) => (d.className = '')); after.hidden = true; go.hidden = true;
+      draw(); next();
+    }
+    function next() {
+      const e = ROUND[idx];
+      kEl.textContent = `Card ${idx} of ${K - 1}`; eEl.textContent = e.e;
+      [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx - 1));
+      hand.classList.remove('deal'); void hand.offsetWidth; hand.classList.add('deal');
+      draw(true);
+    }
+    function draw(slots = false, fresh?: Event, ok?: boolean) {
+      line.textContent = '';
+      const slot = (at: number) => {
+        const li = document.createElement('li'); li.className = 'so-slot';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'so-gap';
+        const before = placed[at], after = placed[at - 1];
+        b.textContent = at === 0 ? 'Earlier than all of these' : at === placed.length ? 'Later than all of these' : 'Between these two';
+        b.setAttribute('aria-label', at === 0 ? `Put it before ${before.e}` : at === placed.length ? `Put it after ${after.e}` : `Put it between ${after.e} and ${before.e}`);
+        b.addEventListener('click', () => place(at));
+        li.appendChild(b); line.appendChild(li);
+      };
+      placed.forEach((e, i) => {
+        if (slots) slot(i);
+        const li = document.createElement('li'); li.className = 'so-card';
+        if (e === fresh) li.classList.add(ok ? 'ok' : 'miss', 'just');
+        li.innerHTML = '<span class="so-y"></span><span class="so-t"></span>';
+        li.querySelector('.so-y')!.textContent = yr(e.y);
+        const a = document.createElement('a'); a.href = e.url; a.rel = 'noopener'; a.target = '_blank'; a.textContent = e.e;
+        li.querySelector('.so-t')!.appendChild(a);
+        line.appendChild(li);
+      });
+      if (slots) slot(placed.length);
+    }
+    function place(at: number) {
+      if (busy) return;
+      const e = ROUND[idx], lo = placed[at - 1], hi = placed[at];
+      const ok = (!lo || lo.y <= e.y) && (!hi || e.y <= hi.y);
+      placed.push(e); placed.sort((a, b) => a.y - b.y);
+      marks.push(ok); if (ok) { right++; sfx.good(); buzz(10); } else { sfx.bad(); buzz([30, 30, 30]); }
+      dots.children[idx - 1].classList.add('done'); dots.children[idx - 1].classList.toggle('miss', !ok);
+      scoreEl.textContent = `${right} right`;
+      const i = placed.indexOf(e), prev = placed[i - 1], nxt = placed[i + 1];
+      msg.textContent = ok ? `Yes: ${yr(e.y)}.` : `Not quite. It was ${yr(e.y)}${prev ? `, after “${prev.e}”` : ''}${!prev && nxt ? `, before “${nxt.e}”` : ''}.`;
+      draw(false, e, ok);
+      line.querySelector('.just')?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'instant' as ScrollBehavior : 'smooth' });
+      idx++; busy = true;
+      setTimeout(() => { busy = false; if (idx < K) next(); else end(); }, ok ? 900 : 1900);
+    }
+    function end() {
+      const best = finish('sooner', right, false, daily);
+      kEl.textContent = best ? 'New best' : daily ? 'Today’s timeline' : 'Fresh deck done';
+      eEl.textContent = `${right} of ${K - 1} in the right place.${daily ? ` Tomorrow’s eight in ${untilTomorrow()}.` : ''} Tap any event to read about it.`;
+      after.hidden = false; shareB.hidden = !daily; sfx.done();
+      const s = streak(); streakEl.textContent = s.now > 1 ? `${s.now} days in a row playing Arcade games` : '';
+      showBest('sooner', (n) => `${n} of ${K - 1}`);
+      more.focus({ preventScroll: true });
+    }
+    shareButton(shareB, () => `Sekai Sooner, ${dayLabel()}: ${right}/${K - 1}\n${marks.map((m) => (m ? '✓' : '✗')).join('')}`);
+    go.addEventListener('click', start);
+    more.addEventListener('click', () => { daily = false; start(); });
+  </script>
+
+  <style>
+    .so { --g-ink: var(--ink); --g-on: var(--paper); max-width: 38rem; }
+    .so-top { display: flex; justify-content: space-between; align-items: center; min-height: 1.4rem; color: var(--ink-2); }
+    .so-score { font: 650 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .so-hand { position: sticky; top: 0.5rem; z-index: 2; margin-top: 0.8rem; padding: 1.1rem 1.3rem 1.2rem; background: var(--card) var(--washi); border: 1.5px solid var(--ink); border-radius: 6px; box-shadow: var(--lift); }
+    .so-k { margin: 0; font: 600 0.9rem/1.2 var(--sans); color: var(--accent); }
+    .so-e { margin: 0.35rem 0 0.2rem; font: 500 clamp(1.2rem, 3.8vw, 1.55rem)/1.3 var(--serif); letter-spacing: -0.01em; text-wrap: pretty; }
+    .so-hand .g-btn { margin-top: 0.8rem; }
+    .so-hand .g-btn[hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) { .so-hand:global(.deal) { animation: so-deal 300ms var(--ease-out); } }
+    @keyframes so-deal { from { transform: translateY(-10px) rotate(-1deg); opacity: 0.3; } }
+    .so-line { list-style: none; margin: 1.2rem 0 0; padding: 0 0 0 1.4rem; position: relative; }
+    .so-line::before { content: ''; position: absolute; left: 0.45rem; top: 0.4rem; bottom: 0.4rem; width: 2px; background: var(--ink); opacity: 0.5; }
+    .so-line:empty::before { display: none; }
+    .so-line :global(.so-card) { position: relative; display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.6rem; align-items: baseline; padding: 0.55rem 0.2rem; border-bottom: 1px solid var(--line); }
+    .so-line :global(.so-card)::before { content: ''; position: absolute; left: -1.15rem; top: 1rem; width: 0.7rem; height: 2px; background: var(--ink); }
+    .so-line :global(.so-y) { font: 700 1.05rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+    .so-line :global(.so-t a) { font: 400 1rem/1.4 var(--serif); color: var(--ink); text-decoration: none; }
+    .so-line :global(.so-t a:hover) { text-decoration: underline; }
+    .so-line :global(.so-card.ok .so-y) { color: var(--ok); }
+    .so-line :global(.so-card.miss .so-y) { color: var(--live); }
+    .so-line :global(.so-card.miss) { background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--live) 10%, transparent) 6px 8px); }
+    @media (prefers-reduced-motion: no-preference) { .so-line :global(.so-card.just) { animation: so-in 420ms var(--ease-out); } }
+    @keyframes so-in { from { transform: translateX(-8px); opacity: 0; } }
+    .so-line :global(.so-gap) { display: block; width: 100%; min-height: 44px; margin: 0.35rem 0; border: 1.5px dashed var(--ink-2); border-radius: 4px; background: transparent; color: var(--ink-2); font: 600 0.92rem/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+    .so-line :global(.so-gap:hover), .so-line :global(.so-gap:focus-visible) { border-style: solid; background: var(--hl); color: var(--ink); }
+    .so-msg { min-height: 1.5em; margin: 0.8rem 0 0; font: 500 1rem/1.4 var(--serif); color: var(--ink-2); }
+  </style>
+</GameShell>
