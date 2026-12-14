@@ -7,7 +7,7 @@ import GameShell from '../../components/games/GameShell.astro';
   <a hidden data-scenes href="/games/flicker-scenes.json">scenes</a>
   <section class="fl" data-fl aria-label="Flicker game">
     <div class="fl-top">
-      <ol class="g-dots" data-dots aria-hidden="true"></ol>
+      <ol class="g-steps" data-dots aria-hidden="true"></ol>
       <span class="fl-clock" data-clock aria-hidden="true">0:00</span>
     </div>
     <div class="fl-stage" data-stage>
@@ -17,7 +17,7 @@ import GameShell from '../../components/games/GameShell.astro';
       <div class="fl-card" data-card>
         <h2 data-card-h>Five pictures</h2>
         <p data-card-p>Your eyes miss a change if it happens while the view is interrupted, even when the change is big. Psychologists call this change blindness.</p>
-        <button type="button" class="g-btn" data-go>Start</button>
+        <div class="g-after"><button type="button" class="g-btn" data-go>Start</button><button type="button" class="g-btn ghost" data-share hidden>Share my time</button></div>
       </div>
     </div>
     <div class="fl-tools">
@@ -27,27 +27,31 @@ import GameShell from '../../components/games/GameShell.astro';
   </section>
 
   <script>
-    import { finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey, shuffle } from '../../lib/games/common';
+    import { finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey, shuffle, playedToday, shareButton, dayLabel } from '../../lib/games/common';
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const pic = $('[data-pic]'), blank = $('[data-blank]'), marks = $('[data-marks]'), card = $('[data-card]'), status = $('[data-status]');
     const go = $<HTMLButtonElement>('[data-go]'), help = $<HTMLButtonElement>('[data-help]'), clock = $('[data-clock]'), dots = $('[data-dots]');
-    const N = 5;
+    const N = 5, shareB = $<HTMLButtonElement>('[data-share]');
+    let hits: boolean[] = [];
+    shareButton(shareB, () => `Sekai Flicker, ${dayLabel()}: five changes in ${fmt(total)}\n${hits.map((h) => (h ? '◆' : '◇')).join(' ')}`);
     const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     showBest('flicker', (n) => fmt(n));
     dots.innerHTML = Array.from({ length: N }, () => '<li></li>').join('');
 
     type Scene = { id: string; svg: string };
-    let scenes: Scene[] = [];
-    const ready = fetch($<HTMLAnchorElement>('[data-scenes]').href).then((r) => r.json()).then((s: Scene[]) => { scenes = shuffle(s, rng(`flicker:${todayKey()}`)); });
+    let scenes: Scene[] = [], all: Scene[] = [], skip = 0;
+    // Today's shared five first; after that every round is a new random draw of pictures and changes.
+    let daily = !playedToday('flicker');
+    const order = () => { scenes = daily ? shuffle(all, rng(`flicker:${todayKey()}`)) : shuffle(all, Math.random); skip = 0; };
+    const ready = fetch($<HTMLAnchorElement>('[data-scenes]').href).then((r) => r.json()).then((s: Scene[]) => { all = s; order(); });
 
     let idx = 0, total = 0, t0 = 0, loop = 0, tick = 0, helpT = 0, misses = 0, phase: 'idle' | 'play' | 'found' | 'end' = 'idle';
     let target: SVGGraphicsElement | null = null, box: DOMRect | null = null, apply: (on: boolean) => void = () => {};
-    const COLORS = ['#e3b04b', '#c8381f', '#2f6b5a', '#7a4e7e', '#2d5d8a', '#ffffff', '#16140f', '#e8833a'];
+    const COLORS = ['#e3b04b', '#c8381f', '#34507a', '#7a4e7e', '#2d5d8a', '#ffffff', '#16140f', '#e8833a'];
 
     // Pick one shape that is big enough to be fair, small enough not to be obvious, and actually visible.
     function chooseChange(svg: SVGSVGElement, r: () => number) {
       const shapes = [...svg.querySelectorAll<SVGGraphicsElement>('path, rect, circle, ellipse, polygon')].slice(1);
-      const rect = svg.getBoundingClientRect(), k = rect.width / 400;
       const ok = shapes.filter((el) => {
         const b = el.getBBox(), area = b.width * b.height;
         if (area < 500 || area > 9000 || b.width < 14 || b.height < 14) return false;
@@ -55,9 +59,10 @@ import GameShell from '../../components/games/GameShell.astro';
         const fill = el.getAttribute('fill');
         if (!fill || fill === 'none') return false;
         // Visible: the shape is what you would touch at its centre.
-        const m = el.getCTM(); if (!m) return false;
+        // Screen CTM maps straight to page pixels, whatever the viewBox scaling (getCTM differs between browsers).
+        const m = el.getScreenCTM(); if (!m) return false;
         const c = new DOMPoint(b.x + b.width / 2, b.y + b.height / 2).matrixTransform(m);
-        const hit = document.elementFromPoint(rect.left + c.x * k, rect.top + c.y * k);
+        const hit = document.elementFromPoint(c.x, c.y);
         return !!hit && (hit === el || el.contains(hit));
       });
       const el = ok[Math.floor(r() * ok.length)];
@@ -87,16 +92,16 @@ import GameShell from '../../components/games/GameShell.astro';
 
     async function startOne() {
       await ready;
-      const sc = scenes[idx % scenes.length];
+      const sc = scenes[(idx + skip) % scenes.length];
       pic.innerHTML = sc.svg; marks.textContent = '';
       const svg = pic.querySelector('svg')!;
       svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       card.hidden = true;
       $('[data-stage]').scrollIntoView({ block: 'nearest', behavior: 'instant' as ScrollBehavior });
       await new Promise((r) => requestAnimationFrame(r));
-      const r = rng(`flicker:${todayKey()}:${idx}`);
+      const r = daily ? rng(`flicker:${todayKey()}:${idx}`) : Math.random;
       let ch = chooseChange(svg, r), tries = 0;
-      while (!ch && tries++ < 5) { idx++; pic.innerHTML = scenes[idx % scenes.length].svg; ch = chooseChange(pic.querySelector('svg')!, r); }
+      while (!ch && tries++ < 5) { skip++; pic.innerHTML = scenes[(idx + skip) % scenes.length].svg; ch = chooseChange(pic.querySelector('svg')!, r); }
       if (!ch) return;
       target = ch.el; apply = ch.fn; box = null;
       ch.fn(false); box = target.getBBox();
@@ -114,7 +119,7 @@ import GameShell from '../../components/games/GameShell.astro';
     function foundIt(helped: boolean) {
       stopLoop(); clearTimeout(helpT); phase = 'found'; help.hidden = true;
       const secs = (performance.now() - t0) / 1000 + misses * 3 + (helped ? 30 : 0);
-      total += secs;
+      total += secs; hits.push(!helped);
       // Hold the changed version, circle the change.
       apply(true);
       // The ring sits in the changed shape's own coordinate space, so it lines up at any size.
@@ -132,11 +137,12 @@ import GameShell from '../../components/games/GameShell.astro';
     }
     function end() {
       phase = 'end'; clearInterval(tick);
-      const best = finish('flicker', Math.round(total), true);
+      const best = finish('flicker', Math.round(total), true, daily);
+      const wasDaily = daily; daily = false; shareB.hidden = !wasDaily;
       card.hidden = false;
       $('[data-card-h]').textContent = `${fmt(total)} for five`;
-      $('[data-card-p]').textContent = `${best ? 'Your fastest yet. ' : ''}New pictures in ${untilTomorrow()}. In tests, people often take many seconds to spot changes this large.`;
-      go.textContent = 'Play again'; status.textContent = '';
+      $('[data-card-p]').textContent = `${best ? 'Your fastest yet. ' : ''}${wasDaily ? `Tomorrow’s shared pictures in ${untilTomorrow()}. ` : ''}In tests, people often take many seconds to spot changes this large.`;
+      go.textContent = 'Five new pictures'; status.textContent = '';
       showBest('flicker', (n) => fmt(n)); sfx.done();
     }
 
@@ -161,7 +167,8 @@ import GameShell from '../../components/games/GameShell.astro';
     });
     help.addEventListener('click', () => { if (phase === 'play') foundIt(true); });
     go.addEventListener('click', () => {
-      idx = 0; total = 0; [...dots.children].forEach((d) => (d.className = ''));
+      if (!daily) { order(); shareB.hidden = true; }
+      idx = 0; total = 0; hits = []; [...dots.children].forEach((d) => (d.className = ''));
       clearInterval(tick);
       tick = window.setInterval(() => { if (phase === 'play' || phase === 'found') clock.textContent = fmt(total + (phase === 'play' ? (performance.now() - t0) / 1000 : 0)); }, 250);
       startOne();
