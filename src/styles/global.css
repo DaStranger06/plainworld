@@ -35,10 +35,7 @@
   --kraft: #ead9bf;
   --seal: #b5432c;
   --seal-ink: #fbf3e6;
-  --lattice: rgb(239 230 210 / 0.045);
-  --lamp: rgb(217 162 90 / 0.16);
-  --door-edge: rgb(0 0 0 / 0.35);
-  --door-lit: rgb(239 230 210 / 0.1);
+  --menu-claret: #6e2230;
   --hill-1: #dcc6a6;
   --hill-2: #a87b54;
   --kite-ink: #241e19;
@@ -67,7 +64,7 @@
   --typed: var(--sans);
   --mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
   /* Washi: long paper fibres, tinted by --fibre */
-  --washi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .045' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .16 -.02'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
+  --washi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .045' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .09 -.015'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -120,7 +117,7 @@ p { margin: 0 0 1.1em; }
 .skip-link { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; z-index: 90; }
 .skip-link:focus { top: 1rem; }
 
-/* ---------- Masthead: the seal, the name, two tools, and a Menu that slides shut like shoji doors ---------- */
+/* ---------- Masthead: the seal, the name, two tools, and a Menu of three colour slabs ---------- */
 .site-header { position: relative; z-index: 60; color: var(--ink); }
 .masthead { display: flex; align-items: center; gap: 1rem; min-height: 4.8rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: inherit; text-decoration: none; flex: none; }
@@ -144,33 +141,61 @@ p { margin: 0 0 1.1em; }
 .menu-open .menu-btn .mb-a { transform: translateY(3px) rotate(45deg); }
 .menu-open .menu-btn .mb-b { transform: translateY(-3px) rotate(-45deg); }
 .menu-open .site-header { color: var(--night-ink); }
-/* The menu: two paper doors slide shut from the sides, lamplit from behind, and the sections arrive on them. */
-.nav { position: fixed; inset: 0; z-index: 1; display: grid; align-content: center; padding: 6rem clamp(1.1rem, 4vw, 2.5rem) 2rem; color: var(--night-ink); isolation: isolate;
-  visibility: hidden; transition: visibility 0s linear 560ms; overflow-y: auto; }
-.nav::before, .nav::after { content: ''; position: fixed; top: 0; bottom: 0; width: 50.5%; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, var(--lattice) 0 1px, transparent 1px) 0 0 / 25vw 100%, linear-gradient(var(--lattice) 0 1px, transparent 1px) 0 0 / 100% 14rem, radial-gradient(60rem 40rem at 50% 30%, var(--lamp), transparent 70%), var(--night) var(--washi);
-  transition: transform 560ms cubic-bezier(.7,0,.2,1); }
-.nav::before { left: 0; transform: translateX(-101%); box-shadow: inset -2px 0 0 var(--door-edge); background-position: 0 0, 0 0, 100% 0, 0 0; }
-.nav::after { right: 0; transform: translateX(101%); box-shadow: inset 2px 0 0 var(--door-lit); background-position: 0 0, 0 0, 0 0, 0 0; }
+/* The menu: three colour slabs cut in like a late-night title card, one per group.
+   Each slab arrives from its own side with its links riding on it (one entrance per container, no per-link stagger).
+   Delays are uneven on purpose (0, 55, 120 ms); the exit is quicker and leaves in reverse. */
+.nav { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; color: var(--night-ink); isolation: isolate; overflow: hidden auto; overscroll-behavior: contain;
+  visibility: hidden; transition: visibility 0s linear 340ms; }
 .menu-open .nav { visibility: visible; transition: visibility 0s; }
-.menu-open .nav::before, .menu-open .nav::after { transform: none; transition-duration: 640ms; }
-@media (prefers-reduced-motion: reduce) { .nav::before, .nav::after { transition: none; } }
 .menu-open { overflow: hidden; }
-.nav-list { list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: calc(var(--wrap) - 5rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1rem, 4vw, 3rem); }
-.nav-group { display: grid; align-content: start; gap: 0.2rem; }
-.nav-group-name { font: 600 0.95rem/1 var(--sans); color: var(--night-muted); margin-bottom: 0.6rem; }
-.nav-sub { list-style: none; margin: 0; padding: 0; }
-.nav-list a { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; padding: 0.35rem 0; color: var(--night-ink); text-decoration: none; font: 500 clamp(2.1rem, 4.3vw, 4.1rem)/1.02 var(--display); letter-spacing: -0.012em; white-space: nowrap;
-  transform: translateY(40%); opacity: 0; transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 500ms, color 200ms, font-weight 300ms; }
-.menu-open .nav-list a { transform: none; opacity: 1; transition-delay: calc(180ms + var(--i, 0) * 45ms), calc(180ms + var(--i, 0) * 45ms), 0s, 0s; }
-.nav-jp { display: block; line-height: 0.95; }
-.nav-meta { display: inline-flex; align-items: center; gap: 0.6rem; font: 500 0.92rem/1 var(--sans); color: var(--night-muted); }
-.nav-list a:hover .nav-jp { font-style: italic; color: var(--gold); }
-.nav-list a[aria-current='page'] .nav-jp { color: var(--gold); }
-.nav-list a[aria-current='page'] .nav-meta::after { content: ''; width: 1.6rem; height: 1px; align-self: center; background: var(--gold); }
-.nav-foot span { color: var(--gold); margin-right: 0.4rem; }
-.nav-foot { margin: 3rem auto 0; max-width: calc(var(--wrap) - 5rem); width: 100%; color: var(--night-muted); font-size: 0.95rem; }
-@media (max-width: 760px) { .nav-list { grid-template-columns: 1fr; gap: 1.6rem; } .nav-list a { font-size: clamp(2.3rem, 11vw, 3.4rem); } .nav { align-content: start; padding-top: 6.5rem; } }
+.nav-list { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; grid-template-columns: 1.15fr 1fr 1fr; min-height: 100%; }
+.nav-group { --slab: var(--night); --slab-ink: var(--night-ink); --slab-muted: var(--night-muted); --wipe: var(--gold); --wipe-ink: var(--sun-ink);
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; padding: 7rem clamp(1.1rem, 3vw, 2.6rem) 3.5rem;
+  background: var(--slab) var(--washi); color: var(--slab-ink);
+  transform: translateY(-101%); transition: transform 300ms cubic-bezier(.4,0,.2,1) calc(var(--g-out) * 1ms); }
+.nav-group:nth-child(1) { --g-in: 0; --g-out: 60; }
+.nav-group:nth-child(2) { --slab: var(--gold); --slab-ink: var(--sun-ink); --slab-muted: rgb(42 36 20 / 0.72); --wipe: var(--sun-ink); --wipe-ink: var(--gold); --g-in: 55; --g-out: 30; transform: translateY(101%); }
+.nav-group:nth-child(3) { --slab: var(--menu-claret); --slab-ink: var(--seal-ink); --slab-muted: rgb(251 243 230 / 0.72); --wipe: var(--sun); --wipe-ink: var(--menu-claret); --g-in: 120; --g-out: 0; }
+.menu-open .nav-list .nav-group { transform: none; transition: transform 560ms cubic-bezier(.16,1,.3,1) calc(var(--g-in) * 1ms); }
+/* The giant group word, cut out of the slab: it drifts the other way as the slab lands, which gives the title-card snap. */
+.nav-group-name { position: absolute; left: clamp(0.6rem, 2vw, 1.6rem); bottom: -0.12em; z-index: -1; font: 800 clamp(7rem, 16vw, 15rem)/0.8 'Big Shoulders Display', var(--sans); text-transform: uppercase; letter-spacing: -0.01em;
+  color: transparent; -webkit-text-stroke: 1.5px var(--slab-muted); opacity: 0.55; pointer-events: none; user-select: none;
+  transform: translateY(18%); transition: transform 300ms cubic-bezier(.4,0,.2,1); }
+.menu-open .nav-group-name { transform: none; transition: transform 900ms cubic-bezier(.16,1,.3,1) calc(var(--g-in) * 1ms + 90ms); }
+.nav-sub { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.nav-list a { position: relative; display: inline-flex; align-items: baseline; gap: 0.85rem; padding: 0.3rem 0.5rem 0.4rem; margin-left: -0.5rem; color: var(--slab-ink); text-decoration: none; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.nav-num { font: 600 0.8rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--slab-muted); min-width: 1.4rem; }
+.nav-word { display: grid; gap: 0.35rem; }
+.nav-jp { display: block; font: 500 clamp(2rem, 3.6vw, 3.6rem)/1 var(--display); letter-spacing: -0.015em; white-space: nowrap; }
+.nav-meta { font: 500 0.9rem/1 var(--sans); color: var(--slab-muted); }
+/* Hover and focus: a bar of the slab's opposite colour wipes in under the word from the left and the word flips colour with it. */
+.nav-list a::before { content: ''; position: absolute; inset: 0.15rem 0; z-index: -1; background: var(--wipe); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(.23,1,.32,1); }
+.nav-list a:is(:hover, :focus-visible)::before { transform: scaleX(1); }
+.nav-list a:is(:hover, :focus-visible), .nav-list a:is(:hover, :focus-visible) :is(.nav-meta, .nav-num) { color: var(--wipe-ink); transition: color 120ms 60ms; }
+.nav-list a:active { transform: scale(0.98); transition: transform 120ms; }
+.nav-list a[aria-current='page'] .nav-num::before { content: '\25CF\00a0'; font-size: 0.6em; vertical-align: 0.2em; }
+.nav-list a[aria-current='page'] .nav-jp { text-decoration: underline 2px; text-underline-offset: 0.16em; }
+/* The slab you are not pointing at steps back a little, so the choice reads at a glance. */
+@media (hover: hover) and (pointer: fine) {
+  .nav-list:has(.nav-group:hover) .nav-group:not(:hover) .nav-sub { opacity: 0.55; }
+  .nav-sub { transition: opacity 200ms ease; }
+  .nav-group:hover .nav-group-name { opacity: 0.85; }
+}
+@media (max-width: 760px) {
+  .nav-list { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .nav-group { justify-content: flex-start; padding: 1.3rem 1.2rem 1.5rem 3.3rem; transform: translateX(-101%); }
+  .nav-group:first-child { padding-top: 5.6rem; }
+  .nav-group:nth-child(2) { transform: translateX(101%); }
+  .nav-group-name { left: auto; right: -0.06em; bottom: auto; top: 50%; translate: 0 -50%; font-size: clamp(5.5rem, 30vw, 8rem); transform: translateX(12%); }
+  .nav-group:first-child .nav-group-name { top: calc(50% + 2.2rem); }
+  .nav-jp { font-size: clamp(1.75rem, 8.4vw, 2.4rem); }
+  .nav-num { position: absolute; left: -2.3rem; top: 0.95rem; }
+  .nav-list a { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-group, .menu-open .nav-list .nav-group, .nav-group-name, .menu-open .nav-group-name { transform: none; transition: opacity 150ms; }
+  .nav-group { opacity: 0; } .menu-open .nav-list .nav-group { opacity: 1; }
+}
 @media (max-width: 380px) { .menu-btn .mb-word { display: none; } .menu-btn { padding: 0 0.85rem; } }
 .progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--verm); z-index: 70; }
 
@@ -419,7 +444,7 @@ a.kicker:hover { text-decoration: underline; }
 .page-article { padding-top: 2.2rem; }
 /* Touch screens: lift small text links to a finger-sized target without changing how they look. */
 @media (pointer: coarse) {
-  .nav-list a { padding-block: 0.95rem; }
+  .nav-list a { padding-block: 0.55rem; }
   .masthead { padding-bottom: 0.1rem; }
   .footer-links, .examples { row-gap: 1.5rem; }
   .footer-links a, .examples a, .breadcrumbs a, .cozy-calm { position: relative; }
@@ -625,4 +650,12 @@ h1 .h-plain { display: block; margin-top: 0.9rem; font: 500 clamp(1rem, 1.6vw, 1
 -webkit-mask: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 40%) intersect, linear-gradient(#000 55%, transparent); }
 .season-band .season-art { position: absolute; inset: 0; background-position: 100% 0; background-size: cover; background-repeat: no-repeat; opacity: 0.9; }
 main:has(> .season-band) { position: relative; isolation: isolate; }
+/* When the theme and the sky disagree (light pages at night, dark pages by day), a fade from the painting into the page
+   turns to grey mud. So the painting becomes a torn print pasted at the top right, with clean paper around it. */
+:root { --torn-print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 9 L12 15 L22 10 L34 6 L45 12 L59 5 L68 5 L82 12 L89 16 L104 12 L117 6 L123 10 L129 6 L138 4 L148 9 L163 10 L175 10 L188 9 L197 16 L213 14 L226 8 L234 7 L241 13 L251 14 L260 15 L275 4 L283 15 L294 16 L304 5 L316 13 L325 5 L334 16 L348 5 L356 5 L363 14 L370 11 L381 6 L394 6 L407 5 L417 7 L426 16 L440 8 L454 7 L464 14 L477 5 L493 7 L501 13 L511 8 L517 5 L529 7 L541 8 L552 16 L563 11 L577 6 L585 15 L599 7 L607 13 L622 6 L638 15 L650 9 L657 4 L672 7 L685 7 L700 11 L709 6 L722 5 L730 11 L745 11 L753 15 L762 4 L770 9 L777 6 L786 11 L794 8 L809 16 L821 12 L833 6 L839 4 L855 12 L870 4 L883 10 L896 8 L912 5 L923 13 L938 13 L951 14 L967 8 L979 15 L994 9 L994 0 L991 12 L991 22 L985 34 L996 46 L993 61 L993 71 L989 83 L985 97 L984 110 L990 122 L992 131 L991 142 L987 157 L988 163 L986 176 L995 183 L989 196 L988 211 L986 224 L994 234 L995 249 L991 259 L986 268 L994 279 L993 294 L987 309 L989 317 L987 326 L992 336 L988 347 L996 361 L985 372 L994 378 L993 384 L988 396 L984 410 L989 417 L994 423 L986 432 L992 438 L992 449 L994 461 L992 477 L990 485 L984 493 L993 503 L987 511 L992 521 L991 532 L989 545 L995 559 L995 566 L986 579 L992 590 L989 605 L995 617 L995 631 L992 641 L993 649 L992 664 L987 677 L996 692 L990 708 L988 721 L994 737 L985 746 L991 756 L990 770 L994 776 L994 783 L988 791 L986 805 L990 812 L994 825 L995 838 L995 849 L987 856 L987 867 L992 881 L994 892 L988 903 L994 913 L986 928 L996 943 L991 954 L990 962 L991 973 L996 979 L989 991 L1000 982 L989 985 L982 982 L972 991 L957 976 L946 973 L936 988 L921 980 L912 974 L900 990 L892 987 L886 974 L878 985 L869 978 L856 972 L843 973 L832 976 L824 982 L814 978 L804 982 L796 974 L784 984 L772 989 L760 989 L752 986 L738 990 L729 977 L713 975 L697 990 L690 975 L677 976 L670 988 L660 987 L652 979 L639 970 L631 985 L616 991 L609 981 L596 981 L583 974 L576 972 L570 982 L559 983 L551 974 L543 988 L527 990 L520 971 L505 980 L491 977 L480 981 L470 983 L464 985 L449 974 L439 986 L429 974 L421 981 L415 990 L401 986 L386 984 L376 983 L365 992 L351 976 L336 986 L322 988 L312 990 L298 985 L284 987 L274 986 L267 978 L256 970 L247 984 L235 975 L219 985 L210 985 L198 982 L188 992 L176 985 L162 992 L156 984 L143 976 L133 971 L125 978 L118 976 L103 982 L91 991 L80 992 L67 988 L61 983 L47 971 L32 974 L21 974 L10 983 L4 991 L13 1000 L11 988 L15 979 L10 968 L10 954 L9 948 L8 942 L11 928 L16 913 L20 907 L7 891 L12 876 L20 866 L13 857 L16 842 L20 831 L14 817 L15 810 L9 799 L13 793 L12 785 L12 773 L14 764 L17 754 L20 743 L16 727 L8 719 L17 704 L11 692 L16 683 L14 671 L17 659 L9 651 L19 635 L7 620 L10 614 L15 603 L14 596 L7 590 L14 577 L11 565 L9 554 L16 544 L7 530 L17 523 L17 511 L12 502 L17 494 L15 484 L11 468 L16 457 L12 442 L7 432 L7 417 L14 410 L16 399 L17 390 L9 384 L7 371 L16 362 L10 349 L11 342 L11 328 L16 321 L19 310 L19 294 L17 284 L10 275 L19 265 L9 250 L11 240 L12 231 L9 221 L17 209 L18 198 L8 186 L18 172 L6 164 L14 152 L20 141 L17 128 L14 122 L7 108 L16 101 L7 86 L8 74 L15 60 L9 52 L13 38 L12 24 L20 15 L13 2Z'/%3E%3C/svg%3E"); }
+:root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .season-band {
+  top: 1.2rem; right: clamp(1rem, 3vw, 2.5rem); width: min(36vw, 34rem); height: clamp(11rem, 19vw, 16rem);
+  -webkit-mask: var(--torn-print) 0 0 / 100% 100% no-repeat; mask: var(--torn-print) 0 0 / 100% 100% no-repeat; transform: rotate(0.8deg); }
+:root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .season-band .season-art { opacity: 1; }
+@media (max-width: 900px) { :root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .season-band { display: none; } }
 @media (max-width: 640px) { .season-band { width: 100vw; height: 13rem; } .season-band .season-art { opacity: 0.45; background-position: 85% 0; } }

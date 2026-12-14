@@ -199,9 +199,21 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .fact-foot .alm-btn { margin: 0; }
   .swapping { opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; }
   @media (prefers-reduced-motion: reduce) { .scene-img, .hero-quote .w { animation: none; } }
+  /* Light theme after dark: the sky stays night, so the words over it take night ink, and the painting ends on a torn edge
+     instead of fading into pale paper (a fade from night to ivory reads as grey mud). */
+  @media (min-width: 641px) {
+    :root[data-theme='light'][data-light='night'] :is(.hero-quote, .front-date) { --ink: var(--night-hi); --muted: var(--night-muted); --accent: var(--gold); }
+    :root[data-theme='light'][data-light='night'] .hero-copy::before { background: radial-gradient(farthest-side at 30% 50%, rgb(14 11 20 / 0.55), transparent); }
+    /* And the other way round: dark theme under a daytime sky takes day ink over the painting. */
+    :root[data-theme='dark'][data-light='day'] :is(.hero-quote, .front-date) { --ink: #241e19; --muted: #4f453b; --accent: #a83f28; }
+    :root[data-theme='dark'][data-light='day'] .hero-copy::before { background: radial-gradient(farthest-side at 30% 50%, rgb(241 237 225 / 0.7), transparent); }
+  }
+  :root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .scene { -webkit-mask: var(--torn-edge) 0 0 / 100% 100% no-repeat; mask: var(--torn-edge) 0 0 / 100% 100% no-repeat; }
+  .scene-hero { --torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1000V990L1000 988 996 992 992 990 986 985 979 984 973 985 969 989 959 985 955 992 944 991 938 996 935 994 929 986 925 988 916 986 908 992 902 991 899 985 894 992 888 988 880 989 874 994 866 987 858 990 848 993 843 996 839 989 830 986 823 984 815 993 807 995 802 992 794 991 787 994 777 990 768 985 760 992 749 994 743 989 735 984 728 986 724 985 715 986 710 989 700 985 694 991 684 994 674 987 668 988 657 995 653 986 648 987 641 991 636 984 630 988 623 995 614 990 606 992 603 995 593 994 584 989 578 985 570 985 566 987 562 988 558 984 554 985 548 984 538 991 534 987 528 988 524 994 513 990 507 985 503 988 498 994 493 984 483 990 479 991 475 990 465 994 456 987 450 986 441 990 432 988 427 994 416 994 407 994 398 987 390 988 387 984 382 987 373 995 367 995 356 995 350 987 345 986 341 991 330 994 324 992 314 985 306 995 297 993 290 986 280 988 271 996 265 989 254 993 250 986 246 995 236 986 227 996 218 988 211 986 208 996 200 990 189 989 179 994 175 987 169 987 162 987 155 986 145 988 138 991 128 989 118 990 110 990 107 989 103 984 93 986 87 993 79 988 72 991 63 985 55 987 50 993 43 991 34 995 27 991 20 990 12 989 5 990 0 990Z'/%3E%3C/svg%3E"); }
   @media (max-width: 640px) {
     .scene-hero { padding-top: 0; min-height: 0; }
     .scene { position: relative; inset: auto; height: 64vw; margin-bottom: -2.5rem; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+    :root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .scene { margin-bottom: 1.2rem; }
     .scene-img { background-position: 86% 40%; }
     .hero-copy::before { display: none; }
     .hero-quote p { font-size: clamp(1.75rem, 8vw, 2.3rem); }
