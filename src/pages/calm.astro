@@ -382,27 +382,29 @@ const calmLd = [
   .calm-page { padding-top: 1.5rem; padding-bottom: 3rem; }
   /* The page around the room takes on the room's mood. */
   html[data-nook] { --nook-tint: #c98b5a; }
-  html[data-nook='study'] { --nook-tint: #8fa89a; } html[data-nook='calm'] { --nook-tint: #6f9cc0; }
+  html[data-nook='study'] { --nook-tint: #a99c8e; } html[data-nook='calm'] { --nook-tint: #6f9cc0; }
   html[data-nook='sleep'] { --nook-tint: #262842; } html[data-nook='unwind'] { --nook-tint: #b9783f; }
-  html[data-nook='peace'] { --nook-tint: #8fa86a; } html[data-nook='prayer'] { --nook-tint: #c9a45a; }
+  html[data-nook='peace'] { --nook-tint: #aa8868; } html[data-nook='prayer'] { --nook-tint: #c9a45a; }
   html[data-nook='train'] { --nook-tint: #3c2d27; }
   /* The prayer room has no music, no bells and no chimes: recitation, and nature only if you ask for it. */
   html[data-nook='prayer'] .music-only { display: none !important; }
-  /* The Nook keeps its own warm pine accent; the cloth masthead stays as it is on every page. */
-  html[data-nook] { --accent: #2f6b5a; --accent-2: #22503f; --focus: #2f6b5a; }
-  html[data-nook][data-theme='dark'] { --accent: #8fc9b3; --accent-2: #b5dccd; --focus: #8fc9b3; }
-  @media (prefers-color-scheme: dark) { html[data-nook]:not([data-theme='light']) { --accent: #8fc9b3; --accent-2: #b5dccd; --focus: #8fc9b3; } }
   html[data-nook] body { background-color: color-mix(in srgb, var(--paper) 86%, var(--nook-tint)); transition: background-color 1.2s ease; }
   html[data-nook='sleep'] body, html[data-nook='train'] body { background-color: color-mix(in srgb, var(--paper) 78%, var(--nook-tint)); }
-  .calm-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .calm-head { display: flex; align-items: baseline; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; text-align: center; }
   .calm-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
   .calm-hint { margin: 0; color: var(--muted); font: 500 1rem/1.4 var(--sans); }
-  .calm-stage { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+  /* The room is a painting on a torn sheet: edge to edge, as big as the screen allows, with paper grain over it. */
+  .calm-stage { position: relative; width: min(100vw - 1.2rem, (100svh - 11rem) * 1.7778, 112rem); margin-left: 50%; transform: translateX(-50%); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 562' preserveAspectRatio='none'%3E%3Cpath d='M0.0 2.6 L14.3 6.1 L28.6 3.5 L42.9 0.6 L57.1 4.3 L71.4 2.7 L85.7 3.2 L100.0 1.1 L114.3 0.8 L128.6 6.5 L142.9 5.4 L157.1 5.2 L171.4 2.0 L185.7 5.1 L200.0 0.6 L214.3 1.5 L228.6 5.7 L242.9 6.2 L257.1 0.4 L271.4 3.4 L285.7 3.0 L300.0 0.8 L314.3 0.8 L328.6 6.3 L342.9 0.1 L357.1 3.8 L371.4 0.6 L385.7 6.4 L400.0 2.8 L414.3 0.7 L428.6 1.2 L442.9 6.7 L457.1 3.9 L471.4 1.0 L485.7 7.0 L500.0 0.8 L514.3 6.7 L528.6 4.3 L542.9 2.6 L557.1 4.1 L571.4 0.6 L585.7 6.0 L600.0 3.2 L614.3 6.9 L628.6 0.1 L642.9 2.3 L657.1 1.5 L671.4 2.3 L685.7 4.4 L700.0 5.5 L714.3 5.5 L728.6 3.5 L742.9 1.7 L757.1 3.0 L771.4 6.7 L785.7 2.6 L800.0 2.6 L814.3 1.2 L828.6 1.8 L842.9 6.8 L857.1 6.6 L871.4 4.2 L885.7 0.4 L900.0 2.7 L914.3 6.8 L928.6 1.0 L942.9 1.0 L957.1 3.9 L971.4 0.5 L985.7 4.9 L1000.0 2.7 L998.8 0.0 L994.6 14.1 L996.5 28.1 L999.7 42.1 L998.8 56.2 L999.4 70.2 L998.4 84.3 L998.8 98.3 L996.1 112.4 L998.8 126.5 L993.4 140.5 L993.4 154.6 L993.0 168.6 L996.2 182.7 L996.2 196.7 L999.5 210.8 L996.2 224.8 L994.9 238.8 L999.3 252.9 L996.8 266.9 L995.5 281.0 L995.8 295.1 L993.8 309.1 L994.2 323.1 L995.6 337.2 L999.7 351.2 L995.7 365.3 L997.2 379.4 L998.7 393.4 L998.7 407.4 L997.5 421.5 L996.3 435.6 L994.6 449.6 L994.5 463.6 L993.3 477.7 L993.2 491.8 L994.2 505.8 L997.6 519.9 L994.5 533.9 L998.5 548.0 L999.2 562.0 L1000.0 555.2 L985.7 556.8 L971.4 558.3 L957.1 557.6 L942.9 560.2 L928.6 560.6 L914.3 555.4 L900.0 561.3 L885.7 561.6 L871.4 556.0 L857.1 560.5 L842.9 560.1 L828.6 556.4 L814.3 556.5 L800.0 555.5 L785.7 555.6 L771.4 561.3 L757.1 560.3 L742.9 558.6 L728.6 556.1 L714.3 560.5 L700.0 558.8 L685.7 558.0 L671.4 560.7 L657.1 559.7 L642.9 558.2 L628.6 557.0 L614.3 561.0 L600.0 559.6 L585.7 557.8 L571.4 555.8 L557.1 560.5 L542.9 559.7 L528.6 558.1 L514.3 555.9 L500.0 556.2 L485.7 561.3 L471.4 560.0 L457.1 561.5 L442.9 555.6 L428.6 561.0 L414.3 561.3 L400.0 555.0 L385.7 559.2 L371.4 558.5 L357.1 557.2 L342.9 560.1 L328.6 559.3 L314.3 557.7 L300.0 558.0 L285.7 557.2 L271.4 558.6 L257.1 557.3 L242.9 556.7 L228.6 561.0 L214.3 557.2 L200.0 559.7 L185.7 559.6 L171.4 558.2 L157.1 561.8 L142.9 556.6 L128.6 561.3 L114.3 560.5 L100.0 555.7 L85.7 560.6 L71.4 559.0 L57.1 555.0 L42.9 557.0 L28.6 561.6 L14.3 559.2 L0.0 557.6 L3.9 562.0 L6.7 548.0 L2.5 533.9 L5.4 519.9 L1.3 505.8 L6.5 491.8 L4.7 477.7 L1.2 463.6 L6.0 449.6 L1.4 435.6 L2.0 421.5 L2.1 407.4 L2.8 393.4 L3.2 379.4 L0.3 365.3 L1.0 351.2 L1.4 337.2 L3.7 323.1 L5.9 309.1 L6.5 295.1 L2.7 281.0 L2.8 266.9 L3.4 252.9 L5.9 238.9 L0.7 224.8 L3.6 210.8 L4.3 196.7 L2.4 182.6 L1.4 168.6 L3.7 154.6 L6.0 140.5 L0.1 126.4 L0.9 112.4 L1.6 98.4 L4.5 84.3 L2.6 70.2 L2.3 56.2 L3.9 42.1 L5.2 28.1 L0.3 14.0 L5.9 0.0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 562' preserveAspectRatio='none'%3E%3Cpath d='M0.0 2.6 L14.3 6.1 L28.6 3.5 L42.9 0.6 L57.1 4.3 L71.4 2.7 L85.7 3.2 L100.0 1.1 L114.3 0.8 L128.6 6.5 L142.9 5.4 L157.1 5.2 L171.4 2.0 L185.7 5.1 L200.0 0.6 L214.3 1.5 L228.6 5.7 L242.9 6.2 L257.1 0.4 L271.4 3.4 L285.7 3.0 L300.0 0.8 L314.3 0.8 L328.6 6.3 L342.9 0.1 L357.1 3.8 L371.4 0.6 L385.7 6.4 L400.0 2.8 L414.3 0.7 L428.6 1.2 L442.9 6.7 L457.1 3.9 L471.4 1.0 L485.7 7.0 L500.0 0.8 L514.3 6.7 L528.6 4.3 L542.9 2.6 L557.1 4.1 L571.4 0.6 L585.7 6.0 L600.0 3.2 L614.3 6.9 L628.6 0.1 L642.9 2.3 L657.1 1.5 L671.4 2.3 L685.7 4.4 L700.0 5.5 L714.3 5.5 L728.6 3.5 L742.9 1.7 L757.1 3.0 L771.4 6.7 L785.7 2.6 L800.0 2.6 L814.3 1.2 L828.6 1.8 L842.9 6.8 L857.1 6.6 L871.4 4.2 L885.7 0.4 L900.0 2.7 L914.3 6.8 L928.6 1.0 L942.9 1.0 L957.1 3.9 L971.4 0.5 L985.7 4.9 L1000.0 2.7 L998.8 0.0 L994.6 14.1 L996.5 28.1 L999.7 42.1 L998.8 56.2 L999.4 70.2 L998.4 84.3 L998.8 98.3 L996.1 112.4 L998.8 126.5 L993.4 140.5 L993.4 154.6 L993.0 168.6 L996.2 182.7 L996.2 196.7 L999.5 210.8 L996.2 224.8 L994.9 238.8 L999.3 252.9 L996.8 266.9 L995.5 281.0 L995.8 295.1 L993.8 309.1 L994.2 323.1 L995.6 337.2 L999.7 351.2 L995.7 365.3 L997.2 379.4 L998.7 393.4 L998.7 407.4 L997.5 421.5 L996.3 435.6 L994.6 449.6 L994.5 463.6 L993.3 477.7 L993.2 491.8 L994.2 505.8 L997.6 519.9 L994.5 533.9 L998.5 548.0 L999.2 562.0 L1000.0 555.2 L985.7 556.8 L971.4 558.3 L957.1 557.6 L942.9 560.2 L928.6 560.6 L914.3 555.4 L900.0 561.3 L885.7 561.6 L871.4 556.0 L857.1 560.5 L842.9 560.1 L828.6 556.4 L814.3 556.5 L800.0 555.5 L785.7 555.6 L771.4 561.3 L757.1 560.3 L742.9 558.6 L728.6 556.1 L714.3 560.5 L700.0 558.8 L685.7 558.0 L671.4 560.7 L657.1 559.7 L642.9 558.2 L628.6 557.0 L614.3 561.0 L600.0 559.6 L585.7 557.8 L571.4 555.8 L557.1 560.5 L542.9 559.7 L528.6 558.1 L514.3 555.9 L500.0 556.2 L485.7 561.3 L471.4 560.0 L457.1 561.5 L442.9 555.6 L428.6 561.0 L414.3 561.3 L400.0 555.0 L385.7 559.2 L371.4 558.5 L357.1 557.2 L342.9 560.1 L328.6 559.3 L314.3 557.7 L300.0 558.0 L285.7 557.2 L271.4 558.6 L257.1 557.3 L242.9 556.7 L228.6 561.0 L214.3 557.2 L200.0 559.7 L185.7 559.6 L171.4 558.2 L157.1 561.8 L142.9 556.6 L128.6 561.3 L114.3 560.5 L100.0 555.7 L85.7 560.6 L71.4 559.0 L57.1 555.0 L42.9 557.0 L28.6 561.6 L14.3 559.2 L0.0 557.6 L3.9 562.0 L6.7 548.0 L2.5 533.9 L5.4 519.9 L1.3 505.8 L6.5 491.8 L4.7 477.7 L1.2 463.6 L6.0 449.6 L1.4 435.6 L2.0 421.5 L2.1 407.4 L2.8 393.4 L3.2 379.4 L0.3 365.3 L1.0 351.2 L1.4 337.2 L3.7 323.1 L5.9 309.1 L6.5 295.1 L2.7 281.0 L2.8 266.9 L3.4 252.9 L5.9 238.9 L0.7 224.8 L3.6 210.8 L4.3 196.7 L2.4 182.6 L1.4 168.6 L3.7 154.6 L6.0 140.5 L0.1 126.4 L0.9 112.4 L1.6 98.4 L4.5 84.3 L2.6 70.2 L2.3 56.2 L3.9 42.1 L5.2 28.1 L0.3 14.0 L5.9 0.0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 18px 30px rgb(40 24 14 / 0.25)); }
+  .calm-stage::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: var(--washi), radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(40 22 12 / 0.28)); mix-blend-mode: multiply; opacity: 0.9; }
+  /* When a room opens, everything you can touch glints once, one after another. */
+  .calm.hinting .scene.active [role='button'] { animation: glint 1.4s ease-in-out 2 both; animation-delay: calc(var(--gi, 0) * 140ms); }
+  @keyframes glint { 0%, 100% { filter: none; } 45% { filter: drop-shadow(0 0 6px rgb(255 214 150 / 0.95)) brightness(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .calm.hinting .scene.active [role='button'] { animation: none; } }
   .calm { position: relative;
     --sky-top: #141a35; --sky-bottom: #2c3561; --sun: #f4ecd0; --sea: #22305a; --island: #1d2340;
     --wall: #e9dcc8; --floor: #b98a5e; }
   .calm[data-phase='dawn'] { --sky-top: #f6b48f; --sky-bottom: #fde7c4; --sun: #ffc56b; --sea: #8fa3b8; --island: #8f8a6f; }
-  .calm[data-phase='day'] { --sky-top: #9fd0f0; --sky-bottom: #dff1fb; --sun: #ffd36b; --sea: #5f9cc4; --island: #7da36d; }
+  .calm[data-phase='day'] { --sky-top: #9fd0f0; --sky-bottom: #dff1fb; --sun: #ffd36b; --sea: #5f9cc4; --island: #a4876c; }
   .calm[data-phase='dusk'] { --sky-top: #6c5b9a; --sky-bottom: #f3a679; --sun: #ff9e5e; --sea: #5d5a86; --island: #4f4a5f; }
   .calm svg { display: block; width: 100%; height: auto; }
   .calm .sky-top { stop-color: var(--sky-top); } .calm .sky-bottom { stop-color: var(--sky-bottom); }
@@ -422,7 +424,7 @@ const calmLd = [
   .calm .frame.thin { stroke-width: 5; }
   .calm .sill { fill: #b98a5e; stroke: #2b2520; stroke-width: 3.5; stroke-linejoin: round; }
   .calm .trunk { fill: #5d4636; } .calm .branch { fill: none; stroke: #5d4636; stroke-width: 7; stroke-linecap: round; }
-  .calm .leaves { fill: #4f7a3f; } .calm[data-phase='night'] .leaves { fill: #2e4430; } .calm[data-phase='night'] .trunk, .calm[data-phase='night'] .branch { fill: #2f2620; stroke: #2f2620; }
+  .calm .leaves { fill: #d0772f; } .calm[data-phase='night'] .leaves { fill: #6b3a22; } .calm[data-phase='night'] .trunk, .calm[data-phase='night'] .branch { fill: #2f2620; stroke: #2f2620; }
   .calm .birdie { opacity: 0; transform: translateY(-16px); transition: opacity 0.6s, transform 0.6s; }
   .calm .bb { fill: #c8734f; stroke: #2b2520; stroke-width: 2.2; } .calm .b2 .bb { fill: #7fa3c4; }
   .calm .birdie circle, .calm .beak { fill: #2b2520; }
@@ -435,8 +437,8 @@ const calmLd = [
   .calm .glass-drops .trail { stroke: #e8eef6; stroke-width: 1.6; stroke-linecap: round; opacity: 0.25; fill: none; }
   .calm .glass-drops circle { fill: #e8eef6; opacity: 0.55; }
   .calm .rod { stroke: #2b2520; stroke-width: 5; stroke-linecap: round; }
-  .calm .curtain { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
-  .calm .folds { fill: none; stroke: #22503f; stroke-width: 2.5; stroke-linecap: round; }
+  .calm .curtain { fill: #6d472d; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
+  .calm .folds { fill: none; stroke: #513321; stroke-width: 2.5; stroke-linecap: round; }
   .calm .curtains path { transform-box: fill-box; transform-origin: 50% 0; }
   .calm .jar .glass { fill: #dfeaf0; fill-opacity: 0.45; stroke: #2b2520; stroke-width: 2.5; }
   .calm .jar .lid { fill: #b98a5e; stroke: #2b2520; stroke-width: 2.5; }
@@ -455,7 +457,7 @@ const calmLd = [
   .calm .pivot { fill: #d8d0c4; stroke: #2b2520; stroke-width: 2; }
   .calm .notes { fill: #2b2520; stroke: #2b2520; stroke-width: 2.5; opacity: 0; }
   .calm .notes path { fill: none; }
-  .calm .vinyls rect { fill: #2b2520; } .calm .vinyls rect:nth-child(2) { fill: #2f6b5a; } .calm .vinyls rect:nth-child(3) { fill: #c8734f; }
+  .calm .vinyls rect { fill: #2b2520; } .calm .vinyls rect:nth-child(2) { fill: #6d472d; } .calm .vinyls rect:nth-child(3) { fill: #c8734f; }
   .calm .pipe, .calm .body, .calm .top { fill: #3b3530; stroke: #2b2520; stroke-width: 3; }
   .calm .door { fill: #241f1b; stroke: #6d655c; stroke-width: 3; }
   .calm .flames path { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.15); opacity: 0.5; transition: transform 0.8s, opacity 0.8s; }
@@ -550,13 +552,13 @@ const calmLd = [
   @keyframes flash { 0%, 30% { opacity: 0.85; } 15%, 45% { opacity: 0.15; } 100% { opacity: 0; } }
   .calm .pframe { fill: #c8734f; stroke: #2b2520; stroke-width: 3; }
   .calm .pcanvas { fill: #cfe3e8; }
-  .calm .phill { fill: #7da36d; }
+  .calm .phill { fill: #a4876c; }
   .calm .priver { fill: #5f9cc4; }
   .calm .pripple { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
   .calm.on-stream .pripple { animation: ripple 1.6s ease-in-out infinite; }
   .calm.on-stream .pripple { stroke-dasharray: 4 3; }
   @keyframes ripple { 0% { opacity: 0; stroke-dashoffset: 0; } 50% { opacity: 0.9; } 100% { opacity: 0; stroke-dashoffset: -14; } }
-  .calm[data-record='piano'] .label { fill: #2f6b5a; } .calm[data-record='guitar'] .label { fill: #e0a35f; } .calm[data-record='lullaby'] .label { fill: #7fa3c4; }
+  .calm[data-record='piano'] .label { fill: #6d472d; } .calm[data-record='guitar'] .label { fill: #e0a35f; } .calm[data-record='lullaby'] .label { fill: #7fa3c4; }
   .calm[data-record='piano'].on-lofi .label-spin { animation-duration: 2.6s; }
 
   .breathe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle, rgb(30 19 12 / 0.42) 0, rgb(30 19 12 / 0.22) 45%, rgb(30 19 12 / 0.1) 75%); }
@@ -598,7 +600,10 @@ const calmLd = [
   .room-nav button svg, .nook-mark { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .calm-head h1 { display: inline-flex; align-items: center; gap: 0.45rem; }
   .nook-mark { width: 0.9em; height: 0.9em; stroke-width: 1.5; color: var(--accent); }
-  .room-nav button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .room-nav button { border: 0; border-radius: 3px; background: var(--card) var(--washi); box-shadow: 0 6px 14px -10px rgb(60 40 20 / 0.6); transform: rotate(var(--tilt, 0deg)); }
+  .room-nav button:nth-child(odd) { --tilt: -0.8deg; } .room-nav button:nth-child(even) { --tilt: 0.7deg; }
+  .room-nav button[aria-pressed='true'] { background: var(--seal); color: var(--seal-ink); --tilt: 0deg; transform: translateY(-2px); }
+  .room-nav { justify-content: center; padding: 0.4rem 0.2rem 0.6rem; }
   .room-cap { position: absolute; left: 2.2%; bottom: 3.5%; z-index: 3; display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border-radius: 999px; background: rgb(43 37 32 / 0.72); color: #fff8e0; backdrop-filter: blur(4px); }
   .room-cap p { margin: 0; font: 600 0.95rem/1 var(--sans); }
   .cap-text { display: grid; gap: 0.25rem; }
@@ -622,8 +627,16 @@ const calmLd = [
   .calm-panel { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
   .calm-panel h2 { font: 700 1.05rem/1.2 var(--sans); margin: 0 0 0.8rem; }
   .calm-panel h2:not(:first-child) { margin-top: 1.8rem; }
-  .mixer { list-style: none; margin: 0; padding: 0; }
-  .mixer li { display: grid; grid-template-columns: 9.5rem 8.5rem 1fr; align-items: center; gap: 0.8rem; padding: 0.25rem 0; border-bottom: 1px dashed var(--line); }
+  /* Sounds are paper tiles: tap the name to switch one on, the tile warms, the slider sets how loud. */
+  .mixer { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 0.9rem; }
+  .mixer li { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.2rem 0.4rem; padding: 0.55rem 0.8rem 0.7rem; transition: transform 240ms cubic-bezier(.2,.75,.25,1); }
+  .mixer li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--card) var(--washi); box-shadow: var(--lift); filter: url(#torn); transition: background-color 300ms; }
+  .mixer li:has(.mix-toggle[aria-pressed='true'])::before { background-color: var(--sage); }
+  .mixer li:has(.mix-toggle[aria-pressed='true']) { transform: translateY(-3px) rotate(-0.4deg); }
+  .mixer li input[type='range'] { grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .mixer .variant { max-width: 8.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-self: end; }
+  .mixer .mix-toggle { min-width: 0; }
+  .calm .scene { filter: url(#gouache); }
   .mix-toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0; background: none; border: 0; font: 600 1rem/1 var(--sans); color: var(--ink-2); cursor: pointer; text-align: left; }
   .mix-toggle .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); transition: background 0.2s, border-color 0.2s; }
   .mix-toggle[aria-pressed='true'] { color: var(--ink); }
@@ -683,12 +696,10 @@ const calmLd = [
   .credits a { color: inherit; }
   @media (max-width: 960px) {
     .calm-panel { grid-template-columns: 1fr; }
-    .mixer li { grid-template-columns: 1fr auto; row-gap: 0; padding-bottom: 0.5rem; }
-    .mixer li input[type='range'] { grid-column: 1 / -1; }
   }
   /* Phones: the caption sits under the room so it never hides the room; swipe or the pills change rooms. */
   @media (max-width: 600px) {
-    .calm-stage { margin-inline: calc(-1 * var(--gutter, 1rem)); border-radius: 0; border-inline: 0; }
+    .calm-stage { width: 100vw; -webkit-mask: none; mask: none; filter: none; }
     .calm .scene:not(:first-of-type) { inset: 0 0 auto 0; }
     .room-cap { position: static; justify-content: space-between; border-radius: 0; background: #2b2520; backdrop-filter: none; padding: 0.45rem 0.6rem 0.45rem 1rem; }
     .room-arrow { display: none; }
@@ -702,7 +713,7 @@ const calmLd = [
   .sheet-card h3 { margin: 0 0 0.6rem; font: 700 1.05rem/1.2 var(--sans); }
   .sheet-card .srow { display: flex; gap: 0.5rem; align-items: center; margin: 0.35rem 0; }
   .sheet-card input[type='text'] { flex: 1; min-width: 0; font: 500 1rem/1.3 var(--sans); padding: 0.5rem 0.6rem; border: 1px solid #d9cdb8; border-radius: 8px; background: #fff; color: #2b2520; }
-  .sheet-card input[type='checkbox'] { width: 20px; height: 20px; accent-color: #2f6b5a; flex: none; }
+  .sheet-card input[type='checkbox'] { width: 20px; height: 20px; accent-color: #6d472d; flex: none; }
   .sheet-card .done input[type='text'] { text-decoration: line-through; color: #8a7d6c; }
   .sheet-card .acts { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.7rem; flex-wrap: wrap; }
   .sheet-card .acts button, .sand-bar button { font: 600 0.9rem/1 var(--sans); min-height: 38px; padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid #d9cdb8; background: #fff; color: #2b2520; cursor: pointer; }
@@ -721,7 +732,7 @@ const calmLd = [
   .todo-list { list-style: none; margin: 0 0 0.6rem; padding: 0; }
   .todo-list li { display: flex; align-items: center; gap: 0.3rem; border-bottom: 1px solid rgb(138 106 42 / 0.25); }
   .todo-list label { flex: 1; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; font: italic 500 1.05rem/1.3 var(--serif); }
-  .todo-list input { width: 20px; height: 20px; accent-color: #2f6b5a; flex: none; }
+  .todo-list input { width: 20px; height: 20px; accent-color: #6d472d; flex: none; }
   .todo-list .done span { text-decoration: line-through; color: #8a6a2a; }
   .todo-list .todo-empty { min-height: 44px; color: #7a6230; font: italic 400 1rem/1.4 var(--serif); border: 0; }
   .todo-del { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: none; color: #8a6a2a; font: 500 1.3rem/1 var(--sans); cursor: pointer; }
@@ -731,7 +742,7 @@ const calmLd = [
   .todo-add button, .todo-clear { min-height: 44px; padding: 0.5rem 1rem; font: 700 0.95rem/1 var(--sans); border-radius: 999px; border: 0; background: #2b2520; color: #fff8e0; cursor: pointer; }
   .todo-clear { margin-top: 0.6rem; background: none; color: #5a4410; padding-inline: 0; min-height: 36px; text-decoration: underline; }
   .read-none { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.95rem; }
-  .read-cont { display: grid; gap: 0.2rem; width: 100%; text-align: left; margin-bottom: 0.8rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-left: 6px solid #2f6b5a; border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .read-cont { display: grid; gap: 0.2rem; width: 100%; text-align: left; margin-bottom: 0.8rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-left: 6px solid #6d472d; border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
   .read-k { font: 600 0.82rem/1.2 var(--sans); color: var(--muted); }
   .read-t { font: 600 1.05rem/1.3 var(--serif); }
   .read-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
@@ -755,7 +766,7 @@ const calmLd = [
   .book-flow .box { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 10px; background: #f1e7d0; }
   .book-flow .box h2 { margin-top: 0; }
   .book-flow pre { white-space: pre-wrap; font-size: 0.85rem; }
-  .book-flow a { color: #2f6b5a; }
+  .book-flow a { color: #6d472d; }
   .book-loading { color: #7a6d5c; font-style: italic; }
   .book-end { break-inside: avoid; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid #e4d8bf; }
   .book-end p { flex-basis: 100%; margin: 0; font: italic 500 1.1rem/1.3 var(--serif); }
@@ -771,7 +782,7 @@ const calmLd = [
   .shelf-list button { display: grid; gap: 0.15rem; width: 100%; text-align: left; padding: 0.6rem 0.2rem; border: 0; border-bottom: 1px solid #ece2cc; background: none; color: #2b2520; cursor: pointer; }
   .shelf-list button:hover, .shelf-list button:focus-visible { background: #f4ecda; }
   .sl-t { font: 600 1rem/1.3 var(--serif); } .sl-d { font: 400 0.86rem/1.35 var(--sans); color: #7a6d5c; }
-  .shelf-list .learned .sl-t::after { content: ' ✓'; color: #2f6b5a; }
+  .shelf-list .learned .sl-t::after { content: ' ✓'; color: #6d472d; }
   @media (prefers-reduced-motion: reduce) { .book-flow { transition: none; } }
   /* Qur'an reader */
   .q-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; }
@@ -1122,11 +1133,14 @@ const calmLd = [
     sc.querySelectorAll<HTMLElement>('[tabindex]').forEach((el) => (el.tabIndex = on && el.dataset.tab !== '-1' ? 0 : -1));
   }); };
   let hintT = 0;
+  let glintT = 0;
+  document.querySelectorAll('.calm .scene').forEach((sc) => sc.querySelectorAll<SVGElement>('[role="button"]').forEach((b, k) => b.style.setProperty('--gi', String(k))));
   const settle = (i: number, quiet = false) => {
     const r = ROOMS[i]; current = i;
     room.dataset.room = r.id; roomName.textContent = r.name; document.documentElement.dataset.nook = r.id; paintLetgo();
     // "Tap the kettle" style hints only make sense in the room that has that thing.
     document.querySelectorAll<HTMLElement>('.mix-toggle').forEach((b) => { b.title = r.id === 'cozy' ? b.dataset.where || '' : ''; });
+    room.classList.remove('hinting'); void room.offsetWidth; room.classList.add('hinting'); clearTimeout(glintT); glintT = window.setTimeout(() => room.classList.remove('hinting'), 4200);
     roomHint.textContent = r.hint; roomHint.classList.remove('gone'); clearTimeout(hintT); hintT = window.setTimeout(() => roomHint.classList.add('gone'), 6000);
     goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));
     goBtns.find((b) => b.dataset.go === r.id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: quiet ? 'auto' : 'smooth' });

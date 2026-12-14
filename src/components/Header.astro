@@ -76,7 +76,7 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
     const current = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = current === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch {}
+    try { localStorage.setItem('theme', next); localStorage.setItem('theme-at', String(Date.now())); } catch {}
   });
 
   // Reading progress bar and table-of-contents highlight on article pages.

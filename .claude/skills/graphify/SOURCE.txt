@@ -1,0 +1,4 @@
+Source: https://github.com/Graphify-Labs/graphify @464e551 (skills/graphify), package graphifyy 0.9.129 on PyPI. Apache-2.0, older parts MIT (see LICENSE, LICENSE-MIT, NOTICE).
+Vetted and copied 2026-12-13. Only change: the install lines in SKILL.md pin graphifyy==0.9.129, the version that was read and tested.
+Not copied: the repo's hooks/hooks.json and `graphify claude install`. Those add a check before every Read, Grep, Glob and Bash call; the short rule in CLAUDE.md does the same job without slowing every tool call.
+The CLI never phones home. It prints a Graphify Cloud sign-up link only in an interactive terminal; set GRAPHIFY_NO_TIPS=1 to hide it.

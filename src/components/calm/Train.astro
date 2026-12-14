@@ -74,7 +74,7 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
   #tr-fog-lines path { fill: none; stroke: #000; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
   .calm .tr-wall { fill: #5a3f35; } .calm .tr-floor { fill: #3b2a24; }
   .calm .tr-layer.far path { fill: #4d587a; } .calm .tr-layer.mid > path { fill: #36405f; }
-  .calm[data-phase='day'] .tr-layer.far path { fill: #9db0c4; } .calm[data-phase='day'] .tr-layer.mid > path { fill: #6f8f78; }
+  .calm[data-phase='day'] .tr-layer.far path { fill: #9db0c4; } .calm[data-phase='day'] .tr-layer.mid > path { fill: #907e6e; }
   .calm .tr-houses rect, .calm .tr-houses path { fill: #2b2520; } .calm .tr-houses .tr-win { fill: #ffd98a; }
   .calm .tr-embank { fill: #2b2520; } .calm .tr-pole { fill: none; stroke: #2b2520; stroke-width: 4; } .calm .tr-wire { fill: none; stroke: #2b2520; stroke-width: 1.5; }
   /* Parallax: each layer is exactly two copies wide and moves left by one copy. Slow until the train is running. */
@@ -86,7 +86,7 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
   .calm .tr-frame { fill: none; stroke: #2b2520; stroke-width: 10; } .calm .tr-blind { fill: #c8734f; stroke: #2b2520; stroke-width: 3; }
   .calm .tr-table { fill: #8a5a3c; stroke: #2b2520; stroke-width: 3; }
   .calm .tr-glass { fill: #c8734f; fill-opacity: 0.6; stroke: #2b2520; stroke-width: 2; } .calm .tr-holder { fill: none; stroke: #b9b2a6; stroke-width: 3; stroke-linecap: round; }
-  .calm .tr-berth { fill: #2f6b5a; stroke: #2b2520; stroke-width: 3; } .calm .tr-pillow { fill: #f3ede4; stroke: #2b2520; stroke-width: 3; } .calm .tr-blanket { fill: #e0a35f; stroke: #2b2520; stroke-width: 3; }
+  .calm .tr-berth { fill: #6d472d; stroke: #2b2520; stroke-width: 3; } .calm .tr-pillow { fill: #f3ede4; stroke: #2b2520; stroke-width: 3; } .calm .tr-blanket { fill: #e0a35f; stroke: #2b2520; stroke-width: 3; }
   .calm .tr-lampbase, .calm .tr-lampshade { fill: #b08a3a; stroke: #2b2520; stroke-width: 2.5; }
   .calm.on-train .tr-car { animation: rock 1.1s ease-in-out infinite; }
   @keyframes rock { 0%, 100% { transform: translateY(0); } 15% { transform: translateY(1.5px); } 30% { transform: translateY(0); } 45% { transform: translateY(1px); } }

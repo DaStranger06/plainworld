@@ -1,24 +1,39 @@
-// Paints the home page scenes (art/scene-*.js) into public/art/*.webp.
-// Run after changing the art: `npm run paint`. Uses the preinstalled Playwright Chromium and sharp.
+// Paints the home scenes (art/places.js, painted by art/gouache.js) and the Night Owl room (art/owl*.js) into public/art.
+// Run after changing the art: `npm run paint` (everything), `npm run paint winter` (one place, all lights),
+// or `npm run paint owl-room`. Uses the preinstalled Playwright Chromium and sharp.
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync } from 'node:fs';
 import sharp from 'sharp';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const lib = ['art/paint.js', 'art/figures.js'].map((f) => readFileSync(f, 'utf8')).join('\n');
-const scenes = { day: 'art/scene-day.js', night: 'art/scene-night.js' };
-mkdirSync('public/art', { recursive: true });
+const read = (f) => readFileSync(f, 'utf8');
+const SEASONS = { temperate: ['winter', 'spring', 'summer', 'autumn'], bengal: ['grishsho', 'borsha', 'shorot', 'hemonto', 'sheet', 'boshonto'] };
+// Three places per season, one a day in turn (src/lib/ambient.ts placeFor): '' is the valley or the village plain.
+const PLACES = [...['', 'coast-', 'lake-'].flatMap((v) => SEASONS.temperate.map((s) => v + s)), ...['', 'ghat-'].flatMap((v) => SEASONS.bengal.map((s) => v + s))];
+const LIGHTS = ['day', 'golden', 'night'];
+const jobs = [];
+const places = `${read('art/gouache.js')}\n${read('art/places.js')}`;
+PLACES.forEach((p, i) => LIGHTS.forEach((l) => jobs.push({ name: `${p}-${l}`, group: p, dir: 'public/art/scene', w: [1440, 2880], size: [2880, 1440],
+  code: `${places}\nconst cx = document.getElementById('scene').getContext('2d'); cx.scale(2, 2); const S = PLACES['${p}']; S.paint(gouache(cx, ${i * 7 + 11}, '${l}', S.look), cx); cx.setTransform(1, 0, 0, 1, 0, 0); finish(cx, 3, 0.05);` })));
+// Night Owl room: 1400 x 700 units (200 spare each side of the 1000-unit room), painted at 2x.
+const owlLib = ['art/paint.js', 'art/figures.js'].map(read).join('\n');
+for (const n of ['owl-room', 'owl-front']) jobs.push({ name: n, group: n, dir: 'public/art', w: [1400, 2800], size: [2800, 1400], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n${read(`art/${n.replace('-room', '')}.js`)}` });
+const only = process.argv.slice(2);
+mkdirSync('public/art/scene', { recursive: true });
 const browser = await chromium.launch();
-for (const [name, file] of Object.entries(scenes)) {
-  const page = await browser.newPage(); // fresh page each time: the scene scripts declare top-level consts
-  await page.setContent('<canvas id="scene" width="2880" height="1440"></canvas>');
-  await page.addScriptTag({ content: `${lib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n${readFileSync(file, 'utf8')}` });
+for (const j of jobs) {
+  if (only.length && !only.includes(j.name) && !only.includes(j.group)) continue;
+  const page = await browser.newPage(); // fresh page each time: the scripts declare top-level consts
+  page.on('pageerror', (e) => console.error(j.name, e.message));
+  await page.setContent(`<canvas id="scene" width="${j.size[0]}" height="${j.size[1]}"></canvas>`);
+  await page.addScriptTag({ content: j.code });
   const data = await page.evaluate(() => document.getElementById('scene').toDataURL('image/png'));
   const png = Buffer.from(data.split(',')[1], 'base64');
-  for (const w of [1440, 2880]) {
-    const out = `public/art/${name}-${w}.webp`;
-    const info = await sharp(png).resize(w).webp({ quality: 78, alphaQuality: 80, effort: 6 }).toFile(out);
+  for (const w of j.w) {
+    const out = `${j.dir}/${j.name}-${w}.webp`;
+    const info = await sharp(png).resize(w).webp({ quality: w > 2000 ? 70 : 76, alphaQuality: 80, effort: 6 }).toFile(out);
     console.log(out, Math.round(info.size / 1024) + ' KB');
   }
+  await page.close();
 }
 await browser.close();

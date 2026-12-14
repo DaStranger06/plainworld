@@ -28,6 +28,8 @@ interface Props {
   progress?: boolean;
   isHome?: boolean;
   nativeScroll?: boolean;
+  /** Paint the visitor's season behind the top of the page (off on the home page and the full-screen rooms). */
+  scene?: boolean;
 }
 
 const {
@@ -48,6 +50,7 @@ const {
   progress = false,
   isHome = false,
   nativeScroll = false,
+  scene = !isHome && !nativeScroll,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -102,8 +105,8 @@ const siteLd = {
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#f1ede1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10150e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2ece0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: News`} href="/rss.xml" />
@@ -127,11 +130,21 @@ const siteLd = {
     <meta name="twitter:card" content="summary_large_image" />
     {SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
 
+    <meta name="pw-art" content="/art/scene/" />
     <script is:inline>
+      // Before first paint: the last known mood (season, sun, weather; src/lib/ambient.ts refreshes it), and the theme.
+      // A theme the visitor picked holds for 8 hours; otherwise night means dark.
       (function () {
         try {
-          var t = localStorage.getItem('theme');
-          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+          var r = document.documentElement, m = JSON.parse(localStorage.getItem('pw-mood') || 'null');
+          var t = localStorage.getItem('theme'), at = Number(localStorage.getItem('theme-at') || 0);
+          if (m && Date.now() - m.t < 3 * 3600000) {
+            var b = document.querySelector('meta[name="pw-art"]').content, u = function (w) { return 'url(' + b + (m.place || m.scene) + '-' + m.light + '-' + w + '.webp)'; };
+            r.dataset.season = m.scene; r.dataset.light = m.light; r.dataset.weather = m.weather;
+            r.style.setProperty('--scene', 'image-set(' + u(1440) + ' 1x, ' + u(2880) + ' 2x)'); r.style.setProperty('--scene-1x', u(1440));
+            if (!(t && Date.now() - at < 8 * 3600000)) r.dataset.theme = m.light === 'night' ? 'dark' : 'light';
+          }
+          if ((t === 'dark' || t === 'light') && Date.now() - at < 8 * 3600000) r.dataset.theme = t;
         } catch (e) {}
       })();
     </script>
@@ -183,14 +196,20 @@ const siteLd = {
     <slot name="head" />
   </head>
   <body class:list={[{ home: isHome }]} data-native-scroll={nativeScroll ? '' : undefined}>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="torn" x="-4%" y="-12%" width="108%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter><filter id="inked" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.35 1.12" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="torn" x="-4%" y="-12%" width="108%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter><filter id="gouache" x="-1%" y="-1%" width="102%" height="102%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter><filter id="inked" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.35 1.12" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></svg>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header progress={progress} />
     <main id="main" tabindex="-1">
+      {scene && <div class="season-band" aria-hidden="true"><div class="season-art"></div></div>}
       <slot />
     </main>
     <Footer />
     <LearnedMarks />
+    <script>
+      // Every page wears the visitor's season, sun and weather (src/lib/ambient.ts).
+      import { readAmbient, apply } from '../lib/ambient';
+      readAmbient((a) => { apply(a); (window as any).__pwAmbient = a; dispatchEvent(new CustomEvent('pw-ambient', { detail: a })); });
+    </script>
     <script>
       // Smooth, weighted scrolling for mouse wheels and trackpads (Lenis, MIT). Touch keeps the phone's own scrolling.
       import Lenis from 'lenis';
