@@ -35,6 +35,10 @@ export function initToys(ctx: Ctx) {
   // ---- Sheet: a card over the room ----
   const sheet = document.getElementById('sheet')!; const card = document.getElementById('sheet-card')!;
   let onClose: (() => void) | null = null;
+  // On phones the card covers the screen. The room's stage is transformed and masked, which would trap a
+  // fixed card inside it, so the card moves out to <body> there.
+  const mq = matchMedia('(max-width: 600px)'); const home = sheet.parentElement!;
+  const seat = () => (mq.matches ? document.body : home).append(sheet); seat(); mq.addEventListener('change', seat);
   const closeSheet = () => { if (sheet.hidden) return; sheet.hidden = true; card.className = 'sheet-card'; card.innerHTML = ''; onClose?.(); onClose = null; };
   const openSheet = (build: (c: HTMLElement) => void, wide = false, close?: () => void) => {
     closeSheet(); card.className = wide ? 'sheet-card wide' : 'sheet-card'; build(card); sheet.hidden = false; onClose = close ?? null;
