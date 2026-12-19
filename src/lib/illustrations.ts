@@ -155,7 +155,7 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M132 170v-46" ${o}/><circle cx="132" cy="104" r="34" fill="${LEAF}" ${o}/><circle cx="118" cy="94" r="10" fill="${W}" opacity=".3"/>
     <path d="M236 170v-60h40v60" fill="${GREY}" ${o}/><path d="M246 110v-26h14v26" fill="${GREY}" ${o}/>
     <path d="M252 76c-10-14 6-20 0-34M266 60c14-6 30 6 40-4" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".5"/>
-    <path d="M170 60c40-26 90-22 120 6" fill="none" stroke="${p.m}" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
+    <path d="M170 60c40-26 90-22 120 6" fill="none" stroke="${p.m}" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10"/>
     <path d="M196 90c20 10 30 26 26 50" fill="none" stroke="${p.d}" stroke-width="6" stroke-linecap="round"/><path d="M212 130l10 12 10-14" fill="none" stroke="${p.d}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
     <g transform="translate(150 34)"><circle cx="20" cy="20" r="20" fill="${W}" ${thin}/><text x="6" y="27" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="${INK}">CO2</text></g>
     <circle cx="330" cy="50" r="18" fill="${SUN}" ${o}/>`,
@@ -865,6 +865,55 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M80 150h240v50H80z" fill="${CREAM}" ${o}/>
     ${[110, 160, 210, 260, 290].map((x) => `<circle cx="${x}" cy="175" r="9" fill="${W}" ${thin}/>`).join('')}
     <path d="M100 82c10-6 22-8 32-6M176 82c10-6 22-8 32-6M272 82c10-6 22-8 32-6" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`,
+  // A phone whose screen is a slot machine with three reels of short videos and a pull lever: TikTok's "addictive design" fine.
+  'slot-machine-phone': (p) => `${shadow(200, 110)}
+    <rect x="130" y="20" width="140" height="196" rx="22" fill="${INK}" ${o}/>
+    <rect x="142" y="36" width="116" height="164" rx="12" fill="${p.d}"/>
+    <rect x="150" y="70" width="100" height="70" rx="8" fill="${CREAM}" ${thin}/>
+    ${[0, 1, 2].map((i) => `<rect x="${156 + i * 32}" y="78" width="26" height="54" rx="4" fill="${W}" ${thin}/><path d="M${164 + i * 32} 96v18l12-9z" fill="${i === 1 ? SUN : p.m}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}
+    <path d="M160 160h80M170 176h60" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+    <path d="M270 120h22V58" fill="none" ${o}/><circle cx="292" cy="50" r="12" fill="${SUN}" ${o}/>
+    <path d="M100 70l-16-8M96 110h-20M100 150l-16 8" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // A red upholstered bench with a crown tag struck through, beside a ballot going into a box: replacing the Lords with an elected senate.
+  'lords-to-senate': (p) => `${shadow(200, 150)}
+    <path d="M40 120h170v60H40z" fill="#b5413b" ${o}/><path d="M40 92h170v34H40z" fill="#c9554e" ${o}/>
+    <path d="M52 180v26M198 180v26" ${o}/>
+    <path d="M70 140h110M70 160h110" stroke="${INK}" stroke-width="2.5" opacity=".35"/>
+    <g transform="translate(96 40)"><path d="M0 34l8-28 14 16 12-20 12 20 14-16 8 28z" fill="${SUN}" ${thin}/><path d="M-6 44L74 0" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
+    <rect x="252" y="130" width="96" height="76" rx="6" fill="${p.m}" ${o}/><path d="M276 130h48" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    <g transform="rotate(-8 300 96)"><rect x="276" y="62" width="48" height="62" rx="4" fill="${W}" ${o}/><path d="M286 82l8 8 16-16" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 106h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`,
+
+  // A cross-section of the deep Atlantic: cold water rising up a crack in the sea floor past an undersea ridge, with an arrow.
+  'ocean-chimney': (p) => `
+    <path d="M0 40h400v200H0z" fill="${SKY}"/><path d="M0 120h400v120H0z" fill="${p.m}" opacity=".55"/>
+    <path d="M0 40c30-8 60 8 90 0s60-8 90 0 60 8 90 0 60-8 130 0" fill="none" ${o}/>
+    <path d="M0 214l90-20 60 10 50-90 40 80 70-14 90 18v42H0z" fill="#9c6f45" ${o}/>
+    <path d="M196 214l8-60 6 60" fill="${INK}" opacity=".5"/>
+    <path d="M60 196c50 0 100 4 136 4 0-40 0-90 10-140" fill="none" stroke="${W}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M60 196c50 0 100 4 136 4 0-40 0-90 10-140" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10"/>
+    <path d="M192 74l14-22 14 22z" fill="${p.d}" ${thin}/>`,
+
+  // A Roman clay pot tipped over with figs, a tiny fish skeleton and a glass perfume bottle spilling from it: what a Pompeii cesspit holds.
+  'roman-cesspit': (p) => `
+    <path d="M0 150h400v90H0z" fill="#b98a5a"/><path d="M0 150c60-6 120 6 200 0s140-6 200 0" fill="none" ${o}/>
+    <g transform="rotate(-70 170 150)"><path d="M140 70c-30 20-30 100 0 130h60c30-30 30-110 0-130z" fill="#c6744a" ${o}/><path d="M146 70h48v-18h-48z" fill="#c6744a" ${o}/><path d="M152 110h36M150 150h40" stroke="${INK}" stroke-width="3" opacity=".4"/></g>
+    ${[[250, 182], [282, 196], [262, 210]].map(([x, y]) => `<path d="M${x} ${y - 14}c-14 4-16 22 0 24 16-2 14-20 0-24z" fill="#7a4a6e" ${thin}/><path d="M${x} ${y - 14}v-6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <g transform="translate(300 170)"><path d="M0 14h46M10 6v16M20 4v20M30 6v16" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><path d="M46 14l12-8v16z" fill="${CREAM}" ${thin}/></g>
+    <g transform="translate(330 96)"><path d="M10 0h12v14c10 6 14 18 14 30 0 14-10 22-20 22S-4 58-4 44C-4 32 0 20 10 14z" fill="${SKY}" opacity=".85" ${thin}/><path d="M8 34c4-6 10-8 16-6" stroke="${W}" stroke-width="4" stroke-linecap="round"/></g>`,
+
+  // A toilet cistern with its lid lifted, showing the fill valve, float, overflow tube and flapper with a drip below: fixing a running toilet.
+  'toilet-tank': (p) => `${shadow(200, 120)}
+    <rect x="110" y="34" width="180" height="30" rx="6" fill="${W}" ${o} transform="rotate(-10 110 34)"/>
+    <rect x="116" y="70" width="168" height="120" rx="10" fill="${CREAM}" ${o}/>
+    <path d="M124 100h152v82a6 6 0 0 1-6 6H130a6 6 0 0 1-6-6z" fill="${SKY}" opacity=".8"/>
+    <path d="M124 100h152" stroke="${INK}" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <path d="M150 188V96" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><rect x="140" y="118" width="20" height="24" rx="4" fill="${p.m}" ${thin}/>
+    <path d="M150 96h18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <rect x="228" y="84" width="14" height="94" rx="4" fill="${GREY}" ${thin}/>
+    <path d="M212 186c0-14 32-14 32 0z" fill="${p.d}" ${thin}/><path d="M228 172c-14-30-40-40-58-60" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <path d="M150 190v14h100v-14" fill="none" ${o}/>
+    <path d="M228 214c-6 8-6 14 0 14s6-6 0-14z" fill="${p.m}" ${thin}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
