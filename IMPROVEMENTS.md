@@ -13,6 +13,7 @@ A dated log of reader-experience improvements: shipped, proposed and rejected. T
 
 - "Explain this word" pop-ups: tap a bold key term in a guide to see its one-line meaning from the guide's "Key words" list.
 - Unit converter tool (cooking, distance, temperature) linked from relevant guides.
+- **2026-12-19: Pick up where you left off on long guides.** When a reader comes back to a Cheat Codes guide they stopped halfway through, one quiet line under the title offers to jump to the section they were on ("Carry on from: Tying the bowline"). Stored only in their browser (localStorage, last section heading per guide, cleared once they reach the end or press Learned). No line on first visits or when they had barely started. Why: on phones, returning visitors spend more time with long articles than first-timers, and long-form pages work best when readers can find their place again. Research: [Pew, return visitors on cellphones](https://www.pewresearch.org/journalism/2016/05/05/5-on-cellphones-return-visitors-spend-more-time-with-articles-than-visitors-overall/), [NN/g, formatting long-form content](https://nngroup.com/articles/formatting-long-form-content). Held back because improvement PR 28 is still waiting for review.
 
 ## Rejected
 
