@@ -966,6 +966,23 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M196 84c4-12 14-16 22-14-2 8-10 14-22 14z" fill="#e8833a" ${thin}/>
     <g transform="translate(318 60) rotate(12)"><path d="M0 0v130" stroke="#8a6a44" stroke-width="7" stroke-linecap="round"/><path d="M-14 130h28M-14 130v26M-5 130v26M5 130v26M14 130v26" fill="none" stroke="${GREY}" stroke-width="5" stroke-linecap="round"/><path d="M-10 -6h20" stroke="${INK}" stroke-width="7" stroke-linecap="round"/></g>
     <g transform="translate(60 120)"><path d="M0 60c-4-30 10-52 30-60 8 22-2 50-30 60z" fill="${p.m}" ${o}/><path d="M2 58c8-18 16-32 26-52" fill="none" ${thin}/></g>`,
+  // An empty high-backed chair beside a gavel and a scroll of charges: an official removed by impeachment.
+  'empty-chair-gavel': (p) => `${shadow(200, 140)}
+    <path d="M130 40h80v110h-80z" fill="${p.d}" ${o}/>
+    <path d="M120 150h100v18H120z" fill="${p.m}" ${o}/>
+    <path d="M130 168v44M210 168v44" ${o}/>
+    <path d="M146 60h48v70h-48z" fill="${p.m}" ${thin} opacity=".9"/>
+    <g transform="translate(270 150) rotate(-30)"><rect x="-34" y="-14" width="68" height="28" rx="6" fill="${SUN}" ${o}/><path d="M0 14v50" ${o}/></g>
+    <path d="M236 206h80" ${o}/><rect x="244" y="194" width="64" height="12" rx="3" fill="${GREY}" ${thin}/>
+    <path d="M260 60h60v74h-60z" fill="${CREAM}" ${o}/><path d="M270 78h40M270 92h40M270 106h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+
+  // A scroll of numbered articles with a wax seal, and two chambers' vote counts: how impeachment works.
+  'impeachment-scroll': (p) => `${shadow(200, 130)}
+    <path d="M110 40h170v150H110z" fill="${CREAM}" ${o}/>
+    <rect x="96" y="30" width="198" height="20" rx="10" fill="${p.m}" ${o}/><rect x="96" y="182" width="198" height="20" rx="10" fill="${p.m}" ${o}/>
+    ${[0, 1, 2, 3].map((i) => `<text x="128" y="${84 + i * 26}" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${INK}">${['I', 'II', 'III', 'IV'][i]}</text><path d="M162 ${78 + i * 26}h92" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`).join('')}
+    <circle cx="276" cy="168" r="22" fill="${p.d}" ${o}/><path d="M266 168l7 7 13-14" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 90h40v24h-40zM300 126h40v24h-40z" fill="${SUN}" ${thin}/><path d="M310 102h20M310 138h20" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
