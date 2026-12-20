@@ -59,3 +59,10 @@
 | 2026-12-19 | basics | fix-a-running-toilet | 3 sources (NYC DEP, US EPA WaterSense, Family Handyman) + quiz |
 | 2026-12-19 | daily | UK and Iran clerics-in-parliament fact | 1 source (CNN via KEYT, citing Humanists UK) |
 | 2026-12-19 | note | skipped | No gadgets post or Arcade top-up this run (run restarted late after an API cut-off; kept to the routine's 4 news + 1 guide) |
+| 2026-12-20 | news | kumasi-waste-soil-phosphorus-study | 3 sources (University of Göttingen, Eos/AGU, EurekAlert) + JGR Biogeosciences DOI |
+| 2026-12-20 | news | children-brain-networks-starburst-study | 4 sources (UC San Diego, News-Medical, EurekAlert, Nature Neuroscience) |
+| 2026-12-20 | news | gpt-6-3-astra-phone-pin-video-test | 3 sources (The Register, Android Authority, GadgetReview) |
+| 2026-12-20 | news | un-caretaker-secretary-general-pollard | 4 sources (AP via The New Arab, Reuters via New Voice of Ukraine, HNGN, UN Ask DAG) |
+| 2026-12-20 | basics | compost-at-home-basics | 3 sources (US EPA, RHS, Penn State Extension) + quiz |
+| 2026-12-20 | daily | UN 1961 leadership-gap fact | 1 source (HNGN) |
+| 2026-12-20 | note | daily cap | 4 news posts already published for 20 December (curious, research, technology, world; written for the 16 December run that was cut off): today's run should add at most 1 (gadgets) plus the Arcade top-up, which this run skipped |
