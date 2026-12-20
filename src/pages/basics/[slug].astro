@@ -9,6 +9,7 @@ import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
 import SelectAsk from '../../components/SelectAsk.astro';
 import CheckYourself from '../../components/CheckYourself.astro';
+import KeyWords from '../../components/KeyWords.astro';
 import QuickCards from '../../components/QuickCards.astro';
 import Illustration from '../../components/Illustration.astro';
 import ToiletTank from '../../components/models/ToiletTank.astro';
@@ -86,6 +87,7 @@ const jsonLd = [
         <article class="prose" data-pagefind-body>
           <Content />
         </article>
+        <KeyWords />
         <SelectAsk />
         {d.quiz && d.quiz.length > 0 && <CheckYourself quiz={d.quiz} />}
         <section class="index-card sayback" aria-labelledby="sayback" data-sayback>

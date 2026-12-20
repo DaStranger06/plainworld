@@ -1,0 +1,208 @@
+---
+// "Explain this word": a guide's bold key terms open their one-line meaning from its
+// "Key words to remember" list, right where you are reading. Built in the browser from the
+// rendered guide, so every guide with that list gets it with no extra front matter.
+// Without JavaScript the bold words and the list at the end stay as they are.
+---
+<script>
+  const BOX_ID = 'kw-pop';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const norm = (s: string) =>
+    s.toLowerCase().replace(/[’']/g, "'").replace(/[.,:;!?)(]+$/g, '').replace(/^the\s+/, '').replace(/\s+/g, ' ').trim();
+  // Plural-tolerant: "routers" finds "router", "ratios" finds "ratio".
+  const stem = (s: string) => (s.length > 4 && /[^s]s$/.test(s) ? s.slice(0, -1) : s);
+
+  function aliases(label: string): string[] {
+    const out = new Set<string>();
+    const add = (s: string) => { const n = norm(s); if (n.length > 1) { out.add(n); out.add(stem(n)); } };
+    add(label);
+    for (const part of label.split(/\s*\/\s*|\s+vs\.?\s+|\s*,\s*|\s+and\s+/i)) {
+      add(part);
+      const m = part.match(/^(.*?)\s*\((.+)\)\s*$/); // "APR (annual percentage rate)"
+      if (m) { add(m[1]); add(m[2]); }
+    }
+    return [...out];
+  }
+
+  function init() {
+    const prose = document.querySelector<HTMLElement>('.prose');
+    if (!prose) return;
+    const head = [...prose.querySelectorAll('h2')].find((h) => /key words/i.test(h.textContent ?? ''));
+    const list = head?.nextElementSibling;
+    if (!head || !list || list.tagName !== 'UL') return;
+
+    const terms = new Map<string, { label: string; def: string }>();
+    for (const li of list.querySelectorAll(':scope > li')) {
+      const b = li.querySelector('strong');
+      if (!b) continue;
+      const label = (b.textContent ?? '').replace(/:\s*$/, '').trim();
+      const def = (li.textContent ?? '').slice((li.textContent ?? '').indexOf(b.textContent ?? '') + (b.textContent ?? '').length)
+        .replace(/^\s*[:\-–]\s*/, '').trim();
+      if (!label || !def) continue;
+      const entry = { label, def: def.charAt(0).toUpperCase() + def.slice(1) };
+      for (const a of aliases(label)) if (!terms.has(a)) terms.set(a, entry);
+    }
+    if (!terms.size) return;
+
+    // The first bold use of each key word becomes a small button.
+    const used = new Set<string>();
+    const found: HTMLButtonElement[] = [];
+    for (const b of prose.querySelectorAll('strong')) {
+      if (list.contains(b) || b.closest('h1, h2, h3, h4, a, button, table')) continue;
+      const t = norm(b.textContent ?? '');
+      const entry = terms.get(t) ?? terms.get(stem(t));
+      if (!entry || used.has(entry.label)) continue;
+      used.add(entry.label);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kw';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', BOX_ID);
+      btn.dataset.term = entry.label;
+      btn.dataset.def = entry.def;
+      btn.innerHTML = b.innerHTML;
+      const strong = document.createElement('strong');
+      strong.append(btn);
+      b.replaceWith(strong);
+      found.push(btn);
+    }
+
+    // Key words the guide never puts in bold on their own: use their first mention instead.
+    const entries = [...new Map([...terms.values()].map((e) => [e.label, e])).values()].filter((e) => !used.has(e.label));
+    const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const entry of entries) {
+      const names = aliases(entry.label).filter((a) => a.length > 2).sort((x, y) => y.length - x.length);
+      if (!names.length) continue;
+      // Abbreviations written in capitals (DNS, AED, APR) only match in capitals.
+      const caps = new Set(entry.label.match(/\b[A-Z][A-Z0-9]+\b/g) ?? []);
+      const re = new RegExp(`(?<![\\w-])(${names.map(esc).join('|')})(?:e?s)?(?![\\w-])`, 'gi');
+      const ok = (hit: string) => !caps.has(hit.toUpperCase()) || hit === hit.toUpperCase();
+      const walker = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => {
+          const el = n.parentElement;
+          if (!el || !el.closest('p, li') || el.closest('h1, h2, h3, h4, a, code, button, table, .kw-pop') || list.contains(el)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const text = node.textContent ?? '';
+        re.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(text)) && !ok(m[1])) { /* skip lower-case look-alikes */ }
+        if (!m) continue;
+        const word = (node as Text).splitText(m.index);
+        word.splitText(m[0].length);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kw';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', BOX_ID);
+        btn.dataset.term = entry.label;
+        btn.dataset.def = entry.def;
+        btn.textContent = m[0];
+        word.replaceWith(btn);
+        found.push(btn);
+        break;
+      }
+    }
+    if (!found.length) return;
+
+    // One bubble, shared. It is a live region so screen readers read the meaning when it opens.
+    const box = document.createElement('div');
+    box.id = BOX_ID;
+    box.className = 'kw-pop';
+    box.setAttribute('role', 'status');
+    box.hidden = true;
+    const tip = document.createElement('span');
+    tip.className = 'kw-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    const body = document.createElement('p');
+    box.append(tip, body);
+    prose.append(box);
+
+    let open: HTMLButtonElement | null = null;
+
+    const place = (btn: HTMLButtonElement) => {
+      const pr = prose.getBoundingClientRect();
+      const rects = btn.getClientRects();
+      const r = rects[rects.length - 1] ?? btn.getBoundingClientRect(); // a term broken over two lines: use its last line
+      const w = box.offsetWidth;
+      const centre = r.left + r.width / 2 - pr.left;
+      const left = Math.max(0, Math.min(prose.clientWidth - w, centre - w / 2));
+      box.style.left = `${left}px`;
+      box.style.top = `${r.bottom - pr.top + 10}px`;
+      tip.style.left = `${Math.max(14, Math.min(w - 14, centre - left))}px`;
+    };
+
+    const close = (refocus = false) => {
+      if (!open) return;
+      const btn = open;
+      btn.setAttribute('aria-expanded', 'false');
+      box.hidden = true;
+      box.classList.remove('is-in');
+      body.textContent = '';
+      open = null;
+      if (refocus) btn.focus();
+    };
+
+    const show = (btn: HTMLButtonElement) => {
+      if (open === btn) { close(); return; }
+      close();
+      open = btn;
+      btn.setAttribute('aria-expanded', 'true');
+      box.hidden = false;
+      // Fill after showing, so the live region announces the change.
+      requestAnimationFrame(() => {
+        body.innerHTML = '';
+        const term = document.createElement('strong');
+        term.textContent = btn.dataset.term ?? '';
+        body.append(term, document.createTextNode(` ${btn.dataset.def ?? ''}`));
+        place(btn);
+        if (!still.matches) box.classList.add('is-in');
+        // A word near the bottom of the screen: bring its meaning into view.
+        if (box.getBoundingClientRect().bottom > innerHeight - 8) box.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+      });
+    };
+
+    for (const btn of found) btn.addEventListener('click', () => show(btn));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { e.preventDefault(); close(true); } });
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target as Node;
+      if (open && !box.contains(t) && !open.contains(t)) close();
+    });
+    addEventListener('resize', () => { if (open) place(open); });
+  }
+
+  init();
+</script>
+
+<style is:global>
+  .prose { position: relative; }
+  .prose .kw {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+    text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.22em;
+    border-radius: 2px; touch-action: manipulation;
+  }
+  .prose .kw:hover, .prose .kw[aria-expanded='true'] { background: var(--hl); text-decoration-style: solid; }
+  .prose .kw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .kw-pop {
+    position: absolute; z-index: 20; width: min(21rem, 100%); padding: 0.8rem 1rem 0.85rem;
+    background: var(--card); color: var(--ink); border: 1.5px solid var(--rule); border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--line);
+    font: 400 0.95rem/1.5 var(--sans);
+  }
+  .kw-pop[hidden] { display: none; }
+  .kw-pop p { margin: 0; }
+  .kw-pop strong { display: block; font-weight: 700; margin-bottom: 0.15rem; color: var(--accent-2); }
+  .kw-tip {
+    position: absolute; top: -8px; width: 13px; height: 13px; margin-left: -6.5px;
+    background: var(--card); border-left: 1.5px solid var(--rule); border-top: 1.5px solid var(--rule);
+    transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kw-pop.is-in { animation: kw-in var(--t-base) var(--ease-out); transform-origin: top center; }
+    @keyframes kw-in { from { transform: translateY(-5px) scale(0.97); } }
+  }
+</style>
