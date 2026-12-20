@@ -3,6 +3,10 @@ title: "How to sleep better: the science and the simple habits"
 seoTitle: "How to sleep better: the science and simple habits"
 illustration: sleep
 description: "How much sleep you need, what happens while you sleep, and the evidence-based habits that help you fall asleep faster and wake up refreshed."
+gist:
+  - "Most adults need 7 to 9 hours of sleep."
+  - "Same wake-up time every day sets your body clock."
+  - "Can’t sleep? Get up and do something calm."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Sleep", "Health", "Wellbeing", "Habits"]

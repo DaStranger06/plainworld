@@ -3,6 +3,10 @@ title: "Houseplant care basics: light, water and keeping plants alive"
 seoTitle: "Houseplant care basics: light, water and soil"
 illustration: plant-pot
 description: "Why houseplants die and how to stop it: choosing the right light, watering properly, soil, feeding and repotting, plus five easy plants for beginners."
+gist:
+  - "Light first: pick the plant for the spot you have."
+  - "Water deeply, then wait until the soil dries."
+  - "Overwatering kills more plants than neglect."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Houseplants", "Gardening", "Home", "Plants"]

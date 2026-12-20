@@ -3,6 +3,10 @@ title: "What is a species, and how are new ones named?"
 seoTitle: "What is a species? How scientists name new species"
 illustration: specimen-label
 description: "Why every living thing has a two-part Latin name, what a 'type specimen' is, and the steps scientists follow to describe and name a new species."
+gist:
+  - "Every species gets a two-part Latin name."
+  - "A type specimen anchors the name to a real example."
+  - "A name is needed before a species can be protected."
 pubDate: 2026-12-10
 category: science-and-nature
 tags: ["Biology", "Taxonomy", "Species", "Evolution", "Museums", "Science basics"]

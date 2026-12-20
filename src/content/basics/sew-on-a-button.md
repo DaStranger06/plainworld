@@ -3,6 +3,10 @@ title: "How to sew on a button by hand in ten minutes"
 seoTitle: "How to sew on a button by hand in ten minutes"
 illustration: needle-button
 description: "Thread a needle, tie a knot, stitch a button on so it stays on, and add a thread shank so it buttons easily."
+gist:
+  - "Double the thread and knot the end."
+  - "Leave a little gap for a thread shank."
+  - "Finish with a few tight knots at the back."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Sewing", "Clothes", "Repair", "Practical skills"]

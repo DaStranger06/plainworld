@@ -3,6 +3,10 @@ title: "How to cook eggs four ways: boiled, scrambled, fried and poached"
 seoTitle: "How to cook eggs: boiled, scrambled, fried, poached"
 illustration: egg-pan
 description: "Boiled, scrambled, fried and poached: timings for soft and hard-boiled eggs, low heat for creamy scrambled eggs, and egg safety basics."
+gist:
+  - "Boiled: time it from when the water boils."
+  - "Scrambled: low heat, keep stirring, stop early."
+  - "Poached: very fresh eggs, gently simmering water."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Cooking", "Food", "Breakfast", "Practical skills"]

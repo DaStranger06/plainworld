@@ -62,7 +62,9 @@ const jsonLd = [
     <header class="article-head">
       <div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>
       <h1>{d.title}</h1>
-      <p class="dek">{d.description}</p>
+      {d.gist?.length ? (
+        <ol class="gist" aria-label="The gist">{d.gist.map((g) => <li>{g}</li>)}</ol>
+      ) : <p class="dek">{d.description}</p>}
       <div class="byline">
         <span class="byline-text"><a class="shelf" href={`/basics/category/${d.category}/`}>{cat.label} <span class="callno">{callno}</span></a><span class="dot">·</span><strong>{d.level}</strong><span class="dot">·</span>{d.timeToLearn} to learn<span class="dot">·</span>Updated <time datetime={(d.updatedDate ?? d.pubDate).toISOString()}>{formatDate(d.updatedDate ?? d.pubDate)}</time></span>
         <ArticleTools kind="basics" title={d.title} description={d.description} category={d.category} />

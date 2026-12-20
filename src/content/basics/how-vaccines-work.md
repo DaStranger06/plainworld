@@ -3,6 +3,10 @@ title: "How vaccines work: training your immune system safely"
 seoTitle: "How vaccines work: training your immune system"
 illustration: vaccine
 description: "A plain guide to how the immune system learns, how different kinds of vaccine teach it, why some need boosters, and what herd immunity means."
+gist:
+  - "A vaccine trains your immune system safely."
+  - "Your body remembers, so it fights faster next time."
+  - "When enough people are immune, everyone is safer."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Vaccines", "Health", "Immune system", "Science"]

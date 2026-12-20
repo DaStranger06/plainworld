@@ -3,6 +3,10 @@ title: "How to tie a tie: the four-in-hand knot in six steps"
 seoTitle: "How to tie a tie: the four-in-hand knot, step by step"
 illustration: tie
 description: "Tie a neat necktie in under a minute with the four-in-hand knot, get the length right, add a dimple, and learn when to use a half-Windsor instead."
+gist:
+  - "The four-in-hand is the easiest knot."
+  - "The tip should touch your belt buckle."
+  - "Pinch below the knot to make a dimple."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Clothes", "Style", "Job interviews", "Practical skills"]

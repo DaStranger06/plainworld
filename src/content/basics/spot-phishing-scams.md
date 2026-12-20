@@ -3,6 +3,10 @@ title: "How to spot phishing scams in emails, texts and calls"
 seoTitle: "How to spot phishing scams in emails, texts and calls"
 illustration: phish-hook
 description: "Phishing messages pretend to be your bank, a courier or your boss. Learn the warning signs, a check-before-you-click routine and what to do if you slipped."
+gist:
+  - "Urgency and threats are the biggest red flag."
+  - "Don’t click: go to the site or app yourself."
+  - "Clicked? Change the password and tell your bank."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Cybersecurity", "Scams", "Online safety", "Privacy"]

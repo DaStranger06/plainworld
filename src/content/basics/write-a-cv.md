@@ -3,6 +3,10 @@ title: "How to write a CV or résumé that gets you an interview"
 seoTitle: "How to write a CV or résumé that gets interviews"
 illustration: cv-doc
 description: "What to put in a CV, how to describe achievements instead of duties, and how to tailor it for each job and get past applicant tracking software."
+gist:
+  - "Show achievements, not just duties."
+  - "Tailor it to each job you apply for."
+  - "Keep it to two pages with simple formatting."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Careers", "Job hunting", "CV", "Work"]

@@ -3,6 +3,10 @@ title: "How to write clear, effective emails people actually read"
 seoTitle: "How to write clear, effective emails"
 illustration: email-plane
 description: "Write emails that get answered: a subject line that says what you need, the key point first, a clear ask, the right tone and a checklist before sending."
+gist:
+  - "Put what you need in the subject line."
+  - "Main point first, then the details."
+  - "End with one clear ask."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Writing", "Communication", "Work", "Email"]

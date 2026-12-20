@@ -3,6 +3,10 @@ title: "Laundry and ironing basics: care labels, washing and getting creases out
 seoTitle: "Laundry and ironing basics: care labels and creases"
 illustration: shirt-iron
 description: "Decode care-label symbols, sort and wash clothes so they last, dry without shrinking, treat stains and iron a shirt in five minutes."
+gist:
+  - "Read the care label before washing."
+  - "Sort by colour and fabric; cooler washes are kinder."
+  - "Treat stains fast, and with cold water first."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Laundry", "Clothes", "Home", "Practical skills"]

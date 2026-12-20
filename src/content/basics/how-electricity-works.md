@@ -3,6 +3,10 @@ title: "How electricity works: voltage, current and your electricity bill"
 seoTitle: "How electricity works: voltage, current and your bill"
 illustration: bulb
 description: "What electricity is, how voltage, current and resistance relate, AC versus DC, how power reaches your home, and how to read kilowatt-hours on your bill."
+gist:
+  - "Voltage pushes, current flows, resistance slows it."
+  - "Power is how fast energy is used, in watts."
+  - "Your bill counts kilowatt-hours."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Electricity", "Energy", "Physics", "Science"]

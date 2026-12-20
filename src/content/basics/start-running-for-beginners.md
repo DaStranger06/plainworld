@@ -3,6 +3,10 @@ title: "How to start running: a beginner's plan from zero to 5K"
 seoTitle: "How to start running: beginner plan from zero to 5K"
 illustration: running-shoe
 description: "Start running safely with a run-walk plan, the right pace, simple kit and tips to avoid injury. A step-by-step guide to running your first 5 kilometres."
+gist:
+  - "Start with run-walk intervals."
+  - "Go slow enough to hold a conversation."
+  - "Rest days are part of the plan."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Running", "Fitness", "Exercise", "Health"]

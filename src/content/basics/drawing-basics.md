@@ -3,6 +3,10 @@ title: "Drawing basics: how to start drawing when you think you can't"
 seoTitle: "Drawing basics for absolute beginners"
 illustration: pencil-art
 description: "Drawing is a learnable skill. Start with lines and shapes, learn to see proportion, light and shadow, and build a simple daily habit that makes real progress."
+gist:
+  - "Drawing is a skill you learn, not a gift."
+  - "Break everything into simple shapes first."
+  - "Draw what you see, not what you think you see."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Drawing", "Art", "Creativity", "Hobbies"]

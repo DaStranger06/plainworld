@@ -3,6 +3,10 @@ title: "Basic car checks everyone should know how to do"
 seoTitle: "Basic car checks: tyres, oil, fluids and lights"
 illustration: car
 description: "Simple checks that keep a car safe and avoid breakdowns: tyre pressure and tread, engine oil, coolant, washer fluid, lights and warning lights. No mechanic needed."
+gist:
+  - "Check tyres, oil and coolant once a month."
+  - "Check oil and coolant with the engine cold."
+  - "A red warning light means stop safely now."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Cars", "Driving", "Maintenance", "Safety"]

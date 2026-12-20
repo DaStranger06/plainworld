@@ -3,6 +3,10 @@ title: "How to learn faster: spaced repetition and retrieval practice"
 seoTitle: "How to learn faster: spaced repetition and recall"
 illustration: flashcards
 description: "Rereading and highlighting feel productive but work poorly. Learn the two study methods with the best evidence: testing yourself and spacing it out."
+gist:
+  - "Rereading feels useful but works poorly."
+  - "Test yourself instead of reading again."
+  - "Spread your reviews out over days."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Learning", "Study skills", "Memory", "Productivity"]

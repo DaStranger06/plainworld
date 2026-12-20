@@ -3,6 +3,10 @@ title: "How to compost at home: turn kitchen scraps into soil"
 seoTitle: "How to compost at home: a beginner's step-by-step guide"
 illustration: compost-bin
 description: "Start a compost heap or worm bin: what greens and browns are, the right mix, what never to add, how to fix a smelly heap and how to tell when compost is ready."
+gist:
+  - "Mix greens (wet scraps) with more browns (dry stuff)."
+  - "No meat, dairy or oily food in the heap."
+  - "Smelly heap? Add browns and turn it."
 pubDate: 2026-12-20
 category: home-and-practical
 tags: ["Composting", "Gardening", "Food waste", "Soil", "Worm bin", "Home skills"]

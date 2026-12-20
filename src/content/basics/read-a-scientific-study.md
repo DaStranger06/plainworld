@@ -3,6 +3,10 @@ title: "How to read a scientific study (or a news story about one)"
 seoTitle: "How to read a scientific study: a beginner's checklist"
 illustration: magnifier-chart
 description: "Correlation versus causation, sample size, peer review and how to spot hype. A simple checklist for judging science headlines and research papers."
+gist:
+  - "Linked to is not the same as caused by."
+  - "Bigger and longer studies are more trustworthy."
+  - "Check the headline against the actual paper."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Science", "Research", "Critical thinking", "Statistics"]

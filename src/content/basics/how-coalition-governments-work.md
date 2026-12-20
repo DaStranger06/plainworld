@@ -3,6 +3,10 @@ title: "How coalition governments work: hung parliaments, deals and minority rul
 seoTitle: "How coalition governments work: coalitions vs minority rule"
 illustration: coalition-puzzle
 description: "What happens when no party wins a majority: how coalitions are built, what confidence and supply means, and how minority governments survive."
+gist:
+  - "No majority means a hung parliament."
+  - "A coalition shares power and ministers."
+  - "Confidence and supply: support on key votes only."
 pubDate: 2026-12-13
 category: society-and-world
 tags: ["Coalition government", "Parliament", "Minority government", "Elections", "Democracy", "Politics basics"]

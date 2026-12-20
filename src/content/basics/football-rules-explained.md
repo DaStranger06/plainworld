@@ -3,6 +3,10 @@ title: "Football (soccer) rules explained for complete beginners"
 seoTitle: "Football rules explained for beginners"
 illustration: football
 description: "The basic rules of football: how a match works, offside in plain English, fouls, cards, VAR and the main tournaments. Everything you need to follow a game."
+gist:
+  - "Two teams of 11, two halves of 45 minutes."
+  - "Offside: ahead of the ball and the second-last defender."
+  - "Two yellow cards make a red, and a red means off."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Football", "Soccer", "Sport", "Rules"]

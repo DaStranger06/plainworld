@@ -3,6 +3,10 @@ title: "How to read a map and use a compass for walking and hiking"
 seoTitle: "How to read a map and use a compass for hiking"
 illustration: compass
 description: "Learn map scales, grid references and contour lines, then use a compass to set the map and follow a bearing, so you can navigate without a phone signal."
+gist:
+  - "Contour lines close together mean steep ground."
+  - "Set the map so north on the map points north."
+  - "Take a bearing, then follow it point by point."
 pubDate: 2026-12-08
 category: society-and-world
 tags: ["Navigation", "Outdoors", "Hiking", "Maps"]

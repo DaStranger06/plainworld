@@ -3,6 +3,10 @@ title: "How encryption works: keys, locks and the quantum question"
 seoTitle: "How encryption works, and why quantum matters"
 illustration: lock
 description: "A plain-English guide to encryption: symmetric and public-key systems, how HTTPS protects you, and why the world is moving to post-quantum cryptography."
+gist:
+  - "Encryption scrambles data so only a key unlocks it."
+  - "Public-key: anyone can lock, only you can unlock."
+  - "The padlock in your browser means HTTPS is on."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Encryption", "Cybersecurity", "Internet", "Quantum computing"]

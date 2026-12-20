@@ -3,6 +3,10 @@ title: "How loans and interest work, from credit cards to mortgages"
 seoTitle: "How loans and interest work, from cards to mortgages"
 illustration: house-key
 description: "Understand interest rates, APR, compound interest and how a mortgage is paid off over time, so you can compare loans and know the true cost of borrowing."
+gist:
+  - "Compare loans by APR, not the monthly payment."
+  - "Compound interest grows on top of interest."
+  - "Paying only the minimum keeps you in debt for years."
 pubDate: 2026-12-08
 category: money
 tags: ["Personal finance", "Borrowing", "Mortgages", "Interest"]
