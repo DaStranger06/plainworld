@@ -29,8 +29,8 @@ export type Hit =
   | { kind: 'window' } | { kind: 'kettle' } | { kind: 'lamp'; n: number } | { kind: 'bass' } | { kind: 'stage' } | { kind: 'floor' };
 
 const SPEED = 190;
-/** Visitors are drawn this much larger than the old dots' geometry, so they read as people next to the barista. */
-const FIG = 1.45;
+/** Visitors are soft lights, not bodies (Siam, 20 Dec: thousands of people, no guessing who is who). */
+const FIG = 1;
 const STAND_H = 58 * FIG;
 const BG = '#10151c';
 /** The box the front layer (counter, kettle, stools) fills, in room units. */
@@ -298,7 +298,7 @@ export class Room {
 
     // Visitors' shadows on the floor, then the visitors, nearest last.
     g.fillStyle = '#050403';
-    for (const d of this.dots.values()) { g.globalAlpha = this.alpha(d) * 0.4; const r = 19 * this.depth(d.y) * this.dotK; g.beginPath(); g.ellipse(d.x, d.y, r, r * 0.28, 0, 0, Math.PI * 2); g.fill(); }
+    for (const d of this.dots.values()) { g.globalAlpha = this.alpha(d) * 0.4; const r = 11 * this.depth(d.y) * this.dotK; g.beginPath(); g.ellipse(d.x, d.y, r, r * 0.28, 0, 0, Math.PI * 2); g.fill(); }
     g.globalAlpha = 1;
     [...this.dots.values()].sort((a, b) => a.y - b.y).forEach((d) => this.drawDot(g, d));
 
@@ -386,50 +386,22 @@ export class Room {
   }
 
   /**
-   * A visitor: a small ink figure in a long coat, with a scarf in their own colour and a rim of lamplight.
-   * Regulars (5+ nights) wear a fedora with a gold band. (x, y) is the head; the feet stand on d.y.
+   * A visitor is a small light in their own colour: a soft halo and a warm core that breathes.
+   * Regulars (5+ nights) carry a thin gold ring. (x, y) is the centre of the light.
    */
-  drawFigure(g: CanvasRenderingContext2D, d: Dot, x: number, y: number, s: number, moving: boolean, dancing: boolean | number | undefined, t: number) {
-    const col = COLOURS[d.c]; const seated = d.seat >= 0 && Math.hypot(d.tx - d.x, d.ty - d.y) < 4;
-    // Which way they face: where they walk, or towards their table; stools face the counter (seen from behind).
-    const stool = seated && d.seat < 4;
-    const f = moving ? Math.sign(d.tx - d.x) || 1 : seated && !stool ? (d.seat % 2 === 0 ? 1 : -1) : 0;
-    const body = '#3a2d25', dark = '#1c1511', rim = 'rgba(255,206,150,0.8)';
-    const sh = y + 8 * s, hip = y + (seated ? 34 : 30) * s;
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    // legs
-    g.strokeStyle = dark; g.lineWidth = 3.4 * s;
-    if (seated && !stool) {
-      const kx = x + f * 11 * s; g.beginPath(); g.moveTo(x, hip); g.lineTo(kx, hip + 1 * s); g.lineTo(kx + f * 1.5 * s, d.y - 2); g.stroke();
-    } else if (seated) {
-      g.beginPath(); g.moveTo(x - 3 * s, hip); g.lineTo(x - 4 * s, hip + 16 * s); g.moveTo(x + 3 * s, hip); g.lineTo(x + 4 * s, hip + 16 * s); g.stroke();
-    } else {
-      const step = moving ? Math.sin(t * 9 + d.phase) * 5 * s : dancing ? Math.sin(t * Math.PI * 2.1 + d.phase) * 3 * s : 0;
-      g.beginPath(); g.moveTo(x - 2.5 * s, hip - 4 * s); g.lineTo(x - 3.5 * s + step, d.y); g.moveTo(x + 2.5 * s, hip - 4 * s); g.lineTo(x + 3.5 * s - step, d.y); g.stroke();
-    }
-    // coat
-    g.fillStyle = body; g.beginPath();
-    g.moveTo(x - 6 * s, sh); g.quadraticCurveTo(x - 9.5 * s, sh + 4 * s, x - 9 * s, hip); g.lineTo(x + 9 * s, hip); g.quadraticCurveTo(x + 9.5 * s, sh + 4 * s, x + 6 * s, sh); g.closePath(); g.fill();
-    g.strokeStyle = rim; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + 6.5 * s, sh + 1 * s); g.quadraticCurveTo(x + 9.5 * s, sh + 5 * s, x + 9 * s, hip - 1 * s); g.stroke();
-    // arms: a wave lifts one, a cup brings one up to the chest, otherwise they hang
-    g.strokeStyle = body; g.lineWidth = 2.8 * s; g.beginPath();
-    if (d.wave) { const w = Math.sin(t * 14) * 3 * s; g.moveTo(x + 7 * s, sh + 2 * s); g.lineTo(x + 12 * s + w, sh - 9 * s); }
-    else if (d.cup >= 0) { g.moveTo(x + 7 * s, sh + 2 * s); g.lineTo(x + 10 * s, sh + 11 * s); g.lineTo(x + 13 * s, sh + 9 * s); }
-    else { g.moveTo(x + 7.5 * s, sh + 2 * s); g.lineTo(x + 8.5 * s, hip - 4 * s); }
-    g.moveTo(x - 7.5 * s, sh + 2 * s); g.lineTo(x - 8.5 * s, hip - 4 * s); g.stroke();
-    // scarf in their colour, one end hanging
-    g.fillStyle = col; g.beginPath(); g.ellipse(x, sh, 6.2 * s, 2.6 * s, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(x - (f || 1) * 3 * s, sh); g.lineTo(x - (f || 1) * 5 * s, sh + 10 * s); g.lineTo(x - (f || 1) * 1.5 * s, sh + 9 * s); g.closePath(); g.fill();
-    // head
-    g.fillStyle = '#6b4a36'; g.beginPath(); g.arc(x + f * 0.6 * s, y, 5.4 * s, 0, Math.PI * 2); g.fill();
-    // hair: a cap seen from the front or side; a stool sitter shows only the back of the head
-    g.fillStyle = dark; g.beginPath(); g.arc(x, y - 0.8 * s, 5.6 * s, Math.PI * (f > 0 ? 0.85 : f < 0 ? 1.15 : 1.05), Math.PI * (f > 0 ? 1.85 : f < 0 ? 2.15 : 1.95)); g.fill();
-    if (stool) { g.beginPath(); g.arc(x, y, 5.5 * s, 0, Math.PI * 2); g.fill(); }
-    g.strokeStyle = rim; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 5.6 * s, -Math.PI * 0.4, Math.PI * 0.25); g.stroke();
-    if ((d.v || 0) >= 5) { // a regular's fedora
-      g.fillStyle = dark; g.beginPath(); g.ellipse(x, y - 4 * s, 9 * s, 2 * s, 0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.moveTo(x - 5 * s, y - 4 * s); g.quadraticCurveTo(x - 5 * s, y - 11 * s, x, y - 10 * s); g.quadraticCurveTo(x + 5 * s, y - 11 * s, x + 5 * s, y - 4 * s); g.fill();
-      g.fillStyle = '#d9b05a'; g.fillRect(x - 5 * s, y - 6 * s, 10 * s, 1.4 * s);
+  drawFigure(g: CanvasRenderingContext2D, d: Dot, x: number, y: number, s: number, _moving: boolean, _dancing: boolean | number | undefined, t: number) {
+    const col = COLOURS[d.c]; const a = g.globalAlpha;
+    const breathe = 1 + Math.sin(t * 1.2 + d.phase) * 0.06 + d.sip * 0.3 + d.cheer * 0.25;
+    const R = 20 * s * breathe;
+    const halo = g.createRadialGradient(x, y, 0, x, y, R);
+    halo.addColorStop(0, col); halo.addColorStop(0.35, col + '88'); halo.addColorStop(1, col + '00');
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.55; g.fillStyle = halo;
+    g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = a;
+    g.fillStyle = '#fff6e4'; g.beginPath(); g.arc(x, y, 4.4 * s * (0.95 + d.sip * 0.2), 0, Math.PI * 2); g.fill();
+    if ((d.v || 0) >= 5) {
+      g.strokeStyle = '#e8c27a'; g.lineWidth = 1; g.globalAlpha = a * 0.7;
+      g.beginPath(); g.arc(x, y, 8.5 * s, 0, Math.PI * 2); g.stroke(); g.globalAlpha = a;
     }
   }
 

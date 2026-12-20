@@ -37,7 +37,11 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
       [704, 290, 22, '#e0a35f'], [728, 296, 14, '#6d472d'], [744, 286, 18, '#c8734f'], [800, 300, 40, '#7fa3c4']].map(([x, y, w, c]) => (
       <rect x={x} y={y} width={w} height={(Math.floor(+y / 110) + 1) * 110 + 10 - +y} rx="2" fill={c as string} class="st-book" />
     ))}
+  </g>
+  <!-- The plant on the shelf is its own thing: a tap waters it and its leaves lift. -->
+  <g class="st-plant" data-toy="plant" role="button" tabindex="0" aria-label="Water the plant">
     <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" data-sway="bottom" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
+    <g class="st-drops" aria-hidden="true"><path d="M872 286q-3 5 0 7 3-2 0-7z" /><path d="M886 280q-3 5 0 7 3-2 0-7z" /><path d="M879 292q-3 5 0 7 3-2 0-7z" /></g>
   </g>
 
   <!-- Sticky note: your to-do list, written on it so you see it without tapping. Tap to edit. -->
@@ -104,6 +108,11 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
   @keyframes litwin { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.9; } 50% { opacity: 0.15; } 60% { opacity: 0.85; } }
   .calm .st-board { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2.5; }
   .calm .st-book { stroke: #2b2520; stroke-width: 2; }
+  .calm .st-drops path { fill: #7fa3c4; opacity: 0; } .calm .st-plant.watered .st-drops path { animation: st-drip 0.9s ease-in both; } .calm .st-plant.watered .st-drops path:nth-child(2) { animation-delay: 0.12s; } .calm .st-plant.watered .st-drops path:nth-child(3) { animation-delay: 0.24s; }
+  .calm .st-plant.watered .st-leaf { animation: st-perk 1.1s cubic-bezier(.3,1.6,.5,1) 0.5s both; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes st-drip { 0% { opacity: 0; translate: 0 -8px; } 30% { opacity: 0.9; } 100% { opacity: 0; translate: 0 26px; } }
+  @keyframes st-perk { 0% { scale: 1 1; } 40% { scale: 1.06 1.14; } 100% { scale: 1 1; } }
+  @media (prefers-reduced-motion: reduce) { .calm .st-plant.watered .st-leaf, .calm .st-plant.watered .st-drops path { animation: none; } }
   .calm .st-plant-pot { fill: #c8734f; stroke: #2b2520; stroke-width: 2.5; } .calm .st-leaf { fill: #7b583e; stroke: #2b2520; stroke-width: 2; }
   .calm .st-face { fill: #fbf7ee; stroke: #2b2520; stroke-width: 4; }
   .calm .st-ticks path { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; }

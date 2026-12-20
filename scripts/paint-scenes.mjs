@@ -19,6 +19,8 @@ PLACES.forEach((p, i) => LIGHTS.forEach((l) => jobs.push({ name: `${p}-${l}`, gr
 const owlLib = ['art/paint.js', 'art/figures.js', 'art/gouache.js'].map(read).join('\n');
 // The room gets the same gouache finish as the home scenes (a Kuwahara filter and grain); the front layer is transparent, so it stays as painted.
 for (const n of ['owl-room', 'owl-front']) jobs.push({ name: n, group: n, dir: 'public/art', w: [1400, 2800], size: [2800, 1400], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read(`art/${n.replace('-room', '')}.js`)}\n${n === 'owl-room' ? "x.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);" : ''}\n}` });
+// Hideout rooms painted the same way (preview: the Cozy room), 960 x 540 units at 2x.
+jobs.push({ name: 'cozy-room', group: 'cozy-room', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/cozy.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 const only = process.argv.slice(2);
 mkdirSync('public/art/scene', { recursive: true });
 const browser = await chromium.launch();
