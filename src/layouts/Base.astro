@@ -1,7 +1,9 @@
 ---
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
-import '@fontsource-variable/geist/wght.css';
+import '@fontsource/gloock/400.css';
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource/big-shoulders-display/800';
 import literataUrl from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/motion.css';
@@ -105,8 +107,8 @@ const siteLd = {
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#f2ece0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1429" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: News`} href="/rss.xml" />
@@ -141,6 +143,8 @@ const siteLd = {
           if (m && Date.now() - m.t < 3 * 3600000) {
             var b = document.querySelector('meta[name="pw-art"]').content, u = function (w) { return 'url(' + b + (m.place || m.scene) + '-' + m.light + '-' + w + '.webp)'; };
             r.dataset.season = m.scene; r.dataset.light = m.light; r.dataset.weather = m.weather;
+            var bd = /^(grishsho|borsha|shorot|hemonto|sheet|boshonto)$/.test(m.scene), pre = (m.place || '').indexOf('-') > 0 ? m.place.split('-')[0] : '';
+            r.dataset.region = bd ? 'bd' : 't'; r.dataset.place = pre || (bd ? 'plain' : 'valley');
             r.style.setProperty('--scene', 'image-set(' + u(1440) + ' 1x, ' + u(2880) + ' 2x)'); r.style.setProperty('--scene-1x', u(1440));
             if (!(t && Date.now() - at < 8 * 3600000)) r.dataset.theme = m.light === 'night' ? 'dark' : 'light';
           }
@@ -200,7 +204,7 @@ const siteLd = {
     <a class="skip-link" href="#main">Skip to content</a>
     <Header progress={progress} />
     <main id="main" tabindex="-1">
-      {scene && <div class="season-band" aria-hidden="true"><div class="season-art"></div></div>}
+      {/* Inner pages get their own print per section (coming page by page); the painted strip is retired. */}
       <slot />
     </main>
     <Footer />
@@ -209,6 +213,10 @@ const siteLd = {
       // Every page wears the visitor's season, sun and weather (src/lib/ambient.ts).
       import { readAmbient, apply } from '../lib/ambient';
       readAmbient((a) => { apply(a); (window as any).__pwAmbient = a; dispatchEvent(new CustomEvent('pw-ambient', { detail: a })); });
+    </script>
+    <script>
+      import { startFeel } from '../lib/feel';
+      startFeel();
     </script>
     <script>
       // Smooth, weighted scrolling for mouse wheels and trackpads (Lenis, MIT). Touch keeps the phone's own scrolling.

@@ -16,8 +16,12 @@ const places = `${read('art/gouache.js')}\n${read('art/places.js')}`;
 PLACES.forEach((p, i) => LIGHTS.forEach((l) => jobs.push({ name: `${p}-${l}`, group: p, dir: 'public/art/scene', w: [1440, 2880], size: [2880, 1440],
   code: `${places}\nconst cx = document.getElementById('scene').getContext('2d'); cx.scale(2, 2); const S = PLACES['${p}']; S.paint(gouache(cx, ${i * 7 + 11}, '${l}', S.look), cx); cx.setTransform(1, 0, 0, 1, 0, 0); finish(cx, 3, 0.05);` })));
 // Night Owl room: 1400 x 700 units (200 spare each side of the 1000-unit room), painted at 2x.
-const owlLib = ['art/paint.js', 'art/figures.js'].map(read).join('\n');
-for (const n of ['owl-room', 'owl-front']) jobs.push({ name: n, group: n, dir: 'public/art', w: [1400, 2800], size: [2800, 1400], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n${read(`art/${n.replace('-room', '')}.js`)}` });
+const owlLib = ['art/paint.js', 'art/figures.js', 'art/gouache.js'].map(read).join('\n');
+// The room gets the same gouache finish as the home scenes (a Kuwahara filter and grain); the front layer is transparent, so it stays as painted.
+for (const n of ['owl-room', 'owl-front']) jobs.push({ name: n, group: n, dir: 'public/art', w: [1400, 2800], size: [2800, 1400], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read(`art/${n.replace('-room', '')}.js`)}\n${n === 'owl-room' ? "x.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);" : ''}\n}` });
+// Hideout rooms painted the same way (the Cozy room, in day and night light), 960 x 540 units at 2x.
+for (const l of ['night', 'day']) jobs.push({ name: `cozy-${l}`, group: 'cozy', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.COZY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/cozy.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+for (const l of ['night', 'day']) jobs.push({ name: `study-${l}`, group: 'study', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.STUDY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/study.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 const only = process.argv.slice(2);
 mkdirSync('public/art/scene', { recursive: true });
 const browser = await chromium.launch();

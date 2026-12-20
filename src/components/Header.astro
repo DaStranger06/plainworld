@@ -36,12 +36,11 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
           <li class="nav-group">
             <span class="nav-group-name" aria-hidden="true">{g.name}</span>
             <ul class="nav-sub">
-              {g.links.map((l) => <li><a href={l.href} style={`--i:${idx++}`} aria-current={isOn(l) ? 'page' : undefined}><span class="nav-jp">{PAGES[l.key].name}</span><span class="nav-meta">{PAGES[l.key].en}</span></a></li>)}
+              {g.links.map((l) => <li><a href={l.href} aria-current={isOn(l) ? 'page' : undefined}><span class="nav-num" aria-hidden="true">{String(++idx).padStart(2, '0')}</span><span class="nav-word"><span class="nav-jp">{PAGES[l.key].name}</span><span class="nav-meta">{PAGES[l.key].en}</span></span></a></li>)}
             </ul>
           </li>
         ))}
       </ul>
-      <p class="nav-foot"><span lang="ja" aria-hidden="true">世界</span> {SITE.name}: the world, explained plainly.</p>
     </nav>
     <div class="header-tools">
       <a class="icon-btn" href="/saved/" aria-label="Stash: saved, learned and due back" title="Stash">
@@ -58,14 +57,14 @@ const isOn = (l: { href: string; also?: string[] }) => [l.href, ...(l.also ?? []
 </header>
 
 <script>
-  // Menu: the night sky opens from the button; Escape, a link or the button closes it.
+  // Menu: three colour slabs cut in from the button; Escape, a link or the button closes it.
   const menu = document.querySelector<HTMLButtonElement>('.menu-btn');
   const nav = document.getElementById('site-nav');
   const setMenu = (open: boolean) => {
     menu?.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('menu-open', open);
     (window as any).__lenis?.[open ? 'stop' : 'start']?.();
-    if (open) setTimeout(() => nav?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true }), 400);
+    if (open) setTimeout(() => nav?.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true }), 300);
   };
   menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); } });

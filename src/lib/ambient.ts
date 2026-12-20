@@ -72,10 +72,17 @@ export function placeFor(scene: Scene, dayNo: number): string {
   return set[((dayNo % set.length) + set.length) % set.length] + scene;
 }
 
+/** The kind of place a scene shows, for the print's layers: valley, coast or lake in temperate lands, plain or ghat in Bengal. */
+export function placeKind(place: string, scene: Scene): string {
+  const pre = place.includes('-') ? place.split('-')[0] : '';
+  return pre || (TEMPERATE.includes(scene) ? 'valley' : 'plain');
+}
+
 /** Apply a mood to the page: data attributes, the painted scene, and the automatic theme. */
 export function apply(a: Pick<Ambient, 'scene' | 'light' | 'weather' | 'place'> & { occasion?: Occasion | null }) {
   const root = document.documentElement; const base = (document.querySelector('meta[name="pw-art"]') as HTMLMetaElement | null)?.content ?? '/art/scene/';
   root.dataset.season = a.scene; root.dataset.light = a.light; root.dataset.weather = a.weather;
+  root.dataset.place = placeKind(a.place, a.scene); root.dataset.region = TEMPERATE.includes(a.scene) ? 't' : 'bd';
   const f = (w: number) => `url(${base}${a.place}-${a.light}-${w}.webp)`;
   root.style.setProperty('--scene', `image-set(${f(1440)} 1x, ${f(2880)} 2x)`);
   root.style.setProperty('--scene-1x', f(1440));

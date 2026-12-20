@@ -1,13 +1,14 @@
 // Draws Night Owl on a canvas and moves the visitors around it.
 // The room is a painting (public/art/owl-room-*.webp) with a front layer for the counter
 // (owl-front), scaled once per screen size into canvases at device resolution. Each frame draws
-// those two images plus only what moves: stars and shooting stars in the window, candles, steam, the barista,
-// the cat and the visitors. The room always fills the screen: it is scaled to cover, and the
+// those two images plus only what moves: rain and lightning in the window, the pendant lamps, table lamps,
+// steam, the barista, the cat and the visitors (small ink figures, each with a scarf in their colour).
+// Light is drawn as shapes (cones, pools), never as round glows. The room always fills the screen: it is scaled to cover, and the
 // painting runs past the room's sides so wide screens see more wall instead of black bars.
 // Movement is time-based, so a dropped frame never changes speed.
 
 import {
-  W, H, ART_X, ART_W, FLOOR, ENTRY, BAR, GRAMO, WINDOW, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
+  W, H, ART_X, ART_W, FLOOR, ENTRY, BAR, GRAMO, WINDOW, STAGE, PENDANTS, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
   COLOURS, DRINKS, SEATS, OBSTACLES,
 } from './hangout-art';
 
@@ -25,11 +26,13 @@ export type Dot = {
 export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave' | 'right';
 export type Hit =
   | { kind: 'dot'; dot: Dot } | { kind: 'seat'; seat: number } | { kind: 'bar' } | { kind: 'gramophone' } | { kind: 'cat' }
-  | { kind: 'window' } | { kind: 'kettle' } | { kind: 'floor' };
+  | { kind: 'window' } | { kind: 'kettle' } | { kind: 'lamp'; n: number } | { kind: 'bass' } | { kind: 'stage' } | { kind: 'floor' };
 
 const SPEED = 190;
-const STAND_H = 28;
-const BG = '#1a0e09';
+/** Visitors are soft lights, not bodies (Siam, 20 Dec: thousands of people, no guessing who is who). */
+const FIG = 1;
+const STAND_H = 58 * FIG;
+const BG = '#10151c';
 /** The box the front layer (counter, kettle, stools) fills, in room units. */
 const FRONT = { x0: 590, y0: 330, x1: 990, y1: 512 };
 
@@ -47,7 +50,7 @@ function glowSprite(col: string, size: number, core = 0.18) {
 
 /** Everything you can tap, sparkled for a few seconds when you arrive (and on demand). */
 const HINTS: [number, number][] = [
-  [WINDOW.x, WINDOW.y + 40], [CAT.x, CAT.y - 8],
+  [WINDOW.x, WINDOW.y + 40], [CAT.x, CAT.y - 8], [20, 330], [PENDANTS[0].x, PENDANTS[0].y - 8],
   [GRAMO.horn.x, GRAMO.horn.y], [KETTLE.x, KETTLE.y - 4], [SEATS[6].x, SEATS[6].y + 20], [790, 420],
 ];
 
@@ -70,9 +73,11 @@ export class Room {
   notes: { x: number; y: number; vx: number; age: number; col: string }[] = [];
   flying: { k: number; x0: number; y0: number; to: Dot; at: number; done: () => void }[] = [];
   sparks: { x: number; y: number; at: number; col: string }[] = [];
-  /** Stars in the sky outside the round window; a tap sends a shooting star across it. */
-  stars = Array.from({ length: 22 }, () => ({ x: WINDOW.x + (Math.random() - 0.5) * 210, y: WINDOW.y - 110 + Math.random() * 90, ph: Math.random() * 6, rate: 0.6 + Math.random() * 1.2 }));
-  syncUntil = -9; // when the last shooting star started
+  /** Rain falling past the lower half of the window (the blinds cover the top). */
+  rain = Array.from({ length: 46 }, () => ({ x: WINDOW.x0 + Math.random() * (WINDOW.x1 - WINDOW.x0), y: Math.random(), v: 0.55 + Math.random() * 0.5, l: 8 + Math.random() * 10 }));
+  flashAt = -9; // when the last lightning flash started
+  /** Pendant lamps: swing angle, its speed, and whether the lamp is turned down. */
+  lamps = PENDANTS.map(() => ({ a: 0, v: 0, dim: false }));
   cat = { pet: 0, wake: 0 };
   barista = { x: BARISTA_HOME, tx: BARISTA_HOME, busy: 0, queue: [] as { k: number; ready: () => void }[], making: null as null | { k: number; ready: () => void; until: number } };
   look: number | null = null; lookUntil = 0;
@@ -82,8 +87,6 @@ export class Room {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     COLOURS.forEach((c) => this.glows.set(c, glowSprite(c, 128)));
-    this.glows.set('lamp', glowSprite('#ffb36b', 256, 0.12));
-    this.glows.set('candle', glowSprite('#ffa04a', 128, 0.1));
     this.glows.set('steam', glowSprite('#e8d6c4', 64, 0.05));
   }
 
@@ -155,7 +158,7 @@ export class Room {
     };
     if (dot.seat >= SEATS.length) dot.seat = -1;
     if (fromDoor) { dot.tx = dot.x; dot.ty = dot.y; dot.x = ENTRY.x; dot.y = ENTRY.y; }
-    if (dot.seat >= 0 && !fromDoor) { const s = SEATS[dot.seat]; dot.x = dot.tx = s.x; dot.y = dot.ty = s.base + 1; dot.h = dot.y - s.y + 10; }
+    if (dot.seat >= 0 && !fromDoor) { const s = SEATS[dot.seat]; dot.x = dot.tx = s.x; dot.y = dot.ty = s.base + 1; dot.h = dot.y - s.y + 10 + 34 * (FIG - 1); }
     else if (dot.seat >= 0) this.sit(dot, dot.seat);
     this.dots.set(dot.id, dot);
     if (dot.me) this.me = dot;
@@ -190,7 +193,10 @@ export class Room {
     if (Math.hypot(x - CAT.x, (y - CAT.y + 6) * 1.4) < 30 + pad) return { kind: 'cat' };
     if (Math.hypot(x - KETTLE.x - 8, y - KETTLE.y) < 30 + pad) return { kind: 'kettle' };
     if (x >= GRAMO.x0 - pad && x <= GRAMO.x1 + pad && y >= GRAMO.y0 - pad && y <= GRAMO.y1) return { kind: 'gramophone' };
-    if (Math.hypot(x - WINDOW.x, y - WINDOW.y) < WINDOW.r + 8) return { kind: 'window' };
+    for (let n = 0; n < PENDANTS.length; n++) if (Math.hypot(x - PENDANTS[n].x, (y - PENDANTS[n].y + 8) * 1.3) < 24 + pad) return { kind: 'lamp', n };
+    if (x >= WINDOW.x0 && x <= WINDOW.x1 && y >= WINDOW.y0 && y <= WINDOW.y1 + 6) return { kind: 'window' };
+    if (x >= -40 && x <= 80 && y >= 170 && y <= 440) return { kind: 'bass' };
+    if (x >= STAGE.x0 && x <= STAGE.x1 && y >= STAGE.y0 && y <= STAGE.y1) return { kind: 'stage' };
     if (x >= BAR.x0 - 10 && x <= BAR.x1 + 10 && y >= BAR.top - 70 && y <= BAR.front) return { kind: 'bar' };
     return { kind: 'floor' };
   }
@@ -209,8 +215,13 @@ export class Room {
     d.cheer = 1; const o = this.orbAt(d);
     for (let i = 0; i < 10; i++) this.sparks.push({ x: o.x + 12, y: o.y - 4, at: this.t + i * 0.02, col: COLOURS[d.c] });
   }
-  /** Tap the window: a shooting star crosses the sky outside. */
-  shootingStar() { this.syncUntil = this.t; }
+  /** Tap the window: lightning over the city. */
+  lightning() { this.flashAt = this.t; }
+  /** Tap a pendant: it swings, and turns down (or back up). */
+  swingLamp(n: number) { const l = this.lamps[n]; if (!l) return; l.v += (Math.random() < 0.5 ? -1 : 1) * 1.6; l.dim = !l.dim; }
+  /** Tap the bass: a string shivers for a moment. */
+  pluck() { this.pluckAt = this.t; }
+  pluckAt = -9;
   toast(x: number, y: number) {
     this.toasts.push({ x, y, at: this.t });
     for (let i = 0; i < 28; i++) this.sparks.push({ x: x + (Math.random() - 0.5) * 60, y: y - 10 + (Math.random() - 0.5) * 30, at: this.t + i * 0.025, col: COLOURS[i % COLOURS.length] });
@@ -228,7 +239,7 @@ export class Room {
         if (dist - step <= 0.5 && d.onArrive) { const f = d.onArrive; d.onArrive = undefined; f(); }
       } else if (d.onArrive) { const f = d.onArrive; d.onArrive = undefined; f(); }
       const seat = d.seat >= 0 ? SEATS[d.seat] : null;
-      const want = seat && dist < 30 ? d.y - seat.y + 10 : STAND_H;
+      const want = seat && dist < 30 ? d.y - seat.y + 10 + 34 * (FIG - 1) : STAND_H;
       d.h += (want - d.h) * Math.min(1, dt * 7);
       if (d.sip) d.sip = Math.max(0, d.sip - dt / 1.6);
       if (d.wave) d.wave = Math.max(0, d.wave - dt / 1.8);
@@ -254,6 +265,8 @@ export class Room {
     if (this.music && !this.reduced && Math.random() < dt * 1.2) this.notes.push({ x: GRAMO.horn.x + (Math.random() - 0.5) * 16, y: GRAMO.horn.y - 6, vx: 4 + Math.random() * 12, age: 0, col: ['#ffcf8a', '#ffb06b', '#f49ac1', '#f3e6cf'][Math.floor(Math.random() * 4)] });
     this.flying = this.flying.filter((f) => { if (t - f.at >= 1.1) { f.done(); return false; } return true; });
     this.sparks = this.sparks.filter((s) => t - s.at < 0.9);
+    for (const l of this.lamps) { l.v += (-l.a * 9 - l.v * 0.9) * dt; l.a += l.v * dt; }
+    for (const r of this.rain) { r.y += r.v * dt; if (r.y > 1) { r.y -= 1; r.x = WINDOW.x0 + Math.random() * (WINDOW.x1 - WINDOW.x0); } }
     if (this.cat.pet > 0) this.cat.pet = Math.max(0, this.cat.pet - dt / 4);
     const dragging = this.look !== null && this.lookUntil - t > 30;
     this.camX += (this.targetCam() - this.camX) * Math.min(1, dt * (dragging ? 20 : 3));
@@ -278,17 +291,15 @@ export class Room {
     this.drawGramophone(g, t);
     this.drawBarista(g, t);
     g.drawImage(this.front, FRONT.x0, FRONT.y0, FRONT.x1 - FRONT.x0, FRONT.y1 - FRONT.y0);
+    this.drawLamps(g);
+    this.drawBass(g, t);
     this.drawSteam(g);
     this.drawCandles(g, t);
 
-    // Visitors' light on the floor, then the visitors, nearest last.
-    g.globalCompositeOperation = 'lighter';
-    for (const d of this.dots.values()) {
-      g.globalAlpha = this.alpha(d) * (0.35 + d.sip * 0.4);
-      const sp = this.glows.get(COLOURS[d.c])!; const r = 52 * this.depth(d.y) * this.dotK;
-      g.drawImage(sp, d.x - r, d.y - r * 0.3, r * 2, r * 0.6);
-    }
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    // Visitors' shadows on the floor, then the visitors, nearest last.
+    g.fillStyle = '#050403';
+    for (const d of this.dots.values()) { g.globalAlpha = this.alpha(d) * 0.4; const r = 11 * this.depth(d.y) * this.dotK; g.beginPath(); g.ellipse(d.x, d.y, r, r * 0.28, 0, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1;
     [...this.dots.values()].sort((a, b) => a.y - b.y).forEach((d) => this.drawDot(g, d));
 
     this.drawNotes(g);
@@ -309,18 +320,17 @@ export class Room {
   hint() { this.hintAt = this.t; }
   drawHints(g: CanvasRenderingContext2D, t: number) {
     const e = t - this.hintAt; if (e < 0 || e > 5) return;
-    g.globalCompositeOperation = 'lighter';
     const r0 = 8 / Math.min(1, this.scale);
     HINTS.forEach(([x, y], i) => {
       const q = e - i * 0.14; if (q < 0 || q > 3.2) return;
       const a = Math.sin(Math.min(1, q / 3.2) * Math.PI) * (0.6 + 0.4 * Math.sin(q * 6));
       const r = r0 + 3 * Math.sin(q * 3);
-      g.globalAlpha = Math.max(0, a) * 0.5; g.drawImage(this.glows.get('lamp')!, x - r * 3, y - r * 3, r * 6, r * 6);
-      g.globalAlpha = Math.max(0, a); g.strokeStyle = '#ffd9a0'; g.fillStyle = '#fff0d0'; g.lineWidth = 1.6 / Math.min(1, this.scale);
-      g.beginPath(); g.moveTo(x - r * 1.8, y); g.lineTo(x + r * 1.8, y); g.moveTo(x, y - r * 1.8); g.lineTo(x, y + r * 1.8); g.stroke();
-      g.beginPath(); g.arc(x, y, r * 0.45, 0, Math.PI * 2); g.fill();
+      // A ring that opens and fades: here is something to touch.
+      const k = (q % 1.1) / 1.1;
+      g.globalAlpha = Math.max(0, a) * (1 - k); g.strokeStyle = '#ffd9a0'; g.lineWidth = 1.6 / Math.min(1, this.scale);
+      g.beginPath(); g.arc(x, y, r * (0.6 + k * 1.8), 0, Math.PI * 2); g.stroke();
     });
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
   }
   depth(y: number) { return 0.86 + 0.3 * ((y - 470) / 230); }
   alpha(d: Dot) {
@@ -362,18 +372,7 @@ export class Room {
       g.strokeStyle = col; g.globalAlpha = a * 0.6; g.lineWidth = 1.4;
       g.beginPath(); g.ellipse(d.x, d.y, 14 * s, 4.2 * s, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = a;
     }
-    g.globalCompositeOperation = 'lighter';
-    const sp = this.glows.get(col)!; const R = 38 * s * breathe;
-    g.drawImage(sp, x - R, y - R, R * 2, R * 2);
-    g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, 4.6 * s * (0.95 + d.sip * 0.2), 0, Math.PI * 2); g.fill();
-    if ((d.v || 0) >= 5) {
-      g.strokeStyle = '#ffd98a'; g.lineWidth = 1; g.globalAlpha = a * 0.55;
-      g.beginPath(); g.ellipse(x, y - 11 * s, 6.5 * s, 1.8 * s, 0, 0, Math.PI * 2); g.stroke();
-      const ang = t * 1.4 + d.phase; g.globalAlpha = a * 0.9; g.fillStyle = '#fff1c9';
-      g.beginPath(); g.arc(x + Math.cos(ang) * 6.5 * s, y - 11 * s + Math.sin(ang) * 1.8 * s, 1.1 * s, 0, Math.PI * 2); g.fill();
-      g.globalAlpha = a;
-    }
+    this.drawFigure(g, d, x, y, s * FIG, moving, dancing, t);
     if (d.wave) {
       const q = 1 - d.wave; g.strokeStyle = col; g.globalAlpha = a * d.wave * 0.9; g.lineWidth = 1.6;
       for (const off of [0, 0.25]) { const kk = Math.max(0, q - off); g.beginPath(); g.arc(x, y, 8 + kk * 34 * s, 0, Math.PI * 2); g.stroke(); }
@@ -381,9 +380,29 @@ export class Room {
     }
     if (d.cup >= 0) {
       const lift = d.sip ? Math.sin(Math.min(1, (1 - d.sip) * 1.6) * Math.PI) : d.cheer ? Math.sin(d.cheer * Math.PI) * 0.8 : 0;
-      this.drawCup(g, x + 13 * s - lift * 6 * s, y + 10 * s - lift * 10 * s, s * 1.35, d.cup, true, d.phase);
+      const sf = s * FIG; this.drawCup(g, x + 13 * sf - lift * 6 * sf, y + 10 * sf - lift * 10 * sf, s * 1.6, d.cup, true, d.phase);
     }
     g.globalAlpha = 1;
+  }
+
+  /**
+   * A visitor is a small light in their own colour: a soft halo and a warm core that breathes.
+   * Regulars (5+ nights) carry a thin gold ring. (x, y) is the centre of the light.
+   */
+  drawFigure(g: CanvasRenderingContext2D, d: Dot, x: number, y: number, s: number, _moving: boolean, _dancing: boolean | number | undefined, t: number) {
+    const col = COLOURS[d.c]; const a = g.globalAlpha;
+    const breathe = 1 + Math.sin(t * 1.2 + d.phase) * 0.06 + d.sip * 0.3 + d.cheer * 0.25;
+    const R = 20 * s * breathe;
+    const halo = g.createRadialGradient(x, y, 0, x, y, R);
+    halo.addColorStop(0, col); halo.addColorStop(0.35, col + '88'); halo.addColorStop(1, col + '00');
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.55; g.fillStyle = halo;
+    g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = a;
+    g.fillStyle = '#fff6e4'; g.beginPath(); g.arc(x, y, 4.4 * s * (0.95 + d.sip * 0.2), 0, Math.PI * 2); g.fill();
+    if ((d.v || 0) >= 5) {
+      g.strokeStyle = '#e8c27a'; g.lineWidth = 1; g.globalAlpha = a * 0.7;
+      g.beginPath(); g.arc(x, y, 8.5 * s, 0, Math.PI * 2); g.stroke(); g.globalAlpha = a;
+    }
   }
 
   drawBubbles(g: CanvasRenderingContext2D, d: Dot) {
@@ -405,18 +424,54 @@ export class Room {
     g.globalAlpha = 1;
   }
 
-  /** The night sky outside: stars twinkle; after a tap, a shooting star crosses for a second. */
+  /** Rain past the glass, and a flash of lightning over the city after a tap. */
   drawWindow(g: CanvasRenderingContext2D, t: number) {
-    const { x: cx, y: cy, r } = WINDOW;
-    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
-    for (const s of this.stars) { const a = this.reduced ? 0.6 : 0.45 + 0.4 * Math.sin(t * s.rate + s.ph); g.globalAlpha = a; g.fillStyle = '#f6ecd6'; g.fillRect(s.x, s.y, 1.6, 1.6); }
-    const k = t - this.syncUntil;
-    if (k >= 0 && k < 1.1) {
-      const x = cx - r * 0.8 + k * r * 1.6, y = cy - r * 0.75 + k * r * 0.5;
-      const grad = g.createLinearGradient(x, y, x - 60, y - 19); grad.addColorStop(0, `rgba(255,248,230,${1 - k / 1.1})`); grad.addColorStop(1, 'rgba(255,248,230,0)');
-      g.globalAlpha = 1; g.strokeStyle = grad; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 60, y - 19); g.stroke();
+    const { x0, y0, x1, y1 } = WINDOW; const top = y0 + 124;
+    g.save(); g.beginPath(); g.rect(x0, top, x1 - x0, y1 - top); g.clip();
+    const k = t - this.flashAt;
+    if (k >= 0 && k < 0.9) {
+      const f = k < 0.08 ? 1 : k < 0.18 ? 0.25 : k < 0.3 ? 0.8 : Math.max(0, 1 - (k - 0.3) / 0.6) * 0.5;
+      g.globalAlpha = f * 0.55; g.fillStyle = '#c9d6ff'; g.fillRect(x0, top, x1 - x0, y1 - top);
+      if (k < 0.3) { g.globalAlpha = f; g.strokeStyle = '#f4f6ff'; g.lineWidth = 1.6; g.beginPath(); let bx = x0 + 150, by = top; g.moveTo(bx, by); while (by < top + 90) { bx += (Math.sin(by * 1.7) * 9); by += 12; g.lineTo(bx, by); } g.stroke(); }
+    }
+    g.strokeStyle = '#b9c6d8'; g.lineWidth = 0.9;
+    if (!this.reduced) for (const r of this.rain) {
+      const y = top + r.y * (y1 - top + 20) - 10; g.globalAlpha = 0.28;
+      g.beginPath(); g.moveTo(r.x, y); g.lineTo(r.x - 1.5, y + r.l); g.stroke();
     }
     g.restore(); g.globalAlpha = 1;
+  }
+
+  /** Pendant lamps over the counter: a cord, a dark shade, and the patch of light they leave on the counter. */
+  drawLamps(g: CanvasRenderingContext2D) {
+    PENDANTS.forEach((p, i) => {
+      const l = this.lamps[i]; const ang = this.reduced ? 0 : l.a * 0.12;
+      const sx = p.x + Math.sin(ang) * p.y; const sy = Math.cos(ang) * p.y;
+      const on = l.dim ? 0.3 : 1;
+      // No cone in the air: the light shows only where it lands, a flat warm patch on the counter top.
+      const px = p.x + (sx - p.x) * 1.6;
+      g.fillStyle = `rgba(255,214,150,${0.16 * on})`;
+      g.beginPath(); g.ellipse(px, 398, 62, 7, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#08090b'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(p.x, 0); g.lineTo(sx, sy - 20); g.stroke();
+      g.save(); g.translate(sx, sy); g.rotate(-ang);
+      g.fillStyle = '#16211d'; g.beginPath(); g.moveTo(-6, -20); g.lineTo(6, -20); g.lineTo(22, 0); g.lineTo(-22, 0); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(-4, -19, 3, 16);
+      g.fillStyle = l.dim ? '#7a5a3a' : '#ffdea0'; g.beginPath(); g.ellipse(0, 0, 20, 3.2, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    });
+  }
+
+  /** The bass's strings shiver after a pluck. */
+  drawBass(g: CanvasRenderingContext2D, t: number) {
+    const k = t - this.pluckAt; if (k < 0 || k > 1.2 || this.reduced) return;
+    // Matches the painted bass (art/owl.js): leaning 0.16 rad from its foot at (18, 416).
+    g.save(); g.translate(18, 416); g.rotate(-0.16);
+    g.strokeStyle = 'rgba(255,236,200,0.8)'; g.lineWidth = 0.8;
+    for (const sx of [-2, -0.7, 0.7, 2]) {
+      const w = Math.sin(k * 60 + sx) * 2.2 * (1 - k / 1.2);
+      g.beginPath(); g.moveTo(sx, -230); g.quadraticCurveTo(sx * 1.5 + w, -133, sx * 2, -36); g.stroke();
+    }
+    g.restore();
   }
 
   drawGramophone(g: CanvasRenderingContext2D, t: number) {
@@ -427,9 +482,6 @@ export class Room {
       g.strokeStyle = 'rgba(255,220,170,0.45)'; g.lineWidth = 1.2;
       g.beginPath(); g.ellipse(x, y, 26, 6.8, 0, a, a + 0.8); g.stroke();
       g.beginPath(); g.ellipse(x, y, 18, 4.6, 0, a + Math.PI, a + Math.PI + 0.7); g.stroke();
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 + 0.1 * Math.sin(t * 2);
-      g.drawImage(this.glows.get('lamp')!, GRAMO.horn.x - 40, GRAMO.horn.y - 40, 80, 80);
-      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     }
     g.fillStyle = '#c9a56a'; g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill();
   }
@@ -500,14 +552,15 @@ export class Room {
     }
   }
 
+  /** A small brass lamp on each table with a cream shade, and the warm patch it lays on the table top. */
   drawCandles(g: CanvasRenderingContext2D, t: number) {
-    g.globalCompositeOperation = 'lighter';
     CANDLES.forEach((c, i) => {
-      const f = this.reduced ? 1 : 0.85 + 0.15 * Math.sin(t * 9 + i * 1.7) * Math.sin(t * 4.3 + i);
-      g.globalAlpha = 0.5 * f; g.drawImage(this.glows.get('candle')!, c.x - 26, c.y - 26, 52, 52);
+      const f = this.reduced ? 1 : 0.92 + 0.08 * Math.sin(t * 2.3 + i * 1.7);
+      g.globalAlpha = 0.22 * f; g.fillStyle = '#ffcf8a'; g.beginPath(); g.ellipse(c.x - 18, c.y + 2, 34, 6, 0, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1; g.fillStyle = '#8a6428'; g.fillRect(c.x - 0.8, c.y - 12, 1.6, 12); g.fillRect(c.x - 4, c.y - 1, 8, 2);
+      g.fillStyle = '#efdcb4'; g.beginPath(); g.moveTo(c.x - 3, c.y - 18); g.lineTo(c.x + 3, c.y - 18); g.lineTo(c.x + 6, c.y - 10); g.lineTo(c.x - 6, c.y - 10); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,214,150,0.9)'; g.fillRect(c.x - 6, c.y - 10.5, 12, 1.2);
     });
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    for (const c of CANDLES) { g.fillStyle = '#efe2c8'; g.fillRect(c.x - 2, c.y - 2, 4, 6); g.fillStyle = '#ffcf7a'; g.beginPath(); g.ellipse(c.x, c.y - 4, 1.6, 3, 0, 0, Math.PI * 2); g.fill(); }
   }
 
   drawSteam(g: CanvasRenderingContext2D) {

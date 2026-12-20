@@ -7,8 +7,6 @@ import Rain from './Rain.astro';
 <svg class="scene" data-room="unwind" viewBox="0 0 960 540" role="group" aria-label="A living room with a deep sofa, a fireplace and a rainy window">
   <defs>
     <linearGradient id="uw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-    <radialGradient id="uw-fire"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".55" /><stop offset="1" stop-color="#ff9a4a" stop-opacity="0" /></radialGradient>
-    <radialGradient id="uw-lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
     <clipPath id="uw-pane"><rect x="420" y="70" width="200" height="190" /></clipPath>
   </defs>
   <rect class="uw-wall" width="960" height="452" />
@@ -23,7 +21,6 @@ import Rain from './Rain.astro';
   <path class="frame" d="M420 70h200v190H420z" /><path class="frame thin" d="M520 70v190M420 165h200" />
   <!-- Fireplace: tap for fire -->
   <g class="uw-fp" data-sound="fire" role="button" tabindex="0" aria-label="Fire" aria-pressed="false">
-    <circle class="fire-glow" cx="150" cy="380" r="170" fill="url(#uw-fire)" />
     <path class="uw-mantel" d="M40 250h220v18H40z" /><path class="uw-brick" d="M56 268h188v184H56z" />
     <path class="uw-hearth" d="M90 320h120v132H90z" />
     <path class="uw-bricks" d="M56 290h34M210 290h34M56 314h34M210 314h34M56 340h34M210 340h34M56 366h34M210 366h34M56 392h34M210 392h34M56 418h34M210 418h34M73 268v22M227 268v22M73 314v26M227 314v26M73 366v26M227 366v26" />
@@ -35,7 +32,6 @@ import Rain from './Rain.astro';
   <g class="uw-lamp" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
     <path class="uw-pole" d="M880 452V200M856 452h48" /><path class="uw-shade" d="M846 200l16-50h36l16 50z" />
   </g>
-  <circle class="lamp-glow" cx="880" cy="210" r="170" fill="url(#uw-lamp)" pointer-events="none" />
   <!-- Sofa -->
   <path class="uw-back" d="M330 300c0-24 14-34 40-34h360c26 0 40 10 40 34v70H330z" />
   <path class="uw-seat" d="M310 360h480v60H310z" />

@@ -52,3 +52,22 @@
 | 2026-12-13 | news (gadgets) | xiaomi-18-launch-price-specs | 3 sources (Android Authority, 91mobiles, Gizmochina) |
 | 2026-12-13 | basics | how-coalition-governments-work | 4 sources (Institute for Government, Israel Democracy Institute, Knesset Basic Law, Guinness World Records) |
 | 2026-12-13 | daily | Belgium 541 days without a government fact | 1 source (Guinness World Records) |
+| 2026-12-19 | news | eu-tiktok-fine-addictive-design | 3 sources (Al Jazeera, The Next Web, The Brussels Times) |
+| 2026-12-19 | news | uk-house-of-lords-elected-senate-plan | 3 sources (CNN via KEYT, blue News, Newsweek) |
+| 2026-12-19 | news | atlantic-deep-water-chimney-study | 3 sources (University of Exeter, Scienmag, ECO Magazine) + Nature DOI |
+| 2026-12-19 | news | pompeii-latrine-roman-diet-dna | 3 sources (Euronews, StabiaChannel, Infobae) |
+| 2026-12-19 | basics | fix-a-running-toilet | 3 sources (NYC DEP, US EPA WaterSense, Family Handyman) + quiz |
+| 2026-12-19 | daily | UK and Iran clerics-in-parliament fact | 1 source (CNN via KEYT, citing Humanists UK) |
+| 2026-12-19 | note | skipped | No gadgets post or Arcade top-up this run (run restarted late after an API cut-off; kept to the routine's 4 news + 1 guide) |
+| 2026-12-20 | news | kumasi-waste-soil-phosphorus-study | 3 sources (University of Göttingen, Eos/AGU, EurekAlert) + JGR Biogeosciences DOI |
+| 2026-12-20 | news | children-brain-networks-starburst-study | 4 sources (UC San Diego, News-Medical, EurekAlert, Nature Neuroscience) |
+| 2026-12-20 | news | gpt-6-3-astra-phone-pin-video-test | 3 sources (The Register, Android Authority, GadgetReview) |
+| 2026-12-20 | news | un-caretaker-secretary-general-pollard | 4 sources (AP via The New Arab, Reuters via New Voice of Ukraine, HNGN, UN Ask DAG) |
+| 2026-12-20 | basics | compost-at-home-basics | 3 sources (US EPA, RHS, Penn State Extension) + quiz |
+| 2026-12-20 | daily | UN 1961 leadership-gap fact | 1 source (HNGN) |
+| 2026-12-20 | note | daily cap | 4 news posts already published for 20 December (curious, research, technology, world; written for the 16 December run that was cut off): today's run should add at most 1 (gadgets) plus the Arcade top-up, which this run skipped |
+| 2026-12-20 | news | sara-duterte-removed-impeachment-explained | 5 sources (Al Jazeera, UCA News, GMA News, Gulf News, Philippine Constitution Art. XI) (5th and last news slot for 20 December; from the Siam-approved catch-up run for the cut-off 17 December run) |
+| 2026-12-20 | basics | how-impeachment-works | 4 sources (USA.gov, US Senate, Philippine Constitution Art. XI, Korea Herald) + quiz (same run) |
+| 2026-12-20 | arcade | myths/ballpark/events | +5 myths, +3 ballpark, +3 events (Quartets skipped) |
+| 2026-12-20 | daily | US impeachment removals fact | 1 source (USA.gov) |
+| 2026-12-20 | note | daily cap | 20 December is now full: 5 news posts and 2 basics guides. A TikTok duplicate and a pristine-galaxy (UMP-DLA-1, Nature 16 Dec) draft from the same catch-up run were not published. |

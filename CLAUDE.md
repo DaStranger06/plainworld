@@ -13,6 +13,7 @@ Static site (Astro 7) that publishes plain-English news explainers and beginner 
 - Change only what the task needs. Say how you will know it worked, then check that.
 - **Any visual change:** `npm run build && npm run shoot`, then open the screenshots (phone and desktop, light and dark) and fix what looks wrong before merging. Pass paths to shoot only some pages: `npm run shoot -- /basics/`.
 - Free tools only, with permissive licences. Never copy another site's design, text or images.
+- **Research and improvement:** Claude owns Sekai's research and improvement (Siam, 2026-12-14). Before any design, feature or improvement task, read `intel/INTELLIGENCE_SYSTEM.md`, then `intel/LESSONS_LEARNED.md` and the top of `intel/PRODUCT_ROADMAP.md`. After the task, update the file it touched. Never record research, tests or results that did not happen.
 
 ## Skills (in `.claude/skills/`, loaded automatically)
 
@@ -30,7 +31,8 @@ Vetted copies; each folder has its licence and source. One skill owns each job, 
 | Painted scenes and generative art (watercolour washes, page art) | `algorithmic-art` (vanilla canvas, not p5: p5 is LGPL), `canvas-design` for static pieces |
 | Speed, search and AI answers | `core-web-vitals`, `seo`, `schema-markup`, `aeo` |
 | Current HTML/CSS/JS patterns before writing front-end code (dialogs, popovers, view transitions, scroll animation, forms) | `modern-web-guidance` (local Google Chrome guides; open its `INDEX.md`) |
-| All copy | `unslop`; scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
+| Open creative choices (layout, names, game ideas, art direction) | `antialgorithm` (installed on Siam's PC, not vendored) |
+| All copy | `unslop` then, for guides and explainers, `structural-humanizer` (PC only); scan: `python3 -I .claude/skills/unslop/scripts/banned_phrase_scan.py <file>` |
 | Cited links support their claims | `source-audit` |
 | Find your way around the code (where is X, what calls Y, what breaks if I change Z) | `graphify`; see "Code map" below |
 | Find outdated rules in CLAUDE.md, AUTOPILOT.md and these skills | `/claude-api prompt-audit` (built into Claude Code, so not copied here). It proposes a diff; apply only the hunks Siam approves. |

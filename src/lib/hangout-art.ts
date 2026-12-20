@@ -15,12 +15,17 @@ export const ENTRY = { x: 30, y: 520 };
 export const BAR = { x0: 600, x1: 976, top: 392, front: 482 };
 /** The gramophone on its cabinet: tap it for the record crate. */
 export const GRAMO = { x0: 456, x1: 612, y0: 258, y1: 446, horn: { x: 596, y: 276 }, plate: { x: 500, y: 350 } };
-/** The round moon window, with stars over the field outside. */
-export const WINDOW = { x: 250, y: 205, r: 128 };
+/** The window: rain over the city, blinds half down. x/y is its centre (for hints). */
+export const WINDOW = { x: 250, y: 205, x0: 124, y0: 72, x1: 376, y1: 330 };
+/** The stage corner: the bass, the microphone and the saxophone. Tap it for the record crate. */
+export const STAGE = { x0: -200, x1: 110, y0: 150, y1: 452 };
+/** Pendant lamps over the counter (they swing and dim when tapped). */
+export const PENDANTS = [{ x: 700, y: 168 }, { x: 880, y: 168 }];
 export const KETTLE = { x: 700, y: 356, spout: { x: 735, y: 340 } };
 export const CAT = { x: 186, y: 332 };
 export const BARISTA_HOME = 850;
 export const TABLES = [{ x: 170, y: 560 }, { x: 430, y: 600 }, { x: 740, y: 585 }];
+/** A small shaded lamp on each table. */
 export const CANDLES = TABLES.map((t) => ({ x: t.x + 18, y: t.y - 32 }));
 /** The woven mat: dance here while a record plays. */
 export const RUG = { x: 430, y: 598, rx: 210, ry: 63 };
@@ -34,11 +39,11 @@ export const DRINKS = [
   { id: 'tea', name: 'Jasmine tea', fill: '#c9a24a' },
 ];
 
-/** y is where the light floats when seated; base is the floor point it sits on. */
+/** y is just below a seated visitor's head; base is the floor point the seat stands on. */
 export type Seat = { x: number; y: number; base: number };
 export const SEATS: Seat[] = [
   ...[655, 725, 795, 865].map((x) => ({ x, y: 446, base: 508 })),
-  ...TABLES.flatMap((t) => [{ x: t.x - 58, y: t.y - 32, base: t.y + 2 }, { x: t.x + 58, y: t.y - 32, base: t.y + 2 }]),
+  ...TABLES.flatMap((t) => [{ x: t.x - 58, y: t.y - 40, base: t.y + 2 }, { x: t.x + 58, y: t.y - 40, base: t.y + 2 }]),
 ];
 export const OBSTACLES = [
   ...TABLES.map((t) => ({ x: t.x, y: t.y - 8, rx: 46, ry: 14 })),

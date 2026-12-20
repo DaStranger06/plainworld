@@ -155,7 +155,7 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M132 170v-46" ${o}/><circle cx="132" cy="104" r="34" fill="${LEAF}" ${o}/><circle cx="118" cy="94" r="10" fill="${W}" opacity=".3"/>
     <path d="M236 170v-60h40v60" fill="${GREY}" ${o}/><path d="M246 110v-26h14v26" fill="${GREY}" ${o}/>
     <path d="M252 76c-10-14 6-20 0-34M266 60c14-6 30 6 40-4" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".5"/>
-    <path d="M170 60c40-26 90-22 120 6" fill="none" stroke="${p.m}" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
+    <path d="M170 60c40-26 90-22 120 6" fill="none" stroke="${p.m}" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10"/>
     <path d="M196 90c20 10 30 26 26 50" fill="none" stroke="${p.d}" stroke-width="6" stroke-linecap="round"/><path d="M212 130l10 12 10-14" fill="none" stroke="${p.d}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
     <g transform="translate(150 34)"><circle cx="20" cy="20" r="20" fill="${W}" ${thin}/><text x="6" y="27" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="${INK}">CO2</text></g>
     <circle cx="330" cy="50" r="18" fill="${SUN}" ${o}/>`,
@@ -865,6 +865,124 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M80 150h240v50H80z" fill="${CREAM}" ${o}/>
     ${[110, 160, 210, 260, 290].map((x) => `<circle cx="${x}" cy="175" r="9" fill="${W}" ${thin}/>`).join('')}
     <path d="M100 82c10-6 22-8 32-6M176 82c10-6 22-8 32-6M272 82c10-6 22-8 32-6" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`,
+  // A phone whose screen is a slot machine with three reels of short videos and a pull lever: TikTok's "addictive design" fine.
+  'slot-machine-phone': (p) => `${shadow(200, 110)}
+    <rect x="130" y="20" width="140" height="196" rx="22" fill="${INK}" ${o}/>
+    <rect x="142" y="36" width="116" height="164" rx="12" fill="${p.d}"/>
+    <rect x="150" y="70" width="100" height="70" rx="8" fill="${CREAM}" ${thin}/>
+    ${[0, 1, 2].map((i) => `<rect x="${156 + i * 32}" y="78" width="26" height="54" rx="4" fill="${W}" ${thin}/><path d="M${164 + i * 32} 96v18l12-9z" fill="${i === 1 ? SUN : p.m}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}
+    <path d="M160 160h80M170 176h60" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+    <path d="M270 120h22V58" fill="none" ${o}/><circle cx="292" cy="50" r="12" fill="${SUN}" ${o}/>
+    <path d="M100 70l-16-8M96 110h-20M100 150l-16 8" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round"/>`,
+
+  // A red upholstered bench with a crown tag struck through, beside a ballot going into a box: replacing the Lords with an elected senate.
+  'lords-to-senate': (p) => `${shadow(200, 150)}
+    <path d="M40 120h170v60H40z" fill="#b5413b" ${o}/><path d="M40 92h170v34H40z" fill="#c9554e" ${o}/>
+    <path d="M52 180v26M198 180v26" ${o}/>
+    <path d="M70 140h110M70 160h110" stroke="${INK}" stroke-width="2.5" opacity=".35"/>
+    <g transform="translate(96 40)"><path d="M0 34l8-28 14 16 12-20 12 20 14-16 8 28z" fill="${SUN}" ${thin}/><path d="M-6 44L74 0" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
+    <rect x="252" y="130" width="96" height="76" rx="6" fill="${p.m}" ${o}/><path d="M276 130h48" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    <g transform="rotate(-8 300 96)"><rect x="276" y="62" width="48" height="62" rx="4" fill="${W}" ${o}/><path d="M286 82l8 8 16-16" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 106h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`,
+
+  // A cross-section of the deep Atlantic: cold water rising up a crack in the sea floor past an undersea ridge, with an arrow.
+  'ocean-chimney': (p) => `
+    <path d="M0 40h400v200H0z" fill="${SKY}"/><path d="M0 120h400v120H0z" fill="${p.m}" opacity=".55"/>
+    <path d="M0 40c30-8 60 8 90 0s60-8 90 0 60 8 90 0 60-8 130 0" fill="none" ${o}/>
+    <path d="M0 214l90-20 60 10 50-90 40 80 70-14 90 18v42H0z" fill="#9c6f45" ${o}/>
+    <path d="M196 214l8-60 6 60" fill="${INK}" opacity=".5"/>
+    <path d="M60 196c50 0 100 4 136 4 0-40 0-90 10-140" fill="none" stroke="${W}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M60 196c50 0 100 4 136 4 0-40 0-90 10-140" fill="none" stroke="${p.d}" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10"/>
+    <path d="M192 74l14-22 14 22z" fill="${p.d}" ${thin}/>`,
+
+  // A Roman clay pot tipped over with figs, a tiny fish skeleton and a glass perfume bottle spilling from it: what a Pompeii cesspit holds.
+  'roman-cesspit': (p) => `
+    <path d="M0 150h400v90H0z" fill="#b98a5a"/><path d="M0 150c60-6 120 6 200 0s140-6 200 0" fill="none" ${o}/>
+    <g transform="rotate(-70 170 150)"><path d="M140 70c-30 20-30 100 0 130h60c30-30 30-110 0-130z" fill="#c6744a" ${o}/><path d="M146 70h48v-18h-48z" fill="#c6744a" ${o}/><path d="M152 110h36M150 150h40" stroke="${INK}" stroke-width="3" opacity=".4"/></g>
+    ${[[250, 182], [282, 196], [262, 210]].map(([x, y]) => `<path d="M${x} ${y - 14}c-14 4-16 22 0 24 16-2 14-20 0-24z" fill="#7a4a6e" ${thin}/><path d="M${x} ${y - 14}v-6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <g transform="translate(300 170)"><path d="M0 14h46M10 6v16M20 4v20M30 6v16" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><path d="M46 14l12-8v16z" fill="${CREAM}" ${thin}/></g>
+    <g transform="translate(330 96)"><path d="M10 0h12v14c10 6 14 18 14 30 0 14-10 22-20 22S-4 58-4 44C-4 32 0 20 10 14z" fill="${SKY}" opacity=".85" ${thin}/><path d="M8 34c4-6 10-8 16-6" stroke="${W}" stroke-width="4" stroke-linecap="round"/></g>`,
+
+  // A toilet cistern with its lid lifted, showing the fill valve, float, overflow tube and flapper with a drip below: fixing a running toilet.
+  'toilet-tank': (p) => `${shadow(200, 120)}
+    <rect x="110" y="34" width="180" height="30" rx="6" fill="${W}" ${o} transform="rotate(-10 110 34)"/>
+    <rect x="116" y="70" width="168" height="120" rx="10" fill="${CREAM}" ${o}/>
+    <path d="M124 100h152v82a6 6 0 0 1-6 6H130a6 6 0 0 1-6-6z" fill="${SKY}" opacity=".8"/>
+    <path d="M124 100h152" stroke="${INK}" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <path d="M150 188V96" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><rect x="140" y="118" width="20" height="24" rx="4" fill="${p.m}" ${thin}/>
+    <path d="M150 96h18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <rect x="228" y="84" width="14" height="94" rx="4" fill="${GREY}" ${thin}/>
+    <path d="M212 186c0-14 32-14 32 0z" fill="${p.d}" ${thin}/><path d="M228 172c-14-30-40-40-58-60" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <path d="M150 190v14h100v-14" fill="none" ${o}/>
+    <path d="M228 214c-6 8-6 14 0 14s6-6 0-14z" fill="${p.m}" ${thin}/>`,
+  // An empty high-backed chair behind a desk with a blank name card and a small "acting" sign beside it: a UN leadership gap.
+  'empty-chair': (p) => `${shadow(200, 140)}
+    <path d="M60 150h280v18H60z" fill="${p.d}" ${o}/><path d="M76 168v40M324 168v40" ${o}/>
+    <path d="M168 42h64c8 0 12 4 12 12v60h-88V54c0-8 4-12 12-12z" fill="${p.m}" ${o}/>
+    <path d="M182 60h36M182 78h36" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <path d="M150 114h100v14H150z" fill="${p.m}" ${o}/><path d="M162 128v22M238 128v22" ${thin}/>
+    <path d="M166 150l-6 20h80l-6-20z" fill="${CREAM}" ${thin}/>
+    <rect x="178" y="152" width="44" height="14" rx="3" fill="${W}" ${thin}/>
+    <g transform="translate(276 92)"><rect x="0" y="0" width="58" height="36" rx="6" fill="${SUN}" ${o}/><path d="M29 36v22" ${o}/>
+    <path d="M12 14h34M12 24h22" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>
+    <g transform="translate(70 96)"><circle cx="20" cy="20" r="20" fill="${CREAM}" ${o}/><path d="M20 8v12l8 6" fill="none" ${thin}/></g>`,
+
+  // A thumb over a phone whose screen is covered, a webcam eye watching, and a keypad of question marks: a PIN guessed from video.
+  'hidden-keypad': (p) => `${shadow(200, 110)}
+    <rect x="150" y="40" width="110" height="176" rx="20" fill="${INK}" ${o}/>
+    <rect x="160" y="54" width="90" height="148" rx="10" fill="${GREY}"/>
+    ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<circle cx="${180 + c * 25}" cy="${96 + r * 30}" r="10" fill="${CREAM}" ${thin}/>`).join('')).join('')}
+    <path d="M150 128c26-6 48 4 60 26 6 12 2 24-10 26l-60 6c-22 2-36-14-34-34 2-14 18-22 44-24z" fill="#e7b48b" ${o}/>
+    <path d="M196 146c8-2 14 0 18 6" fill="none" ${thin}/>
+    <g transform="translate(70 40)"><rect x="0" y="0" width="56" height="40" rx="10" fill="${p.d}" ${o}/><circle cx="28" cy="20" r="11" fill="${W}" ${thin}/><circle cx="28" cy="20" r="5" fill="${INK}"/><path d="M28 40v14" ${o}/></g>
+    <path d="M126 70c10 10 18 24 24 40" fill="none" stroke="${p.d}" stroke-width="3" stroke-dasharray="5 7"/>
+    <g font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="${p.d}"><text x="292" y="80">?</text><text x="316" y="118">?</text><text x="290" y="156">?</text><text x="320" y="190">?</text></g>`,
+
+  // A brain-shaped outline whose network lines start from one shared centre and branch out in different directions: brains that grow more individual with age.
+  'brain-starburst': (p) => `${shadow(200, 110)}
+    <path d="M200 40c-26-16-62-8-72 18-26 2-42 28-30 50-14 18-6 46 18 52 6 26 40 36 60 20 8 14 40 14 48 0 20 16 54 6 60-20 24-6 32-34 18-52 12-22-4-48-30-50-10-26-46-34-72-18z" fill="${CREAM}" ${o}/>
+    <path d="M200 44v150" stroke="${INK}" stroke-width="3" stroke-dasharray="4 8" opacity=".5"/>
+    ${[[-70, -50], [-84, 6], [-60, 52], [64, -56], [86, -4], [72, 48], [-20, -66], [24, 64]].map(([dx, dy], i) => `<path d="M200 118L${200 + dx} ${118 + dy}" stroke="${i % 2 ? p.d : p.m}" stroke-width="5" stroke-linecap="round"/><circle cx="${200 + dx}" cy="${118 + dy}" r="${i % 3 ? 8 : 11}" fill="${i % 2 ? SUN : p.m}" ${thin}/>`).join('')}
+    <circle cx="200" cy="118" r="14" fill="${p.d}" ${o}/>`,
+
+  // A maize plant in a field whose topsoil holds bits of brick, ash, bone and eggshell: city waste raising soil phosphorus.
+  'waste-soil': (p) => `
+    <path d="M0 110h400v130H0z" fill="#a8774c"/><path d="M0 170h400v70H0z" fill="#8c5f3a"/>
+    <path d="M0 110c50-6 100 4 150 0s100-6 150 0 70 4 100 0" fill="none" ${o}/>
+    ${[[52, 136, 0], [120, 150, 1], [262, 138, 2], [330, 152, 3], [86, 200, 2], [300, 204, 0], [190, 196, 1]].map(([x, y, k]) => k === 0 ? `<rect x="${x - 12}" y="${y - 7}" width="24" height="14" rx="2" fill="#c8553d" ${thin}/>` : k === 1 ? `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="${INK}" opacity=".85"/>` : k === 2 ? `<path d="M${x - 14} ${y}h28M${x - 14} ${y - 5}v10M${x + 14} ${y - 5}v10" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M${x - 10} ${y + 6}l6-12 6 8 8-6z" fill="${W}" ${thin}/>`).join('')}
+    <path d="M200 110V30" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M200 96c-24-10-44-4-52 6 16 6 36 6 52-6zM200 76c22-12 44-8 52 2-14 8-36 10-52-2zM200 56c-18-12-36-10-42-2 12 8 28 10 42 2z" fill="${LEAF}" ${thin}/>
+    <path d="M206 64c10-4 18 2 18 14s-8 22-14 22-8-10-8-18 0-16 4-18z" fill="${SUN}" ${thin}/>
+    <g transform="translate(300 40)"><circle cx="24" cy="24" r="24" fill="${p.m}" ${o}/><text x="24" y="33" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="${W}">P</text></g>`,
+
+  // A slatted wooden compost bin with brown leaves and green peelings in layers, a garden fork resting against it: home composting.
+  'compost-bin': (p) => `${shadow(200, 130)}
+    <path d="M100 90h200v120H100z" fill="#7a5233" ${o}/>
+    <path d="M110 120h180v84H110z" fill="#5c3b22"/>
+    <path d="M110 120c20-10 40-4 60-8s40 6 60 0 40-4 60 4" fill="none" stroke="${SUN}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M118 146c18-6 30 0 46-4M200 140c16 4 30-2 44 2M140 170c14 4 28-2 40 0M220 176c14-4 30 2 44-2" fill="none" stroke="${LEAF}" stroke-width="8" stroke-linecap="round"/>
+    ${[100, 130, 160, 190].map((y) => `<path d="M100 ${y + 18}h200" stroke="${INK}" stroke-width="3" opacity=".6"/>`).join('')}
+    <path d="M96 90h208" ${o}/><path d="M100 90v120M300 90v120M200 90v120" ${thin}/>
+    <path d="M150 90c6-18 18-24 30-22-2 12-14 22-30 22zM226 88c-2-16 8-28 22-30 2 14-8 26-22 30z" fill="${LEAF}" ${thin}/>
+    <path d="M196 84c4-12 14-16 22-14-2 8-10 14-22 14z" fill="#e8833a" ${thin}/>
+    <g transform="translate(318 60) rotate(12)"><path d="M0 0v130" stroke="#8a6a44" stroke-width="7" stroke-linecap="round"/><path d="M-14 130h28M-14 130v26M-5 130v26M5 130v26M14 130v26" fill="none" stroke="${GREY}" stroke-width="5" stroke-linecap="round"/><path d="M-10 -6h20" stroke="${INK}" stroke-width="7" stroke-linecap="round"/></g>
+    <g transform="translate(60 120)"><path d="M0 60c-4-30 10-52 30-60 8 22-2 50-30 60z" fill="${p.m}" ${o}/><path d="M2 58c8-18 16-32 26-52" fill="none" ${thin}/></g>`,
+  // An empty high-backed chair beside a gavel and a scroll of charges: an official removed by impeachment.
+  'empty-chair-gavel': (p) => `${shadow(200, 140)}
+    <path d="M130 40h80v110h-80z" fill="${p.d}" ${o}/>
+    <path d="M120 150h100v18H120z" fill="${p.m}" ${o}/>
+    <path d="M130 168v44M210 168v44" ${o}/>
+    <path d="M146 60h48v70h-48z" fill="${p.m}" ${thin} opacity=".9"/>
+    <g transform="translate(270 150) rotate(-30)"><rect x="-34" y="-14" width="68" height="28" rx="6" fill="${SUN}" ${o}/><path d="M0 14v50" ${o}/></g>
+    <path d="M236 206h80" ${o}/><rect x="244" y="194" width="64" height="12" rx="3" fill="${GREY}" ${thin}/>
+    <path d="M260 60h60v74h-60z" fill="${CREAM}" ${o}/><path d="M270 78h40M270 92h40M270 106h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+
+  // A scroll of numbered articles with a wax seal, and two chambers' vote counts: how impeachment works.
+  'impeachment-scroll': (p) => `${shadow(200, 130)}
+    <path d="M110 40h170v150H110z" fill="${CREAM}" ${o}/>
+    <rect x="96" y="30" width="198" height="20" rx="10" fill="${p.m}" ${o}/><rect x="96" y="182" width="198" height="20" rx="10" fill="${p.m}" ${o}/>
+    ${[0, 1, 2, 3].map((i) => `<text x="128" y="${84 + i * 26}" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${INK}">${['I', 'II', 'III', 'IV'][i]}</text><path d="M162 ${78 + i * 26}h92" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`).join('')}
+    <circle cx="276" cy="168" r="22" fill="${p.d}" ${o}/><path d="M266 168l7 7 13-14" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 90h40v24h-40zM300 126h40v24h-40z" fill="${SUN}" ${thin}/><path d="M310 102h20M310 138h20" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
