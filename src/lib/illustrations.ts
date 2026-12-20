@@ -914,6 +914,58 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M212 186c0-14 32-14 32 0z" fill="${p.d}" ${thin}/><path d="M228 172c-14-30-40-40-58-60" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 4"/>
     <path d="M150 190v14h100v-14" fill="none" ${o}/>
     <path d="M228 214c-6 8-6 14 0 14s6-6 0-14z" fill="${p.m}" ${thin}/>`,
+  // An empty high-backed chair behind a desk with a blank name card and a small "acting" sign beside it: a UN leadership gap.
+  'empty-chair': (p) => `${shadow(200, 140)}
+    <path d="M60 150h280v18H60z" fill="${p.d}" ${o}/><path d="M76 168v40M324 168v40" ${o}/>
+    <path d="M168 42h64c8 0 12 4 12 12v60h-88V54c0-8 4-12 12-12z" fill="${p.m}" ${o}/>
+    <path d="M182 60h36M182 78h36" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <path d="M150 114h100v14H150z" fill="${p.m}" ${o}/><path d="M162 128v22M238 128v22" ${thin}/>
+    <path d="M166 150l-6 20h80l-6-20z" fill="${CREAM}" ${thin}/>
+    <rect x="178" y="152" width="44" height="14" rx="3" fill="${W}" ${thin}/>
+    <g transform="translate(276 92)"><rect x="0" y="0" width="58" height="36" rx="6" fill="${SUN}" ${o}/><path d="M29 36v22" ${o}/>
+    <path d="M12 14h34M12 24h22" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>
+    <g transform="translate(70 96)"><circle cx="20" cy="20" r="20" fill="${CREAM}" ${o}/><path d="M20 8v12l8 6" fill="none" ${thin}/></g>`,
+
+  // A thumb over a phone whose screen is covered, a webcam eye watching, and a keypad of question marks: a PIN guessed from video.
+  'hidden-keypad': (p) => `${shadow(200, 110)}
+    <rect x="150" y="40" width="110" height="176" rx="20" fill="${INK}" ${o}/>
+    <rect x="160" y="54" width="90" height="148" rx="10" fill="${GREY}"/>
+    ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<circle cx="${180 + c * 25}" cy="${96 + r * 30}" r="10" fill="${CREAM}" ${thin}/>`).join('')).join('')}
+    <path d="M150 128c26-6 48 4 60 26 6 12 2 24-10 26l-60 6c-22 2-36-14-34-34 2-14 18-22 44-24z" fill="#e7b48b" ${o}/>
+    <path d="M196 146c8-2 14 0 18 6" fill="none" ${thin}/>
+    <g transform="translate(70 40)"><rect x="0" y="0" width="56" height="40" rx="10" fill="${p.d}" ${o}/><circle cx="28" cy="20" r="11" fill="${W}" ${thin}/><circle cx="28" cy="20" r="5" fill="${INK}"/><path d="M28 40v14" ${o}/></g>
+    <path d="M126 70c10 10 18 24 24 40" fill="none" stroke="${p.d}" stroke-width="3" stroke-dasharray="5 7"/>
+    <g font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="${p.d}"><text x="292" y="80">?</text><text x="316" y="118">?</text><text x="290" y="156">?</text><text x="320" y="190">?</text></g>`,
+
+  // A brain-shaped outline whose network lines start from one shared centre and branch out in different directions: brains that grow more individual with age.
+  'brain-starburst': (p) => `${shadow(200, 110)}
+    <path d="M200 40c-26-16-62-8-72 18-26 2-42 28-30 50-14 18-6 46 18 52 6 26 40 36 60 20 8 14 40 14 48 0 20 16 54 6 60-20 24-6 32-34 18-52 12-22-4-48-30-50-10-26-46-34-72-18z" fill="${CREAM}" ${o}/>
+    <path d="M200 44v150" stroke="${INK}" stroke-width="3" stroke-dasharray="4 8" opacity=".5"/>
+    ${[[-70, -50], [-84, 6], [-60, 52], [64, -56], [86, -4], [72, 48], [-20, -66], [24, 64]].map(([dx, dy], i) => `<path d="M200 118L${200 + dx} ${118 + dy}" stroke="${i % 2 ? p.d : p.m}" stroke-width="5" stroke-linecap="round"/><circle cx="${200 + dx}" cy="${118 + dy}" r="${i % 3 ? 8 : 11}" fill="${i % 2 ? SUN : p.m}" ${thin}/>`).join('')}
+    <circle cx="200" cy="118" r="14" fill="${p.d}" ${o}/>`,
+
+  // A maize plant in a field whose topsoil holds bits of brick, ash, bone and eggshell: city waste raising soil phosphorus.
+  'waste-soil': (p) => `
+    <path d="M0 110h400v130H0z" fill="#a8774c"/><path d="M0 170h400v70H0z" fill="#8c5f3a"/>
+    <path d="M0 110c50-6 100 4 150 0s100-6 150 0 70 4 100 0" fill="none" ${o}/>
+    ${[[52, 136, 0], [120, 150, 1], [262, 138, 2], [330, 152, 3], [86, 200, 2], [300, 204, 0], [190, 196, 1]].map(([x, y, k]) => k === 0 ? `<rect x="${x - 12}" y="${y - 7}" width="24" height="14" rx="2" fill="#c8553d" ${thin}/>` : k === 1 ? `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="${INK}" opacity=".85"/>` : k === 2 ? `<path d="M${x - 14} ${y}h28M${x - 14} ${y - 5}v10M${x + 14} ${y - 5}v10" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M${x - 10} ${y + 6}l6-12 6 8 8-6z" fill="${W}" ${thin}/>`).join('')}
+    <path d="M200 110V30" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M200 96c-24-10-44-4-52 6 16 6 36 6 52-6zM200 76c22-12 44-8 52 2-14 8-36 10-52-2zM200 56c-18-12-36-10-42-2 12 8 28 10 42 2z" fill="${LEAF}" ${thin}/>
+    <path d="M206 64c10-4 18 2 18 14s-8 22-14 22-8-10-8-18 0-16 4-18z" fill="${SUN}" ${thin}/>
+    <g transform="translate(300 40)"><circle cx="24" cy="24" r="24" fill="${p.m}" ${o}/><text x="24" y="33" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="${W}">P</text></g>`,
+
+  // A slatted wooden compost bin with brown leaves and green peelings in layers, a garden fork resting against it: home composting.
+  'compost-bin': (p) => `${shadow(200, 130)}
+    <path d="M100 90h200v120H100z" fill="#7a5233" ${o}/>
+    <path d="M110 120h180v84H110z" fill="#5c3b22"/>
+    <path d="M110 120c20-10 40-4 60-8s40 6 60 0 40-4 60 4" fill="none" stroke="${SUN}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M118 146c18-6 30 0 46-4M200 140c16 4 30-2 44 2M140 170c14 4 28-2 40 0M220 176c14-4 30 2 44-2" fill="none" stroke="${LEAF}" stroke-width="8" stroke-linecap="round"/>
+    ${[100, 130, 160, 190].map((y) => `<path d="M100 ${y + 18}h200" stroke="${INK}" stroke-width="3" opacity=".6"/>`).join('')}
+    <path d="M96 90h208" ${o}/><path d="M100 90v120M300 90v120M200 90v120" ${thin}/>
+    <path d="M150 90c6-18 18-24 30-22-2 12-14 22-30 22zM226 88c-2-16 8-28 22-30 2 14-8 26-22 30z" fill="${LEAF}" ${thin}/>
+    <path d="M196 84c4-12 14-16 22-14-2 8-10 14-22 14z" fill="#e8833a" ${thin}/>
+    <g transform="translate(318 60) rotate(12)"><path d="M0 0v130" stroke="#8a6a44" stroke-width="7" stroke-linecap="round"/><path d="M-14 130h28M-14 130v26M-5 130v26M5 130v26M14 130v26" fill="none" stroke="${GREY}" stroke-width="5" stroke-linecap="round"/><path d="M-10 -6h20" stroke="${INK}" stroke-width="7" stroke-linecap="round"/></g>
+    <g transform="translate(60 120)"><path d="M0 60c-4-30 10-52 30-60 8 22-2 50-30 60z" fill="${p.m}" ${o}/><path d="M2 58c8-18 16-32 26-52" fill="none" ${thin}/></g>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
