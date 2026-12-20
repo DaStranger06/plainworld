@@ -137,6 +137,10 @@ const siteLd = {
       // Before first paint: the last known mood (season, sun, weather; src/lib/ambient.ts refreshes it), and the theme.
       // A theme the visitor picked holds for 8 hours; otherwise night means dark.
       (function () {
+        // Menu prototype: ?menu=morph|push|drop (remembered for the visit). Remove once one is chosen.
+        try { var q = new URLSearchParams(location.search).get('menu'); if (q) sessionStorage.setItem('pw-menu', q); document.documentElement.dataset.menu = sessionStorage.getItem('pw-menu') || 'morph'; } catch (e) {}
+      })();
+      (function () {
         try {
           var r = document.documentElement, m = JSON.parse(localStorage.getItem('pw-mood') || 'null');
           var t = localStorage.getItem('theme'), at = Number(localStorage.getItem('theme-at') || 0);
