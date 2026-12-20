@@ -43,7 +43,7 @@ Every automated run follows it exactly. Humans can edit it to change how the sit
    - 1 new **Quartets** group of 6 to 8 words (`src/data/games/quartets.ts`). Write every other meaning of each word into the other groups it fits, and add a `CLASH` pair when every word of one group also fits another. `npm test` checks that no puzzle can hide a second group of four.
    Never duplicate an existing entry (`npm test` fails on duplicates). Check facts as strictly as for articles.
 8. **Check.** Run `npm test`, `npm run build` (it validates content first) and `npm run check:site`. Fix every error. Do not weaken the validator to make something pass.
-9. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site.
+9. **Publish.** Commit with a message like `news: <slug>` or `basics: <slug>` and push to `main`. The deploy workflow publishes the site. Commits are authored as Sazzad (`.claude/settings.json` sets `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`; keep them), so the work counts on his GitHub profile. End every commit message with `Co-Authored-By: Claude <noreply@anthropic.com>`.
 10. **Log.** Append one line per article to `content-log.md`: date, type, slug, sources used.
 
 ## Writing rules (unslop)
