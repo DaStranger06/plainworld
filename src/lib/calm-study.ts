@@ -253,6 +253,9 @@ export function initStudy(ctx: Ctx) {
     openBook(pickRandom());
   };
   if (shelf) press(shelf, pull);
+  // The plant: a tap waters it (drops fall, the leaves lift). No message, no sound.
+  const plant = document.querySelector('[data-toy="plant"]');
+  if (plant) press(plant, () => { plant.classList.remove('watered'); void (plant as SVGGElement).getBBox(); plant.classList.add('watered'); });
   document.getElementById('read-pull')!.addEventListener('click', pull);
   document.getElementById('read-shelf')!.addEventListener('click', openShelf);
 }
