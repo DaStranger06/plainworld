@@ -16,3 +16,4 @@ Siam's corrections and the principle behind each. Read before any Sekai task.
 | 2026-12-20 | Playwright's click lands off target on a 3D-flipped card (rotateY 180) | Test flipped faces with page.mouse.click at the element's rect centre; real pointers hit correctly |
 | 2026-12-20 | Hideout rooms called "the same old design" (thick-outline cartoon SVG) | Paint the room as one picture (art/cozy.js, day and night) and lay only the moving parts over it as flat, outline-free shapes; tap targets are transparent shapes on top |
 | 2026-12-20 | A tap test aimed at a group's centre landed between the two curtains | Aim each tap at a real shape inside the button, not the group's bounding box |
+| 2026-12-20 | Study tap test: after the to-do note scrolled the page, later taps in the same run missed | Test each object in a fresh page, or re-measure after any tap that scrolls |

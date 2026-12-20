@@ -21,6 +21,7 @@ const owlLib = ['art/paint.js', 'art/figures.js', 'art/gouache.js'].map(read).jo
 for (const n of ['owl-room', 'owl-front']) jobs.push({ name: n, group: n, dir: 'public/art', w: [1400, 2800], size: [2800, 1400], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read(`art/${n.replace('-room', '')}.js`)}\n${n === 'owl-room' ? "x.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);" : ''}\n}` });
 // Hideout rooms painted the same way (the Cozy room, in day and night light), 960 x 540 units at 2x.
 for (const l of ['night', 'day']) jobs.push({ name: `cozy-${l}`, group: 'cozy', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.COZY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/cozy.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+for (const l of ['night', 'day']) jobs.push({ name: `study-${l}`, group: 'study', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.STUDY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/study.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 const only = process.argv.slice(2);
 mkdirSync('public/art/scene', { recursive: true });
 const browser = await chromium.launch();
