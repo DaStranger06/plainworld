@@ -161,13 +161,13 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .g-verdict strong { color: var(--accent); }
   .g-reveal { animation: g-in 0.4s ease-out both; }
   @keyframes g-in { from { opacity: 0; transform: translateY(6px); } }
-  .recall { margin: 0 0 2rem; padding: 1rem 1.1rem; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .recall { margin: 0 0 2.2rem; padding: 0 0 1.8rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); }
   .recall-k { margin: 0 0 0.3rem !important; font: 650 0.85rem/1.2 var(--sans) !important; color: var(--accent) !important; }
   .recall-q { margin: 0 0 0.8rem !important; font: 600 1.05rem/1.35 var(--sans) !important; color: var(--ink) !important; }
   .recall-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .recall-opts button { min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 0.95rem/1 var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .recall-opts button { min-height: 44px; padding: 0.5rem 1rem; border-radius: 4px; border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); background: transparent; color: var(--ink); font: 600 0.95rem/1 var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
   .recall-opts button:hover:not(:disabled) { border-color: var(--accent); }
-  .recall-opts .right { background: var(--ink); border-color: var(--ink); color: var(--night-hi); }
+  .recall-opts .right { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .recall-opts .wrong { text-decoration: line-through; opacity: 0.6; }
   .recall-out { margin: 0.7rem 0 0 !important; font: 500 0.95rem/1.4 var(--sans) !important; }
   .recall-out:empty { display: none; }
@@ -221,7 +221,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   @media (prefers-reduced-motion: reduce) { .slip { transition: none; } }
 
   /* ---------- Guess first: a band of colour you play on ---------- */
-  .alm-guess { background: var(--band); color: var(--band-ink); padding: clamp(3.5rem, 8vw, 6rem) 0; --ink: var(--band-ink); --muted: var(--band-muted); --ruler: var(--band-ruler); --focus: var(--band-accent); --accent: var(--band-accent); --paper: var(--band); }
+  .alm-guess { background: var(--band); color: var(--band-ink); padding: clamp(3.5rem, 8vw, 6rem) 0; --ink: var(--band-ink); --muted: var(--band-muted); --ruler: var(--band-ruler); --focus: var(--band-accent); --accent: var(--band-accent); --paper: var(--band); --ink-2: var(--band-muted); --line: color-mix(in srgb, var(--band-ink) 32%, transparent); --card: transparent; }
   .alm-guess .ruler { max-width: 52rem; }
   .alm-guess .guess-q { font: 400 clamp(1.9rem, 4vw, 3.2rem)/1.05 var(--print); letter-spacing: -0.015em; max-width: 22ch; margin-bottom: 1.4rem; color: var(--band-ink); }
   .alm-guess .btn { background: var(--band-ink); color: var(--band); border-color: var(--band-ink); }
