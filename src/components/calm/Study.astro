@@ -8,7 +8,6 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
 <svg class="scene" data-room="study" viewBox="0 0 960 540" role="group" aria-label="A study with a desk under a window onto the city">
   <defs>
     <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-    <radialGradient id="st-glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
     <clipPath id="st-pane"><rect x="120" y="70" width="290" height="230" rx="4" /></clipPath>
   </defs>
   <rect class="st-wall" width="960" height="452" />
@@ -38,7 +37,7 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
       [704, 290, 22, '#e0a35f'], [728, 296, 14, '#6d472d'], [744, 286, 18, '#c8734f'], [800, 300, 40, '#7fa3c4']].map(([x, y, w, c]) => (
       <rect x={x} y={y} width={w} height={(Math.floor(+y / 110) + 1) * 110 + 10 - +y} rx="2" fill={c as string} class="st-book" />
     ))}
-    <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
+    <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" data-sway="bottom" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
   </g>
 
   <!-- Sticky note: your to-do list, written on it so you see it without tapping. Tap to edit. -->
@@ -66,7 +65,6 @@ const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 1
     <path class="st-shade" d="M596 214l40 16-14 26c-14-4-28-14-36-26z" />
     <ellipse class="st-base" cx="638" cy="328" rx="22" ry="5" />
   </g>
-  <circle class="lamp-glow" cx="610" cy="250" r="160" fill="url(#st-glow)" pointer-events="none" />
   <!-- Laptop -->
   <path class="st-laptop" d="M430 330l8-56h96l8 56z" /><path class="st-screen" d="M442 324l7-44h80l6 44z" />
   <path class="st-code" d="M454 292h26M454 300h44M460 308h30M454 316h20" />

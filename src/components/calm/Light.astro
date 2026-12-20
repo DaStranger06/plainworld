@@ -1,26 +1,24 @@
 ---
-// A room's lighting. The shade darkens the room away from its main light source, so at night (or
-// with the lamp on) the room looks lit by its lamp rather than simply darker. Pools are warm light
-// laid over the top near each source; a pool marked `fire` flickers while the fire is on.
-interface Pool { x: number; y: number; r: number; color?: string; fire?: boolean; always?: boolean }
-interface Props { id: string; x: number; y: number; r?: number; tint?: string; pools?: Pool[] }
-const { id, x, y, r = 640, tint = '#120a05', pools = [] } = Astro.props;
+// A room's lighting, painted the way a gouache artist does it: no glowing halos. Away from the light the
+// room takes one flat, cool wash laid over it in multiply (night blue, dusk violet), so its colours
+// darken but stay colours. Where a lamp, a window or a fire lights the room, the wash is cut away
+// with a soft-edged shape, and a faint warm tint sits inside that shape. The light reads as a lit
+// area with an edge, not as a blurred ball.
+// A pool marked `always` is lit whenever the room is shaded; one marked `fire` only while the fire burns.
+// ry squashes a pool into an ellipse (floor light). The edges fall off slowly, so no pool reads as a ball.
+interface Pool { x: number; y: number; r: number; ry?: number; color?: string; fire?: boolean; always?: boolean }
+interface Props { id: string; x?: number; y?: number; r?: number; tint?: string; pools?: Pool[] }
+const { id, tint = '#2a2f55', pools = [] } = Astro.props;
 ---
 <defs>
-  <radialGradient id={`${id}-shade`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
-    <stop offset="0" stop-color={tint} stop-opacity="0" />
-    <stop offset="0.1" stop-color={tint} stop-opacity="0.1" />
-    <stop offset="0.3" stop-color={tint} stop-opacity="0.55" />
-    <stop offset="0.6" stop-color={tint} stop-opacity="0.82" />
-    <stop offset="1" stop-color={tint} stop-opacity="0.9" />
-  </radialGradient>
-  {pools.map((p, i) => (
-    <radialGradient id={`${id}-pool${i}`}>
-      <stop offset="0" stop-color={p.color ?? '#ffc56b'} stop-opacity="0.55" />
-      <stop offset="0.5" stop-color={p.color ?? '#ffc56b'} stop-opacity="0.2" />
-      <stop offset="1" stop-color={p.color ?? '#ffc56b'} stop-opacity="0" />
-    </radialGradient>
-  ))}
+  <radialGradient id={`${id}-fall`}><stop offset="0" stop-opacity="1" /><stop offset="0.3" stop-opacity="0.82" /><stop offset="0.65" stop-opacity="0.3" /><stop offset="1" stop-opacity="0" /></radialGradient>
+  <radialGradient id={`${id}-warm`}><stop offset="0" stop-color="#ffc98a" stop-opacity="0.9" /><stop offset="0.5" stop-color="#ffc98a" stop-opacity="0.35" /><stop offset="1" stop-color="#ffc98a" stop-opacity="0" /></radialGradient>
+  <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540">
+    <rect width="960" height="540" fill="#fff" />
+    {pools.map((p) => <ellipse class={`pool${p.fire ? ' fire-pool' : ''}${p.always ? ' always' : ''}`} cx={p.x} cy={p.y} rx={p.r * 1.7} ry={p.r * 1.7 * (p.ry ?? 1)} fill={`url(#${id}-fall)`} />)}
+  </mask>
 </defs>
-<rect class="room-shade" width="960" height="540" fill={`url(#${id}-shade)`} pointer-events="none" />
-{pools.map((p, i) => <circle class={`pool${p.fire ? ' fire-pool' : ''}${p.always ? ' always' : ''}`} cx={p.x} cy={p.y} r={p.r} fill={`url(#${id}-pool${i})`} pointer-events="none" />)}
+<rect class="room-shade" width="960" height="540" fill={tint} mask={`url(#${id}-cut)`} pointer-events="none" />
+<g class="room-warm" pointer-events="none">
+  {pools.map((p) => <ellipse class={`pool${p.fire ? ' fire-pool' : ''}${p.always ? ' always' : ''}`} cx={p.x} cy={p.y} rx={p.r * 1.3} ry={p.r * 1.3 * (p.ry ?? 1)} fill={`url(#${id}-warm)`} />)}
+</g>

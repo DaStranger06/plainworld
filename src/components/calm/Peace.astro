@@ -15,7 +15,7 @@ import Light from './Light.astro';
   <!-- Maple: tap for birds -->
   <g class="pc-maple" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
     <path class="pc-trunk" d="M640 340c-4-50 6-90 30-130M652 260c-30-20-60-24-90-20" />
-    <g class="pc-leaves"><circle cx="680" cy="190" r="46" /><circle cx="620" cy="214" r="34" /><circle cx="560" cy="236" r="24" /><circle cx="720" cy="232" r="30" /></g>
+    <g class="pc-leaves" data-sway="bottom"><circle cx="680" cy="190" r="46" /><circle cx="620" cy="214" r="34" /><circle cx="560" cy="236" r="24" /><circle cx="720" cy="232" r="30" /></g>
     <g class="pc-fall">{[[600, 250], [660, 240], [700, 262]].map(([x, y], i) => <path d={`M${x} ${y}l6 -4 2 6-6 2z`} style={`--d:${-i * 2.6}s`} />)}</g>
   </g>
   <!-- Stone basin with a bamboo spout: tap for water -->
@@ -33,7 +33,7 @@ import Light from './Light.astro';
   <g class="pc-shoji"><rect x="60" y="64" width="140" height="330" /><rect x="760" y="64" width="140" height="330" />
     <path d="M60 130h140M60 196h140M60 262h140M60 328h140M106 64v330M152 64v330M760 130h140M760 196h140M760 262h140M760 328h140M806 64v330M852 64v330" /></g>
   <!-- Wind chime under the eave: tap for chimes -->
-  <g class="lk-chime pc-chime" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
+  <g class="lk-chime pc-chime" data-sway="top" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
     <path class="lk-string" d="M260 64v18" /><circle cx="260" cy="92" r="11" class="pc-bell" /><path class="lk-string" d="M260 103v16" /><rect x="252" y="119" width="16" height="22" rx="2" class="pc-tag" />
   </g>
   <!-- Floor: tatami and a low table -->

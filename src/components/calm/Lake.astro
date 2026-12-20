@@ -38,14 +38,14 @@ import Light from './Light.astro';
   </g>
   <!-- Reeds: tap for wind -->
   <g class="lk-reeds" data-sound="wind" role="button" tabindex="0" aria-label="Wind" aria-pressed="false">
-    {[40, 58, 70, 88, 104, 860, 876, 890, 906, 922].map((x, i) => <g class="reed" style={`--d:${-i * 0.37}s`}><path d={`M${x} 470q${i % 2 ? 6 : -6}-60 ${i % 2 ? 2 : -2}-${110 + (i * 7) % 40}`} /><ellipse cx={x + (i % 2 ? 2 : -2)} cy={470 - 110 - ((i * 7) % 40) + 14} rx="4" ry="14" /></g>)}
+    {[40, 58, 70, 88, 104, 860, 876, 890, 906, 922].map((x, i) => <g class="reed" data-sway="bottom" style={`--d:${-i * 0.37}s`}><path d={`M${x} 470q${i % 2 ? 6 : -6}-60 ${i % 2 ? 2 : -2}-${110 + (i * 7) % 40}`} /><ellipse cx={x + (i % 2 ? 2 : -2)} cy={470 - 110 - ((i * 7) % 40) + 14} rx="4" ry="14" /></g>)}
   </g>
   <!-- Deck and chair -->
   <path class="lk-deck" d="M260 540l60-120h320l60 120z" />
   <path class="lk-plank" d="M300 460h360M280 500h400M380 420l-30 120M480 420v120M580 420l30 120" />
   <path class="lk-post" d="M330 420v-60M630 420v-60M330 360h300" />
   <!-- Wind chime hanging from the rail: tap for chimes -->
-  <g class="lk-chime" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
+  <g class="lk-chime" data-sway="top" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
     <path class="lk-string" d="M560 360v18" /><ellipse cx="560" cy="380" rx="16" ry="4" class="lk-top" />
     <g class="lk-rods">{[-10, -4, 2, 8].map((dx, i) => <rect x={560 + dx} y="384" width="3" height={26 + i * 6} rx="1.5" style={`--d:${-i * 0.4}s`} />)}</g>
   </g>

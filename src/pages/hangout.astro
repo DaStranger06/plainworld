@@ -6,9 +6,9 @@ import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
 import '@fontsource/big-shoulders-display/800';
 
-// Night Owl: a shared late-night tea room, painted like the rest of the site. Everyone on the
+// Night Owl: a shared late-night jazz café, painted like the rest of the site. Everyone on the
 // page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
-// pick a record on the gramophone, send a shooting star across the window, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
+// pick a record on the gramophone, pluck the bass, swing the lamps, call lightning over the city, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
 // There is no chat, so there is nothing to moderate.
 const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
 const cup = (fill: string, tall = false) => tall
@@ -26,14 +26,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   { i: HOUSE, name: 'House band', artist: 'Played live on your phone', cover: HOUSE_COVER, n: 3 }];
 ---
 
-<Base nativeScroll title="Hangout" description="A painted late-night tea room you share with whoever else is up. Everyone is a glowing light: order chai, send someone a cup, pick a record, pet the cat.">
+<Base nativeScroll title="Hangout" description="A painted late-night jazz café you share with whoever else is up. Order a coffee, send someone a cup, pick a record from the crate, pluck the bass, pet the cat.">
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
   <meta name="pw-art-base" content="/" slot="head" />
   <link rel="preload" as="image" href="/art/owl-room-1400.webp" slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
     <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
-    <canvas id="hang-canvas" role="img" aria-label="A painted tea room at night: a round window with the moon and stars over a field, a barista at a counter with a kettle, a gramophone, a cat asleep on the sill, and low tables on a woven mat. Each visitor is a glowing light."></canvas>
+    <canvas id="hang-canvas" role="img" aria-label="A painted jazz café at night: rain over the city through half-closed blinds, an upright bass and a saxophone on a small stage, a gramophone, a barista at a counter with an espresso machine under two hanging lamps, a cat asleep on the sill, and café tables around a round rug. Each visitor is a small figure in a coloured scarf."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
@@ -129,7 +129,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hang-pop button:hover { background: rgba(239, 228, 207, 0.1); }
   .hang-drinks { flex-direction: column; gap: 0; padding: 0.35rem; border-radius: 18px; }
   .hang-drinks button { display: flex; gap: 0.6rem; justify-content: flex-start; padding: 0.35rem 0.9rem 0.35rem 0.6rem; font: 500 0.95rem/1 var(--sans); white-space: nowrap; }
-  .hang-colours button { width: 2.3rem; height: 2.3rem; min-width: 0; min-height: 0; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 18%, var(--c) 30%, transparent 70%); }
+  .hang-colours button { width: 2.3rem; height: 2.3rem; min-width: 0; min-height: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.25); }
   .hang-colours button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.7); }
   .hang-person { bottom: auto; animation: none; }
   .hang-keys { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 12px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 211, 138, 0.25); }
@@ -139,7 +139,9 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hang-np[hidden] { display: none; }
   .np-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .np-eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
-  .np-eq i { width: 3px; height: 100%; background: #ff7ab8; border-radius: 1px; transform-origin: bottom; transform: scaleY(0.35); }
+  .np-eq i { width: 3px; height: 100%; background: #e6ab5e; border-radius: 1px; transform-origin: bottom; transform: scaleY(0.45); }
+  .np-eq i:nth-child(2) { transform: scaleY(0.85); }
+  .np-eq i:nth-child(3) { transform: scaleY(0.6); }
   .hang.playing .np-eq i { animation: eq 0.9s ease-in-out infinite alternate; }
   .hang.playing .np-eq i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
   .hang.playing .np-eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
@@ -199,7 +201,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .pp { position: absolute; display: block; }
   .p1 { inset: 0 18% 22% 0; background: #9a2e20 var(--washi); filter: url(#torn); animation: paper-l 0.5s cubic-bezier(.2,.75,.25,1) both; }
   .p2 { inset: 30% 0 0 34%; background: #d9963f var(--washi); filter: url(#torn); animation: paper-r 0.5s cubic-bezier(.2,.75,.25,1) 0.12s both; }
-  .p3 { left: 10%; top: 12%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff1c9, #f4b860 55%, #c46a28); box-shadow: 0 0 40px 10px rgb(255 180 90 / 0.35); animation: paper-d 0.5s cubic-bezier(.2,.75,.25,1) 0.24s both; }
+  .p3 { left: 10%; top: 12%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: #f3e3bd; box-shadow: inset -0.9rem -0.4rem 0 0 #c9a46a; animation: paper-d 0.5s cubic-bezier(.2,.75,.25,1) 0.24s both; }
   .n-no { position: absolute; left: 8%; bottom: 30%; margin: 0; font: italic 500 clamp(3rem, 13vw, 4.6rem)/0.9 var(--display); color: #f6ead4; letter-spacing: -0.03em; animation: paper-l 0.45s cubic-bezier(.2,.75,.25,1) 0.36s both; text-shadow: 3px 3px 0 #1d1a22; }
   .n-line { position: absolute; left: 8%; right: 6%; bottom: 7%; margin: 0; padding: 0.45rem 0.6rem; background: #f1e8d4; color: #1d1a22; font: 500 0.98rem/1.3 var(--sans); transform: rotate(-1.2deg); animation: paper-r 0.45s cubic-bezier(.2,.75,.25,1) 0.5s both; }
   @keyframes paper-l { from { transform: translateX(-40px) rotate(-4deg); opacity: 0; } }
@@ -250,14 +252,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 
   // One cut-paper card as you walk in, once per visit: which night this is for you, and a line for it.
   const LINES = [
-    'Stars over the field. The chai is still hot.',
-    'The kettle has been on since nine.',
+    'Rain on the glass. The coffee is still hot.',
+    'The espresso machine has been hissing since nine.',
     'Somebody left a record on. Let it play.',
     'The cat has the best seat again.',
     'Wet shoes by the door, warm cups on the counter.',
-    'The moon is out, and so are you.',
+    'The bass is waiting for someone to pluck it.',
     'Nobody here is in a hurry.',
-    'Tap the window and make a wish.',
+    'Tap the window if you like thunder.',
   ];
   const night = $('night');
   try {
@@ -303,11 +305,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   // ---------- Sound ----------
   let eng: Engine | null = null;
   const engine = async () => {
-    if (!eng) { eng = new Engine(audioBase); eng.record = saved.record || 'club'; eng.variant = { night: 'crickets' }; eng.ch.night.vol = 0.12; eng.ch.lofi.vol = 0.75; }
+    if (!eng) { eng = new Engine(audioBase); eng.record = saved.record || 'club'; eng.variant = { rain: 'window' }; eng.ch.rain.vol = 0.14; eng.ch.lofi.vol = 0.75; }
     await eng.resume(); return eng;
   };
   const live = () => (eng && eng.ctx.state === 'running' ? eng : null);
   const out = (e: Engine, v: number) => { const g = e.gain(v); g.connect(e.master); g.connect(e.verbIn); return g; };
+  // Tapping the bass walks up a D dorian line, one note a tap, shared by everyone in the room.
+  const BASS_LINE = [73.42, 82.41, 87.31, 98, 110, 123.47, 130.81, 146.83];
+  let bassN = 0;
   const sfx = {
     chime(ok: boolean) {
       const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, 0.25);
@@ -327,6 +332,16 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       const lp = e.filter('lowpass', 380); const am = e.gain(0); const lfo = e.ctx.createOscillator(); lfo.frequency.value = 24; const depth = e.gain(0.5);
       lfo.connect(depth).connect(am.gain); const env = e.gain(0); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.7, t + 0.5); env.gain.setTargetAtTime(0, t + 3, 0.4);
       s.connect(lp).connect(am).connect(env).connect(e.master); s.start(t); lfo.start(t); s.stop(t + 4.5); lfo.stop(t + 4.5);
+    },
+    /** A plucked upright-bass note: a low sine and triangle with a quick thump and a long, soft decay. */
+    bass(n: number) {
+      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const f = BASS_LINE[n % BASS_LINE.length];
+      const g = out(e, 0.5); const lp = e.filter('lowpass', 700); lp.connect(g);
+      e.tone(t, f, 1.6, 0.5, lp, 'sine', 0.004); e.tone(t, f * 2, 0.9, 0.16, lp, 'triangle', 0.004);
+      e.burst(t, 0.03, 0.12, 'bandpass', 220, 2, g);
+    },
+    switch_() {
+      const e = live(); if (!e) return; e.burst(e.ctx.currentTime, 0.02, 0.08, 'bandpass', 2600, 3, e.master);
     },
     thunder() {
       const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.8; const s = e.ctx.createBufferSource(); s.buffer = e.noise.brown;
@@ -392,7 +407,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   if (import.meta.env.DEV) (window as any).__juke = juke; // for local testing only
   const setSound = async (on: boolean) => {
     const e = await engine();
-    e.set('night', on); if (!on) e.set('lofi', false);
+    e.set('rain', on); if (!on) e.set('lofi', false);
     room.music = on; saved.music = on; remember();
     juke.setOn(on);
     stage.classList.toggle('playing', on);
@@ -561,6 +576,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   // Things anyone can poke. Everyone in the room sees and hears them.
   function playFx(d: Dot | null, f: string, n: number, mine: boolean) {
     if (f === 'steam') { room.puff(10); sfx.hiss(); }
+    if (f === 'lamp') { room.swingLamp(n); sfx.switch_(); }
+    if (f === 'bass') { room.pluck(); sfx.bass(n); bassN = n + 1; }
     if (mine) send({ t: 'fx', f, n });
   }
   const order = (k: number) => {
@@ -629,7 +646,10 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       if (me.cup < 0) toggle(pops.drinks, bDrink);
       else { const q = room.barSpot(p.x); room.walk(me, q.x, q.y); sendGo(q.x, q.y); }
     } else if (hit.kind === 'cat') actOn(me, 'pet', true);
-    else if (hit.kind === 'window') { room.shootingStar(); sfx.chime(true); }
+    else if (hit.kind === 'window') { room.lightning(); sfx.thunder(); }
+    else if (hit.kind === 'lamp') playFx(me, 'lamp', hit.n, true);
+    else if (hit.kind === 'bass') playFx(me, 'bass', bassN % 8, true);
+    else if (hit.kind === 'stage') openJuke();
     else { const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y); }
   };
 

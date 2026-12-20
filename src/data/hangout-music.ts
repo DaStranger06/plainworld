@@ -54,7 +54,7 @@ export const STATIONS: Station[] = [
   },
   {
     id: 'dime-store', name: 'Dime Store', artist: BD,
-    cover: { bg: '#2c4fc2', ink: '#f1e8d4', a: '#e9b334', b: '#16193a', motif: 'dots' },
+    cover: { bg: '#2c4fc2', ink: '#f1e8d4', a: '#e9b334', b: '#16193a', motif: 'grid' },
     tracks: bd('blue-dot-sessions-dime-store', [
       [1, 'Bossa Cova', 154.83], [2, 'Genny', 233.09], [3, 'Gibbian', 170.53], [4, 'Jimeno', 182.57], [5, 'Jokoia', 151.9], [6, 'Migi', 139.55],
       [7, 'PinkSpackle', 168.88], [8, 'Postbox 220', 142.03], [9, 'Postbox 3', 144.51], [10, 'Postbox Facto', 211.83], [11, 'Tassle K', 135.03],
@@ -124,6 +124,22 @@ export const STATIONS: Station[] = [
       ['Nocturne Op. 72 no. 1', 'NocturneOp.72No.1InEMinor.mp3', 272],
     ].map(([t, f, len]) => ({ t: `Chopin, ${t}`, by: 'Musopen', len: len as number, lic: 'musopen' as const, src: `musopen-chopin/${f}` })),
   },
+  {
+    id: 'blue-hour', name: 'Blue Hour 1923–24', artist: 'Various artists',
+    cover: { bg: '#1d2a44', ink: '#f1e8d4', a: '#c8402e', b: '#e9b334', motif: 'rings' },
+    tracks: [
+      { t: 'Oh! Baby', by: 'Wolverine Orchestra, with Bix Beiderbecke', year: 1924, len: 147, src: '78_oh-baby_wolverine-orchestra-de-sylva-donaldson_gbia0009180a/Oh! Baby - Wolverine Orchestra - De Sylva.mp3' },
+      { t: 'Lenox Avenue Shuffle', by: 'Texas Blues Destroyers', year: 1924, len: 190.18, src: '78_lenox-avenue-shuffle_texas-blues-destroyers-ray-miley_gbia0418927a/Lenox Avenue Shuffle - Texas Blues Destroyers.mp3' },
+      { t: 'The Great White Way Blues', by: 'The Original Memphis Five', year: 1923, len: 187.1, src: '78_the-great-white-way-blues_the-original-memphis-five-signorelli-napoleon_gbia0133951b/THE GREAT WHITE WAY BLUES - The Original Memphis Five.mp3' },
+      { t: 'St. Louis Blues', by: 'Chicago De Lux Orchestra', year: 1924, len: 193, src: '78_st-louis-blues_chicago-de-lux-orchestra_gbia0201007a/St. Louis Blues - Chicago De Lux Orchestra.mp3' },
+      { t: 'Mean Mean Mama', by: 'Original Indiana Five', year: 1923, len: 183, src: '78_mean-mean-mama_original-indiana-five-young-squires_gbia0027792a/Mean Mean Mama - Original Indiana Five - Young.mp3' },
+      { t: 'Mean Blues', by: 'Varsity Eight', year: 1924, len: 197, src: '78_mean-blues-blues-mezquinos_varsity-eight-smythe-gillham_gbia0022871a/Mean Blues (Blues Mezquinos) - Varsity Eight.mp3' },
+      { t: 'Red Hot Mamma', by: 'Georgia Melodians', year: 1924, len: 237.22, src: '78_red-hot-mamma_georgia-melodians-gilbert-wells-bud-cooper-fred-rose_gbia0299759a/RED HOT MAMMA - GEORGIA MELODIANS - Gilbert Wells.mp3' },
+      { t: 'Weary Blues', by: "Cope Harvey's Orchestra", year: 1924, len: 210, src: "78_weary-blues_stark-cope-harveys-orch._gbia0000426a/Weary Blues - Stark - Cope Harvey's Orch..mp3" },
+      { t: 'Lovey Came Back', by: 'Original Memphis Five', year: 1923, len: 181, src: '78_lovey-came-back_original-memphis-five-young-lewis-handman_gbia0182113a/LOVEY CAME BACK - ORIGINAL MEMPHIS FIVE - Young.mp3' },
+      { t: "Somebody's Wrong", by: 'New Synco Jazz Band', year: 1923, len: 200, src: "78_somebodys-wrong_new-synco-jazz-band-marshall-egan-whiting_gbia0027934b/Somebody's Wrong - New Synco Jazz Band - Marshall.mp3" },
+    ].map((x) => ({ ...x, lic: 'pd' as const })),
+  },
 ];
 
 /** The house band plays generated music on each visitor's own device (not streamed, not synced). */
@@ -145,4 +161,35 @@ export function scheduleAt(s: number, k: number, at: number, now: number) {
   let i = ((k % n) + n) % n;
   while (e >= tr[i].len) { e -= tr[i].len; i = (i + 1) % n; }
   return { i, off: e, left: tr[i].len - e };
+}
+
+/** A room nobody has steered for this long goes back to the house programme. */
+export const PICK_LIFE = 90 * 60 * 1000;
+const DAY = 86400000;
+
+/** The day's running order of stations: a shuffle seeded by the UTC date, so it changes every day. */
+export function programmeOrder(day: number) {
+  const ids = STATIONS.map((_, i) => i);
+  let h = (day * 2654435761) >>> 0;
+  const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids;
+}
+
+/**
+ * The house programme: when nobody has picked a record, the room plays the whole crate, station by
+ * station, in an order that changes each UTC day and opens each station on a different song.
+ */
+export function programmeAt(now: number) {
+  const day = Math.floor(now / DAY); const order = programmeOrder(day);
+  const total = order.reduce((a, s) => a + STATIONS[s].tracks.reduce((b, t) => b + t.len, 0), 0);
+  let e = ((now - day * DAY) / 1000) % total;
+  for (const s of order) {
+    const tr = STATIONS[s].tracks; const len = tr.reduce((b, t) => b + t.len, 0);
+    if (e >= len) { e -= len; continue; }
+    let i = day % tr.length;
+    while (e >= tr[i].len) { e -= tr[i].len; i = (i + 1) % tr.length; }
+    return { s, i, off: e, left: tr[i].len - e };
+  }
+  return { s: order[0], i: 0, off: 0, left: STATIONS[order[0]].tracks[0].len };
 }

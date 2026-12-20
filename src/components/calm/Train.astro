@@ -14,7 +14,6 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
 <svg class="scene" data-room="train" viewBox="0 0 960 540" role="group" aria-label="A sleeper compartment on a night train, the countryside sliding past">
   <defs>
     <linearGradient id="tr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-    <radialGradient id="tr-lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
     <clipPath id="tr-pane"><rect x="250" y="90" width="460" height="220" rx="28" /></clipPath>
     <linearGradient id="tr-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef2" stop-opacity=".22" /><stop offset="1" stop-color="#e8eef2" stop-opacity=".5" /></linearGradient>
     <mask id="tr-fog-mask" maskUnits="userSpaceOnUse" x="250" y="90" width="460" height="220"><rect x="250" y="90" width="460" height="220" fill="#fff" /><g id="tr-fog-lines" /></mask>
@@ -61,7 +60,6 @@ const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
     <g class="tr-lamp" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
       <path class="tr-lampbase" d="M120 200h30v14h-30z" /><path class="tr-lampshade" d="M114 214h42l-8 18h-26z" />
     </g>
-    <circle class="lamp-glow" cx="135" cy="240" r="150" fill="url(#tr-lamp)" pointer-events="none" />
     <g class="tr-passing" pointer-events="none"><rect x="250" y="90" width="460" height="220" /></g>
   </g>
   <Light id="tr" tint="#140a07" x={135} y={240} r={680} pools={[{ x: 135, y: 250, r: 180, always: true }]} />
