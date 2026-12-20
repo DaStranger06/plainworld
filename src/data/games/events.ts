@@ -144,4 +144,7 @@ export const EVENTS: Event[] = [
   { e: 'Facebook launches', y: 2004, url: W('Facebook') },
   { e: 'The Burj Khalifa opens', y: 2010, url: W('Burj_Khalifa') },
   { e: 'The Padma Bridge in Bangladesh opens', y: 2022, url: W('Padma_Bridge') },
+  { e: 'Andrew Johnson becomes the first US president to be impeached', y: 1868, url: 'https://www.usa.gov/impeachment' },
+  { e: 'The Philippine Senate convicts Chief Justice Renato Corona', y: 2012, url: 'https://gulfnews.com/world/asia/philippines/philippines-vice-president-sara-duterte-convicted-in-impeachment-trial-removed-from-office-1.500787167' },
+  { e: 'South Korea’s Constitutional Court removes President Park Geun-hye', y: 2017, url: 'https://www.koreaherald.com/article/10458391' },
 ];

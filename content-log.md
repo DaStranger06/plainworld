@@ -66,3 +66,8 @@
 | 2026-12-20 | basics | compost-at-home-basics | 3 sources (US EPA, RHS, Penn State Extension) + quiz |
 | 2026-12-20 | daily | UN 1961 leadership-gap fact | 1 source (HNGN) |
 | 2026-12-20 | note | daily cap | 4 news posts already published for 20 December (curious, research, technology, world; written for the 16 December run that was cut off): today's run should add at most 1 (gadgets) plus the Arcade top-up, which this run skipped |
+| 2026-12-20 | news | sara-duterte-removed-impeachment-explained | 5 sources (Al Jazeera, UCA News, GMA News, Gulf News, Philippine Constitution Art. XI) (5th and last news slot for 20 December; from the Siam-approved catch-up run for the cut-off 17 December run) |
+| 2026-12-20 | basics | how-impeachment-works | 4 sources (USA.gov, US Senate, Philippine Constitution Art. XI, Korea Herald) + quiz (same run) |
+| 2026-12-20 | arcade | myths/ballpark/events | +5 myths, +3 ballpark, +3 events (Quartets skipped) |
+| 2026-12-20 | daily | US impeachment removals fact | 1 source (USA.gov) |
+| 2026-12-20 | note | daily cap | 20 December is now full: 5 news posts and 2 basics guides. A TikTok duplicate and a pristine-galaxy (UMP-DLA-1, Nature 16 Dec) draft from the same catch-up run were not published. |
