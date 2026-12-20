@@ -5,28 +5,41 @@ import { PAGES } from '../../site.config';
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Games', href: '/games/' }];
 const O = 'stroke="#2b2520" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const GAMES = [
+  { slug: 'quartets', name: 'Quartets', line: 'Sixteen words, four hidden groups. Mind the decoys.', learn: 'Words', fmt: 'slips',
+    art: `<g class="o-q"><rect class="q1" x="34" y="70" width="34" height="34" rx="3" fill="#ead9b0" ${O}/><rect class="q2" x="74" y="70" width="34" height="34" rx="3" fill="#e3b7a2" ${O}/><rect class="q3" x="114" y="70" width="34" height="34" rx="3" fill="#c9c3dc" ${O}/><rect class="q4" x="154" y="70" width="34" height="34" rx="3" fill="#d9a25a" ${O}/>
+      <rect x="34" y="110" width="34" height="34" rx="3" fill="#fbf4e6" ${O}/><rect x="74" y="110" width="34" height="34" rx="3" fill="#2b2520" ${O}/><rect x="114" y="110" width="34" height="34" rx="3" fill="#fbf4e6" ${O}/><rect x="154" y="110" width="34" height="34" rx="3" fill="#fbf4e6" ${O}/></g>` },
+  { slug: 'even-split', name: 'Even split', line: 'A six-by-six logic grid. One answer, no guessing.', learn: 'Logic', fmt: '',
+    art: `<g class="o-es"><rect x="52" y="40" width="116" height="112" rx="6" fill="#e9d9bd" ${O}/>
+      ${[0,1,2,3].map((r) => [0,1,2,3].map((c) => { const v = [[0,1,1,0],[1,0,0,1],[0,0,1,1],[1,1,0,0]][r][c]; return `<rect class="${(r + c) % 3 === 0 ? 'es-f' : ''}" x="${60 + c * 26}" y="${48 + r * 25}" width="22" height="21" rx="2" fill="${v ? '#2b2520' : '#b5432c'}"/><rect x="${v ? 69 + c * 26 : 65 + c * 26}" y="${v ? 52 + r * 25 : 57 + r * 25}" width="${v ? 3 : 11}" height="${v ? 13 : 3}" fill="#fbf3e6"/>`; }).join('')).join('')}</g>` },
+  { slug: 'sooner', name: 'Sooner', line: 'Peg real events onto a timeline, oldest first.', learn: 'History', fmt: 'of 7',
+    art: `<g class="o-so"><path d="M20 58c60 18 120 18 180 0" fill="none" stroke="#2b2520" stroke-width="3" stroke-linecap="round"/>
+      <g class="s1"><rect x="34" y="66" width="40" height="52" rx="3" fill="#fbf4e6" ${O} transform="rotate(-5 54 66)"/><path d="M44 84h20M44 94h14" stroke="#2b2520" stroke-width="3" stroke-linecap="round" transform="rotate(-5 54 66)"/></g>
+      <g class="s2"><rect x="90" y="72" width="40" height="52" rx="3" fill="#ead9b0" ${O}/><path d="M100 90h20M100 100h14" stroke="#2b2520" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="s3"><rect x="146" y="66" width="40" height="52" rx="3" fill="#b5432c" ${O} transform="rotate(6 166 66)"/><path d="M156 84h20M156 94h14" stroke="#fbf3e6" stroke-width="3" stroke-linecap="round" transform="rotate(6 166 66)"/></g>
+      <path d="M50 58v14M110 64v14M168 58v14" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/></g>` },
+  { slug: 'myth-or-fact', name: 'Myth or fact', line: 'Throw cards left or right. Every answer has a source.', learn: 'Myths', fmt: 'of 10',
+    art: `<g class="o-cards"><rect class="c1" x="56" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(-14 89 146)"/><rect class="c2" x="66" y="48" width="66" height="94" rx="8" fill="#fffaf0" ${O}/><rect class="c3" x="76" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(14 109 146)"/>
+      <path class="c3" d="M104 74l22 22M126 74l-22 22" stroke="#c8381f" stroke-width="6" stroke-linecap="round" transform="rotate(14 109 146)"/><path class="c2" d="M76 110l9 9 16-18" fill="none" stroke="#34507a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>` },
+  { slug: 'ballpark', name: 'Ballpark', line: 'Guess huge and tiny numbers on a tape measure.', learn: 'Numbers', fmt: 'of 500',
+    art: `<g class="o-tape"><path class="strip" d="M108 126h86v18h-86z" fill="#f3c443" ${O}/><path class="strip" d="M122 126v8M136 126v8M150 126v12M164 126v8M178 126v8" ${O} stroke-width="3"/><rect x="40" y="76" width="80" height="76" rx="22" fill="#c8483a" ${O}/><circle cx="80" cy="114" r="18" fill="#fbf4e6" ${O}/><circle cx="80" cy="114" r="5" fill="#2b2520"/><rect x="100" y="140" width="16" height="12" rx="3" fill="#2b2520"/></g>` },
   { slug: 'night-sky', name: 'Night sky', line: 'Redraw real constellations from memory.', learn: 'Stars', fmt: 'of 500',
     art: `<g class="o-tele"><path d="M70 150l30-52 30 52M100 98v56" fill="none" ${O}/><g class="tube"><rect x="52" y="58" width="98" height="26" rx="6" transform="rotate(-24 100 71)" fill="#3b4c82" ${O}/><rect x="138" y="44" width="22" height="32" rx="4" transform="rotate(-24 149 60)" fill="#ffd27a" ${O}/><rect x="38" y="76" width="16" height="18" rx="3" transform="rotate(-24 46 85)" fill="#26355f" ${O}/></g><circle cx="100" cy="94" r="6" fill="#2b2520"/></g>
       <g class="o-stars" fill="#e0a52a"><path d="M170 20l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/><circle cx="150" cy="16" r="3"/><circle cx="188" cy="44" r="2.5"/></g>` },
-  { slug: 'ballpark', name: 'Ballpark', line: 'Guess huge and tiny numbers on a tape measure.', learn: 'Numbers', fmt: 'of 500',
-    art: `<g class="o-tape"><path class="strip" d="M108 126h86v18h-86z" fill="#f3c443" ${O}/><path class="strip" d="M122 126v8M136 126v8M150 126v12M164 126v8M178 126v8" ${O} stroke-width="3"/><rect x="40" y="76" width="80" height="76" rx="22" fill="#c8483a" ${O}/><circle cx="80" cy="114" r="18" fill="#fbf4e6" ${O}/><circle cx="80" cy="114" r="5" fill="#2b2520"/><rect x="100" y="140" width="16" height="12" rx="3" fill="#2b2520"/></g>` },
   { slug: 'flicker', name: 'Flicker', line: 'Spot the change in a flickering picture.', learn: 'Attention', fmt: '',
-    art: `<rect x="34" y="56" width="110" height="94" rx="6" fill="#fbf4e6" ${O}/><path d="M44 136l26-34 18 20 14-14 32 28z" fill="#7aa063" ${O}/><circle cx="112" cy="80" r="10" fill="#e3b04b" ${O}/>
+    art: `<rect x="34" y="56" width="110" height="94" rx="6" fill="#fbf4e6" ${O}/><path d="M44 136l26-34 18 20 14-14 32 28z" fill="#c9a46a" ${O}/><circle cx="112" cy="80" r="10" fill="#e3b04b" ${O}/>
       <g class="o-loupe"><circle cx="138" cy="96" r="30" fill="#cfe3ef" fill-opacity=".55" ${O}/><path d="M160 118l28 28" ${O} stroke-width="12"/><path d="M160 118l28 28" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M122 84a18 18 0 0 1 12-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>` },
   { slug: 'lighthouse', name: 'Lighthouse', line: 'Learn Morse code from a flashing light.', learn: 'Morse', fmt: 'letters',
     art: `<path d="M40 152c14-20 40-26 70-26s56 6 70 26z" fill="#6b6a80" ${O}/><path d="M92 128l8-80h24l8 80z" fill="#fbf4e6" ${O}/><path d="M95 104l2-22h30l2 22z" fill="#c8483a"/><path d="M92 128l8-80h24l8 80z" fill="none" ${O}/>
       <rect x="98" y="30" width="28" height="18" rx="3" fill="#e9eef4" ${O}/><circle class="o-lamp" cx="112" cy="39" r="6" fill="#9aa3ad"/><path d="M94 30l18-14 18 14z" fill="#c8483a" ${O}/>
       <path class="o-beam" d="M126 39l70-26v52z" fill="#ffe27a" opacity="0"/>` },
-  { slug: 'myth-or-fact', name: 'Myth or fact', line: 'Throw cards left or right. Every answer has a source.', learn: 'Myths', fmt: 'of 10',
-    art: `<g class="o-cards"><rect class="c1" x="56" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(-14 89 146)"/><rect class="c2" x="66" y="48" width="66" height="94" rx="8" fill="#fffaf0" ${O}/><rect class="c3" x="76" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(14 109 146)"/>
-      <path class="c3" d="M104 74l22 22M126 74l-22 22" stroke="#c8381f" stroke-width="6" stroke-linecap="round" transform="rotate(14 109 146)"/><path class="c2" d="M76 110l9 9 16-18" fill="none" stroke="#2f7a4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>` },
 ];
 ---
-<Base title="Games" description="Five small games that teach something real: redraw constellations, guess big numbers, spot changes, learn Morse code and sort myths from facts. New puzzles daily." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base title="Games" description="Eight free daily games: hidden word groups, a logic grid, a history timeline, constellations, big numbers, change spotting, Morse code and myth or fact." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <div class="wrap games">
     <header class="games-head">
       <h1>{PAGES.games.name}<span class="h-plain">Games</span></h1>
-      <p>New puzzles every day at midnight UTC, the same for everyone. Your scores stay in this browser.</p>
+      <p>A shared puzzle for everyone each day at midnight UTC. Finished it? Keep playing: fresh rounds never repeat. Scores stay in this browser.</p>
+      <p class="games-streak" data-streak hidden></p>
     </header>
     <ul class="shelf">
       {GAMES.map((g) => (
@@ -42,24 +55,29 @@ const GAMES = [
     </ul>
   </div>
   <script>
-    import { readAll, todayKey } from '../../lib/games/common';
+    import { readAll, todayKey, streak } from '../../lib/games/common';
     const all = readAll();
     const t = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     document.querySelectorAll<HTMLElement>('.slot').forEach((li) => {
       const r = all[li.dataset.slug!]; const el = li.querySelector<HTMLElement>('[data-best]')!;
-      if (!r || r.best == null) return;
+      if (!r) return;
+      if (r.best == null) { if (r.last === todayKey()) { el.textContent = 'Played today'; el.hidden = false; } return; }
       const f = li.dataset.fmt;
-      const best = li.dataset.slug === 'flicker' ? t(r.best) : `${r.best} ${f}`;
+      const best = li.dataset.slug === 'flicker' || li.dataset.slug === 'even-split' ? t(r.best) : li.dataset.slug === 'quartets' ? `${r.best} ${r.best === 1 ? 'slip' : 'slips'}` : `${r.best} ${f}`;
       el.textContent = r.last === todayKey() && li.dataset.slug !== 'lighthouse' ? `Played today. Best ${best}` : `Best ${best}`;
       el.hidden = false;
     });
+    const s = streak(), se = document.querySelector<HTMLElement>('[data-streak]')!;
+    const left = [...document.querySelectorAll<HTMLElement>('.slot')].filter((li) => li.dataset.slug !== 'lighthouse' && all[li.dataset.slug!]?.last !== todayKey()).length;
+    if (s.now > 0) { se.textContent = `${s.now} day${s.now > 1 ? 's' : ''} in a row. ${left ? `${left} of today’s puzzles still to play.` : 'Every puzzle played today.'}`; se.hidden = false; }
   </script>
   <style>
     .games-head { margin: 1.5rem 0 2.2rem; }
     .games-head h1 { margin: 0; font-size: clamp(3rem, 10vw, 6rem); letter-spacing: -0.055em; }
+    .games-streak { font: 600 1rem/1.3 var(--sans) !important; color: var(--accent) !important; }
     .games-head p { margin: 0.4rem 0 0; max-width: 32rem; font: 400 1.1rem/1.5 var(--serif); color: var(--ink-2); }
     /* A shelf: every row of objects stands on a wooden plank. */
-    .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.6rem 1.4rem; }
+    .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 1.6rem; }
     .slot { position: relative; }
     .slot-link { display: block; text-decoration: none; color: var(--ink); border-radius: 14px; }
     .slot-art { display: block; width: 100%; height: auto; overflow: visible; padding: 0 6%; box-sizing: border-box;
@@ -68,7 +86,7 @@ const GAMES = [
     .slot-link:hover .slot-name { color: var(--accent); }
     .slot-line { display: block; margin: 0.3rem 0 0; font: 400 1rem/1.45 var(--serif); color: var(--ink-2); max-width: 22rem; }
     .slot-best { display: block; margin: 0.4rem 0 0; font: 600 0.9rem/1.2 var(--sans); color: var(--accent); font-variant-numeric: tabular-nums; }
-    @media (max-width: 1100px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* Phones: one object per shelf, its name beside it. */
     @media (max-width: 600px) {
       .shelf { grid-template-columns: 1fr; gap: 1.6rem; }
@@ -91,6 +109,12 @@ const GAMES = [
       .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-lamp) { fill: #fff6c8; }
       .slot-art :global(.c1), .slot-art :global(.c3) { transform-box: view-box; }
       .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-cards) { transform: translateY(-6px); }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.q1) { transform: translateY(-8px); }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.q3) { transform: translateY(-5px); }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.es-f) { opacity: 0.25; }
+      .slot-art :global(.s1), .slot-art :global(.s3) { transform-box: fill-box; transform-origin: 50% 0; }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.s1) { transform: rotate(6deg); }
+      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.s3) { transform: rotate(-6deg); }
     }
     :global(:root[data-theme='dark']) .slot-art { background: linear-gradient(transparent calc(100% - 16px), #8c6238 calc(100% - 16px), #8c6238 calc(100% - 6px), #6a4a2b calc(100% - 6px)); }
   </style>

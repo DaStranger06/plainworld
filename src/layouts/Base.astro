@@ -2,6 +2,7 @@
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
 import '@fontsource-variable/geist/wght.css';
+import '@fontsource/big-shoulders-display/800';
 import literataUrl from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/motion.css';
@@ -209,6 +210,10 @@ const siteLd = {
       // Every page wears the visitor's season, sun and weather (src/lib/ambient.ts).
       import { readAmbient, apply } from '../lib/ambient';
       readAmbient((a) => { apply(a); (window as any).__pwAmbient = a; dispatchEvent(new CustomEvent('pw-ambient', { detail: a })); });
+    </script>
+    <script>
+      import { startFeel } from '../lib/feel';
+      startFeel();
     </script>
     <script>
       // Smooth, weighted scrolling for mouse wheels and trackpads (Lenis, MIT). Touch keeps the phone's own scrolling.

@@ -52,3 +52,10 @@
 | 2026-12-13 | news (gadgets) | xiaomi-18-launch-price-specs | 3 sources (Android Authority, 91mobiles, Gizmochina) |
 | 2026-12-13 | basics | how-coalition-governments-work | 4 sources (Institute for Government, Israel Democracy Institute, Knesset Basic Law, Guinness World Records) |
 | 2026-12-13 | daily | Belgium 541 days without a government fact | 1 source (Guinness World Records) |
+| 2026-12-19 | news | eu-tiktok-fine-addictive-design | 3 sources (Al Jazeera, The Next Web, The Brussels Times) |
+| 2026-12-19 | news | uk-house-of-lords-elected-senate-plan | 3 sources (CNN via KEYT, blue News, Newsweek) |
+| 2026-12-19 | news | atlantic-deep-water-chimney-study | 3 sources (University of Exeter, Scienmag, ECO Magazine) + Nature DOI |
+| 2026-12-19 | news | pompeii-latrine-roman-diet-dna | 3 sources (Euronews, StabiaChannel, Infobae) |
+| 2026-12-19 | basics | fix-a-running-toilet | 3 sources (NYC DEP, US EPA WaterSense, Family Handyman) + quiz |
+| 2026-12-19 | daily | UK and Iran clerics-in-parliament fact | 1 source (CNN via KEYT, citing Humanists UK) |
+| 2026-12-19 | note | skipped | No gadgets post or Arcade top-up this run (run restarted late after an API cut-off; kept to the routine's 4 news + 1 guide) |

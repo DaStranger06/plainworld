@@ -56,10 +56,15 @@ const ld = {
   .g-btn.ghost { background: transparent; color: var(--g-ink); }
   .g-btn:disabled { opacity: 0.45; cursor: default; }
   .g-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .g-dots { display: flex; gap: 0.35rem; list-style: none; padding: 0; margin: 0; }
-  .g-dots li { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid currentColor; opacity: 0.45; }
-  .g-dots li.now { opacity: 1; }
-  .g-dots li.done { opacity: 1; background: currentColor; }
+  /* Progress: short bars, one per question (no dots). */
+  .g-steps { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0; }
+  .g-steps li { width: 1.15rem; height: 5px; border-radius: 1px; background: currentColor; opacity: 0.22; transition: opacity var(--t-quick), transform var(--t-quick) var(--ease-out); }
+  .g-steps li.now { opacity: 0.6; transform: scaleY(1.6); }
+  .g-steps li.done { opacity: 1; }
+  .g-steps li.miss { opacity: 1; background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px); }
+  .g-after { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .g-after[hidden] { display: none; }
+  .g-streak { font: 600 0.92rem/1.2 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
   .g-source { font: 400 0.9rem/1.4 var(--sans); }
   .g-end { text-align: left; }
   .g-end h2 { margin: 0 0 0.3rem; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -0.035em; }
