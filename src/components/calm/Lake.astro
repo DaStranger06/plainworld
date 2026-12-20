@@ -1,93 +1,86 @@
 ---
-import Light from './Light.astro';
-// Lakeside: a wooden deck over a still lake, mountains behind. Water = skip a stone, boat = gentle
-// water, reeds = wind in the trees, wind chime = chimes, flying birds = dawn chorus, sun = breathe.
+// Lakeside: a painted mountain lake from the end of a jetty (art/lake.js, `npm run paint lake`, a grey
+// day and a violet night). Live on top: water = skip a stone, boat = water lapping, reeds = wind,
+// wind chime = chimes, birds = birdsong, sun or moon = breathe. Kept slow on purpose: a place to calm down.
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const REEDS = [[18, 540, 150], [34, 540, 120], [50, 540, 170], [66, 540, 110], [84, 540, 140], [104, 540, 96], [870, 540, 130], [888, 540, 160], [904, 540, 112], [922, 540, 150], [940, 540, 124]];
 ---
-<svg class="scene" data-room="calm" viewBox="0 0 960 540" role="group" aria-label="A wooden deck over a still lake with mountains">
-  <defs>
-    <linearGradient id="lk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-    <linearGradient id="lk-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-bottom" /><stop offset="1" class="lk-deep" /></linearGradient>
-  </defs>
-  <rect width="960" height="300" fill="url(#lk-sky)" class="lk-sky-hit" />
-  <g class="stars"><circle cx="120" cy="60" r="1.6" /><circle cx="260" cy="40" r="1.2" /><circle cx="420" cy="80" r="1.4" /><circle cx="700" cy="50" r="1.6" /><circle cx="820" cy="96" r="1.1" /><circle cx="560" cy="30" r="1.2" /></g>
-  <!-- Sun or moon: tap to breathe -->
-  <g class="lk-sun" data-action="breathe" role="button" tabindex="0" aria-label="Breathe with me">
-    <circle cx="660" cy="150" r="40" class="lk-halo" /><circle cx="660" cy="150" r="26" class="sun" />
-  </g>
-  <path class="lk-mtn far" d="M0 250l120-90 70 40 110-100 130 120 90-60 150 110 110-80 180 120v40H0z" />
-  <path class="lk-mtn near" d="M0 270l90-40 90 30 120-60 140 70 100-30 160 50 130-40 130 40v30H0z" />
+<svg class="scene" data-room="calm" viewBox="0 0 960 540" role="group" aria-label="A painted mountain lake seen from the end of a wooden jetty, with an empty chair">
+  <image class="lk-night" href={`${base}art/lake-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="lk-day" href={`${base}art/lake-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <rect class="st-wash lk-dusk" width="960" height="540" pointer-events="none" />
+
   <!-- Lake: tap to skip a stone where you tapped -->
   <g data-toy="skip" role="button" tabindex="0" aria-label="Skip a stone" class="lk-lake">
-    <rect y="290" width="960" height="250" fill="url(#lk-water)" />
-    <ellipse class="lk-reflect" cx="660" cy="320" rx="60" ry="6" />
-    <g class="lk-ripples">{[[180, 350], [420, 400], [760, 380], [300, 460], [620, 470]].map(([x, y], i) => <ellipse cx={x} cy={y} rx="40" ry="5" style={`--d:${-i * 1.3}s`} />)}</g>
+    <rect y="290" width="960" height="250" fill="transparent" />
   </g>
+  <!-- Sun or moon and its path on the water: tap to breathe -->
+  <g class="lk-sun" data-action="breathe" role="button" tabindex="0" aria-label="Breathe with me">
+    <circle cx="742" cy="96" r="34" fill="transparent" /><circle cx="742" cy="96" r="17" class="lk-orb" />
+  </g>
+  <g class="lk-path" pointer-events="none">{Array.from({ length: 9 }, (_, i) => <path d={`M${742 - 10 + (i % 3) * 4} ${300 + i * 9}h${14 + i * 3}`} style={`--d:${-i * 0.6}s`} />)}</g>
+  <g class="lk-ripples" pointer-events="none">{[[180, 350], [360, 330], [760, 380], [130, 460], [820, 470]].map(([x, y], i) => <ellipse cx={x} cy={y} rx="40" ry="4" style={`--d:${-i * 1.3}s`} />)}</g>
   <g class="lk-splash" id="lk-splash" pointer-events="none"></g>
-  <!-- Sun glitter on the water by day -->
-  <g class="lk-glint" pointer-events="none"><path d="M610 313v10M605 318h10" style="--d:0.0s" /><path d="M650 321v10M645 326h10" style="--d:-0.7s" /><path d="M700 311v10M695 316h10" style="--d:-1.4s" /><path d="M630 335v10M625 340h10" style="--d:-2.1s" /><path d="M690 333v10M685 338h10" style="--d:-2.8s" /><path d="M740 323v10M735 328h10" style="--d:-3.5s" /></g>
-  <!-- Rowing boat: tap for water lapping -->
-  <g class="lk-boat" data-sound="waves" role="button" tabindex="0" aria-label="Water lapping" aria-pressed="false">
-    <rect x="120" y="330" width="140" height="70" fill="transparent" />
-    <g class="lk-boat-b"><path class="lk-hull" d="M132 366h116l-18 20h-82z" /><path class="lk-rim" d="M132 366h116" /><path class="lk-oar" d="M170 360l-34 34M210 360l30 30" /></g>
-    <ellipse class="lk-wake" cx="190" cy="388" rx="70" ry="5" />
-  </g>
-  <!-- Birds crossing: tap for birdsong -->
+
+  <!-- Birds crossing far off: tap for birdsong -->
   <g class="lk-birds" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
-    <rect x="80" y="70" width="300" height="110" fill="transparent" />
-    <g class="lk-flock"><path d="M150 120q8-8 16 0q8-8 16 0M196 104q6-6 12 0q6-6 12 0M230 128q6-6 12 0q6-6 12 0" /></g>
+    <rect x="120" y="40" width="320" height="110" fill="transparent" />
+    <g class="lk-flock"><path d="M190 96q6-6 12 0q6-6 12 0M226 84q5-5 10 0q5-5 10 0M250 102q5-5 10 0q5-5 10 0" /></g>
   </g>
-  <!-- Reeds: tap for wind -->
+  <!-- Rowing boat moored by the jetty: tap for water lapping -->
+  <g class="lk-boat" data-sound="waves" role="button" tabindex="0" aria-label="Water lapping" aria-pressed="false">
+    <rect x="620" y="410" width="160" height="60" fill="transparent" />
+    <path class="lk-rope" d="M570 474q40 -2 70 -30" />
+    <g class="lk-boat-b"><path class="lk-hull" d="M636 438h128l-16 18h-98z" /><path class="lk-rim" d="M636 438h128v4H636z" /><path class="lk-seat" d="M690 438v-3h22v3z" /><path class="lk-shadow" d="M650 458h100l-8 5h-86z" /></g>
+  </g>
+  <!-- Wind chime on a hook from the jetty post: tap for chimes -->
+  <g class="lk-chime" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
+    <rect x="560" y="360" width="40" height="64" fill="transparent" />
+    <path class="lk-hook" d="M563 368h22v4" /><path class="lk-string" d="M584 372v8" /><ellipse cx="584" cy="381" rx="9" ry="2.4" class="lk-top" />
+    <g class="lk-rods">{[-6, -2, 2, 6].map((dx, i) => <rect x={584 + dx - 1} y="384" width="2" height={16 + i * 4} rx="1" style={`--d:${-i * 0.4}s`} />)}</g>
+  </g>
+  <!-- Reeds at the edges: tap for wind -->
   <g class="lk-reeds" data-sound="wind" role="button" tabindex="0" aria-label="Wind" aria-pressed="false">
-    {[40, 58, 70, 88, 104, 860, 876, 890, 906, 922].map((x, i) => <g class="reed" data-sway="bottom" style={`--d:${-i * 0.37}s`}><path d={`M${x} 470q${i % 2 ? 6 : -6}-60 ${i % 2 ? 2 : -2}-${110 + (i * 7) % 40}`} /><ellipse cx={x + (i % 2 ? 2 : -2)} cy={470 - 110 - ((i * 7) % 40) + 14} rx="4" ry="14" /></g>)}
+    <rect x="0" y="370" width="120" height="170" fill="transparent" /><rect x="856" y="370" width="104" height="170" fill="transparent" />
+    {REEDS.map(([x, y, h], i) => <g class="reed" style={`--d:${-i * 0.37}s`}><path d={`M${x} ${y}q${i % 2 ? 6 : -6}-${h * 0.5} ${i % 2 ? 3 : -3}-${h}`} /><ellipse cx={x + (i % 2 ? 3 : -3)} cy={y - h + 12} rx="3.4" ry="12" /></g>)}
   </g>
-  <!-- Deck and chair -->
-  <path class="lk-deck" d="M260 540l60-120h320l60 120z" />
-  <path class="lk-plank" d="M300 460h360M280 500h400M380 420l-30 120M480 420v120M580 420l30 120" />
-  <path class="lk-post" d="M330 420v-60M630 420v-60M330 360h300" />
-  <!-- Wind chime hanging from the rail: tap for chimes -->
-  <g class="lk-chime" data-sway="top" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
-    <path class="lk-string" d="M560 360v18" /><ellipse cx="560" cy="380" rx="16" ry="4" class="lk-top" />
-    <g class="lk-rods">{[-10, -4, 2, 8].map((dx, i) => <rect x={560 + dx} y="384" width="3" height={26 + i * 6} rx="1.5" style={`--d:${-i * 0.4}s`} />)}</g>
-  </g>
-  <path class="lk-chair" d="M420 470l14-50h70l14 50M434 420l-8-46h70l8 46M440 450h72" />
-  <Light id="lk" tint="#0a1226" x={660} y={150} r={760} pools={[{ x: 660, y: 330, r: 160, color: '#fff1c8' }]} />
 </svg>
 
 <style is:global>
-  .calm .lk-glint path { stroke: #fffbe8; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: glint 4.2s ease-in-out var(--d) infinite; }
-  @keyframes glint { 0%, 60%, 100% { opacity: 0; } 75% { opacity: 0.9; } }
-  .calm[data-phase='night'] .lk-glint { display: none; }
-  .calm .lk-deep { stop-color: #2c4a6b; } .calm[data-phase='day'] .lk-deep { stop-color: #3f7ca6; }
-  .calm .lk-halo { fill: var(--sun); opacity: 0.18; transform-box: fill-box; transform-origin: 50% 50%; animation: halo 8s ease-in-out infinite; }
-  @keyframes halo { 50% { transform: scale(1.15); opacity: 0.3; } }
-  .calm .lk-mtn.far { fill: #6f7a9a; opacity: 0.8; } .calm .lk-mtn.near { fill: #4d587a; }
-  .calm[data-phase='day'] .lk-mtn.far { fill: #9db0c4; } .calm[data-phase='day'] .lk-mtn.near { fill: #907e6e; }
+  .calm .lk-day, .calm[data-phase='night'] .lk-night { display: inline; }
+  .calm .lk-night, .calm[data-phase='night'] .lk-day { display: none; }
+  .calm[data-phase='dusk'] .lk-dusk { opacity: 0.32; } .calm .lk-dusk { fill: #4a2a48; }
+  .calm[data-phase='dawn'] .lk-dusk { opacity: 0.18; fill: #e8a888; }
+  .calm .lk-orb { fill: #f4ecd8; } .calm[data-phase='night'] .lk-orb { fill: #e6dcc4; }
+  .calm[data-phase='dusk'] .lk-orb, .calm[data-phase='dawn'] .lk-orb { fill: #f0b890; }
+  .calm .lk-sun { cursor: pointer; }
+  .calm .lk-path path { stroke: #f4ecd8; stroke-width: 1.6; stroke-linecap: round; opacity: 0.25; animation: lk-shim 5s ease-in-out var(--d) infinite; }
+  @keyframes lk-shim { 50% { opacity: 0.08; } }
   .calm .lk-lake { cursor: crosshair; }
-  .calm .lk-splash ellipse { fill: none; stroke: #fff; stroke-width: 2; }
-  .calm .lk-splash .stone { fill: #5b5650; stroke: none; }
-  .calm .lk-hull { fill: #a0603e; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .lk-rim { stroke: #e9dcc8; stroke-width: 4; }
-  .calm .lk-oar { stroke: #6d4630; stroke-width: 4; stroke-linecap: round; }
-  .calm .lk-wake { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.35; }
-  .calm .lk-boat-b { animation: lk-bob 4s ease-in-out infinite alternate; }
-  .calm.on-waves .lk-boat-b { animation-duration: 2.2s; }
-  @keyframes lk-bob { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(3px) rotate(1.2deg); } }
-  .calm .lk-boat-b { transform-box: fill-box; transform-origin: 50% 80%; }
-  .calm .lk-reflect { fill: var(--sun); opacity: 0.35; }
-  .calm .lk-ripples ellipse { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: lkrip 7s ease-out var(--d) infinite; }
-  .calm.on-waves .lk-ripples ellipse { animation-duration: 4s; }
-  @keyframes lkrip { 0% { opacity: 0; transform: scale(0.3); } 20% { opacity: 0.45; } 100% { opacity: 0; transform: scale(1.6); } }
-  .calm .lk-flock path { fill: none; stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; opacity: 0.25; }
-  .calm.on-birds .lk-flock { animation: flock 18s linear infinite; } .calm.on-birds .lk-flock path { opacity: 0.8; }
-  @keyframes flock { from { transform: translateX(-200px); } to { transform: translateX(980px); } }
-  .calm .reed path { fill: none; stroke: #6c4e39; stroke-width: 3; stroke-linecap: round; } .calm .reed ellipse { fill: #6d4630; }
-  .calm .reed { transform-box: fill-box; transform-origin: 50% 100%; animation: reed 6s ease-in-out var(--d) infinite alternate; }
-  .calm.on-wind .reed { animation-duration: 2.4s; }
-  @keyframes reed { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
-  .calm .lk-deck { fill: #a87650; stroke: #2b2520; stroke-width: 3; } .calm .lk-plank, .calm .lk-post { fill: none; stroke: #6d4630; stroke-width: 3; stroke-linecap: round; }
-  .calm .lk-post { stroke: #5d4636; stroke-width: 7; }
-  .calm .lk-chair { fill: none; stroke: #f3ede4; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-  .calm .lk-string { stroke: #2b2520; stroke-width: 2; } .calm .lk-top { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2; }
-  .calm .lk-rods rect { fill: #d8d0c4; stroke: #2b2520; stroke-width: 1; transform-box: fill-box; transform-origin: 50% 0; animation: rod 3.2s ease-in-out var(--d) infinite alternate; }
+  .calm .lk-splash ellipse { fill: none; stroke: #f2eee6; stroke-width: 1.6; }
+  .calm .lk-splash .stone { fill: #3a3640; stroke: none; }
+  .calm .lk-ripples ellipse { fill: none; stroke: #f2eee6; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: lkrip 9s ease-out var(--d) infinite; }
+  .calm.on-waves .lk-ripples ellipse { animation-duration: 5s; }
+  @keyframes lkrip { 0% { opacity: 0; transform: scale(0.3); } 20% { opacity: 0.3; } 100% { opacity: 0; transform: scale(1.6); } }
+  .calm .lk-hull { fill: #7a3a30; } .calm[data-phase='night'] .lk-hull { fill: #3e2026; }
+  .calm .lk-rim { fill: #e6dccb; } .calm[data-phase='night'] .lk-rim { fill: #8a7e88; }
+  .calm .lk-seat { fill: #5a2a24; } .calm .lk-shadow { fill: rgb(0 0 0 / 0.22); }
+  .calm .lk-rope { fill: none; stroke: #b8a070; stroke-width: 1.6; } .calm[data-phase='night'] .lk-rope { stroke: #5a4a3a; }
+  .calm .lk-boat-b { transform-box: fill-box; transform-origin: 50% 80%; animation: lk-bob 5s ease-in-out infinite alternate; }
+  .calm.on-waves .lk-boat-b { animation-duration: 2.6s; }
+  @keyframes lk-bob { from { transform: translateY(-1.5px) rotate(-0.8deg); } to { transform: translateY(2px) rotate(1deg); } }
+  .calm .lk-flock path { fill: none; stroke: #2a2630; stroke-width: 2; stroke-linecap: round; opacity: 0.4; }
+  .calm[data-phase='night'] .lk-flock path { stroke: #8a8098; }
+  .calm.on-birds .lk-flock { animation: flock 26s linear infinite; } .calm.on-birds .lk-flock path { opacity: 0.75; }
+  @keyframes flock { from { transform: translateX(-260px); } to { transform: translateX(980px); } }
+  .calm .reed path { fill: none; stroke: #2a2a26; stroke-width: 3; stroke-linecap: round; } .calm .reed ellipse { fill: #3a2a22; }
+  .calm[data-phase='night'] .reed path { stroke: #0c0a12; } .calm[data-phase='night'] .reed ellipse { fill: #140c10; }
+  .calm .reed { transform-box: fill-box; transform-origin: 50% 100%; animation: reed 7s ease-in-out var(--d) infinite alternate; }
+  .calm.on-wind .reed { animation-duration: 2.6s; }
+  @keyframes reed { from { transform: rotate(-1.5deg); } to { transform: rotate(2.5deg); } }
+  .calm .lk-hook, .calm .lk-string { fill: none; stroke: #2a1c1c; stroke-width: 2; } .calm .lk-top { fill: #6a4a34; }
+  .calm .lk-rods rect { fill: #cfc8bc; transform-box: fill-box; transform-origin: 50% 0; animation: rod 3.6s ease-in-out var(--d) infinite alternate; }
+  .calm[data-phase='night'] .lk-rods rect { fill: #8a8490; }
   .calm.on-wind .lk-rods rect { animation-duration: 0.9s; }
   @keyframes rod { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
 </style>
