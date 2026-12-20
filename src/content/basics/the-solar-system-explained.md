@@ -3,6 +3,10 @@ title: "The solar system explained: the Sun, eight planets and beyond"
 seoTitle: "The solar system explained for beginners"
 illustration: planet
 description: "A guided tour of the solar system: the Sun, rocky and giant planets, moons, the asteroid belt, dwarf planets and comets, with distances made easy to picture."
+gist:
+  - "Eight planets go round the Sun."
+  - "Four small rocky ones, then four giants."
+  - "Beyond them: dwarf planets and comets."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Space", "Planets", "Astronomy", "Science"]

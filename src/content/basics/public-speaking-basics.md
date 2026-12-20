@@ -3,6 +3,10 @@ title: "Public speaking for beginners: plan, practise and calm your nerves"
 seoTitle: "Public speaking for beginners: plan, practise, calm nerves"
 illustration: microphone
 description: "Give a talk, presentation or toast with confidence: a simple structure, the right way to practise, breathing to calm nerves, and recovering from slips."
+gist:
+  - "Know your one main message."
+  - "Practise out loud, not in your head."
+  - "Slow breathing calms nerves."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Public speaking", "Communication", "Confidence", "Work"]

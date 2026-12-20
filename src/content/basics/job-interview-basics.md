@@ -3,6 +3,10 @@ title: "Job interview basics: prepare, answer with STAR and follow up"
 seoTitle: "Job interview basics: prepare, use STAR, follow up"
 illustration: speech-bubbles
 description: "Research the employer, prepare stories with the STAR method, answer common questions, ask good ones yourself, and follow up well after the interview."
+gist:
+  - "Research the role and the company first."
+  - "Answer with STAR: situation, task, action, result."
+  - "Bring two good questions of your own."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Careers", "Job interviews", "Job hunting", "Work"]

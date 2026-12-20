@@ -3,6 +3,10 @@ title: "How batteries work, from AA cells to phone and car batteries"
 seoTitle: "How batteries work: a simple guide"
 illustration: battery
 description: "What happens inside a battery, why some are rechargeable, how lithium-ion works, what mAh and kWh mean, and simple tips to make your phone battery last longer."
+gist:
+  - "A battery turns chemical energy into electricity."
+  - "mAh says how much charge it holds."
+  - "Heat and full drains wear lithium-ion batteries out faster."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Batteries", "Electricity", "Technology", "Energy"]

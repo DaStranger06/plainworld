@@ -3,6 +3,10 @@ title: "Photography basics: take better photos with any camera or phone"
 seoTitle: "Photography basics: better photos with any camera"
 illustration: camera
 description: "Light, composition and the exposure triangle explained simply. Practical tips to take sharper, more striking photos with your phone or camera today."
+gist:
+  - "Good light matters more than a good camera."
+  - "Put the subject off-centre for a stronger photo."
+  - "Hold still and tap to focus for sharp shots."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Photography", "Phones", "Creativity", "Hobbies"]

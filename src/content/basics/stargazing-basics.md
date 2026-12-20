@@ -3,6 +3,10 @@ title: "Stargazing basics: how to find planets, stars and constellations"
 seoTitle: "Stargazing basics: find planets and constellations"
 illustration: telescope
 description: "Everything you need to start stargazing with just your eyes: dark skies, dark adaptation, finding constellations and planets, and when to get binoculars or a telescope."
+gist:
+  - "Find a dark spot away from city lights."
+  - "Give your eyes 20 minutes to adjust."
+  - "Planets don’t twinkle; stars do."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Astronomy", "Stargazing", "Night sky", "Hobbies"]

@@ -3,6 +3,10 @@ title: "How to spot misinformation online in four quick moves"
 seoTitle: "How to spot misinformation online: the SIFT method"
 illustration: fact-check
 description: "Use the SIFT method that professional fact-checkers rely on to check a claim, photo or video in a minute or two, plus how to spot AI fakes and avoid spreading falsehoods."
+gist:
+  - "Stop before you share."
+  - "Check who is behind it in a new tab."
+  - "Find better coverage of the same claim."
 pubDate: 2026-12-08
 category: society-and-world
 tags: ["Media literacy", "Misinformation", "Fact-checking", "Online safety"]

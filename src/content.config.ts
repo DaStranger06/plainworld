@@ -37,6 +37,7 @@ const basics = defineCollection({
     seoTitle: z.string().min(10).max(65).optional(), // shorter title for search results when the headline is long
     illustration: z.string().optional(), // name of a motif in src/lib/illustrations.ts
     description: z.string().min(50).max(170),
+    gist: z.array(z.string().min(8).max(70)).max(3).optional(), // three short lines shown first, for skimmers
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     category: z.enum(Object.keys(BASICS_CATEGORIES) as [string, ...string[]]),

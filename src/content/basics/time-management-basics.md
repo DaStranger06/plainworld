@@ -3,6 +3,10 @@ title: "Time management basics: plan your week and beat procrastination"
 seoTitle: "Time management basics: plan and beat procrastination"
 illustration: calendar
 description: "Proven tools to get the right things done: one trusted list, the urgent-important matrix, a weekly plan, focus sprints and kind ways to beat procrastination."
+gist:
+  - "Get every task out of your head onto one list."
+  - "Do important work before urgent noise."
+  - "Work in short focus sprints with breaks."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Productivity", "Time management", "Work", "Study skills"]

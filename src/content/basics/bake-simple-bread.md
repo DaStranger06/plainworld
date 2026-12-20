@@ -3,6 +3,10 @@ title: "How to bake simple bread at home: a no-fuss first loaf"
 seoTitle: "How to bake simple bread at home: a first loaf"
 illustration: bread
 description: "Bake your first loaf with four ingredients: flour, water, yeast and salt. Learn kneading, rising, shaping and how to tell when bread is done."
+gist:
+  - "Flour, water, yeast, salt: that is all bread needs."
+  - "Knead until the dough stretches thin without tearing."
+  - "Done when the base sounds hollow as you tap it."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Baking", "Bread", "Cooking", "Kitchen skills"]

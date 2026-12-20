@@ -3,6 +3,10 @@ title: "How to read numbers in the news without being fooled"
 seoTitle: "How to read numbers in the news"
 illustration: magnifier-chart
 description: "Billions versus trillions, percent versus percentage points, averages, records and risk: a beginner's toolkit for making sense of statistics in the news."
+gist:
+  - "A trillion is a thousand billion."
+  - "Percent and percentage points are different things."
+  - "Ask: compared to what, and out of how many?"
 pubDate: 2026-12-08
 category: society-and-world
 tags: ["Statistics", "Media literacy", "Economics"]

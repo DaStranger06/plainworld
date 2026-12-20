@@ -3,6 +3,10 @@ title: "How the heart works: chambers, valves and your heartbeat"
 seoTitle: "How the heart works: a simple guide"
 illustration: heart-organ
 description: "How your heart pumps blood around your body: the four chambers, the valves, the electrical signal behind each beat, blood pressure and how to keep your heart healthy."
+gist:
+  - "Your heart is a pump with four chambers."
+  - "Valves keep blood flowing one way."
+  - "An electrical signal starts every beat."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Heart", "Human body", "Health", "Biology"]

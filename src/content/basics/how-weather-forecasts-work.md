@@ -3,6 +3,10 @@ title: "How weather forecasts work, and how to read one properly"
 seoTitle: "How weather forecasts work and how to read them"
 illustration: weather
 description: "From millions of observations to supercomputers and forecasters: how forecasts are made, why they get less certain, and what a 40% chance of rain means."
+gist:
+  - "Forecasts run millions of observations through models."
+  - "The further ahead, the less certain."
+  - "40% chance of rain: rain on 4 in 10 days like this."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Weather", "Science", "Climate", "Forecasting"]

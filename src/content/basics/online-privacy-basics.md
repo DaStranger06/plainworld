@@ -3,6 +3,10 @@ title: "Online privacy basics: protect your personal data in an afternoon"
 seoTitle: "Online privacy basics: protect your data in an afternoon"
 illustration: shield-check
 description: "A practical checklist to cut tracking, lock down your accounts and share less personal data online, without becoming a tech expert or giving up the apps you use."
+gist:
+  - "Secure your accounts first: long passwords and 2FA."
+  - "Turn off app permissions you don’t need."
+  - "Share less: what goes online stays online."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Privacy", "Security", "Data", "Phones", "Digital life"]

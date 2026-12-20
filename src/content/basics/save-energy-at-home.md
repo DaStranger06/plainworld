@@ -3,6 +3,10 @@ title: "How to save energy at home and cut your bills"
 seoTitle: "How to save energy at home and cut bills"
 illustration: bulb
 description: "The biggest energy users at home and practical ways to cut them: heating and cooling, hot water, appliances, lighting and standby power. Free, cheap and bigger fixes."
+gist:
+  - "Heating and hot water use the most energy."
+  - "Free fixes first: lower the thermostat, shorter showers."
+  - "Switch off standby and use LED bulbs."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Energy", "Bills", "Home", "Climate", "Money"]

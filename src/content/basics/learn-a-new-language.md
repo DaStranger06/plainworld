@@ -3,6 +3,10 @@ title: "How to learn a new language: a realistic plan that works"
 seoTitle: "How to learn a new language: a realistic plan"
 illustration: speech-bubbles
 description: "How adults learn languages: the most useful words first, listening, speaking early, spaced repetition and realistic timelines. A practical plan for any language."
+gist:
+  - "Learn the most common words first."
+  - "Spaced repetition makes new words stick."
+  - "Speak early, even badly."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Languages", "Learning", "Travel", "Study skills"]

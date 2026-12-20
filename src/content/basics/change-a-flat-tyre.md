@@ -3,6 +3,10 @@ title: "How to change a flat tyre safely, step by step"
 seoTitle: "How to change a flat tyre safely, step by step"
 illustration: tyre
 description: "Pull over safely, loosen, lift, swap and tighten. A clear guide to changing a car tyre, the safety rules that matter, and when to call for help instead."
+gist:
+  - "Stop somewhere flat and safe, hazards on."
+  - "Loosen the nuts first, then jack the car up."
+  - "Tighten in a star pattern and check again later."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Cars", "Driving", "Practical skills", "Emergencies"]

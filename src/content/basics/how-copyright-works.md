@@ -3,6 +3,10 @@ title: "How copyright works: a plain guide for creators and everyone else"
 seoTitle: "How copyright works: a beginner's guide"
 illustration: book-open
 description: "What copyright protects, how long it lasts, what fair use means and how it applies to music, photos and AI. A plain starter guide for anyone who makes or shares."
+gist:
+  - "Copyright is automatic: no form needed."
+  - "It protects how something is expressed, not the idea."
+  - "Check the licence before you reuse anything."
 pubDate: 2026-12-08
 category: society-and-world
 tags: ["Copyright", "Law", "Creativity", "Music", "AI"]

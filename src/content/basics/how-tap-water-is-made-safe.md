@@ -3,6 +3,10 @@ title: "How tap water is made safe to drink, step by step"
 seoTitle: "How tap water is made safe: water treatment basics"
 illustration: tap
 description: "Follow water from river or well to your glass: the five main treatment steps, why chlorine stays in the pipes, and simple ways to keep drinking water safe at home."
+gist:
+  - "Water is cleaned in steps before it reaches you."
+  - "Chlorine stays in the pipes to keep it safe on the way."
+  - "Old pipes and dirty taps can still spoil it at home."
 pubDate: 2026-12-09
 category: science-and-nature
 tags: ["Water", "Health", "Public health", "Chemistry", "Infrastructure"]

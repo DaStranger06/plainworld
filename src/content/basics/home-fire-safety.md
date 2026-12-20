@@ -3,6 +3,10 @@ title: "Home fire safety: smoke alarms, escape plans and what to do in a fire"
 seoTitle: "Home fire safety: alarms, escape plans and what to do"
 illustration: home-safety
 description: "Fires spread faster than most people think. Learn where to put smoke alarms, how to make and practise an escape plan, and the main causes of home fires to prevent."
+gist:
+  - "Smoke alarms on every floor; test them monthly."
+  - "Plan two ways out and practise them."
+  - "Get out, stay out, then call for help."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Fire safety", "Home", "Emergencies", "Safety"]

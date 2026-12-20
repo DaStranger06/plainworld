@@ -3,6 +3,10 @@ title: "How ceasefires work: truces, armistices and why some hold"
 seoTitle: "How ceasefires work: ceasefire vs truce vs armistice"
 illustration: dove-branch
 description: "What a ceasefire, truce, armistice and peace treaty each mean, what a ceasefire agreement contains, and why monitoring decides whether the guns stay quiet."
+gist:
+  - "A ceasefire pauses fighting; a peace treaty ends a war."
+  - "Written terms say who stops what, where and when."
+  - "Monitoring decides whether it holds."
 pubDate: 2026-12-12
 category: society-and-world
 tags: ["Ceasefire", "War", "Peace talks", "International law", "Diplomacy", "World affairs basics"]

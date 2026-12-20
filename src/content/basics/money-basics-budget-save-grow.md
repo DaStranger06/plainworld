@@ -3,6 +3,10 @@ title: "Money basics: how to budget, save and make money grow"
 seoTitle: "Money basics: budget, save and grow your money"
 illustration: coin-jar
 description: "A plain guide to personal finance anywhere in the world: tracking spending, the 50/30/20 budget, emergency funds, debt, compound interest and inflation."
+gist:
+  - "Track where your money goes for a month."
+  - "Build a small emergency fund first."
+  - "Clear expensive debt before you invest."
 pubDate: 2026-12-08
 category: money
 tags: ["Personal finance", "Budgeting", "Saving", "Investing"]

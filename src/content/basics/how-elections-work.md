@@ -3,6 +3,10 @@ title: "How elections work: voting systems explained from first-past-the-post to
 seoTitle: "How elections work: voting systems explained"
 illustration: ballot
 description: "Why the same votes can give very different results. A plain guide to first-past-the-post, two-round, proportional, ranked and mixed voting systems."
+gist:
+  - "The same votes can give very different results."
+  - "First-past-the-post: most votes in each area wins."
+  - "Proportional: seats follow the share of the vote."
 pubDate: 2026-12-08
 category: society-and-world
 tags: ["Elections", "Democracy", "Politics", "Government"]

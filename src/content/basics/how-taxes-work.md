@@ -3,6 +3,10 @@ title: "How taxes work: income tax, VAT and where the money goes"
 seoTitle: "How taxes work: income tax, VAT and where it goes"
 illustration: receipt
 description: "Why governments tax, the main kinds of tax you pay, how tax brackets work, and what makes a tax system fair or unfair, explained for beginners."
+gist:
+  - "Taxes pay for shared things like roads and schools."
+  - "A higher bracket only taxes the money above its line."
+  - "Avoidance is legal; evasion is a crime."
 pubDate: 2026-12-08
 category: money
 tags: ["Taxes", "Personal finance", "Economics", "Government"]

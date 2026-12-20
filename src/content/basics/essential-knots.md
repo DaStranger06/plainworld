@@ -3,6 +3,10 @@ title: "How to tie 6 essential knots everyone should know"
 seoTitle: "How to tie 6 essential knots, step by step"
 illustration: rope
 description: "Step-by-step instructions for the figure-eight, reef knot, bowline, clove hitch, two half hitches and sheet bend, with what each knot is good for and when not to use it."
+gist:
+  - "Figure-eight stops a rope slipping through."
+  - "Bowline makes a loop that won’t slip or jam."
+  - "Clove hitch ties a rope to a post fast."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Knots", "Outdoors", "Practical skills", "Camping"]

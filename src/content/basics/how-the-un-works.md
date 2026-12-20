@@ -3,6 +3,10 @@ title: "How the United Nations works: the General Assembly, Security Council and
 seoTitle: "How the United Nations works, explained simply"
 illustration: globe-laurel
 description: "What the UN is for, its six main bodies, how the Security Council and the veto work, what UN agencies do, and why the UN often seems powerless in big crises."
+gist:
+  - "The UN has 193 member states and six main bodies."
+  - "Five Security Council members can veto anything."
+  - "Its agencies do the daily work: food, health, refugees."
 pubDate: 2026-12-08
 category: society-and-world
 tags: ["United Nations", "World", "International relations", "Diplomacy"]

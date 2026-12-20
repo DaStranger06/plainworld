@@ -3,6 +3,10 @@ title: "Credit scores explained: what they are and how to build a good one"
 seoTitle: "Credit scores explained: how to build a good one"
 illustration: credit-card
 description: "What goes into a credit score, the myths that cost people money, and the simple habits that build good credit over time, explained for beginners."
+gist:
+  - "Your report is the record; your score sums it up."
+  - "Paying on time matters more than anything else."
+  - "Check your report for mistakes. It’s free."
 pubDate: 2026-12-08
 category: money
 tags: ["Personal finance", "Credit", "Borrowing", "Money"]

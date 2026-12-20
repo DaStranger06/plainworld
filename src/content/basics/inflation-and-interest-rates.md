@@ -3,6 +3,10 @@ title: "Inflation and interest rates: why prices rise and what central banks do"
 seoTitle: "Inflation and interest rates explained simply"
 illustration: bank
 description: "What inflation is, how it is measured, what causes it, and how central banks raise or cut interest rates to keep prices stable, with what it all means for your money."
+gist:
+  - "Inflation means prices rising over time."
+  - "Central banks raise rates to slow it down."
+  - "Savings lose value if they earn less than inflation."
 pubDate: 2026-12-08
 category: money
 tags: ["Economics", "Inflation", "Interest rates", "Central banks"]

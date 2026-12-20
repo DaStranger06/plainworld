@@ -3,6 +3,10 @@ title: "Build your first web page with HTML and CSS in an afternoon"
 seoTitle: "Build your first web page with HTML and CSS"
 illustration: code-window
 description: "Make a real web page on your own computer using only a text editor and a browser. Learn what HTML and CSS do, write both, and see your page change as you go."
+gist:
+  - "You only need a text editor and a browser."
+  - "HTML is what is on the page; CSS is how it looks."
+  - "Save, refresh, see the change. Repeat."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Coding", "Web design", "HTML", "CSS"]

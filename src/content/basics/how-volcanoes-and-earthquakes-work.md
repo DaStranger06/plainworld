@@ -3,6 +3,10 @@ title: "How volcanoes and earthquakes work: plate tectonics made simple"
 seoTitle: "How volcanoes and earthquakes work"
 illustration: volcano
 description: "Why the ground shakes and mountains erupt: Earth's layers, moving plates, faults, magma and magnitude scales, plus what to do in an earthquake."
+gist:
+  - "Earth’s crust is broken into moving plates."
+  - "Most quakes and volcanoes sit at plate edges."
+  - "In a quake: drop, cover and hold on."
 pubDate: 2026-12-08
 category: science-and-nature
 tags: ["Earthquakes", "Volcanoes", "Geology", "Plate tectonics", "Science"]

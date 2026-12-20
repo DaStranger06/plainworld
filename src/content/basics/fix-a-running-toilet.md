@@ -3,6 +3,10 @@ title: "How to fix a running toilet: find the leak, then fix the flapper, chain 
 seoTitle: "How to fix a running toilet: a step-by-step guide"
 illustration: toilet-tank
 description: "A toilet that keeps running or refilling can waste thousands of litres. How to test which part is at fault and fix the chain, water level, flapper or fill valve."
+gist:
+  - "A running toilet can waste thousands of litres."
+  - "Test for leaks before buying any parts."
+  - "Most fixes: the chain, the water level or the flapper."
 pubDate: 2026-12-19
 category: home-and-practical
 tags: ["Home repair", "Plumbing", "Toilets", "Saving water", "Practical skills"]

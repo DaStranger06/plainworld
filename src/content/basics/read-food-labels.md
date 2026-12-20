@@ -3,6 +3,10 @@ title: "How to read food labels and make healthier choices"
 seoTitle: "How to read food labels and nutrition facts"
 illustration: apple-label
 description: "What serving sizes, calories, percent Daily Value and traffic-light colours tell you, which nutrients to look for, and marketing words to ignore."
+gist:
+  - "Start with the serving size."
+  - "5% Daily Value is low; 20% is high."
+  - "Ingredients are listed from most to least."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Nutrition", "Health", "Food", "Shopping"]

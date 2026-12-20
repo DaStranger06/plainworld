@@ -3,6 +3,10 @@ title: "How to unclog a sink or shower drain without harsh chemicals"
 seoTitle: "How to unclog a drain without harsh chemicals"
 illustration: tools
 description: "Most blocked drains clear in minutes with a plunger, a bent wire, hot water or by cleaning the trap. What to try, in order, and how to stop clogs returning."
+gist:
+  - "Pull out what you can see first."
+  - "Then try a plunger, sealed well."
+  - "Keep grease and hair out to stop it coming back."
 pubDate: 2026-12-08
 category: home-and-practical
 tags: ["Home repair", "Plumbing", "Cleaning", "Practical skills"]

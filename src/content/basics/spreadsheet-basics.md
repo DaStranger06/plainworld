@@ -3,6 +3,10 @@ title: "Spreadsheet basics: cells, formulas and your first useful sheet"
 seoTitle: "Spreadsheet basics: cells, formulas and functions"
 illustration: spreadsheet
 description: "Learn how spreadsheets like Excel and Google Sheets work: cells, references, formulas, the five functions you will use most, sorting, filtering and a simple chart."
+gist:
+  - "Every formula starts with =."
+  - "Cell references let numbers update themselves."
+  - "Learn SUM, AVERAGE, COUNT, IF and VLOOKUP first."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Spreadsheets", "Excel", "Productivity", "Data"]

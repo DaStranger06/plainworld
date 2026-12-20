@@ -282,6 +282,10 @@ a.kicker:hover { text-decoration: underline; }
 .article-head { max-width: 54rem; padding: 2rem 0 0; }
 .article-head h1 { margin: 0.7rem 0 0.9rem; }
 .article-head .dek { font: 400 clamp(1.12rem, 1.9vw, 1.35rem)/1.5 var(--serif); color: var(--ink-2); margin: 0 0 1.6rem; max-width: 46rem; }
+/* The gist: three short lines a skimmer can take in at a glance */
+.article-head .gist { list-style: none; counter-reset: g; margin: 0 0 var(--s4); padding: 0; max-width: 40rem; display: grid; gap: var(--s1); }
+.article-head .gist li { counter-increment: g; display: grid; grid-template-columns: 2ch 1fr; gap: var(--s2); align-items: baseline; font: 600 clamp(1.12rem, 2vw, 1.32rem)/1.35 var(--sans, var(--serif)); color: var(--ink); text-wrap: balance; }
+.article-head .gist li::before { content: counter(g); font: 500 .95em/1 var(--serif); color: var(--accent); font-variant-numeric: lining-nums; }
 .byline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem 1.5rem; border-top: 1px solid var(--line); padding: 0.75rem 0; }
 .byline-text { font-size: 0.9rem; color: var(--muted); }
 .byline-text strong { color: var(--ink); font-weight: 600; }

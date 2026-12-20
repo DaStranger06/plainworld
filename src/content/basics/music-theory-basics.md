@@ -3,6 +3,10 @@ title: "Music theory basics: notes, scales, chords and rhythm"
 seoTitle: "Music theory basics for beginners"
 illustration: music-wave
 description: "Understand how music works: notes and octaves, major and minor scales, building chords, rhythm and time signatures. A friendly start for any instrument."
+gist:
+  - "There are 12 notes, then they repeat an octave up."
+  - "Scales are patterns of steps; chords stack notes."
+  - "Rhythm is counted in beats per bar."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Music", "Music theory", "Learning", "Hobbies"]

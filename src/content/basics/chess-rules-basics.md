@@ -3,6 +3,10 @@ title: "How to play chess: the rules, pieces and first strategies"
 seoTitle: "How to play chess: rules and first strategies"
 illustration: chess
 description: "Set up the board, learn how each piece moves, understand check and checkmate, and pick up five simple principles that will win you your first games."
+gist:
+  - "Checkmate the king to win."
+  - "Control the centre and develop knights and bishops early."
+  - "Castle early to keep your king safe."
 pubDate: 2026-12-08
 category: life-and-work
 tags: ["Chess", "Games", "Strategy", "Hobbies"]

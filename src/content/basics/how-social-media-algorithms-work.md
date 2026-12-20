@@ -3,6 +3,10 @@ title: "How social media algorithms decide what you see"
 seoTitle: "How social media algorithms work, explained simply"
 illustration: globe-network
 description: "Why your feed shows what it shows: signals, predictions and engagement. How recommendation algorithms work and simple ways to take back some control."
+gist:
+  - "Your feed is a prediction of what keeps you watching."
+  - "Every like, pause and share is a signal."
+  - "Unfollow, mute and choose ’not interested’ to steer it."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Social media", "Algorithms", "Recommendations", "Digital life"]

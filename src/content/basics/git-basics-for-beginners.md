@@ -3,6 +3,10 @@ title: "Git basics: save, undo and share your code"
 seoTitle: "Git basics for beginners: commits, branches and undo"
 illustration: git-branch
 description: "Git keeps a history of every change to your project so you can undo mistakes, try ideas safely and work with others. Learn the core ideas and the eight commands you need."
+gist:
+  - "Git saves snapshots, so you can always go back."
+  - "Commit small changes with clear messages."
+  - "Branches let you try ideas without breaking the main work."
 pubDate: 2026-12-08
 category: tech-and-coding
 tags: ["Coding", "Git", "Version control"]

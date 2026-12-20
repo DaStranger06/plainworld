@@ -3,6 +3,10 @@ title: "Mental health basics: looking after your mind day to day"
 seoTitle: "Mental health basics: everyday ways to look after your mind"
 illustration: brain
 description: "What mental health means, the difference between stress, anxiety and depression, five evidence-based habits for wellbeing, and how to support someone or get help."
+gist:
+  - "Mental health is how you think, feel and cope."
+  - "Sleep, movement and people help most days."
+  - "Talking to someone is a strong first step."
 pubDate: 2026-12-08
 category: health-and-safety
 tags: ["Mental health", "Wellbeing", "Stress", "Health"]

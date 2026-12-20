@@ -3,6 +3,10 @@ title: "How impeachment works: charges, trials and removal from office"
 seoTitle: "How impeachment works: the two steps to removing a leader"
 illustration: impeachment-scroll
 description: "Impeachment is a charge, not a removal. How the two-step process works in the US, the Philippines and South Korea, and the votes each step needs."
+gist:
+  - "Impeachment is a charge, not a removal."
+  - "Removal is a second step with a bigger vote."
+  - "Each country sets its own rules and numbers."
 pubDate: 2026-12-20
 category: society-and-world
 tags: ["Impeachment", "Constitution", "Democracy", "Politics basics", "Philippines", "United States", "South Korea"]

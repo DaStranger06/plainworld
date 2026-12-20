@@ -3,6 +3,10 @@ title: "How insurance works: premiums, deductibles and the pool"
 seoTitle: "How insurance works: premiums, deductibles, claims explained"
 illustration: umbrella-coins
 description: "Why paying a small fee can protect you from a big loss, what premiums, deductibles and exclusions mean, and how to read a policy before you need it."
+gist:
+  - "Many people pay a little so a few big losses get covered."
+  - "The deductible is the part you pay first."
+  - "Read the exclusions before you need to claim."
 pubDate: 2026-12-12
 category: money
 tags: ["Insurance", "Personal finance", "Risk", "Money basics", "Contracts"]
