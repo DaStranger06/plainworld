@@ -1,33 +1,38 @@
-# Plainworld
+# Sekai
 
-The news, and the basics behind it, explained plainly. A fast static website that publishes plain-English current affairs explainers, each paired with beginner guides to the ideas underneath.
+**[dastranger06.github.io/plainworld](https://dastranger06.github.io/plainworld/)**
 
-## What's in the box
+World news in plain English, with each story paired with beginner guides to the basics behind it, from how impeachment works to how to compost at home.
 
-- **Astro 7** static site: no server, no database, very fast, cheap or free to host.
-- **SEO**: per-page titles, descriptions and canonicals; Open Graph and Twitter cards with an auto-generated social image for every article; JSON-LD structured data (NewsArticle, Article, BreadcrumbList, Organization, WebSite with search); XML sitemap with last-modified dates; a Google News sitemap; robots.txt; RSS feeds for news and basics.
-- **Reader features**: site search (Pagefind, runs in the browser), topic pages, categories, related stories, "start with the basics" links, table of contents, dark mode, print styles.
-- **Accessibility**: semantic HTML, skip link, visible focus, single H1 per page, labelled navigation, good contrast, reduced-motion support.
-- **Trust pages**: about, editorial policy (including AI disclosure), corrections, contact, privacy.
-- **Quality gate**: `scripts/validate-content.mjs` blocks publishing if a news story has fewer than two sources from different publishers, missing key points, a bad title or description, broken internal links, or text too similar to anything already on the site. `scripts/check-site.mjs` audits the built HTML.
-- **Automation**: `AUTOPILOT.md` is the daily brief for the AI editor. `.github/workflows/deploy.yml` builds and deploys on every push and daily. `.github/workflows/deploy-worker.yml` deploys the free Ask answer service in `worker/` to Cloudflare.
+<a href="https://dastranger06.github.io/plainworld/"><img src=".github/readme/sekai.jpg" width="100%" alt="The Sekai homepage: a night landscape with a quote, the 世界 mark and a 'Strange but true' card"></a>
 
-## Commands
+## What's on it
+
+- **[News](https://dastranger06.github.io/plainworld/news/)**: explainers that say what happened, why it matters and what nobody knows yet. Every story cites at least two publishers.
+- **[Basics](https://dastranger06.github.io/plainworld/basics/)**: beginner guides across seven subjects, with key words you can tap and, on most, a short quiz.
+- **[Arcade](https://dastranger06.github.io/plainworld/games/)**: small daily games.
+- **[Tea room](https://dastranger06.github.io/plainworld/hangout/)**: a late-night room you share with whoever else is awake.
+
+A new explainer and a new guide go up every day.
+
+## How it's built
+
+- **Astro** static site on GitHub Pages: no server and no database. Search runs in the browser (Pagefind).
+- **A quality gate before anything publishes.** `scripts/validate-content.mjs` blocks a story with fewer than two independent sources, missing key points, broken links, or text too close to something already on the site. `scripts/check-slop.mjs` rejects stock AI phrasing. `scripts/check-site.mjs` audits the built HTML.
+- **Daily automation.** A scheduled Claude session follows [AUTOPILOT.md](AUTOPILOT.md) to research, write, check and publish. GitHub Actions build and deploy on every push, and pull fresh headlines every hour.
+- **Built for readers:** SEO and structured data, RSS, dark mode, keyboard focus, reduced-motion support and print styles.
+
+I set the direction and the standards; a scheduled Claude session does most of the daily writing and code. The [editorial policy](https://dastranger06.github.io/plainworld/editorial-policy/) says so on the site.
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev              # local preview at http://localhost:4321
-npm run new:news -- "Headline"     # scaffold a news explainer (draft)
-npm run new:basics -- "Title"      # scaffold a basics guide (draft)
+npm run dev              # preview at http://localhost:4321
+npm run new:news -- "Headline"     # start a news explainer (draft)
+npm run new:basics -- "Title"      # start a basics guide (draft)
 npm run validate         # content checks only
-npm run build            # validate + build + search index into dist/
+npm test                 # unit tests
+npm run build            # validate, build and index into dist/
 npm run check:site       # audit the built site
 ```
-
-## Going live (one-time setup)
-
-1. Create a GitHub repository and push this folder to `main`.
-2. In the repository: Settings > Pages > Source: **GitHub Actions**.
-3. Buy a domain, point it at GitHub Pages, and set a repository variable `SITE_URL` (e.g. `https://example.com`). Update `src/site.config.ts` (name, email) to match.
-4. Submit `https://<domain>/sitemap-index.xml` in Google Search Console and Bing Webmaster Tools. Apply to Google News Publisher Center if desired.
-5. Turn on daily posting: a scheduled Claude task that follows `AUTOPILOT.md`.
