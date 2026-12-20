@@ -1,0 +1,72 @@
+/*
+  Sekai prints: flat colour plates in layers, the way a woodblock or screen print is built up.
+  Each colour comes from the visitor's own light (day, golden, night), season, place and weather,
+  so the same plate is a December valley in London and a Hemonto paddy in Dhaka.
+*/
+
+/* ---------- Palettes: day by season, then golden hour, then night, then weather ---------- */
+:root {
+  --pr-sky: #b9d0d3; --pr-sky2: #e0e8e2; --pr-cloud: #eef2ee; --pr-disc: #de5a33;
+  --pr-far: #8aa3b3; --pr-mid: #58788a; --pr-near: #24323d; --pr-water: #a3bfc6; --pr-key: #15202b;
+  --pr-crown: #2f4a4c; --pr-snow: #f4f6f4; --pr-kash: #f7f5ee; --pr-sail: #e9e1cf;
+  --pr-ink: #131c26; --pr-ink-2: #2c3945; --pr-chop: #c4472a; --pr-on-near: #f2efe6;
+}
+:root[data-season='spring'] { --pr-sky: #c9d8dc; --pr-sky2: #f1e5de; --pr-far: #a5b3bf; --pr-mid: #75898b; --pr-near: #2f3c3d; --pr-crown: #e3a4a2; --pr-water: #b2c8cc; }
+:root[data-season='summer'] { --pr-sky: #a6ccd6; --pr-sky2: #eaefe3; --pr-far: #7d9fa8; --pr-mid: #4d6f73; --pr-near: #22302f; --pr-crown: #2d4645; --pr-water: #8fb8c2; --pr-disc: #e9733c; }
+:root[data-season='autumn'] { --pr-sky: #d4cbbb; --pr-sky2: #efe3cf; --pr-far: #ad9580; --pr-mid: #7c5a49; --pr-near: #2e2423; --pr-crown: #c2552e; --pr-water: #b8b8ae; }
+:root[data-season='grishsho'] { --pr-sky: #eed6aa; --pr-sky2: #f6ead2; --pr-far: #c49d78; --pr-mid: #9b7552; --pr-near: #392a21; --pr-crown: #d2452c; --pr-water: #c9b99a; --pr-disc: #e2532c; }
+:root[data-season='borsha'] { --pr-sky: #9eafb7; --pr-sky2: #ccd5d5; --pr-far: #6c8490; --pr-mid: #4a636c; --pr-near: #1f2c30; --pr-crown: #2f4846; --pr-water: #889fa6; }
+:root[data-season='shorot'] { --pr-sky: #9fc5dc; --pr-sky2: #eef3f2; --pr-far: #86a2b0; --pr-mid: #5b7880; --pr-near: #243036; --pr-crown: #3a5651; --pr-water: #a6c4d0; --pr-cloud: #fbfbf8; }
+:root[data-season='hemonto'] { --pr-sky: #e6d0a4; --pr-sky2: #f4e9cf; --pr-far: #a88d6a; --pr-mid: #c39a43; --pr-near: #3b2c1c; --pr-crown: #5a5636; --pr-water: #cdbf98; }
+:root[data-season='sheet'] { --pr-sky: #cfd4d2; --pr-sky2: #ecebe5; --pr-far: #a8afae; --pr-mid: #7e8a88; --pr-near: #2c3433; --pr-water: #c0c8c6; }
+:root[data-season='boshonto'] { --pr-sky: #c3d4d8; --pr-sky2: #f3e3d8; --pr-far: #a3acb2; --pr-mid: #82877a; --pr-near: #2f2f2a; --pr-crown: #c8452f; --pr-water: #b6c6c6; }
+
+:root[data-light='golden'] {
+  --pr-sky: #eeb187; --pr-sky2: #f6d5a6; --pr-cloud: #f8dcc0; --pr-disc: #fbe2a0; --pr-far: #c78877; --pr-mid: #8c5a62;
+  --pr-near: #33233a; --pr-water: #e0a28a; --pr-key: #33233a; --pr-ink: #23141f; --pr-ink-2: #4a3240; --pr-chop: #a8361f; --pr-sail: #f6dcc0;
+}
+:root[data-light='night'] {
+  --pr-sky: #141b35; --pr-sky2: #232f58; --pr-cloud: #2b3660; --pr-far: #2a3763; --pr-mid: #1c2646; --pr-near: #0b1021;
+  --pr-water: #26325c; --pr-key: #a9b3d6; --pr-crown: #0b1021; --pr-snow: #c9cfe0; --pr-kash: #c9cfe0; --pr-sail: #3a4672;
+  --pr-ink: #f1ebdc; --pr-ink-2: #c5c3d3; --pr-chop: #ef9f4a; --pr-on-near: #f1ebdc;
+}
+:root:not([data-light='night']):is([data-weather='cloud'], [data-weather='drizzle']) { --pr-sky: #aeb8bd; --pr-sky2: #dcdfdc; --pr-cloud: #e9ecea; --pr-water: #a3afb2; }
+:root:not([data-light='night']):is([data-weather='rain'], [data-weather='storm']) { --pr-sky: #8f9ba3; --pr-sky2: #c3c9c9; --pr-cloud: #b8bfc2; --pr-far: #75848c; --pr-water: #7f9097; }
+:root:not([data-light='night'])[data-weather='fog'] { --pr-sky: #dcdedb; --pr-sky2: #ecece7; --pr-far: #c7cbc8; --pr-mid: #9aa3a1; }
+:root[data-weather='snow'] { --pr-near: #e7ebea; --pr-on-near: #15202b; --pr-trunk: #2a3238; }
+:root[data-light='night'][data-weather='snow'] { --pr-near: #aab2c8; --pr-trunk: #151b2c; }
+
+/* ---------- What each place, season and weather shows ---------- */
+.pr { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
+/* Stack: sky colour (stage) > moon, stars, rain (canvas, 0) > far plate (1) > words (2) > near plate (3) > slip and chop (4). */
+.pr-back { z-index: 1; pointer-events: none; }
+.pr-front { z-index: 3; pointer-events: none; }
+.pr-l { transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1); will-change: transform; }
+.only-bd, .only-lake, .only-coast, .only-ghat, .palm, .pr-sea, .pr-waves, .pr-boat, .pr-kash, .pr-snowcap, .pr-cloud { display: none; }
+:root[data-region='bd'] :is(.only-bd, .palm) { display: inline; }
+:root[data-region='bd'] .pr-hills { display: none; }
+:root[data-place='lake'] .only-lake, :root[data-place='coast'] .only-coast, :root[data-place='ghat'] .only-ghat { display: inline; }
+:root:is([data-place='lake'], [data-place='coast'], [data-place='ghat']) :is(.pr-sea, .pr-waves) { display: inline; }
+:root:is([data-place='lake'], [data-place='coast'], [data-place='ghat']) :is(.pr-water, .pr-ripples) { display: none; }
+:root[data-place='lake'] .pr-waves { display: none; }
+:root:is([data-place='ghat'], [data-place='coast']) .pr-boat { display: inline; }
+:root[data-place='ghat'] .pr-tree { display: none; }
+.pr-crown { fill: var(--pr-crown); }
+:root:is([data-season='winter'], [data-season='sheet']) .pr-crown { display: none; }
+:root[data-season='shorot'] .pr-kash { display: inline; }
+:root[data-weather='snow'] .pr-snowcap { display: inline; }
+:root:not([data-weather='clear']) .pr-cloud, :root[data-season='shorot'] .pr-cloud { display: inline; }
+:root:is([data-light='night'], [data-weather='cloud'], [data-weather='drizzle'], [data-weather='rain'], [data-weather='storm'], [data-weather='fog'], [data-weather='snow']) .pr-sun { display: none; }
+/* Walking a dog reads as a western habit; on a Bangladeshi river bank the walker goes alone. */
+:root[data-region='bd'] .pr-dog { display: none; }
+/* People out only by day, in dry weather (Siam: scenes must make sense). */
+:root:is([data-light='night'], [data-weather='rain'], [data-weather='storm'], [data-weather='snow']) .pr-walker { display: none; }
+
+/* The plate prints itself: each colour pass lands slightly out of register, then settles. */
+.printing .reg { animation: pr-reg 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.printing .pr-l:nth-child(odd) .reg { animation-delay: 60ms; }
+@keyframes pr-reg { from { opacity: 0; transform: translate(10px, -7px); } }
+@media (prefers-reduced-motion: reduce) { .pr-l { transition: none; } .printing .reg { animation: none; } }
+
+/* On a phone the slip covers the bank: the walker would show only as a head poking out. */
+@media (max-width: 700px) { .pr-walker { display: none; } }

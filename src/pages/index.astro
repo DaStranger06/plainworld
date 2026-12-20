@@ -8,6 +8,9 @@ import { homeHTML, type Match } from '../lib/scores';
 import scores from '../data/scores.json';
 import wire from '../data/wire.json';
 import Illustration from '../components/Illustration.astro';
+import HomePrint from '../components/print/HomePrint.astro';
+import Chop from '../components/print/Chop.astro';
+import '../styles/print.css';
 import { headlineArt } from '../lib/headline-motif';
 
 // Front page. It opens on the day's line and a strange-but-true fact, over a painted scene of the visitor's own
@@ -33,28 +36,39 @@ const quoteWords = `“${quote.text}”`.split(' ');
   <h1 class="visually-hidden">{SITE.name}: {SITE.tagline}</h1>
 
   <section class="scene-hero" aria-label="Today's line and a strange fact">
-    <div class="scene" aria-hidden="true">
-      <div class="scene-img season-art"></div>
-      <div class="veil"></div>
-    </div>
-    <div class="wrap hero-copy">
-      <p class="front-date"><span id="front-date"></span><span id="front-day"></span><span id="front-wx"></span></p>
-      <figure class="hero-quote">
-        <blockquote><p id="q-text">{quoteWords.map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}</p></blockquote>
-        <figcaption><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite> <button type="button" class="alm-btn" id="q-again">Another line</button></figcaption>
-      </figure>
-      <aside class="fact-card torn" aria-labelledby="h-fact">
-        <h2 class="alm-name" id="h-fact">Strange but true</h2>
-        <p class="fact-big" id="ff-text">{fact.text}</p>
-        <p class="fact-why" id="ff-why">{fact.why}</p>
-        <p class="fact-foot"><a id="ff-src" href={fact.source.url} rel="noopener">Source</a><button type="button" class="alm-btn" id="ff-again">Another fact</button></p>
-      </aside>
+    <div class="scene print-stage" id="print-stage">
+      <HomePrint part="back" />
+      <div class="hero-copy">
+        <p class="front-date"><span id="front-date"></span><span id="front-day"></span><span id="front-wx"></span></p>
+        <figure class="hero-quote" data-depth="15">
+          <blockquote><p id="q-text">{quoteWords.map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}</p></blockquote>
+        </figure>
+        <p class="hero-who"><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite> <button type="button" class="ink-btn" id="q-again">Print another</button></p>
+      </div>
+      <HomePrint part="front" />
+      <div class="hero-over">
+        <Chop class="hero-chop" />
+        <aside class="fact-card" id="fact-card" aria-labelledby="h-fact">
+          <div class="slip">
+            <div class="slip-face slip-front">
+              <h2 class="slip-k" id="h-fact">Strange but true</h2>
+              <p class="fact-big" id="ff-text">{fact.text}</p>
+              <button type="button" class="ink-btn slip-turn" aria-controls="fact-card" aria-expanded="false" id="ff-turn">Why?</button>
+            </div>
+            <div class="slip-face slip-back">
+              <p class="fact-why" id="ff-why">{fact.why}</p>
+              <p class="fact-foot"><a id="ff-src" href={fact.source.url} rel="noopener">Source</a><button type="button" class="ink-btn" id="ff-again">Another fact</button><button type="button" class="ink-btn" id="ff-back">Turn back</button></p>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   </section>
 
-  <section class="almanac wrap" aria-label="Play and scores">
-    <div class="alm alm-guess torn" aria-labelledby="h-guess">
-      <h2 class="alm-name" id="h-guess">Guess first</h2>
+  <section class="almanac" aria-label="Play and scores">
+    <div class="alm alm-guess" aria-labelledby="h-guess">
+      <div class="wrap guess-wrap">
+      <h2 class="visually-hidden" id="h-guess">Guess first</h2>
       <div class="guess" id="guess">
         <div class="recall" id="recall" hidden>
           <p class="recall-k">From your last visit</p>
@@ -81,18 +95,18 @@ const quoteWords = `“${quote.text}”`.split(' ');
           </div>
         </div>
       </div>
+      </div>
     </div>
-    <div class="alm alm-scores torn kraft" aria-labelledby="h-scores">
-      <h2 class="alm-name" id="h-scores">{PAGES.scores.name}</h2>
+    <div class="alm alm-scores wrap" aria-labelledby="h-scores">
+      <h2 class="strip-h" id="h-scores"><a href="/scores/">{PAGES.scores.name}</a></h2>
       <div id="home-scores" class="home-scores" set:html={homeHTML(matches)} />
-      <a class="alm-btn" href="/scores/">Every score and fixture</a>
       <p class="due" id="due-row" hidden><span id="due-n"></span> <a href="/saved/#due">Check them</a></p>
       <p class="streak" id="streak" hidden></p>
     </div>
   </section>
 
   <section class="pulse wrap" aria-labelledby="h-pulse">
-    <h2 class="alm-name" id="h-pulse">{PAGES.news.name}</h2>
+    <h2 class="pulse-h" id="h-pulse"><a href="/news/">{PAGES.news.name}</a></h2>
     <article class="pulse-lead">
       <h3><a href={`/news/${lead.id}/`}>{lead.data.title}</a></h3>
       <p>{lead.data.description}</p>
@@ -108,7 +122,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
         </li>
       ))}
     </ol>
-    <a class="front-more" href="/news/">All of {PAGES.news.name}</a>
+    
   </section>
 </Base>
 
@@ -127,7 +141,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .ruler-ticks { position: absolute; left: 0; right: 0; top: calc(3.2rem + 20px); height: 22px; border-radius: 4px; background:
       repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 100% no-repeat,
       repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 2%) 0 100% / 100% 45% no-repeat,
-      var(--ruler); border: 2px solid var(--ink); box-shadow: 0 3px 0 rgb(43 37 32 / 0.2); }
+      var(--ruler); border: 2px solid var(--ink); box-shadow: var(--ruler-shadow); }
   .ruler.log .ruler-ticks { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 16.66%) 0 0 / 100% 100% no-repeat, var(--ruler); }
   .ruler-ends { display: flex; justify-content: space-between; font: 500 0.82rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
   .ruler.log .ruler-ends span::after { content: ''; }
@@ -161,99 +175,85 @@ const quoteWords = `“${quote.text}”`.split(' ');
 </style>
 
 <style is:global>
-  /* ---------- Opening: the day's line and a strange fact over the visitor's own sky ---------- */
-  .scene-hero { position: relative; isolation: isolate; min-height: clamp(38rem, 60vw, 52rem); padding: clamp(2.5rem, 7vw, 6rem) 0 3rem; overflow: hidden; }
-  .scene { position: absolute; inset: 0; z-index: -1; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
-  .scene-img { position: absolute; inset: 0; background-position: 72% 30%; background-size: cover; background-repeat: no-repeat; animation: scene-in 900ms ease-out both; }
-  @keyframes scene-in { from { opacity: 0; transform: scale(1.02); } }
-  .sky-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* Weather tints the painted sky: grey under cloud, darker in rain, near white in fog. */
-  .veil { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; background: linear-gradient(rgb(120 116 122 / 0.5), rgb(120 116 122 / 0.12) 60%, transparent); }
-  :root[data-weather='cloud'] .veil { opacity: 0.55; }
-  :root[data-weather='drizzle'] .veil, :root[data-weather='rain'] .veil { opacity: 0.85; }
-  :root[data-weather='storm'] .veil { opacity: 1; background: linear-gradient(rgb(62 56 70 / 0.62), rgb(62 56 70 / 0.2) 70%, transparent); }
-  :root[data-weather='fog'] .veil { opacity: 1; background: linear-gradient(rgb(238 234 226 / 0.35), rgb(238 234 226 / 0.55) 60%, rgb(238 234 226 / 0.2)); }
-  :root[data-weather='snow'] .veil { opacity: 1; background: linear-gradient(rgb(236 234 236 / 0.25), transparent 45%, rgb(248 246 242 / 0.55) 75%, rgb(248 246 242 / 0.7)); }
-  :root[data-light='night'][data-weather] .veil { background: linear-gradient(rgb(16 13 22 / 0.55), transparent 70%); }
-  /* A soft wash of paper behind the words, so they read on any sky. */
-  .hero-copy { position: relative; }
-  .hero-copy::before { content: ''; position: absolute; z-index: -1; inset: -4rem auto -4rem -30vw; width: calc(30vw + min(46rem, 62%)); background: radial-gradient(farthest-side at 30% 50%, color-mix(in srgb, var(--paper) 78%, transparent), transparent); pointer-events: none; }
-  .front-date { margin: 0 0 1.6rem; font: 500 0.95rem/1.3 var(--sans); color: var(--accent); }
-  #front-wx:not(:empty)::before, #front-day:not(:empty)::before { content: ' · '; }
-  #front-day { font-weight: 650; }
-  .hero-quote { margin: 0; max-width: 40rem; }
-  .hero-quote blockquote { margin: 0; }
-  .hero-quote p { margin: 0; font: italic 500 clamp(2rem, 3.9vw, 3.4rem)/1.08 var(--display); letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
-  .hero-quote .w { display: inline-block; white-space: pre; animation: rise 700ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(120ms + var(--w) * 28ms); }
-  @keyframes rise { from { opacity: 0; transform: translateY(0.35em); } }
-  .hero-quote figcaption { margin-top: 1.2rem; font: 500 0.95rem/1.4 var(--sans); color: var(--muted); }
-  .hero-quote figcaption span { color: var(--ink); }
-  .hero-quote cite { font-style: normal; }
-  .hero-quote .alm-btn { margin: 0 0 0 0.8rem; min-height: 44px; }
-  .fact-card { margin-top: clamp(2rem, 4vw, 3rem); max-width: 30rem; padding: 1.5rem 1.6rem 1.2rem; transform: rotate(-0.6deg); transition: transform 320ms cubic-bezier(.2,.8,.2,1); }
-  @media (hover: hover) { .fact-card:hover { transform: rotate(0deg) translateY(-3px); } }
-  .fact-big { margin: 0 0 0.6rem; font: 600 clamp(1.25rem, 1.9vw, 1.55rem)/1.25 var(--display); color: var(--ink); text-wrap: pretty; }
-  .fact-why { margin: 0; font: 400 1rem/1.55 var(--serif); color: var(--ink-2); }
-  .fact-foot { display: flex; align-items: center; gap: 1.2rem; margin: 0.6rem 0 0; font: 600 0.92rem/1 var(--sans); }
-  .fact-foot a { color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
-  .fact-foot .alm-btn { margin: 0; }
-  .swapping { opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; }
-  @media (prefers-reduced-motion: reduce) { .scene-img, .hero-quote .w { animation: none; } }
-  /* Light theme after dark: the sky stays night, so the words over it take night ink, and the painting ends on a torn edge
-     instead of fading into pale paper (a fade from night to ivory reads as grey mud). */
-  /* The words over the painting take the sky's ink, whatever the page theme: night ink after dark, day ink by day.
-     A soft halo of the sky's own colour keeps them readable over stars, clouds and weather. */
-  @media (min-width: 641px) {
-    :root[data-light='night'] :is(.hero-quote, .front-date) { --ink: #fbf5e6; --muted: #d9ccb6; --accent: #e9b46a; }
-    :root[data-light='night'] :is(.hero-quote p, .hero-quote figcaption, .front-date) { text-shadow: 0 1px 14px rgb(10 8 16 / 0.85), 0 0 2px rgb(10 8 16 / 0.6); }
-    :root[data-light='night'] .hero-copy::before { background: radial-gradient(farthest-side at 30% 50%, rgb(12 10 18 / 0.6), transparent); }
-    :root:is([data-light='day'], [data-light='golden']) :is(.hero-quote, .front-date) { --ink: #1f1a15; --muted: #3f362d; --accent: #9a3620; }
-    :root:is([data-light='day'], [data-light='golden']) :is(.hero-quote p, .hero-quote figcaption, .front-date) { text-shadow: 0 0 18px rgb(244 238 226 / 0.9), 0 0 3px rgb(244 238 226 / 0.7); }
-    :root:is([data-light='day'], [data-light='golden']) .hero-copy::before { background: radial-gradient(farthest-side at 30% 50%, rgb(241 237 225 / 0.72), transparent); }
-  }
-  :root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .scene { -webkit-mask: var(--torn-edge) 0 0 / 100% 100% no-repeat; mask: var(--torn-edge) 0 0 / 100% 100% no-repeat; }
-  .scene-hero { --torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1000V990L1000 988 996 992 992 990 986 985 979 984 973 985 969 989 959 985 955 992 944 991 938 996 935 994 929 986 925 988 916 986 908 992 902 991 899 985 894 992 888 988 880 989 874 994 866 987 858 990 848 993 843 996 839 989 830 986 823 984 815 993 807 995 802 992 794 991 787 994 777 990 768 985 760 992 749 994 743 989 735 984 728 986 724 985 715 986 710 989 700 985 694 991 684 994 674 987 668 988 657 995 653 986 648 987 641 991 636 984 630 988 623 995 614 990 606 992 603 995 593 994 584 989 578 985 570 985 566 987 562 988 558 984 554 985 548 984 538 991 534 987 528 988 524 994 513 990 507 985 503 988 498 994 493 984 483 990 479 991 475 990 465 994 456 987 450 986 441 990 432 988 427 994 416 994 407 994 398 987 390 988 387 984 382 987 373 995 367 995 356 995 350 987 345 986 341 991 330 994 324 992 314 985 306 995 297 993 290 986 280 988 271 996 265 989 254 993 250 986 246 995 236 986 227 996 218 988 211 986 208 996 200 990 189 989 179 994 175 987 169 987 162 987 155 986 145 988 138 991 128 989 118 990 110 990 107 989 103 984 93 986 87 993 79 988 72 991 63 985 55 987 50 993 43 991 34 995 27 991 20 990 12 989 5 990 0 990Z'/%3E%3C/svg%3E"); }
-  @media (max-width: 640px) {
-    .scene-hero { padding-top: 0; min-height: 0; }
-    .scene { position: relative; inset: auto; height: 64vw; margin-bottom: -2.5rem; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
-    :root:is([data-theme='light'][data-light='night'], [data-theme='dark'][data-light='day']) .scene { margin-bottom: 1.2rem; }
-    .scene-img { background-position: 86% 40%; }
-    .hero-copy::before { display: none; }
-    .hero-quote p { font-size: clamp(1.75rem, 8vw, 2.3rem); }
-    .hero-quote .alm-btn { display: flex; margin: 0.3rem 0 0; }
-    .fact-card { transform: none; }
-  }
 
-  /* ---------- Guess first and the scores, side by side ---------- */
-  .almanac { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.8rem; align-items: start; margin-top: clamp(1rem, 3vw, 2.5rem); }
-  .alm { min-width: 0; padding: clamp(1.4rem, 2.4vw, 2rem); }
-  .alm-name { margin: 0 0 1.1rem; font: 600 0.85rem/1.2 var(--sans); color: var(--accent); }
-  .alm-btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0; border: 0; background: none; color: var(--accent); font: 600 0.92rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; cursor: pointer; }
-  .alm-btn:hover { color: var(--ink); }
-  .alm-guess .guess-q { margin-top: 0; font: 500 clamp(1.35rem, 2vw, 1.7rem)/1.15 var(--display); letter-spacing: -0.004em; }
-  .alm-guess .ruler { max-width: none; }
-  .alm-guess .fact-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .alm-guess .share-fact, .alm-guess .again { min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 0.92rem/1 var(--sans); cursor: pointer; }
-  .home-scores .sport-head:first-child { margin-top: 0; }
-  .due, .streak { margin: 1.2rem 0 0; font: 500 0.92rem/1.4 var(--sans); color: var(--muted); }
-  .due a { color: var(--accent); margin-left: 0.3rem; }
-  @media (max-width: 860px) { .almanac { grid-template-columns: 1fr; } }
+  /* ---------- Opening: the day's line set inside a print of the visitor's own sky ---------- */
+  body.home .site-header { position: absolute; left: 0; right: 0; top: 0; color: var(--pr-ink); }
+  .scene-hero { position: relative; }
+  .print-stage { position: relative; height: min(100svh, 960px); min-height: 640px; overflow: hidden; background: linear-gradient(var(--pr-sky), var(--pr-sky2)); color: var(--pr-ink); isolation: isolate; }
+  .print-stage .sky-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .hero-copy { position: absolute; z-index: 2; left: var(--gut); right: clamp(5rem, 15vw, 15rem); top: clamp(6.5rem, 17vh, 10.5rem); }
+  .front-date { margin: 0 0 1rem; font: 500 0.95rem/1.3 var(--sans); color: var(--pr-ink-2); }
+  #front-wx:not(:empty)::before, #front-day:not(:empty)::before { content: ', '; }
+  .hero-quote { margin: 0; }
+  .hero-quote blockquote { margin: 0; }
+  .hero-quote p { margin: 0; max-width: 21ch; font: 400 var(--qsize, clamp(2.7rem, 6.4vw, 6rem))/0.98 var(--print); letter-spacing: -0.022em; color: var(--pr-ink); text-wrap: balance; }
+  .hero-who { margin: 1.1rem 0 0; font: 500 0.95rem/1.4 var(--sans); color: var(--pr-ink-2); }
+  .hero-who cite { font-style: normal; }
+  .ink-btn { margin-left: 0.9rem; padding: 0.35rem 0; border: 0; background: none; color: inherit; font: 650 0.95rem/1.2 var(--sans); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.28em; cursor: pointer; }
+  .ink-btn:hover { color: var(--pr-chop); }
+  .hero-over { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .hero-over > * { pointer-events: auto; }
+  .hero-chop { position: absolute; right: var(--gut); top: clamp(6.5rem, 15vh, 9rem); width: clamp(2.8rem, 6.4vw, 6rem); height: auto; color: var(--pr-chop); }
+  /* The strange fact is a printed slip: turn it over for the why. */
+  .fact-card { position: absolute; right: clamp(1.2rem, 6vw, 7rem); bottom: clamp(1.6rem, 7vh, 4.5rem); width: min(22rem, calc(100% - 2.4rem)); perspective: 1000px; }
+  .slip { display: grid; transform: rotate(-2.2deg); transform-style: preserve-3d; transition: transform 700ms cubic-bezier(0.3, 1.35, 0.4, 1); }
+  .fact-card.turned .slip { transform: rotate(1.2deg) rotateY(180deg); }
+  .slip-face { grid-area: 1 / 1; padding: 1.15rem 1.3rem 1rem; background: var(--slip-bg); color: var(--slip-ink); backface-visibility: hidden; box-shadow: var(--slip-shadow);
+    clip-path: polygon(0 4%, 4% 0, 9% 3%, 15% 0, 22% 2.5%, 30% 0, 38% 2%, 47% 0, 55% 3%, 63% 0, 72% 2%, 80% 0, 88% 3%, 95% 0, 100% 2.5%, 100% 100%, 0 100%); }
+  .slip-back { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; }
+  .slip-k { margin: 0.2rem 0 0.35rem; font: 600 0.9rem/1.2 var(--sans); letter-spacing: 0; color: var(--slip-accent); }
+  .fact-big { margin: 0; font: 400 clamp(1.3rem, 2vw, 1.55rem)/1.18 var(--print); letter-spacing: -0.01em; }
+  .fact-why { margin: 0 0 0.8rem; font: 400 1.02rem/1.5 var(--serif); }
+  .fact-foot { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; font: 600 0.92rem var(--sans); }
+  .fact-foot .ink-btn, .slip-turn { margin-left: 0; }
+  .fact-foot a { color: var(--slip-ink); text-decoration-thickness: 1.5px; text-underline-offset: 0.28em; }
+  .slip-turn { margin-top: 0.5rem; }
+  .slip .ink-btn:hover, .slip a:hover { color: var(--slip-accent); }
+  .slip a { color: inherit; }
+  .swapping { opacity: 0; transition: opacity 180ms; }
+  .w { display: inline; }
+  @media (max-width: 700px) {
+    .print-stage { height: 100svh; min-height: 600px; max-height: 900px; }
+    .hero-copy { right: var(--gut); top: 5.4rem; }
+    .hero-chop { top: auto; bottom: 46%; width: 2.4rem; }
+    .fact-card { left: 1.2rem; right: auto; bottom: 1.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .slip { transition: none; } }
+
+  /* ---------- Guess first: a band of colour you play on ---------- */
+  .alm-guess { background: var(--band); color: var(--band-ink); padding: clamp(3.5rem, 8vw, 6rem) 0; --ink: var(--band-ink); --muted: var(--band-muted); --ruler: var(--band-ruler); --focus: var(--band-accent); --accent: var(--band-accent); --paper: var(--band); }
+  .alm-guess .ruler { max-width: 52rem; }
+  .alm-guess .guess-q { font: 400 clamp(1.9rem, 4vw, 3.2rem)/1.05 var(--print); letter-spacing: -0.015em; max-width: 22ch; margin-bottom: 1.4rem; color: var(--band-ink); }
+  .alm-guess .btn { background: var(--band-ink); color: var(--band); border-color: var(--band-ink); }
+  .alm-guess .btn:hover { background: var(--band-accent); border-color: var(--band-accent); color: var(--band); }
+  .alm-guess a { color: inherit; }
+  /* ---------- Matchday: one line, not a box ---------- */
+  .alm-scores { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.4rem 2rem; align-items: baseline; padding-top: 2.2rem; padding-bottom: 2.2rem; border-bottom: 1px solid var(--line); }
+  .strip-h, .pulse-h { margin: 0; font: 400 1.6rem/1 var(--print); letter-spacing: -0.01em; }
+  .strip-h a, .pulse-h a { color: var(--ink); text-decoration: none; }
+  .strip-h a:hover, .pulse-h a:hover { color: var(--accent); }
+  .alm-scores .empty { margin: 0; color: var(--muted); }
+  /* Nothing on today and nothing due: no strip at all, rather than an apology. */
+  .alm-scores:has(.home-scores > .empty):has(.due[hidden]):has(.streak[hidden]) { display: none; }
+  .alm-scores:has(.home-scores > .empty) .home-scores { display: none; }
+  .alm-scores .due, .alm-scores .streak { grid-column: 2; margin: 0; color: var(--muted); }
+  @media (max-width: 640px) { .alm-scores { grid-template-columns: 1fr; } .alm-scores .due, .alm-scores .streak { grid-column: 1; } }
 
   /* ---------- The Pulse: one lead story and three headlines, last on the page ---------- */
-  .pulse { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
-  .pulse-lead { max-width: 46rem; margin-bottom: 2.2rem; }
-  .pulse-lead h3 { margin: 0 0 0.6rem; font: 500 clamp(1.7rem, 3vw, 2.4rem)/1.1 var(--display); letter-spacing: -0.015em; }
-  .pulse-lead a { color: var(--ink); text-decoration: none; }
-  .pulse-lead a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; text-decoration-color: var(--accent); }
-  .pulse-lead p { margin: 0; font: 400 1.08rem/1.55 var(--serif); color: var(--ink-2); }
-  .wire-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
-  .wire-list a { display: grid; gap: 0.7rem; color: var(--ink); text-decoration: none; }
-  .w-art { aspect-ratio: 16 / 10; border-radius: 3px; overflow: hidden; transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
-  .w-t { font: 500 clamp(1.15rem, 1.6vw, 1.35rem)/1.22 var(--display); text-wrap: pretty; }
-  .w-s { font: 500 0.82rem/1.2 var(--sans); letter-spacing: 0.04em; color: var(--muted); }
-  @media (hover: hover) { .wire-list a:hover .w-art { transform: translateY(-4px); } .wire-list a:hover .w-t { color: var(--accent); } }
-  .front-more { display: inline-block; margin-top: 1.6rem; font: 600 0.95rem/1 var(--sans); color: var(--accent); text-underline-offset: 0.3em; min-height: 44px; padding-top: 0.8rem; }
-  @media (max-width: 760px) { .wire-list { grid-template-columns: 1fr; gap: 1.6rem; } .wire-list a { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; } .w-art { grid-row: 1 / span 2; aspect-ratio: 1; } }
+  .pulse { padding-top: clamp(3rem, 7vw, 5rem); display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem 2rem; }
+  .pulse-lead, .wire-list { grid-column: 2; }
+  .pulse-lead h3 { margin: 0 0 0.7rem; font: 400 clamp(2rem, 4.4vw, 3.6rem)/1.02 var(--print); letter-spacing: -0.02em; max-width: 20ch; }
+  .pulse-lead h3 a { color: var(--ink); text-decoration: none; }
+  .pulse-lead h3 a:hover { color: var(--accent); }
+  .pulse-lead p { margin: 0; max-width: 40rem; font: 400 1.1rem/1.5 var(--serif); color: var(--ink-2); }
+  .wire-list { list-style: none; margin: 2.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; counter-reset: w; }
+  .wire-list a { display: grid; gap: 0.6rem; color: var(--ink); text-decoration: none; }
+  .w-art { aspect-ratio: 4 / 3; }
+  .w-t { font: 600 1.06rem/1.3 var(--sans); text-wrap: pretty; }
+  .w-s { font: 500 0.88rem var(--sans); color: var(--muted); }
+  @media (hover: hover) { .wire-list a:hover .w-t { color: var(--accent); } .w-art { transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1); } .wire-list a:hover .w-art { transform: translateY(-4px); } }
+  @media (max-width: 760px) { .pulse { grid-template-columns: 1fr; } .pulse-lead, .wire-list { grid-column: 1; } .wire-list { grid-template-columns: 1fr; gap: 1.4rem; } .wire-list a { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; } .w-art { grid-row: 1 / span 2; aspect-ratio: 1; } }
+
 </style>
 
 <script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), fi }}>
@@ -264,10 +264,16 @@ const quoteWords = `“${quote.text}”`.split(' ');
   import { startScores } from '../lib/scores-client';
   import { initGuess } from '../lib/guess';
   import { startSky } from '../lib/sky-fx';
+  import { startPrint, reprint, fitQuote } from '../lib/print';
   import type { Ambient } from '../lib/ambient';
   const $ = (id: string) => document.getElementById(id)!;
   const now = new Date();
   const hero = document.querySelector<HTMLElement>('.scene-hero'); if (hero) startSky(hero);
+  const stage = $('print-stage'); startPrint(stage);
+  // The fact slip turns over for the why, and back.
+  const card = $('fact-card'), turn = $('ff-turn');
+  const setTurned = (on: boolean) => { card.classList.toggle('turned', on); turn.setAttribute('aria-expanded', String(on)); (on ? $('ff-src') : turn).focus({ preventScroll: true }); };
+  turn.addEventListener('click', () => setTurned(true)); $('ff-back').addEventListener('click', () => setTurned(false));
   $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   // The weather in words, beside the date: it is what the scene is showing.
   const WORDS: Record<string, [string, string]> = { clear: ['clear', 'clear night'], cloud: ['overcast', 'cloudy night'], fog: ['fog', 'fog'], drizzle: ['drizzle', 'drizzle'], rain: ['rain', 'rain'], storm: ['thunderstorms', 'thunderstorms'], snow: ['snow', 'snow'] };
@@ -291,6 +297,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
       swap([t], () => {
         t.innerHTML = ''; `“${q.text}”`.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', String(i)); s.textContent = w + ' '; t.appendChild(s); });
         $('q-who').textContent = q.who; $('q-where').textContent = q.where;
+        fitQuote(stage); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) reprint(stage);
       });
     });
     // Another fact: any fact except the one showing and the one Guess first is hiding.

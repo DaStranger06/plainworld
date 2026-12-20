@@ -1,0 +1,77 @@
+---
+// The home page print: the visitor's own place, season, hour and weather as a flat-colour print in layers.
+// Back layers (sky, cloud, sun, far range) sit behind the day's quote; front layers (hills, water, trees, ground)
+// sit in front of it, so the words live inside the picture. Colours come from print.css, keyed on
+// html[data-light], [data-season], [data-place] and [data-weather] (set by src/lib/ambient.ts).
+// Each layer carries data-depth for the pointer parallax in src/lib/print.ts.
+interface Props { part: 'back' | 'front' }
+const { part } = Astro.props;
+// A bare tree in keyline; the same skeleton carries blossom, leaves or autumn colour by season.
+const branches = 'M300 768 C296 700 304 640 290 560 M292 600 C260 560 240 540 206 520 M296 640 C340 600 370 590 410 560 M290 560 C280 520 290 490 276 450 M292 580 C320 540 330 510 352 470';
+const twigs = 'M206 520 C190 500 186 486 170 474 M410 560 C430 540 446 534 470 530 M276 450 C266 430 262 420 252 404 M352 470 C366 450 372 440 384 420 M236 536 C222 512 214 500 200 494 M372 584 C392 570 402 556 420 548';
+const crown: [number, number, number][] = [[206, 500, 46], [262, 430, 52], [330, 450, 56], [400, 530, 46], [300, 500, 60], [360, 400, 40], [236, 560, 36], [430, 500, 34]];
+---
+{part === 'back' ? (
+  <svg class="pr pr-back" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="pr-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .6" /><feComposite in2="SourceGraphic" operator="in" /><feBlend in="SourceGraphic" mode="multiply" /></filter>
+      <linearGradient id="pr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pr-sky)" /><stop offset="1" stop-color="var(--pr-sky2)" /></linearGradient>
+    </defs>
+    <g class="pr-l" data-depth="4">
+      <g class="pr-cloud reg" fill="var(--pr-cloud)">
+        <path d="M120 200 q30 -40 80 -30 q20 -40 80 -20 q50 -10 60 30 q40 0 40 30 h-300 q0 -20 40 -10z" />
+        <path d="M760 150 q24 -30 64 -24 q20 -32 70 -16 q44 -6 52 26 q34 2 34 24 h-260 q0 -16 40 -10z" />
+        <path d="M1120 250 q20 -26 54 -20 q18 -28 60 -14 q36 -4 44 22 q30 2 30 20 h-220 q0 -14 32 -8z" />
+      </g>
+    </g>
+    <g class="pr-l" data-depth="8"><g class="pr-sun-at"><circle class="pr-sun reg" cx="1180" cy="470" r="64" fill="var(--pr-disc)" filter="url(#pr-grain)" /></g></g>
+    <g class="pr-l" data-depth="12">
+      <path class="reg pr-hills" filter="url(#pr-grain)" fill="var(--pr-far)" d="M-120 560 C120 520 210 470 300 488 C390 506 430 430 520 420 C610 410 640 470 720 468 C820 466 860 380 960 372 C1060 364 1110 450 1200 456 C1300 462 1360 420 1560 430 L1560 1000 L-120 1000Z" />
+      <path class="only-bd" fill="var(--pr-far)" filter="url(#pr-grain)" d="M-120 600 h1680 v400 h-1680z" />
+    </g>
+  </svg>
+) : (
+  <svg class="pr pr-front" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <g class="pr-l" data-depth="20">
+      <path class="reg pr-hills" filter="url(#pr-grain)" fill="var(--pr-mid)" d="M-120 610 C150 560 260 600 360 590 C480 578 540 520 660 540 C780 560 820 610 960 600 C1100 590 1180 540 1300 548 C1380 553 1420 570 1560 576 L1560 1000 L-120 1000Z" />
+      <!-- Bengal: a tree line on the far bank and palms against the sky -->
+      <path class="only-bd reg" fill="var(--pr-mid)" filter="url(#pr-grain)" d="M-120 640 C300 632 800 646 1560 636 V1000 H-120Z" />
+      <g class="only-bd" fill="var(--pr-near)">
+        <path d="M-120 612 q60 -26 120 -8 q70 -30 150 -6 q80 -28 170 -4 q90 -24 180 -2 q110 -30 220 -4 q100 -20 200 0 q90 -22 200 -4 q100 -18 400 4 v40 h-1640z" opacity=".55" />
+        <g class="palm"><path d="M1080 600 C1084 540 1092 500 1110 452" stroke="var(--pr-near)" stroke-width="7" fill="none" /><path d="M1110 452 q-50 -6 -80 22 q40 -12 80 -22 q-30 -40 -76 -40 q44 10 76 40 q10 -46 50 -62 q-36 24 -50 62 q40 -26 90 -10 q-48 0 -90 10 q46 8 70 46 q-36 -30 -70 -46z" /></g>
+        <g class="palm"><path d="M1190 604 C1192 560 1200 530 1214 498" stroke="var(--pr-near)" stroke-width="6" fill="none" /><path d="M1214 498 q-40 -4 -64 18 q32 -10 64 -18 q-24 -32 -60 -32 q34 8 60 32 q8 -36 40 -50 q-28 20 -40 50 q32 -20 72 -8 q-38 0 -72 8 q36 6 56 36 q-28 -24 -56 -36z" /></g>
+      </g>
+    </g>
+    <g class="pr-l" data-depth="26">
+      <!-- water: a river in the valley, the lake, the sea, the ghat's river -->
+      <path class="pr-water" fill="var(--pr-water)" d="M-120 700 C300 690 600 708 900 700 C1150 694 1300 704 1560 700 L1560 742 C1100 750 700 738 300 746 C180 748 80 744 -120 746Z" />
+      <path class="pr-sea" fill="var(--pr-water)" d="M-120 600 H1560 V760 H-120Z" />
+      <g class="pr-ripples" stroke="var(--pr-key)" stroke-opacity=".35" stroke-width="1.4"><path d="M120 716 h80 M420 724 h120 M760 712 h60 M1020 728 h140" /></g>
+      <g class="pr-waves" stroke="var(--pr-key)" stroke-opacity=".3" stroke-width="1.6" fill="none"><path d="M100 640 q20 -8 40 0 t40 0 M520 660 q20 -8 40 0 t40 0 M900 630 q20 -8 40 0 t40 0 M1240 680 q20 -8 40 0 t40 0 M300 720 q20 -8 40 0 t40 0" /></g>
+      <!-- the lake's jetty and cabin -->
+      <g class="only-lake" fill="var(--pr-near)"><path d="M980 704 h160 v6 h-160z M1000 710 v18 M1060 710 v18 M1120 710 v18" stroke="var(--pr-near)" stroke-width="4" /><path d="M1180 640 h90 v60 h-90z M1170 642 l55 -40 l55 40z" /></g>
+      <!-- a boat with a sail: the ghat and the coast -->
+      <g class="pr-boat"><path fill="var(--pr-near)" d="M840 712 q60 14 130 0 l-14 16 q-50 8 -102 0z" /><path fill="var(--pr-sail)" d="M902 708 V620 q30 40 34 88z" /><path stroke="var(--pr-near)" stroke-width="3" d="M902 712 V612" /></g>
+      <!-- ghat steps down to the water -->
+      <g class="only-ghat" fill="var(--pr-near)"><path d="M1240 700 h320 v60 h-320z" opacity=".9" /><path d="M1260 690 h300 v10 h-300z M1280 680 h280 v10 h-280z M1300 670 h260 v10 h-260z" opacity=".7" /></g>
+      <!-- paddy in Bengal: low field banks in keyline -->
+      <g class="only-bd pr-paddy" stroke="var(--pr-key)" stroke-opacity=".28" stroke-width="2" fill="none"><path d="M-120 676 C300 668 700 684 1100 672 C1300 668 1420 674 1560 672 M-120 716 C400 706 800 724 1560 712" /></g>
+    </g>
+    <g class="pr-l" data-depth="38">
+      <path class="reg" filter="url(#pr-grain)" fill="var(--pr-near)" d="M-120 760 C200 742 360 770 560 758 C760 746 900 780 1120 768 C1260 760 1380 772 1560 770 L1560 1000 L-120 1000Z" />
+      <path class="only-coast" fill="var(--pr-near)" d="M-120 520 C40 520 160 560 260 620 C320 660 360 720 380 780 L-120 900Z" />
+      <!-- the tree: keyline skeleton, then the season's crown -->
+      <g class="pr-tree" transform="translate(105 270) scale(0.65)">
+        <g class="pr-crown">{crown.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+        <g stroke="var(--pr-trunk, var(--pr-near))" stroke-linecap="round" fill="none"><path stroke-width="14" d={branches.split(' M')[0]} /><path stroke-width="7" d={'M' + branches.split(' M').slice(1).join(' M')} /><path stroke-width="3" d={twigs} /></g>
+        <g class="pr-snowcap" fill="var(--pr-snow)"><path d="M200 518 q8 -6 18 0 z M268 446 q8 -6 16 2z M346 468 q8 -6 16 0z M404 556 q8 -6 16 0z" /></g>
+      </g>
+      <!-- pines by the lake -->
+      <g class="only-lake" fill="var(--pr-near)"><path d="M1320 770 l40 -200 l40 200z M1380 770 l30 -150 l30 150z M1270 770 l26 -120 l26 120z" /></g>
+      <!-- kash flowers on the river bank in Shorot -->
+      <g class="pr-kash" stroke="var(--pr-kash)" stroke-width="3" stroke-linecap="round" fill="none"><path d="M620 770 q-6 -40 -20 -70 M640 770 q2 -44 10 -78 M660 770 q8 -36 26 -62 M700 772 q-4 -30 -16 -54 M1180 770 q-6 -36 -18 -62 M1200 770 q4 -40 14 -68" /></g>
+      <!-- one small walker and a dog, by day in dry weather only -->
+      <g class="pr-walker" fill="var(--pr-near)" transform="translate(-330 0)"><rect x="880" y="726" width="9" height="30" rx="3" /><circle cx="884.5" cy="719" r="6" /><path class="pr-dog" d="M906 752 q6 -12 18 -9 q6 1 8 -4 l3 3 q-2 6 -6 8 l0 8 h-3 l0 -6 h-14 l0 6 h-3z" /><path class="pr-dog" d="M888 738 L906 748" stroke="var(--pr-near)" stroke-width="1" /></g>
+    </g>
+  </svg>
+)}

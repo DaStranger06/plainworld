@@ -42,10 +42,8 @@ export function startSky(host: HTMLElement) {
   function drawMoon() {
     if (!amb || amb.moonAlt < 3) return; const ph = amb.moon;
     const lit = 0.5 - 0.5 * Math.cos(ph * TAU); if (lit < 0.03) return; // new moon: nothing to see
-    const R = Math.max(10, Math.min(W, H * 2) * 0.022), mx = W * 0.62, my = H * (0.3 - Math.min(amb.moonAlt, 50) / 50 * 0.2);
+    const R = Math.max(10, Math.min(W, H * 2) * 0.022), narrow = W < 700, mx = W * (narrow ? 0.56 : 0.8), my = H * (narrow ? 0.56 : 0.44 - Math.min(amb.moonAlt, 50) / 50 * 0.08); // clear of the quote and the chop
     const veil = amb.weather === 'cloud' ? 0.35 : 1;
-    const g = ctx.createRadialGradient(mx, my, R * 0.5, mx, my, R * 6); g.addColorStop(0, `rgba(245,232,205,${0.2 * lit * veil})`); g.addColorStop(1, 'rgba(245,232,205,0)');
-    ctx.fillStyle = g; ctx.fillRect(mx - R * 6, my - R * 6, R * 12, R * 12);
     // Lit shape: from the bright limb to the terminator, an ellipse whose width follows the phase.
     // Waxing is lit on the right (as seen from the north).
     const t = Math.cos(ph * TAU), side = ph < 0.5 ? 1 : -1; const lim: [number, number][] = [], ter: [number, number][] = [];

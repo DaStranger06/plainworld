@@ -12,3 +12,5 @@ Siam's corrections and the principle behind each. Read before any Sekai task.
 | 2026-12-10 | Music offered in the prayer room | Research what fits a context before adding features to it |
 | 2026-12-14 | "Never blindly put everything the video says" | Take the principle from a reference, check it is needed, skip the rest |
 | 2026-12-19 | Daily runs blamed on a bug | They stopped because the usage limit ran out; check the cause before reporting one |
+| 2026-12-20 | Old global `.hero-quote blockquote p` rule silently shrank the new poster quote to 31px | When restyling, delete the superseded rules in global.css, then measure computed sizes in the browser |
+| 2026-12-20 | Playwright's click lands off target on a 3D-flipped card (rotateY 180) | Test flipped faces with page.mouse.click at the element's rect centre; real pointers hit correctly |
