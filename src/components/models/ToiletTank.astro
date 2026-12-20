@@ -1,0 +1,41 @@
+---
+// Working cut-away toilet tank (Fix a running toilet). Logic: src/lib/models/toilet.ts
+---
+<figure class="tm" data-model="toilet" aria-label="A cut-away toilet tank you can operate">
+  <div class="tm-stage"><canvas width="1000" height="720" aria-label="Cut-away toilet tank. Flush it, break a part, drag the float."></canvas></div>
+  <div class="tm-side">
+    <p class="tm-status" data-status aria-live="polite"></p>
+    <button class="tm-flush" type="button" data-flush>Flush</button>
+    <div class="tm-row"><h3>Flapper</h3><div class="tm-seg" data-k="flapper"><button type="button" aria-pressed="true" data-v="good">Sealing</button><button type="button" aria-pressed="false" data-v="worn">Worn out</button></div></div>
+    <div class="tm-row"><h3>Chain</h3><div class="tm-seg" data-k="chain"><button type="button" aria-pressed="false" data-v="tight">Too tight</button><button type="button" aria-pressed="true" data-v="good">A little slack</button><button type="button" aria-pressed="false" data-v="loose">Too loose</button></div></div>
+    <div class="tm-row"><h3>Speed</h3><input type="range" data-speed min="0.1" max="1" step="0.05" value="1" aria-label="Speed"><p class="tm-tip">Drag the float up or down to set where the water stops.</p></div>
+  </div>
+</figure>
+<script>
+  import { toiletTank } from '../../lib/models/toilet';
+  document.querySelectorAll<HTMLElement>('[data-model=toilet]').forEach(toiletTank);
+</script>
+<style>
+/* The working model */
+.tm { display: grid; grid-template-columns: 61.8fr 38.2fr; gap: var(--s4); align-items: start; }
+.tm-stage { position: relative; background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: 2px; touch-action: none; }
+.tm canvas { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 720; cursor: default; }
+.tm-side { font-family: var(--sans); }
+.tm-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.4em; margin: 0 0 var(--s3); }
+.tm-flush { display: block; width: 100%; padding: var(--s2) 0; font: 650 var(--t1)/1 var(--print); background: var(--accent); color: var(--on-accent); border-radius: 2px; transition: transform 120ms ease-out; }
+.tm-flush:active { transform: scale(.97); }
+.tm-row { margin-top: var(--s3); }
+.tm-row h3 { font: 700 .95rem var(--sans); margin: 0 0 var(--s1); opacity: .75; }
+.tm-seg { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.tm .tm-seg button { font: 600 var(--t0) var(--sans); padding: .2rem 0; border-bottom: 2px solid transparent; opacity: .7; transition: opacity 150ms ease, border-color 150ms ease; }
+.tm .tm-seg button[aria-pressed='true'] { opacity: 1; border-color: currentColor; }
+.tm input[type=range] { width: 100%; accent-color: var(--accent); }
+.tm-tip { font-size: .95rem; opacity: .75; margin: var(--s1) 0 0; line-height: 1.45; }
+
+.tm { margin: 0 0 var(--s5); }
+.tm button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.tm .tm-flush { background: var(--accent); color: var(--on-accent); padding: var(--s2) 0; font: 650 var(--t1)/1 var(--print); }
+.tm h3 { font: 700 .95rem var(--sans); margin: 0 0 var(--s1); color: var(--muted); }
+@media (max-width: 760px) { .tm { grid-template-columns: 1fr; gap: var(--s3); } .tm-status { min-height: 3.6em; } }
+@media (prefers-reduced-motion: reduce) { .tm-flush:active { transform: none; } }
+</style>
