@@ -5,6 +5,8 @@
 // laid into surfaces as soft blurred shapes, never as halo circles. Original art.
 // Units are 960 x 540 (the canvas is scaled 2x).
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 2207);
+// LIGHT is 'night' (lamp on, dark valley, lit farmhouses) or 'day' (grey rainy daylight, lamp off).
+const LIGHT = globalThis.COZY_LIGHT || 'night'; const DAY = LIGHT === 'day';
 const soft = (cx, cy, rx, ry, col, a, layers = 4) => P.wash(P.blob(cx, cy, rx, ry, 14), col, { layers, alpha: a, spread: .5 });
 const poly = (pts, col) => { x.fillStyle = col; x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); x.fill(); };
 const lin = (x0, y0, x1, y1, stops) => { const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
@@ -23,17 +25,17 @@ poly([[0, 0], [960, 0], [960, BT], [BL, BT], [0, -40]], '#1a1210');
 for (const k of [.2, .5, .78]) { const yb = BT * k; poly([[0, yb - 30 * (1 - k)], [960, yb], [960, yb + 8], [0, yb - 30 * (1 - k) + 14]], '#0e0a09'); }
 
 // --- back wall: warm plaster, darker high up
-poly([[BL, BT], [960, BT], [960, BB], [BL, BB]], lin(0, BT, 0, BB, [[0, '#2c1e1b'], [.6, '#4a3229'], [1, '#56392b']]));
-texture([[BL, BT], [960, BT], [960, BB], [BL, BB]], ['#5e4334', '#2a1d1a', '#6a4a36'], 16, .08);
+poly([[BL, BT], [960, BT], [960, BB], [BL, BB]], DAY ? lin(0, BT, 0, BB, [[0, '#5a463c'], [.6, '#7a5e4c'], [1, '#86684f']]) : lin(0, BT, 0, BB, [[0, '#2c1e1b'], [.6, '#4a3229'], [1, '#56392b']]));
+texture([[BL, BT], [960, BT], [960, BB], [BL, BB]], DAY ? ['#8a6c56', '#6e5444'] : ['#5e4334', '#3a2a24', '#6a4a36'], 12, DAY ? .045 : .06);
 // --- left wall, in shadow
-poly(leftWall, lin(0, 0, BL, 0, [[0, '#24181a'], [1, '#3a2822']]));
-texture(leftWall, ['#3f2a24', '#1d1416'], 10, .08);
+poly(leftWall, DAY ? lin(0, 0, BL, 0, [[0, '#3e2e2a'], [1, '#5e4639']]) : lin(0, 0, BL, 0, [[0, '#24181a'], [1, '#3a2822']]));
+texture(leftWall, DAY ? ['#5a4236', '#3e2e28'] : ['#3f2a24', '#1d1416'], 8, .05);
 poly([[BL, BB - 6], [960, BB - 6], [960, BB + 2], [BL, BB + 2]], '#22150f');
 poly([[0, 560], [BL, BB - 6], [BL, BB + 2], [0, 600]], '#1d120d');
 
 // --- floor: wide boards converging on the vanishing point
 const floorPts = [[BL, BB], [960, BB], [960, 540], [0, 540], [0, 600]];
-poly(floorPts, lin(0, BB, 0, 540, [[0, '#2a1912'], [1, '#43291a']]));
+poly(floorPts, DAY ? lin(0, BB, 0, 540, [[0, '#4a3020'], [1, '#62402a']]) : lin(0, BB, 0, 540, [[0, '#2a1912'], [1, '#43291a']]));
 x.save(); x.beginPath(); floorPts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); x.clip();
 for (let k = -18; k <= 16; k++) { const bx = VX + k * 70; const t = (BB - VY) / (540 - VY); P.stroke([[VX + (bx - VX) * t, BB], [bx, 540]], 'rgba(10,5,3,.42)', .7, 1.8); }
 for (const yy of [410, 432, 462, 500]) P.stroke([[0, yy], [960, yy]], 'rgba(10,5,3,.14)', .6, .6);
@@ -42,13 +44,13 @@ x.restore();
 // --- the window on the back wall: rain over a dark valley with a few farmhouse lights
 const W0 = 430, W1 = 690, WT = 96, WB = 300;
 x.save(); x.beginPath(); x.rect(W0, WT, W1 - W0, WB - WT); x.clip();
-x.fillStyle = lin(0, WT, 0, WB, [[0, '#0c1324'], [.55, '#1c2842'], [1, '#2f3448']]); x.fillRect(W0, WT, W1 - W0, WB - WT);
-soft(560, 140, 150, 34, '#2b3858', .12, 5);
+x.fillStyle = DAY ? lin(0, WT, 0, WB, [[0, '#8e9aa6'], [.6, '#aab3ba'], [1, '#c2c4c0']]) : lin(0, WT, 0, WB, [[0, '#0c1324'], [.55, '#1c2842'], [1, '#2f3448']]); x.fillRect(W0, WT, W1 - W0, WB - WT);
+soft(560, 140, 150, 34, DAY ? '#7d8a96' : '#2b3858', .12, 5);
 const hill = (pts, col) => poly([[W0 - 10, WB + 10], ...pts, [W1 + 10, WB + 10]], col);
-hill([[W0 - 10, 222], [470, 204], [520, 214], [590, 192], [640, 208], [W1 + 10, 200]], '#18203a');
-hill([[W0 - 10, 246], [490, 238], [560, 250], [620, 232], [W1 + 10, 244]], '#111829');
-for (const [hx, hy] of [[478, 243], [598, 238], [662, 246]]) { x.fillStyle = '#0b0f1b'; x.fillRect(hx - 8, hy - 6, 16, 8); poly([[hx - 10, hy - 6], [hx, hy - 12], [hx + 10, hy - 6]], '#0b0f1b'); x.fillStyle = 'rgba(240,180,100,.9)'; x.fillRect(hx - 3, hy - 3, 3, 3); }
-hill([[W0 - 10, 274], [500, 268], [580, 276], [W1 + 10, 266]], '#0a0e18');
+hill([[W0 - 10, 222], [470, 204], [520, 214], [590, 192], [640, 208], [W1 + 10, 200]], DAY ? '#7e8a86' : '#18203a');
+hill([[W0 - 10, 246], [490, 238], [560, 250], [620, 232], [W1 + 10, 244]], DAY ? '#5e6e62' : '#111829');
+for (const [hx, hy] of [[478, 243], [598, 238], [662, 246]]) { const hc = DAY ? '#e0d8c8' : '#0b0f1b'; x.fillStyle = hc; x.fillRect(hx - 8, hy - 6, 16, 8); poly([[hx - 10, hy - 6], [hx, hy - 12], [hx + 10, hy - 6]], DAY ? '#7a3a2a' : '#0b0f1b'); x.fillStyle = DAY ? '#3a3a40' : 'rgba(240,180,100,.9)'; x.fillRect(hx - 3, hy - 3, 3, 3); }
+hill([[W0 - 10, 274], [500, 268], [580, 276], [W1 + 10, 266]], DAY ? '#46523f' : '#0a0e18');
 for (let i = 0; i < 150; i++) { const rx = W0 + P.R() * (W1 - W0), ry = WT + P.R() * (WB - WT); P.stroke([[rx, ry], [rx - 3, ry + 10 + P.R() * 10]], 'rgba(170,190,220,.18)', .7, .4); }
 for (let i = 0; i < 50; i++) { const rx = W0 + P.R() * (W1 - W0), ry = WT + 16 + P.R() * (WB - WT - 16); x.fillStyle = 'rgba(200,214,235,.35)'; x.beginPath(); x.arc(rx, ry, .8 + P.R() * 1.5, 0, 7); x.fill(); if (P.R() < .35) P.stroke([[rx, ry - 18 - P.R() * 18], [rx + P.g() * .5, ry]], 'rgba(200,214,235,.14)', .6, 1.2); }
 x.fillStyle = lin(0, 210, 0, WB, [[0, 'rgba(220,140,80,0)'], [1, 'rgba(220,140,80,.10)']]); x.fillRect(W0, 210, W1 - W0, WB - 210);
@@ -65,7 +67,7 @@ rr(450, WB + 1, 64, 12, 6, '#7d4f35'); rr(454, WB + 2, 56, 4, 2, 'rgba(230,170,1
 x.fillStyle = '#d9cbb2'; x.fillRect(530, WB - 2, 11, 13); P.stroke([[541, WB + 1], [545, WB + 4], [541, WB + 8]], '#d9cbb2', 1.8, 1.8);
 poly([[640, WB + 11], [660, WB + 11], [663, WB - 5], [637, WB - 5]], '#a4583a');
 for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .32; P.stroke([[650, WB - 5], [650 + Math.cos(a) * 13, WB - 14 + Math.sin(a) * 7], [650 + Math.cos(a) * 24, WB - 14 + Math.sin(a) * 16]], i % 2 ? '#4f6a3e' : '#3f5634', 2, .6); }
-lightShape([[W0 + 10, BB + 4], [W1 - 10, BB + 4], [W1 + 90, 500], [W0 - 40, 500]], 'rgba(120,140,190,.10)', 16);
+lightShape([[W0 + 10, BB + 4], [W1 - 10, BB + 4], [W1 + 90, 500], [W0 - 40, 500]], DAY ? 'rgba(200,210,220,.16)' : 'rgba(120,140,190,.10)', 16);
 
 // --- curtains: heavy rust linen on a dark rod
 P.stroke([[W0 - 70, 84], [W1 + 70, 84]], '#140c09', 4, 4);
@@ -126,9 +128,8 @@ x.fillRect(SX + 6, 388, 8, 12); x.fillRect(SX + 112, 388, 8, 12);
 x.fillStyle = lin(0, 306, 0, 374, [[0, '#2a120a'], [1, '#7a2a12']]); x.fillRect(SX + 14, 306, 98, 68);
 const flame = (fx, base, h, w, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(fx - w, base); x.bezierCurveTo(fx - w, base - h * .5, fx - w * .2, base - h * .7, fx + w * .15, base - h); x.bezierCurveTo(fx + w * .3, base - h * .6, fx + w, base - h * .45, fx + w, base); x.closePath(); x.fill(); };
 x.save(); x.beginPath(); x.rect(SX + 14, 306, 98, 68); x.clip(); x.filter = 'blur(1.2px)';
-for (const [fx, h, w] of [[30, 32, 11], [46, 46, 13], [64, 54, 14], [82, 40, 12], [96, 26, 9]]) flame(SX + fx, 370, h, w, '#e0602a');
-for (const [fx, h, w] of [[42, 28, 9], [62, 40, 10], [80, 28, 8]]) flame(SX + fx, 370, h, w, '#f3a046');
-for (const [fx, h, w] of [[58, 20, 6], [72, 16, 5]]) flame(SX + fx, 370, h, w, '#ffe0a0');
+// flames are drawn live over this (they grow when the fire is on); here only the ember bed
+for (let i = 0; i < 14; i++) { x.fillStyle = P.R() < .5 ? '#c2421c' : '#e8742a'; x.beginPath(); x.ellipse(SX + 26 + P.R() * 74, 366 + P.R() * 4, 4 + P.R() * 5, 2 + P.R() * 2, 0, 0, 7); x.fill(); }
 x.restore();
 x.fillStyle = '#3a1f14'; x.fillRect(SX + 22, 366, 82, 8);
 x.strokeStyle = '#2c2828'; x.lineWidth = 4; x.strokeRect(SX + 14, 306, 98, 68); P.stroke([[SX + 63, 306], [SX + 63, 374]], '#2c2828', 3, 3);
@@ -144,22 +145,36 @@ for (const [lx, ly] of [[SX + 162, 362], [SX + 182, 362], [SX + 172, 352]]) { x.
 const LX = 214, LY = 452;
 x.fillStyle = '#2a1c12'; x.beginPath(); x.ellipse(LX, LY, 15, 3.5, 0, 0, 7); x.fill();
 P.stroke([[LX, LY], [LX, 168]], '#8a6a40', 2.6, 2.6);
-poly([[LX - 26, 168], [LX + 26, 168], [LX + 38, 126], [LX - 38, 126]], '#e9c48a');
+poly([[LX - 26, 168], [LX + 26, 168], [LX + 38, 126], [LX - 38, 126]], DAY ? '#cdb48c' : '#e9c48a');
 for (let k = 0; k < 9; k++) P.stroke([[LX - 36 + k * 9, 127], [LX - 24 + k * 6, 167]], 'rgba(150,90,40,.25)', 1, 1);
-x.fillStyle = 'rgba(255,230,180,.85)'; x.fillRect(LX - 24, 166, 48, 3);
-lightShape([[LX - 24, 170], [LX + 24, 170], [LX + 110, 470], [LX - 110, 470]], 'rgba(241,192,122,.13)', 20);
-const ch = '#a87a2c', chD = '#6a4a1a', chL = '#cfa04a';
-blurred(7, () => { x.fillStyle = 'rgba(8,4,2,.5)'; x.beginPath(); x.ellipse(300, 474, 100, 11, 0, 0, 7); x.fill(); });
-x.fillStyle = '#1c120c'; x.fillRect(222, 452, 8, 22); x.fillRect(366, 448, 8, 22); x.fillRect(250, 444, 7, 18);
-x.fillStyle = chD; x.beginPath(); x.moveTo(228, 450); x.bezierCurveTo(214, 360, 222, 318, 278, 310); x.bezierCurveTo(330, 304, 352, 322, 350, 360); x.lineTo(354, 448); x.closePath(); x.fill();
-x.fillStyle = lin(220, 0, 350, 0, [[0, 'rgba(255,210,140,.22)'], [1, 'rgba(255,210,140,0)']]); x.fill();
-x.fillStyle = chD; x.beginPath(); x.moveTo(228, 338); x.bezierCurveTo(206, 336, 204, 352, 210, 380); x.lineTo(232, 384); x.closePath(); x.fill();
-rr(238, 396, 132, 30, 11, ch);
-x.fillStyle = lin(0, 396, 0, 426, [[0, 'rgba(255,220,150,.28)'], [1, 'rgba(0,0,0,0)']]); x.beginPath(); x.roundRect(238, 396, 132, 30, 11); x.fill();
-rr(232, 420, 146, 34, 7, chD);
-rr(214, 372, 34, 86, 14, ch); rr(214, 372, 34, 15, 8, chL);
-rr(356, 370, 30, 84, 13, chD);
+if (!DAY) { x.fillStyle = 'rgba(255,230,180,.85)'; x.fillRect(LX - 24, 166, 48, 3); lightShape([[LX - 24, 170], [LX + 24, 170], [LX + 110, 470], [LX - 110, 470]], 'rgba(241,192,122,.13)', 20); }
+// a wingback chair in mustard velvet, three-quarters on, with buttoned back, piping and turned legs
+const ch = '#a87a2c', chD = '#6a4a1a', chM = '#8a6224', chL = '#d4a650', pipe = '#5a3e14';
+blurred(7, () => { x.fillStyle = 'rgba(8,4,2,.5)'; x.beginPath(); x.ellipse(302, 476, 96, 10, 0, 0, 7); x.fill(); });
+const leg = (lx, ly, h) => { x.fillStyle = '#2a1a10'; x.beginPath(); x.moveTo(lx - 3.5, ly); x.lineTo(lx + 3.5, ly); x.lineTo(lx + 2, ly + h); x.lineTo(lx - 2, ly + h); x.closePath(); x.fill(); x.fillStyle = 'rgba(255,200,140,.25)'; x.fillRect(lx - 2.5, ly + 1, 1.2, h - 2); };
+leg(236, 452, 20); leg(368, 448, 20); leg(262, 446, 14); leg(346, 444, 13);
+// back: tall, slightly flared wings, shaded from the lamp side
+x.beginPath(); x.moveTo(232, 446); x.bezierCurveTo(224, 380, 226, 330, 246, 316); x.bezierCurveTo(270, 300, 318, 298, 340, 312); x.bezierCurveTo(356, 324, 356, 370, 352, 446); x.closePath();
+x.fillStyle = lin(230, 0, 356, 0, [[0, chM], [.45, chD], [1, '#4e3612']]); x.fill();
+x.fillStyle = 'rgba(255,214,150,.16)'; x.beginPath(); x.moveTo(240, 330); x.bezierCurveTo(262, 312, 300, 306, 320, 312); x.lineTo(318, 330); x.bezierCurveTo(296, 326, 266, 330, 246, 346); x.closePath(); x.fill();
+for (const [bx, by] of [[268, 336], [292, 332], [316, 336], [262, 362], [288, 358], [314, 362]]) { x.fillStyle = 'rgba(30,18,6,.55)'; x.beginPath(); x.arc(bx, by, 1.6, 0, 7); x.fill(); P.stroke([[bx, by], [bx + 10, by + 12]], 'rgba(30,18,6,.18)', 1, .4); }
+// near wing, curling forward
+x.beginPath(); x.moveTo(232, 334); x.bezierCurveTo(214, 330, 206, 344, 210, 368); x.lineTo(214, 392); x.lineTo(234, 392); x.closePath(); x.fillStyle = chM; x.fill();
+x.fillStyle = 'rgba(255,214,150,.22)'; x.beginPath(); x.moveTo(214, 340); x.bezierCurveTo(212, 352, 212, 366, 216, 388); x.lineTo(220, 388); x.bezierCurveTo(216, 366, 216, 350, 220, 338); x.closePath(); x.fill();
+// seat cushion, plump, catching the lamp on its front edge
+x.beginPath(); x.moveTo(238, 404); x.bezierCurveTo(240, 394, 360, 392, 368, 402); x.bezierCurveTo(372, 414, 368, 426, 360, 428); x.lineTo(244, 430); x.bezierCurveTo(236, 426, 234, 412, 238, 404); x.closePath();
+x.fillStyle = lin(0, 394, 0, 430, [[0, chL], [.5, ch], [1, chM]]); x.fill();
+P.stroke(curve([[240, 428], [300, 431], [362, 427]]), pipe, 1.4, 1.4);
+// apron under the seat
+x.beginPath(); x.moveTo(234, 426); x.lineTo(372, 422); x.lineTo(374, 450); x.lineTo(232, 454); x.closePath(); x.fillStyle = lin(0, 424, 0, 454, [[0, chM], [1, '#4a3210']]); x.fill();
+// arms: rolled fronts
+x.beginPath(); x.moveTo(212, 386); x.bezierCurveTo(212, 374, 246, 372, 248, 384); x.lineTo(250, 452); x.lineTo(214, 456); x.closePath(); x.fillStyle = lin(212, 0, 250, 0, [[0, chL], [1, ch]]); x.fill();
+x.fillStyle = chM; x.beginPath(); x.ellipse(230, 384, 18, 8, 0, 0, 7); x.fill(); x.fillStyle = chL; x.beginPath(); x.ellipse(230, 383, 14, 5, 0, 0, 7); x.fill();
+P.stroke(curve([[218, 384], [224, 388], [236, 388], [242, 384]]), pipe, 1.2, 1.2);
+x.beginPath(); x.moveTo(352, 382); x.bezierCurveTo(354, 372, 380, 372, 384, 382); x.lineTo(384, 446); x.lineTo(354, 450); x.closePath(); x.fillStyle = chD; x.fill();
+// a knitted throw over the far arm, cream with a red stripe and a fringe
 x.fillStyle = '#e2d4b9'; x.beginPath(); x.moveTo(344, 368); x.bezierCurveTo(366, 362, 388, 366, 390, 378); x.lineTo(394, 440); x.bezierCurveTo(386, 450, 364, 452, 350, 444); x.bezierCurveTo(344, 420, 340, 392, 344, 368); x.fill();
+x.fillStyle = 'rgba(60,40,20,.25)'; x.beginPath(); x.moveTo(372, 368); x.bezierCurveTo(386, 368, 390, 376, 390, 378); x.lineTo(394, 440); x.bezierCurveTo(390, 446, 382, 448, 376, 448); x.closePath(); x.fill();
 for (let k = 0; k < 8; k++) P.stroke(curve([[348 + k * 5, 370], [350 + k * 5.2, 408], [352 + k * 5, 444]]), 'rgba(140,110,80,.22)', 1, 1);
 P.stroke(curve([[345, 406], [368, 410], [392, 408]]), '#a33a2a', 4, 4);
 for (let k = 0; k < 10; k++) P.stroke([[352 + k * 4, 445 + Math.sin(k) * 2], [352 + k * 4 + P.g(), 453 + Math.sin(k) * 2]], '#d9c8a8', 1, .6);
@@ -168,33 +183,37 @@ for (let k = 0; k < 10; k++) P.stroke([[352 + k * 4, 445 + Math.sin(k) * 2], [35
 const RX = 580, RY = 450;
 for (let r = 0; r < 7; r++) { x.fillStyle = ['#6e3426', '#9a6a38', '#553848', '#84502f', '#b38a50', '#62372a', '#8e6236'][r]; x.beginPath(); x.ellipse(RX, RY, 150 - r * 19, 30 - r * 4, 0, 0, 7); x.fill(); }
 for (let r = 0; r < 12; r++) P.stroke(curve([[RX - 148 + r * 12, RY + 2], [RX, RY + 30 - r * 2.4], [RX + 148 - r * 12, RY + 2]]), 'rgba(20,10,6,.12)', .7, .7);
-const cat = '#6d5a4e', CX = 590, CY = 438;
-blurred(4, () => { x.fillStyle = 'rgba(10,5,3,.35)'; x.beginPath(); x.ellipse(CX + 2, CY + 15, 44, 8, 0, 0, 7); x.fill(); });
-x.fillStyle = cat; x.beginPath(); x.ellipse(CX, CY, 36, 15, -.05, 0, 7); x.fill();
-x.beginPath(); x.ellipse(CX - 28, CY - 4, 14, 12, .2, 0, 7); x.fill();
-poly([[CX - 38, CY - 11], [CX - 35, CY - 24], [CX - 28, CY - 14]], cat); poly([[CX - 25, CY - 15], [CX - 18, CY - 25], [CX - 16, CY - 12]], cat);
-P.stroke(curve([[CX + 34, CY + 4], [CX + 26, CY + 16], [CX - 2, CY + 17], [CX - 26, CY + 10]]), '#4c3c33', 5.5, 2.6);
-x.fillStyle = 'rgba(214,150,100,.25)'; x.beginPath(); x.ellipse(CX + 18, CY - 8, 20, 5, -.1, Math.PI, 0); x.fill();
-P.stroke([[CX - 33, CY - 3], [CX - 28, CY - 2]], '#2a1d18', 1.1, 1); P.stroke([[CX - 24, CY - 3], [CX - 19, CY - 4]], '#2a1d18', 1.1, 1);
+// the cat is drawn live on top (it breathes and purrs), only its shadow is painted
+blurred(4, () => { x.fillStyle = 'rgba(10,5,3,.35)'; x.beginPath(); x.ellipse(592, 453, 44, 8, 0, 0, 7); x.fill(); });
 
-// --- foreground: the corner of a low table, close to you and in shadow, with a mug and an open book
-blurred(1.2, () => {
-  poly([[560, 540], [640, 492], [960, 492], [960, 540]], lin(0, 492, 0, 540, [[0, '#4a2c1c'], [1, '#2a170e']]));
-  poly([[560, 540], [640, 492], [640, 498], [566, 540]], '#3a2316');
-  x.fillStyle = 'rgba(255,180,110,.45)'; x.fillRect(640, 492, 320, 2);
-  poly([[700, 510], [770, 502], [776, 524], [708, 534]], '#e6dac2'); poly([[776, 524], [770, 502], [838, 506], [842, 530]], '#dccfb5');
-  for (let k = 0; k < 6; k++) { P.stroke([[714, 514 + k * 3], [764, 508 + k * 3]], 'rgba(80,60,40,.25)', .6, .6); P.stroke([[782, 510 + k * 3], [832, 513 + k * 3]], 'rgba(80,60,40,.25)', .6, .6); }
-  x.fillStyle = '#8a3a2c'; x.fillRect(872, 474, 30, 34); x.beginPath(); x.ellipse(887, 508, 15, 4, 0, 0, Math.PI); x.fill();
-  x.fillStyle = '#3a1a10'; x.beginPath(); x.ellipse(887, 474, 15, 4, 0, 0, 7); x.fill();
-  P.stroke(curve([[902, 482], [913, 490], [902, 500]]), '#8a3a2c', 4, 4);
-  x.fillStyle = 'rgba(255,190,130,.25)'; x.fillRect(874, 476, 4, 30);
-});
+// --- foreground: the corner of a low oak table close to you, with an open book and a mug
+{
+  const top = [[548, 540], [630, 490], [960, 490], [960, 540]];
+  poly(top, lin(0, 490, 0, 540, [[0, DAY ? '#8a6040' : '#6a4228'], [1, DAY ? '#5a3a22' : '#3a2214']]));
+  x.save(); x.beginPath(); top.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); x.clip();
+  for (let k = 0; k < 9; k++) P.stroke(curve([[560 + k * 50, 540], [640 + k * 40, 508], [700 + k * 36, 490]]), 'rgba(30,16,8,.22)', .8, .8);
+  x.restore();
+  poly([[548, 540], [630, 490], [630, 497], [556, 540]], '#2a170e'); // the table's edge
+  x.fillStyle = 'rgba(255,200,140,.5)'; x.fillRect(630, 490, 330, 1.6);
+  blurred(3, () => { x.fillStyle = 'rgba(15,8,4,.45)'; poly([[706, 534], [846, 532], [852, 514], [712, 512]], 'rgba(15,8,4,.4)'); x.beginPath(); x.ellipse(894, 510, 22, 5, 0, 0, 7); x.fill(); });
+  // open book: two pages curving up from the spine
+  x.fillStyle = '#ece1ca'; x.beginPath(); x.moveTo(776, 524); x.bezierCurveTo(750, 512, 724, 512, 704, 518); x.lineTo(710, 532); x.bezierCurveTo(730, 528, 754, 528, 776, 534); x.closePath(); x.fill();
+  x.fillStyle = '#dfd2b8'; x.beginPath(); x.moveTo(776, 524); x.bezierCurveTo(800, 512, 826, 512, 846, 516); x.lineTo(842, 530); x.bezierCurveTo(822, 528, 798, 528, 776, 534); x.closePath(); x.fill();
+  for (let k = 0; k < 4; k++) { P.stroke(curve([[714, 520 + k * 3], [742, 516 + k * 3], [770, 522 + k * 3]]), 'rgba(80,60,40,.3)', .6, .6); P.stroke(curve([[782, 522 + k * 3], [810, 516 + k * 3], [838, 519 + k * 3]]), 'rgba(80,60,40,.3)', .6, .6); }
+  P.stroke([[776, 524], [776, 534]], 'rgba(80,60,40,.4)', 1, 1);
+  // mug: glazed, with a handle and the lamp caught on its rim
+  x.fillStyle = lin(874, 0, 914, 0, [[0, '#a0463a'], [.5, '#7a2e24'], [1, '#4e1a14']]); x.beginPath(); x.moveTo(876, 474); x.lineTo(912, 474); x.lineTo(910, 506); x.bezierCurveTo(904, 512, 884, 512, 878, 506); x.closePath(); x.fill();
+  x.fillStyle = '#2a120c'; x.beginPath(); x.ellipse(894, 474, 18, 4.5, 0, 0, 7); x.fill();
+  x.fillStyle = '#5a2a18'; x.beginPath(); x.ellipse(894, 475, 15, 3, 0, 0, 7); x.fill();
+  P.stroke(curve([[911, 480], [922, 486], [920, 496], [909, 500]]), '#7a2e24', 4, 4);
+  P.stroke([[878, 476], [878, 504]], 'rgba(255,200,150,.35)', 2, 1.2);
+}
 // a dark houseplant at the very front left, out of focus: it puts you inside the room
 blurred(5, () => {
   for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .28; const L = 120 + P.R() * 60; x.fillStyle = i % 2 ? '#141a12' : '#0f140e'; x.beginPath(); x.ellipse(40 + Math.cos(a) * L * .5, 560 + Math.sin(a) * L * .55, 14, L * .32, a + Math.PI / 2, 0, 7); x.fill(); }
 });
 
 // --- the room's far corners and the ceiling fall away into the night
-x.fillStyle = lin(0, 0, 0, 120, [[0, 'rgba(8,5,6,.6)'], [1, 'rgba(8,5,6,0)']]); x.fillRect(0, 0, 960, 120);
+x.fillStyle = lin(0, 0, 0, 120, [[0, `rgba(8,5,6,${DAY ? .35 : .6})`], [1, 'rgba(8,5,6,0)']]); x.fillRect(0, 0, 960, 120);
 x.fillStyle = lin(0, 0, 140, 0, [[0, 'rgba(8,5,6,.4)'], [1, 'rgba(8,5,6,0)']]); x.fillRect(0, 0, 140, 540);
 x.fillStyle = lin(0, 470, 0, 540, [[0, 'rgba(8,5,6,0)'], [1, 'rgba(8,5,6,.4)']]); x.fillRect(0, 470, 560, 70);
