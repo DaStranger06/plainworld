@@ -58,14 +58,17 @@ export function markSeen<T>(game: string, items: T[], id: (t: T) => string) {
 export const playedToday = (game: string) => read(game).last === todayKey();
 
 // ---------- streak ----------
-/** Days in a row with at least one game finished. Kept under the `_days` key. */
+/** Days with at least one game finished. Kept under the `_days` key. We show the total, which never
+ *  resets: a streak that breaks punishes a missed day, and guilt is not why anyone should come back. */
 export function markDay() {
   const d = read('_days'), t = todayKey();
   if (d.last === t) return;
   const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const streak = d.last === y ? (d.today ?? 0) + 1 : 1;
-  write('_days', { last: t, today: streak, best: Math.max(streak, d.best ?? 0) });
+  write('_days', { last: t, today: streak, best: Math.max(streak, d.best ?? 0), total: (d.total ?? d.today ?? 0) + 1 });
 }
+/** All the days you have played, in any order. */
+export const daysPlayed = (): number => read('_days').total ?? read('_days').today ?? 0;
 export function streak(): { now: number; best: number } {
   const d = read('_days'), t = todayKey(), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const alive = d.last === t || d.last === y;

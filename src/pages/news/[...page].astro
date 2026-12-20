@@ -32,9 +32,22 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'News', href: '/news/' }]
     </header>
     <div class="list-2">{page.data.map((p) => <NewsCard post={p} variant="row" />)}</div>
     {page.currentPage === 1 && <WireList title="Elsewhere today" items={wire.items ?? []} updated={wire.updated} limit={10} />}
+    {page.currentPage === 1 && (
+      // A place to stop: endless news feeds keep people scrolling and wear them down.
+      <aside class="caught-up" aria-label="You're up to date">
+        <p class="cu-big">You’re up to date.</p>
+        <p class="cu-small">That’s enough news for today. <a href="/calm/">Take a breather</a> or <a href="/games/">play something</a>.</p>
+      </aside>
+    )}
     <nav class="pager" aria-label="Pagination">
       {page.url.prev ? <a href={page.url.prev} rel="prev">← Newer</a> : <span />}
       {page.url.next ? <a href={page.url.next} rel="next">Older →</a> : <span />}
     </nav>
   </div>
 </Base>
+<style>
+  .caught-up { margin: clamp(3rem, 7vw, 5rem) 0 1rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+  .cu-big { margin: 0 0 0.4rem; font: 400 clamp(1.8rem, 4vw, 2.6rem)/1.1 var(--print); }
+  .cu-small { margin: 0; font: 500 1.05rem/1.5 var(--sans); color: var(--muted); }
+  .cu-small a { color: var(--ink); }
+</style>

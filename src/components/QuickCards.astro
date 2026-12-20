@@ -74,7 +74,7 @@ const { quiz, url } = Astro.props;
           const why = el.querySelector<HTMLElement>('.qc-why')!; why.textContent = (ok ? 'Yes. ' : 'Not quite. ') + c.q.why; why.hidden = false; next.textContent = 'Next';
         }));
       } else {
-        el.innerHTML = `<p class="qc-k">Done</p><h2>${asked ? `${right} of ${asked} right.` : 'That’s the guide.'}</h2><p class="qc-short">Want it to stick? Sekai brings it back tomorrow, then in 3 days, then a week.</p><div class="qc-end"><button type="button" class="qc-remind">Remind me</button><button type="button" class="qc-again">Start again</button></div>`;
+        el.innerHTML = `<p class="qc-k">Done</p><h2>${!asked ? 'That’s the guide.' : right === asked ? `All ${asked} right.` : `${right} of ${asked} right.`}</h2><p class="qc-short">${asked && right < asked ? 'Missing some is how memory works: the ones you got wrong are the ones that stick next time. ' : ''}Sekai can bring it back tomorrow, then in 3 days, then a week.</p><div class="qc-end"><button type="button" class="qc-remind">Remind me</button><button type="button" class="qc-again">Start again</button></div>`;
         el.querySelector('.qc-remind')!.addEventListener('click', (e) => { lend(dlg.dataset.url!); (e.currentTarget as HTMLButtonElement).textContent = 'Added to Due back'; (e.currentTarget as HTMLButtonElement).disabled = true; });
         el.querySelector('.qc-again')!.addEventListener('click', () => { at = 0; right = asked = 0; dir = -1; render(); });
       }

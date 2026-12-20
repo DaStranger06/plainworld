@@ -20,7 +20,7 @@ import GameShell from '../../components/games/GameShell.astro';
   </section>
 
   <script>
-    import { rng, todayKey, finish, sfx, buzz, showBest, playedToday, shareButton, dayLabel, untilTomorrow, streak } from '../../lib/games/common';
+    import { rng, todayKey, finish, sfx, buzz, showBest, playedToday, shareButton, dayLabel, untilTomorrow, streak, daysPlayed } from '../../lib/games/common';
     import { makeSplit, broken, N, type Cell } from '../../lib/games/split';
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const grid = $('[data-grid]'), msg = $('[data-msg]'), clock = $('[data-clock]'), label = $('[data-label]');
@@ -89,7 +89,7 @@ import GameShell from '../../components/games/GameShell.astro';
       msg.textContent = `${best ? 'Your fastest yet: ' : 'Solved in '}${fmt(secs)}${hints ? ` (with ${hints} hint${hints > 1 ? 's' : ''}, 30 s each)` : ''}.${daily ? ` Tomorrow’s grid in ${untilTomorrow()}.` : ''}`;
       clock.textContent = fmt(secs);
       act.hidden = true; after.hidden = false; shareB.hidden = !daily; sfx.done(); buzz([10, 40, 10, 40, 10]);
-      const s = streak(); streakEl.textContent = s.now > 1 ? `${s.now} days in a row playing Arcade games` : '';
+      const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : '';
       showBest('even-split', (n) => fmt(n));
       shareB.dataset.t = fmt(secs);
     }
