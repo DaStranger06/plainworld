@@ -1,138 +1,134 @@
 ---
-import Light from './Light.astro';
-// Study: a desk under a big window onto the city. Window = rain, radio = music,
-// clock = start a focus session, desk lamp = dim the room, mug = a sip.
+// Study: a painted study above the city (art/study.js, `npm run paint study`, a rainy day and a lamp-lit
+// night) with the live parts on top: window = rain, radio = music, clock = a focus session, desk lamp =
+// switch it, mug = a sip, shelf = pull a book, plant = water it, the note = your to-do list.
 import Rain from './Rain.astro';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 188], [318, 240], [352, 206], [384, 232], [196, 258], [338, 262]];
+// Books fill the three shelves edge to edge, with a gap or a leaning book now and then; the bottom
+// shelf stops short of the plant. Seeded, so every build draws the same shelf.
+let seed = 29; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const COLS = ['#7a2f28', '#3a3e5a', '#c49a52', '#5a4a6a', '#a8583a', '#d9cbb2', '#3a2a22', '#8a4a3a', '#b8a088'];
+const BOOKS: { x: number; y: number; w: number; h: number; c: string }[] = [];
+for (const [top, bottom, end] of [[58, 120, 906], [130, 230, 906], [240, 340, 852]]) {
+  let bx = 694;
+  while (bx < end - 10) {
+    if (rnd() < 0.08) { bx += 14 + rnd() * 18; continue; }
+    const w = Math.min(10 + rnd() * 12, end - bx); const h = (bottom - top) * (0.62 + rnd() * 0.3);
+    BOOKS.push({ x: +bx.toFixed(1), y: +(bottom - h).toFixed(1), w: +(w - 1.5).toFixed(1), h: +h.toFixed(1), c: COLS[Math.floor(rnd() * COLS.length)] });
+    bx += w;
+  }
+}
 ---
-<svg class="scene" data-room="study" viewBox="0 0 960 540" role="group" aria-label="A study with a desk under a window onto the city">
+<svg class="scene" data-room="study" viewBox="0 0 960 540" role="group" aria-label="A painted study above the city: a window, a desk with a lamp and a radio, a clock, a to-do note and a shelf of books">
   <defs>
-    <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-    <clipPath id="st-pane"><rect x="120" y="70" width="290" height="230" rx="4" /></clipPath>
+    <clipPath id="st-pane"><rect x="120" y="70" width="143" height="113" /><rect x="268" y="70" width="142" height="113" /><rect x="120" y="188" width="143" height="112" /><rect x="268" y="188" width="142" height="112" /></clipPath>
   </defs>
-  <rect class="st-wall" width="960" height="452" />
-  <rect class="floor" y="452" width="960" height="88" />
-  <path class="planks" d="M0 480h960M0 510h960M150 452v28M420 480v30M690 452v28M260 510v30M830 510v30" />
+  <image class="st-night" href={`${base}art/study-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="st-day" href={`${base}art/study-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
 
-  <!-- Window onto the city: tap for rain -->
-  <g clip-path="url(#st-pane)">
-    <rect class="sky-hit" data-sound="rain" x="120" y="70" width="290" height="230" fill="url(#st-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
-    <g class="sky-body" style="transform: translate(340px, 110px)"><circle class="sun" r="16" /></g>
-    <path class="st-city" d="M120 300v-70h30v-30h26v44h30v-74h34v60h22v-40h40v70h26v-56h30v36h26v-24h26v84z" />
+  <!-- Window onto the city: lit windows at night, rain on the glass -->
+  <g clip-path="url(#st-pane)" pointer-events="none">
     <g class="st-lit">{LIT.map(([x, y], i) => <rect x={x} y={y} width="7" height="9" style={`--d:${(i * 1.7) % 9}s`} />)}</g>
     <Rain x={120} y={70} w={290} h={230} seed={11} />
   </g>
-  <path class="frame" d="M120 70h290v230H120z" />
-  <path class="frame thin" d="M265 70v230M120 185h290" />
-  <path class="sill" d="M104 298h322l4 14H100z" />
+  <rect class="st-hit" data-sound="rain" x="120" y="70" width="290" height="230" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
 
-  <!-- Cool daylight falling from the window: for focus -->
-  <defs><linearGradient id="st-beam" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#f2f7ff" stop-opacity=".7" /><stop offset="1" stop-color="#f2f7ff" stop-opacity="0" /></linearGradient></defs>
-  <path class="st-beam" d="M150 300h260l250 240H330z" fill="url(#st-beam)" pointer-events="none" />
   <!-- Shelf of books: tap to pull out something to read -->
   <g class="st-shelf" data-toy="book" role="button" tabindex="0" aria-label="Pull a book: a guide to read">
-    <path class="st-board" d="M690 120h220v10H690zM690 230h220v10H690zM690 340h220v10H690z" />
-    {[[700, 70, 18, '#c8734f'], [720, 80, 14, '#6d472d'], [736, 66, 20, '#e0a35f'], [758, 84, 12, '#7fa3c4'], [772, 74, 16, '#8a5a3c'], [806, 88, 30, '#b9a48a'], [840, 70, 14, '#c8734f'], [856, 78, 18, '#6d472d'],
-      [700, 184, 16, '#7fa3c4'], [718, 176, 20, '#c8734f'], [740, 190, 12, '#e0a35f'], [790, 180, 18, '#6d472d'], [810, 186, 14, '#8a5a3c'], [826, 176, 22, '#b9a48a'], [870, 188, 14, '#c8734f'],
-      [704, 290, 22, '#e0a35f'], [728, 296, 14, '#6d472d'], [744, 286, 18, '#c8734f'], [800, 300, 40, '#7fa3c4']].map(([x, y, w, c]) => (
-      <rect x={x} y={y} width={w} height={(Math.floor(+y / 110) + 1) * 110 + 10 - +y} rx="2" fill={c as string} class="st-book" />
-    ))}
+    <rect x="690" y="58" width="220" height="282" fill="transparent" />
+    {BOOKS.map((k) => <rect x={k.x} y={k.y} width={k.w} height={k.h} rx="1" fill={k.c} class="st-book" />)}
   </g>
   <!-- The plant on the shelf is its own thing: a tap waters it and its leaves lift. -->
   <g class="st-plant" data-toy="plant" role="button" tabindex="0" aria-label="Water the plant">
-    <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" data-sway="bottom" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
+    <path class="st-plant-pot" d="M862 316h34l-4 24h-26z" /><path class="st-leaf" d="M879 316c-14-18-6-30 0-34 6 6 12 18 0 34zM879 316c-22-4-26-16-24-22 8 0 20 6 24 22zM879 316c20-6 26-16 26-22-8-2-20 4-26 22z" />
     <g class="st-drops" aria-hidden="true"><path d="M872 286q-3 5 0 7 3-2 0-7z" /><path d="M886 280q-3 5 0 7 3-2 0-7z" /><path d="M879 292q-3 5 0 7 3-2 0-7z" /></g>
   </g>
 
-  <!-- Sticky note: your to-do list, written on it so you see it without tapping. Tap to edit. -->
+  <!-- Sticky note on the cork board: your to-do list, readable without a tap. Tap to edit. -->
   <g class="st-note" data-toy="notes" role="button" tabindex="0" aria-label="To-do list: edit">
     <path class="st-note-shadow" d="M438 112h140v144l-14 14H438z" />
     <path class="st-note-p" d="M432 104h140v144l-14 14H432z" /><path class="st-note-fold" d="M558 262v-14h14z" />
-    <circle class="st-pin2" cx="502" cy="112" r="5" />
+    <circle class="st-pin2" cx="502" cy="112" r="4" />
     <text class="st-note-h" x="446" y="138">To do</text>
     <g id="st-note-text" class="st-note-text"></g>
   </g>
   <!-- Wall clock: tap to start a focus session -->
   <g transform="translate(100 -36)"><g class="st-clock" data-action="focus" role="button" tabindex="0" aria-label="Start a 25 minute focus session">
-    <circle cx="540" cy="140" r="44" class="st-face" />
-    <g class="st-ticks">{Array.from({ length: 12 }, (_, i) => <path d="M540 102v7" transform={`rotate(${i * 30} 540 140)`} />)}</g>
-    <path class="st-hand h" d="M540 140v-22" /><path class="st-hand m" d="M540 140v-32" /><path class="st-hand s" d="M540 146v-36" />
-    <circle cx="540" cy="140" r="3.5" class="st-pin" />
+    <circle cx="540" cy="140" r="44" class="st-rim" /><circle cx="540" cy="140" r="38" class="st-face" />
+    <g class="st-ticks">{Array.from({ length: 12 }, (_, i) => <path d="M540 105v5" transform={`rotate(${i * 30} 540 140)`} />)}</g>
+    <path class="st-hand h" d="M540 140v-20" /><path class="st-hand m" d="M540 140v-29" /><path class="st-hand s" d="M540 146v-33" />
+    <circle cx="540" cy="140" r="3" class="st-pin" />
   </g></g>
 
-  <!-- Desk -->
-  <path class="st-desk" d="M380 330h300v14H380z" />
-  <path class="st-leg" d="M394 344v108M666 344v108M394 400h272" />
-  <!-- Desk lamp: dims the room -->
-  <g class="st-lamp" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
-    <path class="st-arm" d="M640 330l-6-10 26-60-40-34" />
-    <path class="st-shade" d="M596 214l40 16-14 26c-14-4-28-14-36-26z" />
-    <ellipse class="st-base" cx="638" cy="328" rx="22" ry="5" />
+  <!-- Light: at night the painting is lamp-lit, so switching the lamp off darkens it; by day it lights the desk. -->
+  <rect class="st-wash st-dusk" width="960" height="540" pointer-events="none" />
+  <rect class="st-wash st-dim" width="960" height="540" pointer-events="none" />
+  <g class="st-lampon" pointer-events="none">
+    <path d="M590 240l30 16-4 4-30-16z" fill="#ffe0aa" />
+    <path class="st-pool" d="M588 246l34 12 68 72H420z" />
   </g>
-  <!-- Laptop -->
-  <path class="st-laptop" d="M430 330l8-56h96l8 56z" /><path class="st-screen" d="M442 324l7-44h80l6 44z" />
-  <path class="st-code" d="M454 292h26M454 300h44M460 308h30M454 316h20" />
-  <!-- Radio: tap for music -->
-  <g class="st-radio" data-sound="lofi" role="button" tabindex="0" aria-label="Music" aria-pressed="false">
-    <rect x="552" y="292" width="70" height="38" rx="8" />
-    <circle cx="572" cy="311" r="11" class="st-cone" /><path class="st-dial" d="M592 302h22M592 312h22M592 322h14" />
-    <path class="st-ant" d="M606 292l14-26" />
-    <g class="notes"><path d="M574 276v-14l8-3v12" /><circle cx="572" cy="277" r="3" /><circle cx="580" cy="273" r="3" /></g>
-  </g>
+  <path class="st-shade-off" d="M596 214l40 16-14 26-36-18z" pointer-events="none" />
+
+  <!-- Radio speaker: it pulses with the music -->
+  <rect class="st-cone" x="560" y="300" width="26" height="22" rx="4" pointer-events="none" />
   <!-- Mug -->
   <g class="mug st-mug" data-action="sip" role="button" tabindex="0" aria-label="Have a sip">
-    <path d="M392 302h28v24c0 4-4 6-8 6h-12c-4 0-8-2-8-6z" class="st-cup" /><path d="M420 308c10 0 10 14 0 14" class="st-handle" />
+    <path d="M392 302h28v24c0 4-4 6-8 6h-12c-4 0-8-2-8-6z" class="st-cup" /><path d="M420 308c9 1 9 13 0 14" class="st-handle" /><ellipse cx="406" cy="302" rx="13" ry="2.6" class="st-tea" />
     <path class="steam" d="M400 296c-6-8 6-12 0-20M412 296c-6-8 6-12 0-20" />
   </g>
-  <!-- Chair -->
-  <path class="st-chair" d="M500 452l6-70h70l6 70M500 382h82M520 382l-6-64h54l-6 64" />
-  <Light id="st" tint="#0e1424" x={610} y={250} r={560} pools={[{ x: 610, y: 290, r: 190 }]} />
+
+  <rect class="st-hit" data-sound="lofi" x="548" y="262" width="78" height="72" role="button" tabindex="0" aria-label="Music" aria-pressed="false" />
+  <path class="st-hit" data-action="lamp" d="M580 208l60 18 26 36-20 70h-30l-6-12 20-56-12-10-16 16z" role="button" tabindex="0" aria-label="Desk lamp" aria-pressed="false" />
 </svg>
 
 <style is:global>
-  .calm .st-beam { opacity: 0; transition: opacity 1.2s; }
-  .calm[data-phase='day'] .st-beam, .calm[data-phase='dawn'] .st-beam { opacity: 0.55; }
-  .calm.dimmed .st-beam { opacity: 0; }
-  .calm .st-note-p { fill: #f4d77a; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; } .calm .st-note-shadow { fill: rgb(43 37 32 / 0.18); }
-  .calm .st-note-fold { fill: #d9b95a; stroke: #2b2520; stroke-width: 2; stroke-linejoin: round; } .calm .st-pin2 { fill: #c8734f; stroke: #2b2520; stroke-width: 2; }
+  .calm .st-day, .calm[data-phase='night'] .st-night { display: inline; }
+  .calm .st-night, .calm[data-phase='night'] .st-day { display: none; }
+  .calm .st-hit { fill: transparent; cursor: pointer; }
+  .calm .st-note-p { fill: #efd27e; } .calm .st-note-shadow { fill: rgb(20 10 6 / 0.28); }
+  .calm .st-note-fold { fill: #cfb062; } .calm .st-pin2 { fill: #b8442e; }
   .calm .st-note-h { font: 700 17px/1 var(--sans); fill: #5a4410; }
   .calm .st-note-text text { font: italic 500 15px/1 var(--serif); fill: #2b2520; }
   .calm .st-note-text .done { fill: #8a6a2a; text-decoration: line-through; }
   .calm .st-note-text .empty { fill: #8a6a2a; font-style: italic; }
-  .calm .st-note:hover .st-note-p, .calm .st-note:focus-visible .st-note-p { fill: #f7df8c; } .calm .st-note, .calm .st-shelf { cursor: pointer; }
+  .calm .st-note, .calm .st-shelf { cursor: pointer; }
   .calm .st-book.out { transform: translateY(-14px); transition: transform 0.4s cubic-bezier(.2,.8,.3,1.3); }
-  .calm .st-wall { fill: #dcd5cb; } .calm.dimmed .st-wall { fill: #ccc4bb; }
-  .calm .st-city { fill: #3b4259; } .calm[data-phase='day'] .st-city { fill: #8b95a8; }
-  .calm .st-lit rect { fill: #ffd98a; opacity: 0; }
+  .calm[data-phase='night'] .st-book { filter: brightness(0.62); }
+  .calm .st-lit rect { fill: #f2c27a; opacity: 0; }
   .calm[data-phase='night'] .st-lit rect, .calm[data-phase='dusk'] .st-lit rect { animation: litwin 9s ease-in-out var(--d) infinite; }
-  @keyframes litwin { 0%, 100% { opacity: 0.9; } 40% { opacity: 0.9; } 50% { opacity: 0.15; } 60% { opacity: 0.85; } }
-  .calm .st-board { fill: #8a5a3c; stroke: #2b2520; stroke-width: 2.5; }
-  .calm .st-book { stroke: #2b2520; stroke-width: 2; }
-  .calm .st-drops path { fill: #7fa3c4; opacity: 0; } .calm .st-plant.watered .st-drops path { animation: st-drip 0.9s ease-in both; } .calm .st-plant.watered .st-drops path:nth-child(2) { animation-delay: 0.12s; } .calm .st-plant.watered .st-drops path:nth-child(3) { animation-delay: 0.24s; }
+  @keyframes litwin { 0%, 100% { opacity: 0.85; } 40% { opacity: 0.85; } 50% { opacity: 0.12; } 60% { opacity: 0.8; } }
+  .calm .st-drops path { fill: #a8c0d8; opacity: 0; } .calm .st-plant.watered .st-drops path { animation: st-drip 0.9s ease-in both; } .calm .st-plant.watered .st-drops path:nth-child(2) { animation-delay: 0.12s; } .calm .st-plant.watered .st-drops path:nth-child(3) { animation-delay: 0.24s; }
   .calm .st-plant.watered .st-leaf { animation: st-perk 1.1s cubic-bezier(.3,1.6,.5,1) 0.5s both; transform-box: fill-box; transform-origin: 50% 100%; }
   @keyframes st-drip { 0% { opacity: 0; translate: 0 -8px; } 30% { opacity: 0.9; } 100% { opacity: 0; translate: 0 26px; } }
   @keyframes st-perk { 0% { scale: 1 1; } 40% { scale: 1.06 1.14; } 100% { scale: 1 1; } }
   @media (prefers-reduced-motion: reduce) { .calm .st-plant.watered .st-leaf, .calm .st-plant.watered .st-drops path { animation: none; } }
-  .calm .st-plant-pot { fill: #c8734f; stroke: #2b2520; stroke-width: 2.5; } .calm .st-leaf { fill: #7b583e; stroke: #2b2520; stroke-width: 2; }
-  .calm .st-face { fill: #fbf7ee; stroke: #2b2520; stroke-width: 4; }
-  .calm .st-ticks path { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; }
-  .calm .st-hand { stroke: #2b2520; stroke-width: 4; stroke-linecap: round; }
-  .calm .st-hand.s { stroke: #c8734f; stroke-width: 2; }
-  .calm .st-pin { fill: #2b2520; }
-  .calm .st-desk { fill: #a87650; stroke: #2b2520; stroke-width: 3; } .calm .st-leg { fill: none; stroke: #2b2520; stroke-width: 6; stroke-linecap: round; }
-  .calm .st-arm { fill: none; stroke: #2b2520; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-  .calm .st-shade { fill: #6d472d; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-base { fill: #2b2520; }
-  .calm .st-laptop { fill: #b9b2a6; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; } .calm .st-screen { fill: #2c3561; }
-  .calm .st-code { stroke: #caae8e; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
-  .calm .st-radio rect { fill: #c8734f; stroke: #2b2520; stroke-width: 3; } .calm .st-cone { fill: #f3ede4; stroke: #2b2520; stroke-width: 2.5; }
-  .calm .st-dial, .calm .st-ant { stroke: #2b2520; stroke-width: 2.5; stroke-linecap: round; fill: none; }
+  .calm .st-plant-pot { fill: #a8583a; } .calm .st-leaf { fill: #8a6a48; }
+  .calm[data-phase='night'] .st-plant-pot { fill: #6e3a26; } .calm[data-phase='night'] .st-leaf { fill: #5e4834; }
+  .calm .st-rim { fill: #2a1e1c; } .calm .st-face { fill: #efe6d4; } .calm[data-phase='night'] .st-face { fill: #b8ab96; }
+  .calm .st-ticks path { stroke: #3a2a24; stroke-width: 2; stroke-linecap: round; }
+  .calm .st-hand { stroke: #2a1e1c; stroke-width: 3.4; stroke-linecap: round; }
+  .calm .st-hand.s { stroke: #b8442e; stroke-width: 1.6; }
+  .calm .st-pin { fill: #2a1e1c; }
+  .calm .st-clock.focusing .st-face { fill: #f4dcc0; }
+  .calm .st-wash { opacity: 0; transition: opacity 1.2s; }
+  .calm .st-dusk { fill: #3a1f3c; } .calm[data-phase='dusk'] .st-dusk { opacity: 0.3; }
+  .calm .st-dim { fill: #0c0810; }
+  .calm.dimmed:not([data-phase='night']) .st-dim { opacity: 0.3; }
+  .calm[data-phase='night']:not(.dimmed) .st-dim { opacity: 0.5; }
+  .calm .st-lampon { opacity: 0; transition: opacity 0.8s; }
+  .calm.dimmed:not([data-phase='night']) .st-lampon { opacity: 1; }
+  .calm .st-pool { fill: #ffce8c; opacity: 0.2; filter: blur(10px); }
+  .calm .st-shade-off { fill: #4a2018; opacity: 0; transition: opacity 0.8s; }
+  .calm[data-phase='night']:not(.dimmed) .st-shade-off { opacity: 1; }
+  .calm .st-cone { fill: #5a3824; } .calm:not([data-phase='night']) .st-cone { fill: #8a5a3c; }
   .calm.on-lofi .st-cone { animation: thump 0.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-  @keyframes thump { 0%, 100% { transform: scale(1); } 12% { transform: scale(0.88); } }
-  .calm .st-cup { fill: #fbf7ee; stroke: #2b2520; stroke-width: 2.5; } .calm .st-handle { fill: none; stroke: #2b2520; stroke-width: 2.5; }
-  .calm .steam { fill: none; stroke: #8b8579; stroke-width: 2; stroke-linecap: round; animation: steam 3.4s ease-in-out infinite; opacity: 0; }
-  @keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: 0.6; } 100% { transform: translateY(-10px); opacity: 0; } }
+  @keyframes thump { 0%, 100% { transform: scale(1); } 12% { transform: scale(0.9); } }
+  .calm .st-cup { fill: #3a5a7a; } .calm[data-phase='night'] .st-cup { fill: #2a3e56; }
+  .calm .st-handle { fill: none; stroke: #3a5a7a; stroke-width: 3.4; } .calm[data-phase='night'] .st-handle { stroke: #2a3e56; }
+  .calm .st-tea { fill: #2a1610; }
+  .calm .steam { fill: none; stroke: #efe4d4; stroke-width: 2.4; stroke-linecap: round; animation: steam 3.4s ease-in-out infinite; opacity: 0; }
+  @keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: 0.4; } 100% { transform: translateY(-10px); opacity: 0; } }
   .calm .mug.sipping { animation: sip 1.2s ease-in-out; transform-box: fill-box; transform-origin: 30% 100%; }
   @keyframes sip { 30%, 60% { transform: translateY(-14px) rotate(-14deg); } }
-  .calm .st-chair { fill: none; stroke: #5d4636; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-  .calm .st-clock.focusing .st-face { fill: #e6f1ec; }
 </style>
