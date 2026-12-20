@@ -6,6 +6,7 @@ import { breadcrumbLd } from '../lib/schema';
 // All sound is made live in the browser (src/lib/calm-audio.ts): no files, no licences, no hosting cost.
 import { CALM_CREDITS } from '../data/calm-credits';
 import { VARIANTS } from '../lib/calm-audio';
+import Cozy from '../components/calm/Cozy.astro';
 import Study from '../components/calm/Study.astro';
 import Lake from '../components/calm/Lake.astro';
 import Sleep from '../components/calm/Sleep.astro';
@@ -13,7 +14,6 @@ import Unwind from '../components/calm/Unwind.astro';
 import Peace from '../components/calm/Peace.astro';
 import Prayer from '../components/calm/Prayer.astro';
 import Train from '../components/calm/Train.astro';
-import Light from '../components/calm/Light.astro';
 import '../styles/quran-fonts.css';
 import { ROOMS, RECITERS, SURAHS, TRANSLATIONS, NOOK_ICON } from '../data/calm-rooms';
 import { getCollection } from 'astro:content';
@@ -57,24 +57,6 @@ const MIXES = [
   { name: 'Deep focus', mix: { stream: 0.5, rain: 0.4, lofi: 0.45 }, record: 'chillhop', variants: { stream: 'drops', rain: 'light' } },
   { name: 'Sleepy', mix: { purr: 0.5, lofi: 0.45, rain: 0.3 }, record: 'lullaby' },
 ];
-// Rain for the window. Each layer is one tile of streaks repeated along the direction of fall, so
-// moving the layer by exactly one tile loops with no visible jump. Two layers at different sizes
-// and speeds give depth. A small seeded random keeps the build stable.
-let seed = 7;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const rainLayer = (count: number, tileH: number, drift: number, len: number) => {
-  const base = Array.from({ length: count }, () => [330 + rand() * (300 + drift * 8), rand() * tileH, len * (0.7 + rand() * 0.6)]);
-  const d: string[] = [];
-  for (let k = -3; k <= Math.ceil(280 / tileH) + 1; k++) for (const [x, y, l] of base) {
-    const dx = (-drift / tileH) * l;
-    d.push(`M${(x - drift * k).toFixed(1)} ${(70 + y + tileH * k).toFixed(1)}l${dx.toFixed(1)} ${l.toFixed(1)}`);
-  }
-  return d.join('');
-};
-const RAIN_FAR = rainLayer(26, 60, 8, 12);
-const RAIN_NEAR = rainLayer(12, 110, 18, 26);
-const SPLASH = Array.from({ length: 7 }, (_, i) => ({ x: 352 + i * 40 + rand() * 18, d: (rand() * 1.4).toFixed(2), t: (0.9 + rand() * 0.8).toFixed(2) }));
-const DROPS = [[372, 110, 3], [452, 180, 2.4], [540, 130, 3.2], [600, 210, 2.6], [410, 240, 2.8], [500, 96, 2.2], [580, 120, 2]].map(([x, y, r]) => ({ x, y, r, d: (rand() * -9).toFixed(1), t: (6 + rand() * 6).toFixed(1) }));
 const BREATHS = [
   { id: 'calm', name: 'Calm' },
   { id: 'sigh', name: 'Sigh' },
@@ -103,129 +85,7 @@ const calmLd = [
 
     <div class="calm-stage">
       <div class="calm" id="calm" data-phase="night">
-        <svg class="scene active" data-room="cozy" viewBox="0 0 960 540" role="group" aria-label="A cosy room with a window, a record player, a stove and a sleeping cat">
-          <defs>
-            <linearGradient id="c-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-            <clipPath id="c-pane"><path d="M342 82c90-4 190-4 278 1 3 80 3 160 1 240-92 3-186 3-280 0-3-80-3-160 1-241z" /></clipPath>
-          </defs>
-
-          <!-- Room -->
-          <rect class="wall" width="960" height="450" />
-          <path class="skirting" d="M0 440h960v12H0z" />
-          <rect class="floor" y="452" width="960" height="88" />
-          <path class="planks" d="M0 480h960M0 510h960M120 452v28M330 480v30M560 452v28M780 480v30M220 510v30M640 510v30M900 452v28" />
-
-          <!-- Outside the window: tap for rain -->
-          <g clip-path="url(#c-pane)">
-            <rect class="sky-hit" id="hit-rain" data-sound="rain" x="330" y="70" width="300" height="270" fill="url(#c-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
-            <g class="stars"><circle cx="380" cy="110" r="1.8" /><circle cx="440" cy="96" r="1.3" /><circle cx="560" cy="120" r="1.6" /><circle cx="600" cy="98" r="1.2" /><circle cx="500" cy="150" r="1.2" /><circle cx="410" cy="170" r="1" /></g>
-            <g class="sky-body"><circle class="sun" r="20" /><circle class="moon-cut" cx="8" cy="-6" r="17" /></g>
-            <g class="clouds" id="hit-thunder" data-sound="thunder" role="button" tabindex="0" aria-label="Thunder" aria-pressed="false">
-              <path class="cloud" d="M356 132c-2-12 8-20 20-18 4-10 18-14 28-6 10-4 22 2 22 14 9 1 13 6 11 10z" />
-              <path class="cloud" d="M512 108c0-10 10-16 20-12 6-8 20-8 26 2 10 0 16 7 14 14z" />
-              <path class="bolt" d="M402 136l-12 24h11l-7 22 21-30h-11l8-16z" />
-            </g>
-            <path class="island" d="M330 252c30-26 62-34 92-22 18 8 30 18 40 22z" />
-            <g class="sea" id="hit-waves" data-sound="waves" role="button" tabindex="0" aria-label="Waves" aria-pressed="false">
-              <rect x="330" y="250" width="300" height="90" />
-              <path class="crest c1" d="M300 270q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
-              <path class="crest c2" d="M300 292q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
-              <path class="crest c3" d="M300 314q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
-            </g>
-            <g class="tree" id="hit-birds" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
-              <path class="trunk" d="M590 340c-8-60-6-120 6-200l20 4c-10 70-12 130-4 196z" />
-              <path class="branch" d="M598 176c-40-6-80-2-132 14" />
-              <g class="leaves" data-sway="bottom"><ellipse cx="600" cy="118" rx="44" ry="32" /><ellipse cx="552" cy="146" rx="26" ry="18" /><ellipse cx="474" cy="180" rx="20" ry="13" /></g>
-              <g transform="translate(-34 0)"><g class="birdie b1"><path class="bb" d="M540 186c0-12 8-18 16-16 6 2 8 8 6 16z" /><circle cx="558" cy="174" r="1.8" /><path class="beak" d="M563 175l6 2-6 1z" /></g></g>
-              <g transform="translate(-44 0)"><g class="birdie b2"><path class="bb" d="M592 178c0-11 7-16 14-14 6 2 7 8 5 14z" /><circle cx="595" cy="168" r="1.6" /><path class="beak" d="M591 169l-6 2 6 1z" /></g></g>
-            </g>
-            <g class="rain-fx" aria-hidden="true">
-              <rect class="rain-dim" x="330" y="70" width="300" height="270" />
-              <g class="streaks far"><path d={RAIN_FAR} /></g>
-              <g class="streaks near"><path d={RAIN_NEAR} /></g>
-              <g class="glass-drops">{DROPS.map((g) => <g class="gd" style={`--d:${g.d}s;--t:${g.t}s`}><path class="trail" d={`M${g.x} ${g.y - 34}v34`} /><circle cx={g.x} cy={g.y} r={g.r} /></g>)}</g>
-            </g>
-            <rect class="flash" x="330" y="70" width="300" height="270" />
-          </g>
-          <path class="frame" d="M342 82c90-4 190-4 278 1 3 80 3 160 1 240-92 3-186 3-280 0-3-80-3-160 1-241z" />
-          <path class="frame thin" d="M481 82c1 80 0 160 1 242M341 200c94 2 186 1 280-1" />
-          <path class="sill" d="M316 322c110-3 220-3 330 0l2 16c-112 3-222 3-334 0z" />
-          <g class="splashes" aria-hidden="true">{SPLASH.map((p) => <ellipse cx={p.x} cy="322" rx="7" ry="2" style={`--d:${p.d}s;--t:${p.t}s`} />)}</g>
-
-          <!-- Curtains: tap for wind -->
-          <path class="rod" d="M280 58h402" />
-          <g class="curtains" id="hit-wind" data-sound="wind" role="button" tabindex="0" aria-label="Wind" aria-pressed="false">
-            <path class="curtain left" data-sway="top" d="M290 60h56c-6 60 4 130-6 200 8 40 2 80 6 120-20 4-40 4-56 0 6-110-6-210 0-320z" />
-            <path class="curtain right" data-sway="top" d="M616 60h56c6 110-6 210 0 320-16 4-36 4-56 0 4-40-2-80 6-120-10-70 0-140-6-200z" />
-            <path class="folds" d="M306 70c-4 100 4 200-2 300M326 70c4 100-4 200 2 300M636 70c-4 100 4 200-2 300M656 70c4 100-4 200 2 300" />
-          </g>
-
-          <!-- Painting of a stream: tap for running water -->
-          <g class="painting" id="hit-stream" data-sound="stream" role="button" tabindex="0" aria-label="Stream" aria-pressed="false">
-            <rect class="pframe" x="198" y="170" width="84" height="64" rx="3" />
-            <rect class="pcanvas" x="206" y="178" width="68" height="48" />
-            <path class="phill" d="M206 204c12-12 26-16 38-8 10-8 22-8 30 2v28h-68z" />
-            <path class="priver" d="M224 226c6-10 16-12 16-20s8-10 18-12l6 2c-8 2-14 4-14 10s-8 12-12 20z" />
-            <path class="pripple" d="M232 218q3-2 6 0M244 206q3-2 6 0M252 200q3-2 5 0" />
-          </g>
-
-          <!-- Firefly jar: tap for crickets -->
-          <g class="jar" id="hit-night" data-sound="night" role="button" tabindex="0" aria-label="Crickets" aria-pressed="false">
-            <path class="glass" d="M372 286h34v6c6 4 8 10 8 18v10h-50v-10c0-8 2-14 8-18z" />
-            <rect class="lid" x="370" y="278" width="38" height="9" rx="2" />
-            <g class="flies"><circle cx="382" cy="304" r="2.4" /><circle cx="396" cy="312" r="2" /><circle cx="390" cy="298" r="1.8" /><circle cx="402" cy="302" r="2" /></g>
-          </g>
-
-          <!-- Hanging lamp: tap to dim the room -->
-          <g class="lamp" data-sway="top" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
-            <path class="cord" d="M170 0v86" />
-            <path class="shade" d="M136 124c4-24 18-38 34-38s30 14 34 38c-22 4-46 4-68 0z" />
-            <circle class="bulb" cx="170" cy="128" r="7" />
-          </g>
-
-          <!-- Record player: tap for lofi -->
-          <g class="player" id="hit-lofi" data-sound="lofi" role="button" tabindex="0" aria-label="Lofi radio" aria-pressed="false">
-            <path class="cabinet" d="M72 338h200l2 102H70z" />
-            <path class="cab-line" d="M72 380h200M172 338v102" />
-            <circle class="knob" cx="160" cy="360" r="4" /><circle class="knob" cx="184" cy="360" r="4" />
-            <path class="leg" d="M84 440l-4 14M260 440l4 14" />
-            <path class="deck" d="M84 300h176l4 38H80z" />
-            <ellipse class="record" cx="150" cy="316" rx="50" ry="13" />
-            <g class="label-spin"><ellipse class="label" cx="150" cy="316" rx="14" ry="4" /><circle class="mark" cx="158" cy="316" r="1.6" /></g>
-            <path class="arm" d="M236 306l-6 0-34 12" />
-            <circle class="pivot" cx="238" cy="306" r="5" />
-            <g class="notes"><path d="M120 280v-18l10-3v16" /><circle cx="117" cy="281" r="3.4" /><circle cx="127" cy="276" r="3.4" /><path d="M186 270v-16" /><circle cx="183" cy="271" r="3.4" /></g>
-            <g class="vinyls"><rect x="96" y="392" width="6" height="44" /><rect x="104" y="390" width="6" height="46" /><rect x="112" y="394" width="6" height="42" /></g>
-          </g>
-
-          <!-- Stove: tap for fire -->
-          <g class="stove" id="hit-fire" data-sound="fire" role="button" tabindex="0" aria-label="Fire" aria-pressed="false">
-            <path class="pipe" d="M778 0h26v270h-26z" />
-            <path class="body" d="M732 272h118c6 0 10 4 10 10v138c0 6-4 10-10 10H732c-6 0-10-4-10-10V282c0-6 4-10 10-10z" />
-            <path class="top" d="M714 262h154v12H714z" />
-            <path class="door" d="M752 320h76v70h-76z" />
-            <g class="flames"><path class="f1" d="M770 388c-6-14 0-26 8-34 0 10 6 12 8 6 8 10 8 20 2 28z" /><path class="f2" d="M786 388c-4-16 4-32 14-40-2 12 6 16 8 8 8 14 6 26-2 32z" /><path class="f3" d="M804 388c-2-10 2-18 8-22 0 8 4 8 6 4 4 8 2 14-2 18z" /></g>
-            <path class="logs" d="M760 386h60M766 390l50-8" />
-            <path class="legs" d="M736 430l-6 16M846 430l6 16" />
-            <g class="logpile"><circle cx="890" cy="432" r="12" /><circle cx="918" cy="432" r="12" /><circle cx="904" cy="412" r="12" /></g>
-          </g>
-
-          <!-- Rug and cat: tap for purring -->
-          <path class="rug" d="M330 476c60-24 240-24 300 0 10 10 10 22 0 30-60 22-240 22-300 0-10-8-10-20 0-30z" />
-          <path class="rug-lines" d="M360 482c80-14 160-14 240 0M354 500c80 10 170 10 252 0" />
-          <g class="cat" id="hit-purr" data-sound="purr" role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
-            <g class="breath">
-              <path class="cbody" d="M430 486c-4-30 26-48 58-46 34 2 52 22 46 46z" />
-              <path class="ctail" d="M532 484c18 4 22-14 6-18" />
-              <path class="chead" d="M420 488c-10-2-14-14-10-26l2-16 10 10c6-2 14-2 20 0l10-10 2 16c4 12 0 24-10 26z" />
-              <path class="ceyes" d="M420 470q4 3 8 0M436 470q4 3 8 0" />
-            </g>
-            <path class="purr-lines" d="M402 452q-6 6 0 12M396 446q-10 12 0 24M544 452q6 6 0 12M550 446q10 12 0 24" />
-          </g>
-
-          <!-- Dim overlay and the lamp's own pool of light -->
-          <Light id="c" tint="#160b05" x={170} y={160} r={640} pools={[{ x: 170, y: 230, r: 150 }, { x: 790, y: 400, r: 180, ry: 0.8, fire: true }]} />
-        </svg>
+        <Cozy />
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
         <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" id="room-play">Play this room</button></div>
@@ -1070,7 +930,7 @@ const calmLd = [
   // Let it go: write a worry on a scrap of paper. Rooms with a fire burn it; the others let it drift
   // out of the window. Nothing is kept.
   const LETGO: Record<string, { x: number; y: number; fire?: boolean }> = {
-    cozy: { x: 790, y: 370, fire: true }, unwind: { x: 150, y: 420, fire: true }, study: { x: 260, y: 110 }, calm: { x: 480, y: 70 },
+    cozy: { x: 853, y: 345, fire: true }, unwind: { x: 150, y: 420, fire: true }, study: { x: 260, y: 110 }, calm: { x: 480, y: 70 },
     sleep: { x: 760, y: 90 }, peace: { x: 480, y: 160 }, prayer: { x: 480, y: 150 }, train: { x: 500, y: 150 },
   };
   const letgoBtn = document.getElementById('letgo-btn')!;
@@ -1152,7 +1012,7 @@ const calmLd = [
     const r = ROOMS[i]; current = i;
     room.dataset.room = r.id; roomName.textContent = r.name; document.documentElement.dataset.nook = r.id; paintLetgo();
     // "Tap the kettle" style hints only make sense in the room that has that thing.
-    document.querySelectorAll<HTMLElement>('.mix-toggle').forEach((b) => { b.title = r.id === 'cozy' ? b.dataset.where || '' : ''; });
+    document.querySelectorAll<HTMLElement>('.mix-toggle').forEach((b) => { b.title = r.id === 'cozy' && document.querySelector(`.scene[data-room='cozy'] [data-sound='${b.dataset.sound}']`) ? b.dataset.where || '' : ''; });
     room.classList.remove('hinting'); void room.offsetWidth; room.classList.add('hinting'); clearTimeout(glintT); glintT = window.setTimeout(() => room.classList.remove('hinting'), 4200);
     roomHint.textContent = r.hint; roomHint.classList.remove('gone'); clearTimeout(hintT); hintT = window.setTimeout(() => roomHint.classList.add('gone'), 6000);
     goBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === r.id)));

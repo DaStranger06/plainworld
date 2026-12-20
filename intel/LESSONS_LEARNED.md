@@ -14,3 +14,5 @@ Siam's corrections and the principle behind each. Read before any Sekai task.
 | 2026-12-19 | Daily runs blamed on a bug | They stopped because the usage limit ran out; check the cause before reporting one |
 | 2026-12-20 | Old global `.hero-quote blockquote p` rule silently shrank the new poster quote to 31px | When restyling, delete the superseded rules in global.css, then measure computed sizes in the browser |
 | 2026-12-20 | Playwright's click lands off target on a 3D-flipped card (rotateY 180) | Test flipped faces with page.mouse.click at the element's rect centre; real pointers hit correctly |
+| 2026-12-20 | Hideout rooms called "the same old design" (thick-outline cartoon SVG) | Paint the room as one picture (art/cozy.js, day and night) and lay only the moving parts over it as flat, outline-free shapes; tap targets are transparent shapes on top |
+| 2026-12-20 | A tap test aimed at a group's centre landed between the two curtains | Aim each tap at a real shape inside the button, not the group's bounding box |
