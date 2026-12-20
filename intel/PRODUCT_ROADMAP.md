@@ -1,0 +1,25 @@
+# Product roadmap
+
+Sorted by value to visitors, then cost. The daily improvement run takes the top "Act now" item that is not blocked.
+
+## Act now
+1. **Menu rebuilt from scratch.** Rejected twice. Grow it from the trigger or push the page aside; instant, light. Show Siam 2 to 3 short clips before it goes live (promised 14 Dec).
+2. **Hideout remake (PR 47) and Night Owl.** PR 47 passed QA on 14 Dec and still waits for a merge; Night Owl repaint and music not started.
+3. **Daily posts gap.** No articles since 13 Dec; catch up per AUTOPILOT.
+4. **Type-scale audit.** Count font sizes per page; get to 3 or 4.
+
+## Experiment
+- Page transitions with a clear choreography (clip reveal or colour stack) on top of View Transitions.
+- One shader-driven room in the Hideout (vgpu or plain WebGL) with a static fallback.
+- Theme change as a visible event, tied to the sky.
+- First-visit preloader under 1.5 s.
+- Footer as a reveal.
+- Daily space card from NASA's free API (picture of the day, asteroids passing Earth).
+
+## Monitor
+- Free UI sound packs for the Arcade.
+- TokenEconomizer for cheaper daily runs.
+
+## Rejected
+- React component libraries in Sekai (stack mismatch).
+- awesome-design-md, Qwen-SVG (copying, no licence).

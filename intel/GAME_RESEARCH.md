@@ -1,0 +1,11 @@
+# Game research
+
+Shipped games and their sources are in ../IMPROVEMENTS.md (Quartets, Even split, Sooner, Myth or Fact rework, 2026-12-13).
+
+## Principles that hold
+- One shared daily round plus unlimited fresh rounds; never show the same deck twice in a session.
+- Spoiler-free share lines and a day streak bring people back.
+
+## Open ideas (not built)
+- Arcade sound feedback from a free UI sound pack (see TECHNOLOGY_RADAR).
+- A weekly research pass on browser and daily puzzle games, logged here with sources.
