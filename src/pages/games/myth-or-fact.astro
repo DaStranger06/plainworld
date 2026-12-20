@@ -39,7 +39,7 @@ import { CARDS } from '../../data/games/myths';
 
   <script define:vars={{ POOL: CARDS }}>window.__pwMf = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, shareButton, dayLabel, streak } from '../../lib/games/common';
+    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, shareButton, dayLabel, streak, daysPlayed } from '../../lib/games/common';
     import type { Card } from '../../data/games/myths';
     const POOL = (window as any).__pwMf as Card[];
     const id = (c: Card) => c.s;
@@ -61,7 +61,7 @@ import { CARDS } from '../../data/games/myths';
     const setPicks = (on: boolean) => pickBtns.forEach((b) => (b.disabled = !on));
     setPicks(false);
     shareButton(shareB, () => `Sekai Myth or fact, ${dayLabel()}: ${right}/10\n${marks.map((m) => (m ? '✓' : '✗')).join('')}`);
-    const st = () => { const s = streak(); streakEl.textContent = s.now > 1 ? `${s.now} days in a row playing Arcade games` : ''; };
+    const st = () => { const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : ''; };
     st();
 
     function show() {

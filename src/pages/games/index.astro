@@ -55,7 +55,7 @@ const GAMES = [
     </ul>
   </div>
   <script>
-    import { readAll, todayKey, streak } from '../../lib/games/common';
+    import { readAll, todayKey, streak, daysPlayed } from '../../lib/games/common';
     const all = readAll();
     const t = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     document.querySelectorAll<HTMLElement>('.slot').forEach((li) => {
@@ -69,7 +69,7 @@ const GAMES = [
     });
     const s = streak(), se = document.querySelector<HTMLElement>('[data-streak]')!;
     const left = [...document.querySelectorAll<HTMLElement>('.slot')].filter((li) => li.dataset.slug !== 'lighthouse' && all[li.dataset.slug!]?.last !== todayKey()).length;
-    if (s.now > 0) { se.textContent = `${s.now} day${s.now > 1 ? 's' : ''} in a row. ${left ? `${left} of today’s puzzles still to play.` : 'Every puzzle played today.'}`; se.hidden = false; }
+    const n = daysPlayed(); if (n > 0) { se.textContent = `${n} day${n > 1 ? 's' : ''} played. ${left ? `${left} of today’s puzzles still to play.` : 'Every puzzle played today.'}`; se.hidden = false; }
   </script>
   <style>
     .games-head { margin: 1.5rem 0 2.2rem; }

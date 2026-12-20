@@ -313,8 +313,9 @@ const quoteWords = `“${quote.text}”`.split(' ');
   try {
     const key = now.toLocaleDateString('en-CA'), yest = new Date(now.getTime() - 86400000).toLocaleDateString('en-CA');
     const st = JSON.parse(localStorage.getItem('pw-streak') || '{}');
-    if (st.last !== key) { st.count = st.last === yest ? (st.count || 0) + 1 : 1; st.last = key; localStorage.setItem('pw-streak', JSON.stringify(st)); }
-    if (st.count >= 2) { $('streak').textContent = `${st.count} days in a row`; $('streak').hidden = false; }
+    if (st.last !== key) { st.count = st.last === yest ? (st.count || 0) + 1 : 1; st.total = (st.total ?? st.count - 1) + 1; st.last = key; localStorage.setItem('pw-streak', JSON.stringify(st)); }
+    // A total that never resets: missing a day should never feel like losing something.
+    if (st.total >= 2) { $('streak').textContent = `Day ${st.total} with Sekai`; $('streak').hidden = false; }
   } catch {}
   import('../lib/review').then(({ dueList }) => {
     const n = dueList().length; if (!n) return;
