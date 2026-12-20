@@ -20,7 +20,7 @@ const DRINKS = 5;
 const KEYS = 22;
 // Jukebox stations and how many tracks each has (src/data/hangout-music.ts). The last is the house
 // band, which plays generated music on each device, with 3 records.
-const STATIONS = [12, 13, 11, 10, 10, 11, 9, 8, 8, 9, 3];
+const STATIONS = [12, 13, 11, 10, 10, 11, 9, 8, 8, 9, 10, 3];
 // Things in the room anyone can play or poke, heard and seen by everyone: bottles on the back bar
 // (a glass xylophone), the double bass, the lamps, the ceiling fan, the ferry's horn, a knock at
 // the door, the espresso machine's steam wand. n is which bottle, string or lamp.

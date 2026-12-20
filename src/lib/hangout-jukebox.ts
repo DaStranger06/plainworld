@@ -2,7 +2,7 @@
 // browser works out where in the song the room is and plays it from there, so everyone hears the
 // same moment. Streams come straight from the Internet Archive through a plain <audio> element
 // (no CORS needed). Two elements take turns so the next song can fade in.
-import { STATIONS, HOUSE, trackUrl, scheduleAt, type Track } from '../data/hangout-music';
+import { STATIONS, HOUSE, PICK_LIFE, trackUrl, scheduleAt, programmeAt, type Track } from '../data/hangout-music';
 
 export type JbState = { s: number; k: number; at: number };
 
@@ -43,15 +43,17 @@ export class Jukebox {
   }
   /** Where the room is now. Station HOUSE has no schedule: it is generated on each device. */
   where() {
-    const { s, k, at } = this.state;
+    const { s, k, at } = this.state; const now = this.now();
+    // Nobody has picked a record lately: the room runs the day's programme through the whole crate.
+    if (!at || now - at > PICK_LIFE) return programmeAt(now);
     if (s >= HOUSE || !STATIONS[s]) return null;
-    return { s, ...scheduleAt(s, k, at, this.now()) };
+    return { s, ...scheduleAt(s, k, at, now) };
   }
   current(): Track | null { const w = this.where(); return w ? STATIONS[w.s].tracks[w.i] : null; }
 
   sync(force: boolean) {
-    const { s, k } = this.state;
-    if (s >= HOUSE) { this.onTrack?.(s, k, null); if (this.on) { for (const el of this.els) this.fade(el, 0, 0.6, true); this.onHouse?.(k); } this.playing = null; return; }
+    const { s, k, at } = this.state;
+    if (s >= HOUSE && at && this.now() - at <= PICK_LIFE) { this.onTrack?.(s, k, null); if (this.on) { for (const el of this.els) this.fade(el, 0, 0.6, true); this.onHouse?.(k); } this.playing = null; return; }
     this.onHouse?.(null);
     const w = this.where(); if (!w) return;
     const tr = STATIONS[w.s].tracks[w.i];

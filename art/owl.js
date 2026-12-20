@@ -1,109 +1,153 @@
-// Night Owl: a small painted tea room at night. Room units are 1000 x 700 (the canvas is scaled 2x).
-// The canvas is 1400 x 700 units (x from -200 to 1200). Painted once into public/art/owl-room-*.webp; what moves (stars, candles, steam, people, cat) is drawn live.
-// The counter front is a separate layer (owl-front) so the barista stands behind it.
-// Geometry must match src/lib/hangout-art.ts.
+// Night Owl: a small jazz café late at night, painted. Mood only, from late-night jazz-bar noir: smoky
+// blue air, amber lamplight, rain on the city outside, light through half-open blinds lying in stripes
+// on the floor, an upright bass waiting in the corner. Original art; nothing traced or copied.
+// Room units are 1000 x 700 (the canvas is scaled 2x). The canvas is 1400 x 700 units (x from -200 to
+// 1200), painted once into public/art/owl-room-*.webp; what moves (rain, lamps, steam, people, cat) is
+// drawn live. The counter front is a separate layer (owl-front). Geometry must match src/lib/hangout-art.ts.
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 707);
-// The art runs 200 units past the room on both sides, so wide screens never see an edge.
 x.translate(200, 0);
-const ink = '#140c08';
-const rect = (x0, y0, x1, y1) => [[x0, y0, .15], [x1, y0, .15], [x1, y1, .15], [x0, y1, .15]];
+const rect = (x0, y0, x1, y1, v = .15) => [[x0, y0, v], [x1, y0, v], [x1, y1, v], [x0, y1, v]];
+const soft = (cx, cy, rx, ry, col, a, layers = 4) => P.wash(P.blob(cx, cy, rx, ry, 14), col, { layers, alpha: a, spread: .5 });
+// A pale shape of light: a quad washed a few times so its edges stay soft but it keeps its shape.
+const beam = (pts, col, a) => { P.wash(pts.map(([px, py]) => [px, py, .05]), col, { layers: 6, alpha: a, spread: .06, depth: 2 }); };
 
-// --- wall: layered red-lacquer and umber washes, never flat
-const wall = x.createLinearGradient(0, 0, 0, 340); wall.addColorStop(0, '#24130d'); wall.addColorStop(.5, '#3b2015'); wall.addColorStop(1, '#2e1910'); x.fillStyle = wall; x.fillRect(-200, 0, 1400, 700);
-for (const [col, a] of [['#4a2519', .09], ['#5e2e1d', .07], ['#1e100a', .09]]) for (let i = 0; i < 5; i++) P.wash(P.blob(P.R() * 1400 - 200, 60 + P.R() * 240, 120 + P.R() * 120, 60 + P.R() * 50), col, { layers: 4, alpha: a, spread: .45 });
-// warm light from the stove on the counter and moonlight from the window, painted into the wall
-for (const [lx, ly, r] of [[700, 360, 300], [260, 240, 240]]) { const gr = x.createRadialGradient(lx, ly, 10, lx, ly, r); gr.addColorStop(0, 'rgba(240,140,80,.3)'); gr.addColorStop(.5, 'rgba(200,90,50,.12)'); gr.addColorStop(1, 'rgba(200,90,50,0)'); x.fillStyle = gr; x.fillRect(lx - r, ly - r, r * 2, r * 2); }
-// ceiling beams
-x.fillStyle = '#120a07'; x.fillRect(-200, 0, 1400, 26);
-for (const bx of [-160, 90, 340, 600, 860, 1110]) { P.wash(rect(bx - 16, 0, bx + 16, 34), '#0e0805', { layers: 10, alpha: .25, spread: .2 }); }
-// wainscot: dark wood panels along the lower wall
-x.fillStyle = '#1f110b'; x.fillRect(-200, 330, 1400, 102);
-for (let X = -186; X <= 1200; X += 62) P.stroke([[X + P.g() * 1.5, 334], [X + P.g() * 1.5, 430]], 'rgba(10,6,4,.6)', 1.4, 1);
-P.stroke([[-200, 331], [1200, 330]], '#0f0806', 3, 3);
-P.stroke([[-200, 338], [1200, 338]], 'rgba(220,150,90,.25)', 1, 1);
+// --- wall: smoky slate blue, darker at the top, warmer towards the counter
+const wall = x.createLinearGradient(0, 0, 0, 340); wall.addColorStop(0, '#0f151d'); wall.addColorStop(.55, '#1a2531'); wall.addColorStop(1, '#202a33'); x.fillStyle = wall; x.fillRect(-200, 0, 1400, 700);
+for (const [col, a] of [['#26384a', .1], ['#141c26', .12], ['#2c3a44', .08]]) for (let i = 0; i < 6; i++) soft(P.R() * 1400 - 200, 70 + P.R() * 240, 130 + P.R() * 140, 60 + P.R() * 50, col, a);
+// old brick showing through the plaster, left of the window and over the stage
+x.save(); x.beginPath(); x.rect(-200, 40, 310, 290); x.clip();
+for (let row = 0; row < 16; row++) for (let k = 0; k < 14; k++) {
+  const bx = -200 + k * 30 + (row % 2) * 15 + P.g(), by = 44 + row * 18 + P.g() * .6; const fade = Math.max(0, 1 - Math.hypot(bx + 40, by - 170) / 230);
+  if (P.R() > fade * 1.4) continue; x.globalAlpha = .18 + fade * .25; x.fillStyle = P.R() < .5 ? '#4a2a22' : '#3a2620'; x.fillRect(bx, by, 27, 15);
+}
+x.restore(); x.globalAlpha = 1;
+// amber light from the counter lamps, laid into the wall as washes (not halos)
+{ const w = x.createLinearGradient(0, 160, 0, 332); w.addColorStop(0, 'rgba(200,130,70,0)'); w.addColorStop(1, 'rgba(200,130,70,.16)'); x.fillStyle = w; x.fillRect(600, 160, 400, 172); const e = x.createLinearGradient(600, 0, 1000, 0); e.addColorStop(0, 'rgba(26,37,49,1)'); e.addColorStop(.18, 'rgba(26,37,49,0)'); e.addColorStop(.82, 'rgba(26,37,49,0)'); e.addColorStop(1, 'rgba(26,37,49,1)'); x.globalAlpha = .9; x.fillStyle = e; x.fillRect(600, 160, 400, 172); x.globalAlpha = 1; }
+// ceiling and beams
+x.fillStyle = '#0a0e13'; x.fillRect(-200, 0, 1400, 24);
+for (const bx of [-160, 90, 340, 600, 860, 1110]) P.wash(rect(bx - 14, 0, bx + 14, 30, .1), '#07090c', { layers: 8, alpha: .3, spread: .15 });
+// wainscot: dark walnut panels with a brass rail
+x.fillStyle = '#1c130e'; x.fillRect(-200, 330, 1400, 102);
+for (let X = -186; X <= 1200; X += 62) { P.stroke([[X + P.g() * 1.2, 336], [X + P.g() * 1.2, 428]], 'rgba(6,4,3,.6)', 1.3, 1); P.stroke([[X + 3, 338], [X + 3, 426]], 'rgba(200,140,80,.07)', 1, 1); }
+P.stroke([[-200, 331], [1200, 330]], '#0a0705', 3, 3); P.stroke([[-200, 337], [1200, 337]], 'rgba(214,160,90,.3)', 1.2, 1.2);
 
-// --- the round moon window
-const W0 = { x: 250, y: 205, r: 128 };
-x.save(); x.beginPath(); x.arc(W0.x, W0.y, W0.r, 0, 7); x.clip();
-const sky = x.createLinearGradient(0, W0.y - W0.r, 0, W0.y + W0.r); sky.addColorStop(0, '#1c1222'); sky.addColorStop(.6, '#3a2230'); sky.addColorStop(1, '#5a3232'); x.fillStyle = sky; x.fillRect(W0.x - W0.r, W0.y - W0.r, W0.r * 2, W0.r * 2);
-for (let i = 0; i < 5; i++) P.wash(P.blob(W0.x + P.g() * 60, W0.y + P.g() * 50, 90, 40), '#6a3a3a', { layers: 12, alpha: .04, spread: .6 });
-// moon with a soft halo
-const mg = x.createRadialGradient(300, 150, 10, 300, 150, 110); mg.addColorStop(0, 'rgba(255,226,170,.45)'); mg.addColorStop(1, 'rgba(255,226,170,0)'); x.fillStyle = mg; x.fillRect(180, 40, 240, 240);
-x.fillStyle = '#f6e2b8'; x.beginPath(); x.arc(300, 150, 34, 0, 7); x.fill();
-P.wash(P.blob(292, 146, 14, 10), '#d9b987', { layers: 8, alpha: .12, spread: .4 }); P.wash(P.blob(312, 160, 9, 7), '#d9b987', { layers: 8, alpha: .1, spread: .4 });
-// rooftops and a date palm across the lane, ink
-x.fillStyle = '#120b0c';
-x.beginPath(); x.moveTo(110, 300); x.lineTo(130, 262); x.lineTo(175, 262); x.lineTo(190, 280); x.lineTo(235, 280); x.lineTo(235, 248); x.lineTo(262, 236); x.lineTo(290, 248); x.lineTo(290, 286); x.lineTo(340, 286); x.lineTo(352, 270); x.lineTo(390, 270); x.lineTo(390, 340); x.lineTo(110, 340); x.fill();
-P.stroke(curve([[352, 272], [348, 220], [356, 176]]), '#120b0c', 5, 3);
-for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * .38; P.stroke(curve([[356, 176], [356 + Math.cos(a) * 26, 176 + Math.sin(a) * 18 - 4], [356 + Math.cos(a) * 46, 176 + Math.sin(a) * 30 + 14]]), '#120b0c', 2.6, .6); }
-for (const [wx, wy] of [[150, 280], [205, 292], [250, 262], [268, 300], [320, 300], [372, 290]]) { x.fillStyle = 'rgba(255,190,110,.85)'; x.fillRect(wx, wy, 6, 8); const lg = x.createRadialGradient(wx + 3, wy + 4, 0, wx + 3, wy + 4, 14); lg.addColorStop(0, 'rgba(255,180,100,.35)'); lg.addColorStop(1, 'rgba(255,180,100,0)'); x.fillStyle = lg; x.fillRect(wx - 12, wy - 12, 30, 32); }
+// --- the window: rain over the city, blinds half down
+const WX0 = 124, WY0 = 72, WX1 = 376, WY1 = 330;
+x.save(); x.beginPath(); x.rect(WX0, WY0, WX1 - WX0, WY1 - WY0); x.clip();
+const sky = x.createLinearGradient(0, WY0, 0, WY1); sky.addColorStop(0, '#0b1220'); sky.addColorStop(.6, '#1b2740'); sky.addColorStop(1, '#3a3346'); x.fillStyle = sky; x.fillRect(WX0, WY0, WX1 - WX0, WY1 - WY0);
+soft(250, 300, 200, 50, '#6a4a3a', .12, 5); // sodium haze from the street
+// far towers, then near roofs, each a flat ink-blue silhouette with a few lit windows
+const tower = (tx, top, w, col, lit) => { x.fillStyle = col; x.fillRect(tx, top, w, WY1 - top); for (let wy = top + 8; wy < WY1 - 6; wy += 11) for (let wx = tx + 4; wx < tx + w - 5; wx += 8) if (P.R() < lit) { x.fillStyle = P.R() < .8 ? 'rgba(236,182,104,.8)' : 'rgba(150,196,200,.7)'; x.fillRect(wx, wy, 3, 4); x.fillStyle = col; } };
+for (const [tx, top, w] of [[130, 170, 40], [176, 132, 34], [214, 188, 46], [266, 150, 30], [300, 120, 44], [350, 176, 30]]) tower(tx, top, w, '#18223a', .22);
+// a red sign hanging down a building far away: a dark board with lit bars, no halo
+x.fillStyle = '#2a1416'; x.fillRect(314, 130, 13, 60); x.fillStyle = 'rgba(196,70,56,.85)'; for (let i = 0; i < 6; i++) x.fillRect(317, 135 + i * 9, 7, 5);
+for (const [tx, top, w] of [[124, 246, 70], [196, 262, 60], [262, 236, 56], [322, 258, 56]]) tower(tx, top, w, '#0e1424', .12);
+// rain-streaked glass: soft vertical runs of light
+for (let i = 0; i < 60; i++) { const rx = WX0 + P.R() * (WX1 - WX0), ry = WY0 + 80 + P.R() * 180; P.stroke([[rx, ry], [rx + P.g() * .6, ry + 8 + P.R() * 20]], 'rgba(200,214,230,.16)', .8, .4); }
+// blinds over the top half: slats catching the room's light on their lower edges
+for (let sy = WY0; sy < WY0 + 118; sy += 9) { x.fillStyle = 'rgba(196,176,140,.82)'; x.fillRect(WX0, sy, WX1 - WX0, 6); x.fillStyle = 'rgba(255,214,150,.35)'; x.fillRect(WX0, sy + 5, WX1 - WX0, 1); }
+x.fillStyle = '#a89270'; x.fillRect(WX0, WY0 + 117, WX1 - WX0, 6); // bottom rail of the blind
 x.restore();
-// frame: thick dark wood ring and a light lattice
-x.strokeStyle = '#120a07'; x.lineWidth = 16; x.beginPath(); x.arc(W0.x, W0.y, W0.r + 6, 0, 7); x.stroke();
-x.strokeStyle = 'rgba(214,150,90,.35)'; x.lineWidth = 1.5; x.beginPath(); x.arc(W0.x, W0.y, W0.r + 14, Math.PI * 1.05, Math.PI * 1.6); x.stroke();
-x.save(); x.beginPath(); x.arc(W0.x, W0.y, W0.r, 0, 7); x.clip(); x.strokeStyle = 'rgba(18,10,7,.9)'; x.lineWidth = 3.2;
-for (const dx of [-64, 0, 64]) { x.beginPath(); x.moveTo(W0.x + dx, W0.y - W0.r); x.lineTo(W0.x + dx, W0.y + W0.r); x.stroke(); }
-x.beginPath(); x.moveTo(W0.x - W0.r, W0.y + 40); x.lineTo(W0.x + W0.r, W0.y + 40); x.stroke(); x.restore();
-// sill
-x.fillStyle = '#3d2418'; x.fillRect(108, 336, 284, 13); P.stroke([[104, 336], [396, 336]], 'rgba(230,170,100,.4)', 1.2, 1.2);
+// cords of the blind
+P.stroke([[362, WY0], [362, 250]], 'rgba(200,180,140,.6)', 1, 1); x.fillStyle = '#c8b48c'; x.fillRect(359, 248, 6, 10);
+// frame and sill
+x.strokeStyle = '#0b0807'; x.lineWidth = 12; x.strokeRect(WX0 - 4, WY0 - 4, WX1 - WX0 + 8, WY1 - WY0 + 8);
+x.strokeStyle = 'rgba(0,0,0,.9)'; x.lineWidth = 4; x.beginPath(); x.moveTo(250, WY0); x.lineTo(250, WY1); x.moveTo(WX0, 214); x.lineTo(WX1, 214); x.stroke();
+x.fillStyle = '#2e2018'; x.fillRect(108, 334, 284, 12); P.stroke([[104, 334], [396, 334]], 'rgba(230,170,100,.35)', 1.2, 1.2);
 
-// --- shelf above the counter: tea tins, jars, a teapot, cups (no bottles)
-P.stroke([[640, 214], [950, 214]], '#120a07', 6, 6); P.stroke([[640, 210], [950, 210]], 'rgba(230,170,100,.35)', 1, 1);
-const tin = (tx, w, h, col) => { P.wash(rect(tx, 210 - h, tx + w, 210), col, { layers: 10, alpha: .35, spread: .1 }); x.fillStyle = 'rgba(255,220,170,.18)'; x.fillRect(tx + 2, 212 - h, 2, h - 4); };
-tin(652, 26, 40, '#8a2f1f'); tin(684, 22, 32, '#b77a2a'); tin(712, 30, 46, '#5a2a1e');
-x.fillStyle = '#d9c9a8'; x.beginPath(); x.ellipse(770, 192, 22, 17, 0, 0, 7); x.fill(); x.fillRect(758, 172, 24, 6); x.strokeStyle = '#d9c9a8'; x.lineWidth = 4; x.beginPath(); x.moveTo(790, 190); x.quadraticCurveTo(806, 184, 808, 172); x.stroke(); x.beginPath(); x.arc(752, 190, 9, Math.PI * .5, Math.PI * 1.5); x.stroke();
-P.wash(P.blob(778, 196, 12, 9), '#8a6a48', { layers: 8, alpha: .2, spread: .3 });
-for (let i = 0; i < 4; i++) { const cx = 832 + i * 26; x.fillStyle = i % 2 ? '#c9b48e' : '#e6d6b6'; x.beginPath(); x.moveTo(cx - 9, 196); x.lineTo(cx + 9, 196); x.lineTo(cx + 7, 210); x.lineTo(cx - 7, 210); x.fill(); }
-P.wash(rect(928, 170, 946, 210), '#7a3a22', { layers: 8, alpha: .35, spread: .1 });
-// a little ink sign above the shelf, hand lettered: the room's name
-x.save(); x.fillStyle = '#e9d6b4'; x.font = 'italic 600 30px "Literata", Georgia, serif'; x.textAlign = 'center'; x.globalAlpha = .82; x.fillText('Night Owl', 795, 120); x.restore();
-P.stroke(curve([[730, 132], [795, 138], [860, 131]]), 'rgba(181,67,44,.8)', 2.2, .6);
+// --- the stage corner: a low riser, an upright bass leaning on the wall, a microphone
+x.fillStyle = '#17100c'; x.beginPath(); x.moveTo(-200, 418); x.lineTo(96, 418); x.lineTo(112, 452); x.lineTo(-200, 452); x.fill();
+P.stroke([[-200, 418], [96, 418]], 'rgba(220,160,90,.35)', 1.4, 1.4);
+// a pale cone of stage light from above (a shape, not a glow)
+beam([[-20, 24], [20, 24], [96, 420], [-110, 420]], '#c9b9a0', .045);
+// upright bass
+x.save(); x.translate(18, 416); x.rotate(-.16);
+const bass = new Path2D('M0 0 C-30 -2 -40 -30 -30 -52 C-26 -62 -30 -70 -24 -80 C-34 -96 -32 -126 -10 -134 L10 -134 C32 -126 34 -96 24 -80 C30 -70 26 -62 30 -52 C40 -30 30 -2 0 0 Z');
+x.fillStyle = '#7a3e1e'; x.fill(bass); x.save(); x.clip(bass); soft(-6, -70, 26, 60, '#c47a3a', .18, 5); soft(14, -40, 16, 40, '#3a1a0c', .2, 4); x.restore();
+x.fillStyle = '#120a06'; x.fillRect(-3, -230, 6, 100); x.fillRect(-4, -134, 8, 60); // neck and fingerboard
+x.beginPath(); x.ellipse(0, -238, 7, 10, 0, 0, 7); x.fill(); // scroll
+x.strokeStyle = '#120a06'; x.lineWidth = 2; for (const fx of [-12, 12]) { x.beginPath(); x.moveTo(fx, -64); x.quadraticCurveTo(fx * 1.2, -52, fx, -40); x.stroke(); }
+x.fillStyle = '#1a100a'; x.fillRect(-9, -36, 18, 3); x.fillRect(-1, 0, 2, 14);
+x.strokeStyle = 'rgba(240,220,180,.5)'; x.lineWidth = .6; for (const sx of [-2, -.7, .7, 2]) { x.beginPath(); x.moveTo(sx, -230); x.lineTo(sx * 2, -36); x.stroke(); }
+x.strokeStyle = 'rgba(255,200,130,.35)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-26, -52); x.quadraticCurveTo(-36, -30, -20, -8); x.stroke();
+x.restore();
+// microphone on a stand
+P.stroke([[-80, 418], [-80, 300]], '#0d0a08', 2.4, 2); P.stroke([[-96, 418], [-64, 418]], '#0d0a08', 3, 3);
+x.fillStyle = '#b9b2a4'; x.beginPath(); x.ellipse(-80, 294, 6, 9, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(30,30,30,.5)'; for (let k = -6; k < 8; k += 3) x.fillRect(-85, 294 + k, 10, .8);
+// a saxophone on its stand at the edge of the riser, brass catching the lamp
+x.save(); x.translate(-150, 416);
+x.strokeStyle = '#1a120c'; x.lineWidth = 2; x.beginPath(); x.moveTo(-10, 0); x.lineTo(0, -30); x.lineTo(10, 0); x.stroke();
+x.fillStyle = '#b8873a'; x.beginPath(); x.moveTo(-2, -110); x.quadraticCurveTo(4, -70, 2, -40); x.quadraticCurveTo(2, -18, 14, -18); x.quadraticCurveTo(28, -20, 26, -40); x.lineTo(20, -46); x.quadraticCurveTo(20, -30, 14, -28); x.quadraticCurveTo(10, -28, 10, -40); x.quadraticCurveTo(12, -72, 4, -112); x.fill();
+x.fillStyle = '#d9aa5a'; x.beginPath(); x.ellipse(24, -44, 6, 4, -.5, 0, 7); x.fill();
+x.strokeStyle = '#1a120c'; x.lineWidth = 2; x.beginPath(); x.moveTo(-2, -110); x.quadraticCurveTo(-10, -118, -16, -112); x.stroke();
+x.fillStyle = 'rgba(40,24,10,.6)'; for (const ky of [-90, -78, -66, -54]) { x.beginPath(); x.arc(5, ky, 1.6, 0, 7); x.fill(); }
+x.restore();
 
-// --- record player on a low cabinet (left of the counter)
-P.wash(rect(456, 368, 566, 444), '#3a2217', { layers: 14, alpha: .35, spread: .12 });
-P.stroke([[456, 368], [566, 368]], 'rgba(230,170,100,.4)', 1.2, 1.2); P.stroke([[511, 372], [511, 440]], 'rgba(10,6,4,.6)', 1.2, 1.2);
+// --- shelf above the counter: records standing, coffee tins, a little radio
+P.stroke([[640, 214], [950, 214]], '#0a0705', 6, 6); P.stroke([[640, 210], [950, 210]], 'rgba(230,170,100,.3)', 1, 1);
+const SLEEVES = ['#c8402e', '#e0b040', '#2c4fc2', '#f1e8d4', '#1d1a22', '#7a3a5a', '#d97a3a', '#3a6a6a'];
+for (let i = 0; i < 11; i++) { const sx = 652 + i * 6.5; x.fillStyle = SLEEVES[i % SLEEVES.length]; x.globalAlpha = .85; x.fillRect(sx, 172 + (i % 3), 5.5, 38 - (i % 3)); }
+x.globalAlpha = 1; x.save(); x.translate(735, 210); x.rotate(-.22); x.fillStyle = '#e0b040'; x.fillRect(0, -38, 38, 38); x.fillStyle = '#1d1a22'; x.beginPath(); x.arc(19, -19, 11, 0, 7); x.fill(); x.restore();
+const tin = (tx, w, h, col) => { P.wash(rect(tx, 210 - h, tx + w, 210, .1), col, { layers: 8, alpha: .4, spread: .08 }); x.fillStyle = 'rgba(255,220,170,.16)'; x.fillRect(tx + 2, 212 - h, 2, h - 4); };
+tin(800, 24, 34, '#8a2f1f'); tin(828, 20, 28, '#b77a2a'); tin(852, 26, 40, '#3a3a40');
+x.fillStyle = '#5a3a24'; x.fillRect(890, 186, 50, 24); x.fillStyle = '#d9c9a8'; x.fillRect(896, 191, 24, 13); x.fillStyle = '#2a1a10'; x.beginPath(); x.arc(930, 198, 5, 0, 7); x.fill();
+// the room's name, a warm tube sign switched low: hand-lettered, amber
+x.save(); x.font = 'italic 600 34px "Literata", Georgia, serif'; x.textAlign = 'center';
+x.globalAlpha = .95; x.lineWidth = 2.2; x.strokeStyle = '#f3c27a'; x.strokeText('Night Owl', 795, 124); x.restore();
+P.stroke(curve([[730, 138], [795, 144], [860, 137]]), 'rgba(196,72,52,.7)', 2, .6);
+
+// --- pendant lamps over the counter are drawn live (they swing and dim): see src/lib/hangout-room.ts
+
+// --- record player on a low cabinet (left of the counter), with a brass horn
+P.wash(rect(456, 368, 566, 444, .1), '#2a1c14', { layers: 12, alpha: .4, spread: .1 });
+P.stroke([[456, 368], [566, 368]], 'rgba(230,170,100,.35)', 1.2, 1.2); P.stroke([[511, 372], [511, 440]], 'rgba(6,4,3,.6)', 1.2, 1.2);
 x.fillStyle = '#c9a56a'; x.beginPath(); x.arc(497, 405, 3, 0, 7); x.arc(525, 405, 3, 0, 7); x.fill();
-x.fillStyle = '#5a301e'; x.beginPath(); x.moveTo(458, 368); x.lineTo(564, 368); x.lineTo(556, 346); x.lineTo(466, 346); x.fill();
-x.fillStyle = 'rgba(250,190,120,.35)'; x.fillRect(466, 346, 90, 1.4);
-// a gramophone horn: the room's music comes from here
-x.fillStyle = '#b07a3a'; x.beginPath(); x.moveTo(540, 344); x.quadraticCurveTo(548, 300, 586, 262); x.quadraticCurveTo(604, 268, 606, 290); x.quadraticCurveTo(566, 300, 548, 346); x.fill();
-x.fillStyle = '#e0b46a'; x.beginPath(); x.ellipse(596, 276, 12, 22, -.7, 0, 7); x.fill(); x.fillStyle = '#3a2010'; x.beginPath(); x.ellipse(597, 277, 7, 15, -.7, 0, 7); x.fill();
+x.fillStyle = '#3a2418'; x.beginPath(); x.moveTo(458, 368); x.lineTo(564, 368); x.lineTo(556, 346); x.lineTo(466, 346); x.fill();
+x.fillStyle = 'rgba(250,190,120,.3)'; x.fillRect(466, 346, 90, 1.4);
+x.fillStyle = '#9a6a30'; x.beginPath(); x.moveTo(540, 344); x.quadraticCurveTo(548, 300, 586, 262); x.quadraticCurveTo(604, 268, 606, 290); x.quadraticCurveTo(566, 300, 548, 346); x.fill();
+x.fillStyle = '#d9aa5a'; x.beginPath(); x.ellipse(596, 276, 12, 22, -.7, 0, 7); x.fill(); x.fillStyle = '#2a170c'; x.beginPath(); x.ellipse(597, 277, 7, 15, -.7, 0, 7); x.fill();
 
-// --- floor: warm planks in perspective, painted
-const fl = x.createLinearGradient(0, 430, 0, 700); fl.addColorStop(0, '#2a140d'); fl.addColorStop(1, '#4e2618'); x.fillStyle = fl; x.fillRect(-200, 430, 1400, 270);
-// (dark low-alpha washes drift to olive in 8-bit, so the floor uses few, stronger layers)
-for (const [col, a] of [['#5e2a1a', .1], ['#24100a', .1]]) for (let i = 0; i < 5; i++) P.wash(P.blob(P.R() * 1400 - 200, 480 + P.R() * 200, 160, 40), col, { layers: 3, alpha: a, spread: .4 });
-for (let i = -18; i <= 18; i++) P.stroke([[500 + i * 46, 432], [500 + i * 92, 700]], 'rgba(14,8,5,.45)', 1, 1.6);
-for (const y of [470, 520, 585, 660]) P.stroke([[-200, y], [1200, y]], 'rgba(14,8,5,.2)', .8, .8);
-P.stroke([[-200, 432], [1200, 432]], '#0f0806', 4, 4);
-// candle and stove light on the floor
-for (const [lx, ly, r] of [[430, 600, 260], [760, 600, 220], [170, 560, 160]]) { const gr = x.createRadialGradient(lx, ly, 10, lx, ly, r); gr.addColorStop(0, 'rgba(235,120,64,.2)'); gr.addColorStop(1, 'rgba(235,120,64,0)'); x.fillStyle = gr; x.save(); x.translate(lx, ly); x.scale(1, .45); x.translate(-lx, -ly); x.fillRect(lx - r, ly - r, r * 2, r * 2); x.restore(); }
-// moonlight from the round window, falling on the floor as a soft ellipse
-x.save(); x.translate(300, 520); x.scale(1, .32); const ml = x.createRadialGradient(0, 0, 10, 0, 0, 160); ml.addColorStop(0, 'rgba(255,214,190,.14)'); ml.addColorStop(1, 'rgba(255,214,190,0)'); x.fillStyle = ml; x.fillRect(-160, -160, 320, 320); x.restore();
-
-// --- a woven mat (shital pati) under the middle table
-x.save(); x.translate(430, 598); x.scale(1, .3);
-x.fillStyle = '#9a5a34'; x.beginPath(); x.ellipse(0, 0, 210, 210, 0, 0, 7); x.fill();
-x.strokeStyle = 'rgba(60,30,14,.35)'; x.lineWidth = 2; for (let r = 30; r < 210; r += 14) { x.beginPath(); x.ellipse(0, 0, r, r, 0, 0, 7); x.stroke(); }
-x.strokeStyle = 'rgba(160,48,30,.7)'; x.lineWidth = 8; x.beginPath(); x.ellipse(0, 0, 190, 190, 0, 0, 7); x.stroke(); x.beginPath(); x.ellipse(0, 0, 70, 70, 0, 0, 7); x.stroke();
+// --- floor: dark planks in perspective
+const fl = x.createLinearGradient(0, 430, 0, 700); fl.addColorStop(0, '#1a1410'); fl.addColorStop(1, '#2e2218'); x.fillStyle = fl; x.fillRect(-200, 430, 1400, 270);
+for (const [col, a] of [['#3a2a1c', .12], ['#14100c', .12]]) for (let i = 0; i < 5; i++) P.wash(P.blob(P.R() * 1400 - 200, 480 + P.R() * 200, 160, 40), col, { layers: 3, alpha: a, spread: .4 });
+for (let i = -18; i <= 18; i++) P.stroke([[500 + i * 46, 432], [500 + i * 92, 700]], 'rgba(6,4,3,.45)', 1, 1.6);
+for (const y of [470, 520, 585, 660]) P.stroke([[-200, y], [1200, y]], 'rgba(6,4,3,.2)', .8, .8);
+P.stroke([[-200, 432], [1200, 432]], '#0a0705', 4, 4);
+// lamplight pooled under the counter, painted as a flat warm wash
+x.save(); x.translate(790, 520); x.scale(1, .18); { const g = x.createRadialGradient(0, 0, 20, 0, 0, 260); g.addColorStop(0, 'rgba(160,110,60,.16)'); g.addColorStop(1, 'rgba(160,110,60,0)'); x.fillStyle = g; x.fillRect(-260, -260, 520, 520); } x.restore();
+// streetlight through the lower window and the blinds, lying across the floor in stripes
+x.save(); x.filter = 'blur(1.6px)'; x.fillStyle = 'rgba(150,172,204,.055)';
+x.beginPath(); x.moveTo(120, 446); x.lineTo(380, 446); x.lineTo(560, 690); x.lineTo(170, 690); x.fill();
+x.fillStyle = 'rgba(150,172,204,.06)';
+for (let k = 0; k < 8; k++) { const t0 = k / 8, t1 = t0 + .055; const L = (t) => [120 + 50 * t, 446 + 244 * t], Rr = (t) => [380 + 180 * t, 446 + 244 * t]; x.beginPath(); x.moveTo(...L(t0)); x.lineTo(...Rr(t0)); x.lineTo(...Rr(t1)); x.lineTo(...L(t1)); x.fill(); }
 x.restore();
 
+// --- the dance floor: a round rug, deep wine with brass rings
+x.save(); x.translate(430, 598); x.scale(1, .3);
+x.fillStyle = '#4a1c22'; x.beginPath(); x.ellipse(0, 0, 210, 210, 0, 0, 7); x.fill();
+x.strokeStyle = 'rgba(20,6,8,.35)'; x.lineWidth = 2; for (let r = 30; r < 210; r += 14) { x.beginPath(); x.ellipse(0, 0, r, r, 0, 0, 7); x.stroke(); }
+x.strokeStyle = 'rgba(214,160,80,.75)'; x.lineWidth = 6; x.beginPath(); x.ellipse(0, 0, 192, 192, 0, 0, 7); x.stroke(); x.lineWidth = 3; x.beginPath(); x.ellipse(0, 0, 176, 176, 0, 0, 7); x.stroke(); x.beginPath(); x.ellipse(0, 0, 66, 66, 0, 0, 7); x.stroke();
+x.restore();
 
-// --- low tables with cushions either side; candles are drawn live
+// --- small round café tables with two bentwood chairs each; the table lamps are drawn live
 const TABLES = [[170, 560], [430, 600], [740, 585]];
 for (const [tx, ty] of TABLES) {
-  x.fillStyle = 'rgba(10,5,3,.4)'; x.beginPath(); x.ellipse(tx, ty + 4, 58, 10, 0, 0, 7); x.fill();
-  for (const sx of [-58, 58]) { // cushions
-    x.fillStyle = '#7a2a1c'; x.beginPath(); x.ellipse(tx + sx, ty - 2, 24, 9, 0, 0, 7); x.fill();
-    x.fillStyle = '#9a3b26'; x.beginPath(); x.ellipse(tx + sx, ty - 5, 22, 7, 0, 0, 7); x.fill();
-    x.strokeStyle = 'rgba(240,190,120,.35)'; x.lineWidth = 1; x.beginPath(); x.ellipse(tx + sx, ty - 5, 14, 4, 0, 0, 7); x.stroke();
+  x.fillStyle = 'rgba(4,3,2,.45)'; x.beginPath(); x.ellipse(tx, ty + 4, 62, 11, 0, 0, 7); x.fill();
+  for (const sx of [-58, 58]) { // chairs, seen side-on: a curved back, a round seat, thin legs
+    const cx = tx + sx, d = Math.sign(sx);
+    x.strokeStyle = '#1a110b'; x.lineWidth = 3; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(cx - 12, ty - 8); x.lineTo(cx - 14, ty + 2); x.moveTo(cx + 12, ty - 8); x.lineTo(cx + 14, ty + 2); x.stroke();
+    x.beginPath(); x.moveTo(cx + d * 14, ty - 12); x.quadraticCurveTo(cx + d * 20, ty - 40, cx + d * 12, ty - 52); x.stroke();
+    x.fillStyle = '#5a2a20'; x.beginPath(); x.ellipse(cx, ty - 10, 16, 5, 0, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(240,190,120,.3)'; x.lineWidth = 1; x.beginPath(); x.ellipse(cx, ty - 11, 12, 3, 0, Math.PI, 7); x.stroke();
   }
-  x.fillStyle = '#1e110b'; x.fillRect(tx - 32, ty - 22, 5, 22); x.fillRect(tx + 27, ty - 22, 5, 22);
-  x.fillStyle = '#4a2a1a'; x.beginPath(); x.moveTo(tx - 42, ty - 30); x.lineTo(tx + 42, ty - 30); x.lineTo(tx + 38, ty - 20); x.lineTo(tx - 38, ty - 20); x.fill();
-  x.fillStyle = 'rgba(240,170,100,.35)'; x.fillRect(tx - 40, ty - 31, 80, 1.6);
+  x.fillStyle = '#120c08'; x.fillRect(tx - 3, ty - 28, 6, 28); x.beginPath(); x.ellipse(tx, ty, 16, 4, 0, 0, 7); x.fill();
+  x.fillStyle = '#2a1e18'; x.beginPath(); x.ellipse(tx, ty - 30, 42, 9, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(240,190,120,.28)'; x.beginPath(); x.ellipse(tx, ty - 31, 38, 6, 0, Math.PI, 7); x.fill();
 }
-// counter stools: low cane stools (morha), drawn in front of the counter layer by the game? No: they sit on the floor.
-for (const sx of [655, 725, 795, 865]) { x.fillStyle = 'rgba(10,5,3,.35)'; x.beginPath(); x.ellipse(sx, 504, 18, 4, 0, 0, 7); x.fill(); }
+for (const sx of [655, 725, 795, 865]) { x.fillStyle = 'rgba(4,3,2,.4)'; x.beginPath(); x.ellipse(sx, 504, 18, 4, 0, 0, 7); x.fill(); }
 
+// --- smoke-blue haze hanging in the upper room
+for (let i = 0; i < 6; i++) soft(P.R() * 1400 - 200, 120 + P.R() * 160, 220, 26, '#6a7c92', .035, 4);
 // --- paper grain over everything
-for (let i = 0; i < 3500; i++) { x.fillStyle = P.R() < .5 ? 'rgba(255,230,200,.03)' : 'rgba(0,0,0,.05)'; x.fillRect(P.R() * 1400 - 200, P.R() * 700, 1 + P.R() * 2, 1); }
+for (let i = 0; i < 4000; i++) { x.fillStyle = P.R() < .5 ? 'rgba(220,230,255,.025)' : 'rgba(0,0,0,.05)'; x.fillRect(P.R() * 1400 - 200, P.R() * 700, 1 + P.R() * 2, 1); }
