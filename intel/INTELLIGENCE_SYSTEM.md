@@ -18,7 +18,7 @@ Both scheduled tasks stop when Siam's usage limit runs out (they were dark from 
 | File | Holds | Don't put here |
 |---|---|---|
 | `TREND_RADAR.md` | What is happening now that could matter, with date and source | Things we already built |
-| `RESEARCH_ARCHIVE.md` | Every source Siam sent or Claude found, one line each: what it is, what it teaches, verdict | Long summaries |
+| (off repo) `D:\Claude\sekai-private\RESEARCH_ARCHIVE.md` on Siam's PC | Every source Siam sent, with a verdict. Never commit it: the repo is public. Put only conclusions here | Long summaries |
 | `DESIGN_KNOWLEDGE.md` | Design and interaction principles that held up, references and why they work | Tool names (go to TECHNOLOGY_RADAR) |
 | `GAME_RESEARCH.md` | Game mechanics, why they work, Sekai ideas | |
 | `TECHNOLOGY_RADAR.md` | Libraries, skills, tools: adopt / trial / hold / reject, with licence | |

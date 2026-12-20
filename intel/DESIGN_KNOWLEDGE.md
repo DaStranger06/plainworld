@@ -1,6 +1,6 @@
 # Design knowledge
 
-Principles that held up, with where they came from. Tools live in TECHNOLOGY_RADAR; dated sources in RESEARCH_ARCHIVE.
+Principles that held up, with where they came from. Tools live in TECHNOLOGY_RADAR. Dated sources are kept off the repo, on Siam's PC.
 
 ## Composition and type
 - 3 font sizes across the site, 4 at most. (kopp, 2026-12)
