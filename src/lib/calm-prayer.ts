@@ -5,6 +5,7 @@ import { prayerTimes, methodFor, METHODS, PRAYERS, ARABIC, qibla, compassWord, h
 import { zoneInfo } from './season';
 import { moonPhase, sunAltitude } from './ambient';
 import type { Engine } from './calm-audio';
+import { DEEDS, dayKey, ticksFor, hadithFor } from '../data/sunnah';
 
 type Ctx = {
   room: HTMLElement; engine: () => Promise<Engine>; chip: (t: string, ms?: number) => void;
@@ -128,6 +129,49 @@ export function initPrayer(ctx: Ctx) {
     ar.textContent = v.ar; en.textContent = v.tr; meta.textContent = `Qur'an ${ref} · ${v.s}`;
   });
   if (books) press(books, duaCard);
+
+  // ---- A hadith: the open book on the little stand. One a day, "Another" for the next. ----
+  let hstep = 0;
+  const hadithBody = (c: HTMLElement) => {
+    const h = hadithFor(new Date(), hstep);
+    c.append(el('p', 'pr-hadith', `“${h.en}”`), el('p', 'meta', `${h.by} · ${h.ref}`));
+  };
+  const hadithCard = () => openSheet((c) => {
+    c.append(el('h3', '', 'A hadith')); hadithBody(c);
+    const acts = el('div', 'acts'); const nx = el('button', '', 'Another'); nx.type = 'button'; nx.onclick = () => { hstep++; hadithCard(); };
+    const ok = el('button', 'main', 'Done'); ok.type = 'button'; ok.onclick = closeSheet; acts.append(nx, ok); c.append(acts);
+  });
+  const stand = $('[data-pr="hadith"]'); if (stand) press(stand, hadithCard);
+
+  // ---- Today's good deeds: a card on the wall. Ticks stay on this device and clear at midnight. ----
+  const deedsKey = 'pw-prayer-deeds';
+  const done = () => ticksFor(store.get<{ day: string; done: string[] } | null>(deedsKey, null), dayKey());
+  const dCount = $('#pr-deeds-n'); const dTicks = [...scene.querySelectorAll<SVGElement>('.pr-tick')];
+  const paintDeeds = () => {
+    const d = done(); if (dCount) dCount.textContent = `${d.length} / ${DEEDS.length}`;
+    DEEDS.forEach((x, i) => dTicks[i]?.classList.toggle('on', d.includes(x.id)));
+  };
+  paintDeeds(); setInterval(paintDeeds, 60000);
+  const deedsCard = () => openSheet((c) => {
+    c.append(el('h3', '', 'Today'), el('p', 'pr-sub', 'Small things, done gently. Tick what you did; tomorrow starts fresh.'));
+    const list = el('div', 'pr-deeds');
+    const note = el('p', 'pr-alldone', '');
+    const sync = () => { const d = done(); note.textContent = d.length === DEEDS.length ? 'All done today. May Allah accept it from you.' : ''; };
+    for (const x of DEEDS) {
+      const row = el('label', 'pr-deed'); const box = el('input'); box.type = 'checkbox'; box.checked = done().includes(x.id);
+      const txt = el('span'); txt.append(el('b', '', x.label), el('small', '', `${x.why} (${x.ref})`));
+      box.onchange = () => {
+        const d = new Set(done()); box.checked ? d.add(x.id) : d.delete(x.id);
+        store.set(deedsKey, { day: dayKey(), done: [...d] }); paintDeeds(); sync();
+      };
+      row.append(box, txt); list.append(row);
+    }
+    sync(); c.append(list, note);
+    const hd = el('div', 'pr-today-hadith'); hd.append(el('h4', '', 'Today\'s hadith')); hadithBody(hd); c.append(hd);
+    const acts = el('div', 'acts'); const ok = el('button', 'main', 'Done'); ok.type = 'button'; ok.onclick = closeSheet; acts.append(ok); c.append(acts);
+    c.append(el('p', 'meta', 'Kept on this device only. No streaks, nothing counted against you.'));
+  });
+  const deeds = $('[data-pr="deeds"]'); if (deeds) press(deeds, deedsCard);
 
   // ---- Wudu: tip the ewer over the basin ----
   const wudu = $('[data-pr="wudu"]');
