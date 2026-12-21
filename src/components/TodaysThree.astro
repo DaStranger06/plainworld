@@ -1,0 +1,117 @@
+---
+// Today's three: one story's gist, the idea behind it, and one thing to pull back from memory.
+// About five minutes, in any order, every step skippable, and it ends. No feed, no "next" that never stops.
+// Why: recall practice and spacing (Dunlosky et al. 2013), a first question you can get right (Bandura:
+// real success builds confidence more than praise), and a clear end, because time on site is never the goal.
+import { getNews, getBasics } from '../lib/content';
+import '../styles/learn.css';
+const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
+const guides = new Map((await getBasics()).map((g) => [g.id, g]));
+const story = news.slice(0, 6).find((p) => p.data.basics.some((b) => guides.has(b))) ?? news[0];
+const guide = guides.get(story.data.basics.find((b) => guides.has(b)) ?? '');
+const su = `/news/${story.id}/`;
+const gu = guide ? `/basics/${guide.id}/` : '';
+const easy = guide?.data.quiz?.length ? `${gu}#q0` : `${su}#gist`;
+---
+<section class="three wrap" id="today" aria-labelledby="three-h" data-story={`${su}#gist`} data-guide={gu ? `${gu}#gist` : ''} data-easy={easy}>
+  <header class="three-head">
+    <h2 id="three-h">Today’s three</h2>
+    <p class="three-sub">About five minutes. Any order, skip what you like.</p>
+  </header>
+  <ol class="three-steps">
+    <li class="three-step" data-step="story">
+      <p class="three-n">The story</p>
+      <h3><a href={su}>{story.data.title}</a></h3>
+      <ul>{story.data.takeaways.slice(0, 2).map((t) => <li>{t}</li>)}</ul>
+      <button type="button" class="btn btn-line three-done">Got the gist</button>
+    </li>
+    {guide && (
+      <li class="three-step" data-step="idea">
+        <p class="three-n">The idea behind it</p>
+        <h3><a href={gu}>{guide.data.title}</a></h3>
+        <ul>{(guide.data.gist?.length ? guide.data.gist : guide.data.youWillLearn.slice(0, 3)).map((t) => <li>{t}</li>)}</ul>
+        <button type="button" class="btn btn-line three-done">Got it</button>
+      </li>
+    )}
+    <li class="three-step" data-step="recall">
+      <p class="three-n">From memory</p>
+      <div class="three-recall" id="three-recall"><p class="rc-why">One quick question, from something you met before.</p></div>
+    </li>
+  </ol>
+  <div class="three-end" id="three-end" hidden>
+    <p class="three-fin">Done for today. Come back tomorrow if you like.</p>
+    <div class="three-peek"><button type="button" class="link-btn" id="three-peek">Show me tomorrow’s question</button><p class="rc-why" id="three-peek-q" hidden></p></div>
+    <div id="three-worth"></div>
+  </div>
+  <p class="three-why"><a href="/learn/">Why it works</a></p>
+</section>
+
+<style>
+  .three { margin-top: var(--s5); }
+  .three-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.2rem; margin-bottom: var(--s3); }
+  .three-head h2 { margin: 0; font: 400 var(--t2)/1 var(--print); letter-spacing: -0.01em; }
+  .three-sub { margin: 0; font: 500 1rem/1.4 var(--sans); color: var(--ink-2); }
+  .three-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); counter-reset: three; }
+  .three-step { position: relative; display: flex; flex-direction: column; gap: 0.6rem; padding: var(--s3) 0 0; border-top: 2px solid var(--ink); counter-increment: three; }
+  .three-n { margin: 0; font: 650 0.78rem/1.3 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .three-n::before { content: counter(three); font: 400 var(--t1)/1 var(--print); letter-spacing: 0; color: var(--accent); margin-right: 0.55rem; vertical-align: -0.12em; }
+  .three-step h3 { margin: 0; font: 400 1.25rem/1.3 var(--serif); text-wrap: balance; }
+  .three-step h3 a { color: var(--ink); text-decoration: none; }
+  .three-step h3 a:hover { text-decoration: underline; }
+  .three-step > ul { margin: 0; padding-left: 1.1rem; font: 400 1rem/1.55 var(--sans); color: var(--ink-2); }
+  .three-step > ul li + li { margin-top: 0.3rem; }
+  .three-step .three-done { align-self: flex-start; margin-top: auto; }
+  .three-step.is-done { opacity: 0.62; }
+  .three-step.is-done .three-done { pointer-events: none; }
+  .three-recall :global(.rc) { padding: 0; background: none; border: 0; }
+  .three-end { margin-top: var(--s4); display: grid; gap: 1rem; justify-items: start; max-width: var(--measure); }
+  .three-fin { margin: 0; font: 400 var(--t1)/1.2 var(--print); color: var(--ink); text-wrap: balance; }
+  .three-why { margin: var(--s3) 0 0; font: 500 0.9rem/1 var(--sans); }
+  @media (max-width: 860px) { .three-steps { grid-template-columns: 1fr; } .three-step .three-done { margin-top: 0.3rem; } }
+</style>
+
+<script>
+  import { cards, sync, todayQueue, addCard, today, setToday, load, worth } from '../lib/learn';
+  import { runChecks, worthAsk } from '../lib/recall-ui';
+  const sec = document.getElementById('today');
+  if (sec) {
+    const steps = [...sec.querySelectorAll<HTMLElement>('.three-step')];
+    const end = document.getElementById('three-end')!;
+    const t = today();
+    const paint = () => {
+      steps.forEach((s) => { const on = t.done.includes(s.dataset.step!); s.classList.toggle('is-done', on); const b = s.querySelector<HTMLButtonElement>('.three-done'); if (b && on) b.textContent = 'Done'; });
+      const all = steps.every((s) => t.done.includes(s.dataset.step!));
+      if (all && end.hidden) { end.hidden = false; if (!document.getElementById('three-worth')!.childElementCount) worthAsk(document.getElementById('three-worth')!, 'today', worth); }
+    };
+    const finish = (step: string) => { if (!t.done.includes(step)) { t.done = [...t.done, step]; setToday(t); } paint(); };
+    steps.forEach((s) => s.querySelector('.three-done')?.addEventListener('click', () => {
+      // The story and the idea come back tomorrow as a recall check.
+      const id = s.dataset.step === 'story' ? sec.dataset.story : sec.dataset.guide;
+      if (id) addCard(id);
+      finish(s.dataset.step!);
+    }));
+    paint();
+
+    cards().then((all) => {
+      const byId = new Map(all.map((c) => [c.id, c])); sync(all);
+      const box = document.getElementById('three-recall')!;
+      if (t.done.includes('recall')) { box.innerHTML = '<p class="rc-msg">Done.</p>'; return; }
+      const due = todayQueue((id) => byId.has(id))[0];
+      // First time here, or nothing due: an easy question to start with, so the first try is a success.
+      const first = Object.keys(load().cards).length === 0;
+      const card = byId.get(due ?? sec.dataset.easy!) ?? byId.get(sec.dataset.story!);
+      if (!card) return;
+      runChecks(box, [card], { where: 'today', mode: !due && first ? 'easy' : undefined, onEnd: () => { box.innerHTML = '<p class="rc-msg">Done.</p>'; finish('recall'); } });
+    });
+
+    // Optional: a peek at tomorrow's question (the prompt only), chosen by the reader.
+    document.getElementById('three-peek')!.addEventListener('click', async (e) => {
+      const all = await cards(); const byId = new Map(all.map((c) => [c.id, c]));
+      const s = load(); const tmr = Date.now() + 86_400_000;
+      const id = Object.entries(s.cards).filter(([k, c]) => byId.has(k) && c.due <= tmr && c.due > Date.now()).sort((a, b) => a[1].due - b[1].due)[0]?.[0];
+      const p = document.getElementById('three-peek-q')!;
+      p.textContent = id ? byId.get(id)!.p : 'Nothing lined up yet. Tomorrow brings a new story.';
+      p.hidden = false; (e.currentTarget as HTMLElement).remove();
+    });
+  }
+</script>
