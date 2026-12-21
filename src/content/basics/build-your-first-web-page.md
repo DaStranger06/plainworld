@@ -29,6 +29,13 @@ sources:
     publisher: "W3C"
     url: "https://w3.org/community/webed/wiki/Main_Page"
 related: ["start-coding-from-zero", "how-the-internet-works", "git-basics-for-beginners"]
+recall:
+  - q: "What is the difference between HTML and CSS?"
+    a: "HTML is what is on the page; CSS is how it looks."
+  - q: "Why name your first file index.html?"
+    a: "Web servers open the file called index by default."
+  - q: "Something looks wrong on your page. Name two things to check first."
+    a: "Every opening tag has a closing tag, and every CSS declaration ends with a semicolon."
 ---
 
 Every website you have ever visited is built on two simple languages. **HTML** says what is on the page: a heading, a paragraph, a picture, a link. **CSS** says how it looks: colours, fonts, spacing and layout. You can write both with tools you already have, and you do not need to install anything or pay for anything.

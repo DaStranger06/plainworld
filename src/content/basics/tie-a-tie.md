@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Necktie"
 related: ["job-interview-basics", "laundry-and-ironing-basics", "essential-knots"]
+recall:
+  - q: "Where should the tip of the tie reach?"
+    a: "Your belt buckle."
+  - q: "How do you make a dimple?"
+    a: "Press a finger into the tie just below the knot and pinch the sides as you tighten."
+  - q: "Which end should hang lower when you start?"
+    a: "The wide end, on your dominant side."
 ---
 
 Plenty of people only need a tie a few times a year: for an interview, a wedding or a formal event. The **four-in-hand** knot is the one to learn first. It is the simplest classic knot, it suits almost every shirt and tie, and once your hands know it you can tie it in under a minute without a mirror.

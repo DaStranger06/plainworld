@@ -29,6 +29,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Diffusion_model"
 related: ["start-coding-from-zero", "how-encryption-works"]
+recall:
+  - q: "What is a chatbot actually doing when it writes?"
+    a: "Predicting the next piece of text, again and again."
+  - q: "Why can an AI chatbot state something false with confidence?"
+    a: "It is built to produce plausible text, not to look facts up."
+  - q: "How do diffusion image models learn?"
+    a: "They learn to remove noise that was added to real images, step by step."
 ---
 
 Generative AI is software that creates new text, images, audio, video or code in response to a request. It powers chatbots, image generators and tools that can produce a whole song from a sentence. It can feel like magic, but the core idea is surprisingly simple: **learn patterns from huge amounts of examples, then produce something new that fits those patterns.**

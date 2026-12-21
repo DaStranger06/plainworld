@@ -29,6 +29,13 @@ sources:
     publisher: "UK government (Department for International Development)"
     url: "https://assets.publishing.service.gov.uk/media/57a08a38ed915d622c000619/ECONOMICS_TOPIC_GUIDE_TAXATION_AND_REVENUE.pdf"
 related: ["money-basics-budget-save-grow", "inflation-and-interest-rates", "reading-numbers-in-the-news"]
+recall:
+  - q: "You move into a higher tax bracket. Is all your income taxed at the higher rate?"
+    a: "No. Only the slice of income above that bracket's line."
+  - q: "What is the difference between tax avoidance and evasion?"
+    a: "Avoidance uses the rules to pay less and is legal; evasion hides income or lies and is a crime."
+  - q: "How is a tax credit different from a deduction?"
+    a: "A deduction lowers the income tax is worked out on; a credit cuts the tax bill itself."
 ---
 
 Taxes pay for the things a society shares: roads, schools, hospitals, courts, police, pensions and much more. The International Monetary Fund calls taxation the most sustainable way for a government to pay its way, compared with borrowing or relying on aid. But a tax system only works if people trust that it is fair and that the money is well spent.

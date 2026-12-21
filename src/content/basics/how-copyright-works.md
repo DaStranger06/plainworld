@@ -29,6 +29,13 @@ sources:
     publisher: "Creative Commons"
     url: "https://creativecommons.org/licenses/"
 related: ["how-generative-ai-works", "spot-misinformation"]
+recall:
+  - q: "Do you need to register to get copyright?"
+    a: "No. It is automatic as soon as an original work is made."
+  - q: "Does copyright protect ideas?"
+    a: "No. It protects how an idea is expressed, not the idea itself."
+  - q: "What does a CC BY licence let you do?"
+    a: "Reuse the work, as long as you credit the creator."
 ---
 
 Every song you stream, photo you scroll past and article you read is almost certainly covered by copyright. Knowing the basics helps you protect your own work and avoid trouble when you use other people's.

@@ -26,6 +26,13 @@ sources:
     publisher: "Hobbycraft"
     url: "https://www.hobbycraft.co.uk/ideas/how-to-hand-sew-a-button.html"
 related: ["laundry-and-ironing-basics", "tie-a-tie"]
+recall:
+  - q: "Why lay a pin or toothpick across the button while you sew?"
+    a: "It leaves a small gap so you can wind a thread shank, which lets the button sit over the fabric."
+  - q: "How long should your thread be?"
+    a: "About an arm's length, roughly 60 cm, doubled and knotted."
+  - q: "How do you find the right spot if there are no old holes?"
+    a: "Button the garment up and mark the place through the buttonhole."
 ---
 
 A missing button should not mean a shirt sits unworn for months. Sewing one back on takes about ten minutes, costs almost nothing and is the gateway to every other simple clothing repair.

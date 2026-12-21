@@ -29,6 +29,13 @@ sources:
     publisher: "Edutopia"
     url: "https://edutopia.org/article/what-fact-checkers-know-about-media-literacy-and-students-should-too"
 related: ["reading-numbers-in-the-news", "spot-phishing-scams", "how-generative-ai-works"]
+recall:
+  - q: "What are the four SIFT moves?"
+    a: "Stop, investigate the source, find better coverage, trace claims to the original."
+  - q: "What does 'reading laterally' mean?"
+    a: "Leaving the page and opening new tabs to see what others say about the source."
+  - q: "How can you check where a photo really came from?"
+    a: "Do a reverse image search to find where it first appeared."
 ---
 
 Every day you meet claims online that are wrong, exaggerated or stripped of context. **Misinformation** is false information shared by people who believe it. **Disinformation** is false information spread deliberately to deceive. Both spread fastest when they make us angry, afraid or delighted.

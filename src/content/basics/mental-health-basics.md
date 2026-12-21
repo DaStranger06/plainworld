@@ -27,6 +27,13 @@ sources:
     url: "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/"
 related: ["sleep-better-basics", "start-running-for-beginners", "time-management-basics"]
 safetyNote: "If you or someone else is in immediate danger or thinking about suicide, contact your local emergency number or a crisis line right away. You do not have to cope alone."
+recall:
+  - q: "Name three of the everyday habits that help mental health most."
+    a: "Any three of: sleep, movement, connecting with people, learning something, helping others, paying attention to the present."
+  - q: "What simple breathing pattern calms the body?"
+    a: "In through the nose for about 4 seconds, out for about 6. A longer out-breath helps."
+  - q: "When is it worth getting support for low mood?"
+    a: "When signs like persistent sadness or losing interest last more than two weeks."
 ---
 
 Everyone has mental health, just as everyone has physical health. It goes up and down with life's events. Looking after it is not a luxury or a sign of weakness; it is basic maintenance.

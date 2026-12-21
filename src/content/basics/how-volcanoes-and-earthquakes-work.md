@@ -27,6 +27,13 @@ sources:
     url: "https://en.wikipedia.org/wiki/Plate_tectonics"
 related: ["how-weather-forecasts-work", "first-aid-basics", "the-solar-system-explained"]
 safetyNote: "In an earthquake: Drop, Cover and Hold On. Follow official warnings and evacuation orders near active volcanoes."
+recall:
+  - q: "Where do most earthquakes and volcanoes happen?"
+    a: "At the edges of tectonic plates."
+  - q: "What should you do in an earthquake?"
+    a: "Drop, cover your head and neck, and hold on until the shaking stops."
+  - q: "Why does an earthquake happen along a fault?"
+    a: "Rocks stick by friction while plates keep moving; strain builds until the rock suddenly slips."
 ---
 
 The ground under your feet feels solid and still. In fact it is moving, a few centimetres a year, about as fast as your fingernails grow. Most of the time you never notice. Earthquakes and volcanoes are what happens when that slow movement suddenly matters.

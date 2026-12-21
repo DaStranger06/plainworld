@@ -30,6 +30,13 @@ sources:
     url: "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders"
 related: ["money-basics-budget-save-grow", "reading-numbers-in-the-news"]
 safetyNote: "This guide explains how markets work. It is not financial advice. Investing puts your money at risk, and you can get back less than you put in."
+recall:
+  - q: "What is a share?"
+    a: "A small piece of ownership in a company."
+  - q: "What makes a share price move?"
+    a: "The balance between buyers and sellers, driven by what they expect next."
+  - q: "What is the difference between a market order and a limit order?"
+    a: "Market: buy or sell now at the best price. Limit: only at your price or better."
 ---
 
 Stock market news is everywhere: indexes hit records, shares crash, a company "goes public". Underneath the jargon is a simple idea. This guide explains it from scratch.

@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Amateur_astronomy"
 related: ["the-solar-system-explained", "read-a-map-and-compass"]
+recall:
+  - q: "How long do your eyes take to adjust to the dark?"
+    a: "About 20 to 30 minutes, and a bright screen resets much of that."
+  - q: "How can you tell a planet from a star?"
+    a: "Planets shine more steadily (twinkle less) and sit along the ecliptic, the Sun's path."
+  - q: "What should a beginner buy first: binoculars or a telescope?"
+    a: "Binoculars, such as 7x50 or 10x50."
 ---
 
 You do not need a telescope to enjoy the night sky. On a clear night away from city lights, your eyes alone can see thousands of stars, several planets, the Milky Way and the occasional shooting star.

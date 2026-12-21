@@ -32,6 +32,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Rome_Statute_of_the_International_Criminal_Court"
 related: ["reading-numbers-in-the-news"]
+recall:
+  - q: "What is the principle of distinction?"
+    a: "Fighters must always tell military targets apart from civilians and civilian objects, and only attack the military ones."
+  - q: "Who is protected by the rules of war?"
+    a: "People not, or no longer, fighting: civilians, the wounded and sick, and prisoners of war."
+  - q: "Give two examples of war crimes."
+    a: "Any two of: deliberately killing civilians or prisoners, torture, hostage-taking, attacking hospitals or aid workers, starving civilians."
 ---
 
 Even war has rules. They do not decide whether a war is allowed, but they limit *how* it is fought, to protect people who are not fighting and to limit suffering. This body of law is called **international humanitarian law (IHL)**, also known as the *law of armed conflict* or the *laws of war*.

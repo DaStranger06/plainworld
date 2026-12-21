@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE, PAGES } from '../site.config';
+import { todaysStory } from '../lib/content';
 import { COLOURS, DRINKS } from '../lib/hangout-art';
 import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
@@ -10,6 +11,9 @@ import '@fontsource/big-shoulders-display/800';
 // page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
 // pick a record on the gramophone, pluck the bass, swing the lamps, call lightning over the city, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
 // There is no chat, so there is nothing to moderate.
+// The day's topic from Today's three, chalked on the board: the same for everyone in the room.
+const { story: tStory, guide: tGuide } = await todaysStory();
+const topic = (tGuide?.data.title ?? tStory.data.title).split(':')[0];
 const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
 const cup = (fill: string, tall = false) => tall
   ? `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5h8l-1 15H9z" fill="rgba(200,220,255,0.25)" stroke="currentColor" stroke-width="1.4"/><path d="M8.6 9h6.8l-.8 10.4H9.3z" fill="${fill}"/></svg>`
@@ -37,6 +41,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
+    <p class="hang-board"><span>Tonight’s topic</span>{topic}</p>
     <p class="hang-hint" id="hang-hint">Tap around. Everything does something.</p>
 
     <div class="hang-pop hang-drinks" id="pop-drinks" hidden role="menu" aria-label="Drinks">
@@ -112,6 +117,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
   .hang-pip { width: 8px; height: 8px; border-radius: 50%; background: #ffb44d; box-shadow: 0 0 10px 2px #ffb44d88; }
   .hang-count.offline .hang-pip { background: #7d7466; box-shadow: none; }
+  .hang-board { position: absolute; top: 3.4rem; left: 1rem; color: #f3e6cc; margin: 0; max-width: min(19rem, 58vw); display: grid; gap: 0.2rem; font: 500 0.95rem/1.3 var(--sans); text-shadow: 0 1px 8px #000; pointer-events: none; }
+  .hang-board span { font: 600 0.7rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
   .hang-hint { position: absolute; left: 50%; bottom: 5.4rem; transform: translateX(-50%); margin: 0; font: 500 0.95rem/1.3 var(--sans); opacity: 0.85; transition: opacity 1.2s ease; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 8px #000; }
   .hang-hint.gone { opacity: 0; }
   .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(14, 9, 14, 0.92); border: 1px solid rgba(230, 171, 94, 0.18); box-shadow: 0 0 24px rgba(255, 79, 163, 0.08); }
