@@ -6,6 +6,7 @@ import Toc from '../../components/Toc.astro';
 import Sources from '../../components/Sources.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
+import QuickCards from '../../components/QuickCards.astro';
 import SelectAsk from '../../components/SelectAsk.astro';
 import FollowUp from '../../components/FollowUp.astro';
 import Illustration from '../../components/Illustration.astro';
@@ -67,6 +68,7 @@ const jsonLd = [
         <span class="byline-text"><a class="shelf" href={sectionHref(d.category)}>{section}</a><span class="dot">·</span>{d.region}<span class="dot">·</span><time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>{d.updatedDate && <><span class="dot">·</span>Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time></>}<span class="dot">·</span>{minutes} min read</span>
         <ArticleTools kind="news" title={d.title} description={d.description} category={d.category} />
       </div>
+      <QuickCards quiz={[]} url={`/news/${post.id}/`} kind="story" />
     </header>
     <figure class="article-figure">
       <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={post.id} title={d.title} />
