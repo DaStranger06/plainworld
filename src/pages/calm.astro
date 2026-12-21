@@ -89,7 +89,7 @@ const calmLd = [
         <Cozy />
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
-        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" id="room-play">Play this room</button></div>
+        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div></div>
         <button type="button" class="room-arrow prev" id="room-prev" aria-label="Previous room">‹</button>
         <button type="button" class="room-arrow next" id="room-next" aria-label="Next room">›</button>
 
@@ -1099,7 +1099,6 @@ const calmLd = [
   }));
   document.getElementById('room-prev')!.addEventListener('click', () => goRoom(current - 1, { at: [0, 50] }));
   document.getElementById('room-next')!.addEventListener('click', () => goRoom(current + 1, { at: [100, 50] }));
-  document.getElementById('room-play')!.addEventListener('click', () => applyMix(ROOMS[current]));
   document.addEventListener('keydown', (ev) => {
     if ((ev.target as HTMLElement).closest('input, select, textarea, .sheet')) return;
     if (ev.key === 'ArrowRight') goRoom(current + 1, { at: [100, 50] }); else if (ev.key === 'ArrowLeft') goRoom(current - 1, { at: [0, 50] });
