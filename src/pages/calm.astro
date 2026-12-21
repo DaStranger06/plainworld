@@ -234,6 +234,44 @@ const calmLd = [
         <p class="timer-left" id="timer-left" hidden></p>
         </details>
       </section>
+      <section aria-labelledby="h-sounds" class="calm-sounds">
+        <h2 id="h-sounds">Sounds</h2>
+        <ul class="mixes">
+          {MIXES.slice(0, 3).map((m) => <li class={'lofi' in m.mix ? 'music-only' : undefined}><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
+        </ul>
+        <button type="button" class="again" id="stop-all">Stop all sounds</button>
+        <details class="more-sounds">
+          <summary>More sounds</summary>
+        <ul class="mixer">
+          {SOUNDS.map((s) => (
+            <li class={s.id === 'lofi' ? 'music-only' : undefined}>
+              <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where} data-where={s.where}><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{s.name}</button>
+              {s.id === 'lofi'
+                ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
+                : s.id === 'train' ? <span></span> : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} data-sound-name={s.name} aria-label={`${VARIANTS[s.id as keyof typeof VARIANTS][0].name}: next ${s.name.toLowerCase()} version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
+              <input type="range" min="0" max="1" step="0.01" value="0.7" data-vol={s.id} aria-label={`${s.name} volume`} />
+            </li>
+          ))}
+        </ul>
+        <h2 id="h-record" class="music-only">On the record player</h2>
+        <div class="views wrapv music-only" role="group" aria-labelledby="h-record" id="records">
+          {RECORDS.map((r, i) => <button type="button" data-record={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
+        </div>
+
+        <h2 id="h-mixes">More mixes</h2>
+        <ul class="mixes">
+          {MIXES.slice(3).map((m) => <li class={'lofi' in m.mix ? 'music-only' : undefined}><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
+        </ul>
+        <h2 id="h-timer">Fade out after</h2>
+        <div class="views" role="group" aria-labelledby="h-timer" id="timer">
+          <button type="button" data-min="0" aria-pressed="true">Never</button>
+          <button type="button" data-min="15" aria-pressed="false">15 min</button>
+          <button type="button" data-min="30" aria-pressed="false">30 min</button>
+          <button type="button" data-min="60" aria-pressed="false">1 hour</button>
+        </div>
+        <p class="timer-left" id="timer-left" hidden></p>
+        </details>
+      </section>
     </div>
 
     <details class="credits">

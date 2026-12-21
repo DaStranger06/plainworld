@@ -147,4 +147,7 @@ export const EVENTS: Event[] = [
   { e: 'Andrew Johnson becomes the first US president to be impeached', y: 1868, url: 'https://www.usa.gov/impeachment' },
   { e: 'The Philippine Senate convicts Chief Justice Renato Corona', y: 2012, url: 'https://gulfnews.com/world/asia/philippines/philippines-vice-president-sara-duterte-convicted-in-impeachment-trial-removed-from-office-1.500787167' },
   { e: 'South Korea’s Constitutional Court removes President Park Geun-hye', y: 2017, url: 'https://www.koreaherald.com/article/10458391' },
+  { e: 'Dag Hammarskjöld dies in a plane crash, leaving the UN without a secretary-general', y: 1961, url: 'https://www.hngn.com/articles/274175/20261219/un-moves-name-caretaker-chief-guterres-succession-stalls.htm' },
+  { e: 'A 90-day humanitarian pause in armed conflicts is called for during the COVID-19 pandemic', y: 2020, url: 'https://www.aljazeera.com/news/2026/12/10/who-calls-for-six-month-truce-to-contain-dr-congo-ebola-outbreak' },
+  { e: 'DR Congo declares an outbreak of Ebola caused by Bundibugyo virus', y: 2026, url: 'https://news.un.org/en/story/2026/12/1169037' },
 ];

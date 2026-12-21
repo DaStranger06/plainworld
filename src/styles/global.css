@@ -12,7 +12,7 @@
 :root {
   /* v10 "prints" (20 Dec 2026): cool bone paper and indigo ink by day, an indigo night, persimmon as the one accent.
      The home print's own colours live in print.css and follow the visitor's sky. */
-  --paper: #eef0eb; --paper-2: #e2e6e0; --card: #f8f9f5; --ink: #15202b; --ink-2: #2f3c47; --muted: #586470; --line: #cfd6d4; --rule: #15202b;
+  --paper: #eef0eb; --paper-2: #e2e6e0; --card: #f8f9f5; --ink: #15202b; --ink-2: #2f3c47; --muted: #4f5a65; --line: #cfd6d4; --rule: #15202b;
   --night: #121a33; --night-2: #19223f; --night-ink: #efe9da; --night-muted: #a9aec4; --night-hi: #fbf7ec;
   --ruler: #f8f9f5; --verm: #b63f22; --verm-ink: #fbf8f1; --sun: #f2d3b8; --sun-ink: #15202b; --gold: #e0a04e;
   --moss: #2f3c47; --sage: #e2e6e0; --jade: #b63f22; --kraft: #e7e2d6; --seal: #c4472a; --seal-ink: #fbf8f1; --menu-claret: #6e2230;
@@ -606,6 +606,7 @@ h1 .h-plain { display: block; margin-top: 0.9rem; font: 500 clamp(1rem, 1.6vw, 1
 .guide-top .article-head h1 { margin-top: 0; }
 .guide-top .byline { border-top-color: color-mix(in srgb, var(--c) 30%, transparent); }
 .guide-top .byline .shelf { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+:root[data-theme='dark'] .guide-top .byline .shelf { color: color-mix(in srgb, var(--c) 35%, var(--ink)); }
 .guide-top .article-figure { margin: 0; border-radius: 16px; overflow: hidden; }
 @media (max-width: 900px) { .guide-top { grid-template-columns: 1fr; padding: 1.2rem; } .guide-top .article-figure { order: -1; } }
 

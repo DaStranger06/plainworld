@@ -9,6 +9,7 @@ const { kind, title, description, category } = Astro.props;
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
     <span data-label>Listen</span>
   </button>
+  <button type="button" class="tool tool-rate" data-rate hidden aria-label="Reading speed">1×</button>
   <button type="button" class="tool" data-save aria-pressed="false">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg>
     <span data-label>Save</span>
@@ -85,6 +86,17 @@ const { kind, title, description, category } = Astro.props;
       listen.hidden = false;
       let speaking = false;
       const label = listen.querySelector('[data-label]')!;
+      // Reading speed, remembered on this device. Changing it mid-read restarts from the top at the new speed.
+      const RATES = [0.8, 1, 1.25, 1.5];
+      const rateBtn = box.querySelector<HTMLButtonElement>('[data-rate]')!;
+      let rate = 1; try { const r = Number(localStorage.getItem('pw-listen-rate')); if (RATES.includes(r)) rate = r; } catch {}
+      const paintRate = () => { rateBtn.textContent = `${rate}×`; rateBtn.setAttribute('aria-label', `Reading speed ${rate} times. Change speed`); };
+      rateBtn.hidden = false; paintRate();
+      rateBtn.addEventListener('click', () => {
+        rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; paintRate();
+        try { localStorage.setItem('pw-listen-rate', String(rate)); } catch {}
+        if (speaking) { stop(); listen.click(); }
+      });
       const stop = () => { synth.cancel(); speaking = false; listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; };
       listen.addEventListener('click', () => {
         if (speaking) { stop(); return; }
@@ -102,7 +114,7 @@ const { kind, title, description, category } = Astro.props;
           const u = new SpeechSynthesisUtterance(text);
           if (voice) u.voice = voice;
           u.lang = voice?.lang ?? 'en-GB';
-          u.rate = 1;
+          u.rate = rate;
           if (i === chunks.length - 1) u.onend = stop;
           synth.speak(u);
         });
