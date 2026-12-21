@@ -10,6 +10,7 @@ import wire from '../data/wire.json';
 import Illustration from '../components/Illustration.astro';
 import HomePrint from '../components/print/HomePrint.astro';
 import Chop from '../components/print/Chop.astro';
+import TodaysThree from '../components/TodaysThree.astro';
 import '../styles/print.css';
 import { headlineArt } from '../lib/headline-motif';
 
@@ -100,10 +101,12 @@ const quoteWords = `“${quote.text}”`.split(' ');
     <div class="alm alm-scores wrap" aria-labelledby="h-scores">
       <h2 class="strip-h" id="h-scores"><a href="/scores/">{PAGES.scores.name}</a></h2>
       <div id="home-scores" class="home-scores" set:html={homeHTML(matches)} />
-      <p class="due" id="due-row" hidden><span id="due-n"></span> <a href="/saved/#due">Check them</a></p>
+      <p class="due" id="due-row" hidden><span id="due-n"></span> <a href="/saved/#due">Take a look</a></p>
       <p class="streak" id="streak" hidden></p>
     </div>
   </section>
+
+  <TodaysThree />
 
   <section class="pulse wrap" aria-labelledby="h-pulse">
     <h2 class="pulse-h" id="h-pulse"><a href="/news/">{PAGES.news.name}</a></h2>
@@ -310,16 +313,17 @@ const quoteWords = `“${quote.text}”`.split(' ');
     initGuess(daily);
   }
 
-  try {
-    const key = now.toLocaleDateString('en-CA'), yest = new Date(now.getTime() - 86400000).toLocaleDateString('en-CA');
-    const st = JSON.parse(localStorage.getItem('pw-streak') || '{}');
-    if (st.last !== key) { st.count = st.last === yest ? (st.count || 0) + 1 : 1; st.total = (st.total ?? st.count - 1) + 1; st.last = key; localStorage.setItem('pw-streak', JSON.stringify(st)); }
-    // A total that never resets: missing a day should never feel like losing something.
-    if (st.total >= 2) { $('streak').textContent = `Day ${st.total} with Sekai`; $('streak').hidden = false; }
-  } catch {}
-  import('../lib/review').then(({ dueList }) => {
-    const n = dueList().length; if (!n) return;
-    $('due-n').textContent = n === 1 ? '1 guide is due back today.' : `${n} guides are due back today.`; $('due-row').hidden = false;
+  // A weekly rhythm, not a streak: days with some learning this week. Rest days are never shown as misses.
+  // Habits survive missed days (Lally et al. 2010), so nothing here can break.
+  import('../lib/learn').then(async ({ load, cards }) => {
+    const { daysThisWeek, queue } = await import('../lib/learn-core');
+    const s = load();
+    const days = daysThisWeek(s.days, Date.now());
+    if (days >= 1) { $('streak').textContent = `You learned on ${days} ${days === 1 ? 'day' : 'days'} this week`; $('streak').hidden = false; }
+    if (!Object.keys(s.cards).length) return;
+    const known = new Set((await cards()).map((c) => c.id));
+    const n = queue(s.cards, Date.now(), (id) => known.has(id)).length; if (!n) return;
+    $('due-n').textContent = n === 1 ? '1 idea is ready for a quick check.' : `${n} ideas are ready for a quick check.`; $('due-row').hidden = false;
   });
   const el = document.getElementById('home-scores'); const cfg = (window as any).__pwScores;
   if (el && cfg) startScores({ api: cfg.api, mode: 'home', el, initial: cfg.initial });
