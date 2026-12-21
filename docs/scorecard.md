@@ -25,3 +25,12 @@ Next round: "Why this works" notes with sources on each calm tool, Lighthouse an
 | Craft | 6 | Tracing works with mouse in tests (pointer events, so touch and pen use the same path); not yet tried on a real phone or stylus. Lighthouse and axe still not run. |
 
 Explainers and Safety unchanged from round 1.
+
+## Round 3, 21 December 2026
+
+| Area | Score | Evidence |
+|---|---|---|
+| Craft | 7 | axe-core 4 (WCAG 2.2 AA) on /calm/, /reset/, /reset/#trace, the Ask help card, the mental health guide and /privacy/, 375 and 1440 px, light and dark. Only failures were site-wide: the unnamed phone menu button and grey text at 4.42:1; both fixed in PR 69, after which every page checked is clean. Lighthouse not run yet. |
+| Safety | 8 once PR 64 is live | The help card and help panel pass axe. Still missing: Bangladesh numbers from an official source, and a test with a real person. |
+
+Other scores unchanged. Before calling any area 9: run Lighthouse on a throttled phone profile, verify the Mills figure, add a sourced "Why this works" note to the Hideout breathing guide, and ask a real person to try Reset and the Ask help card.
