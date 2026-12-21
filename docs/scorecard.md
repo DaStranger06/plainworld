@@ -34,3 +34,15 @@ Explainers and Safety unchanged from round 1.
 | Safety | 8 once PR 64 is live | The help card and help panel pass axe. Still missing: Bangladesh numbers from an official source, and a test with a real person. |
 
 Other scores unchanged. Before calling any area 9: run Lighthouse on a throttled phone profile, verify the Mills figure, add a sourced "Why this works" note to the Hideout breathing guide, and ask a real person to try Reset and the Ask help card.
+
+## Round 4, 21 December 2026
+
+| Area | Score | Evidence |
+|---|---|---|
+| Calm | 8 | During breathing only the breathing ring animates (Playwright count: 16 running animations before, 1 during). Hideout now has "Why these tools" notes (PR 77). |
+| Explainers | 8 | Quick read cards now show on all 48 news articles as well as guides (PR 78, Playwright). Listen with saved speed was already on news. |
+| Trust | 8 | Breathing cites Fincham 2023 (small, mixed effects) and Balban 2023; focus cites Smits, Wenzel and de Bruin 2025; Five senses and Let it go say there is little or no direct research. The Mills figure is checked and cited (Mills and others, 2020). |
+| Craft | 8 | Lighthouse 12, mobile profile, local build (no text compression, so speed is a floor): accessibility 100 and SEO 100 on home, /calm/, /ask/, a news article, the mental health guide and /privacy/; best practices 96; performance 69 (/calm/, room painting is the LCP) to 93. CLS 0.045 or less everywhere. |
+| Safety | 8 once PR 64 is live | Help links re-opened 21 Dec: Find A Helpline, Samaritans Ireland (116 123), WHO "Doing What Matters", Tele-MANAS (number from the PIB release). Bangladesh still has no checked number. |
+
+Learning unchanged (the learning thread owns it). Nothing reaches 9 until a real person tries Reset, the Ask help card and Calm down now, and /calm/ loads faster on a phone.
