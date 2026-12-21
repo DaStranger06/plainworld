@@ -14,7 +14,8 @@ import QuickCards from '../../components/QuickCards.astro';
 import Illustration from '../../components/Illustration.astro';
 import ToiletTank from '../../components/models/ToiletTank.astro';
 // Guides with a working model you can operate, shown under the headline.
-const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank };
+import LoanPayoff from '../../components/models/LoanPayoff.astro';
+const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank, 'how-loans-and-interest-work': LoanPayoff };
 import { getBasics, getNews, formatDate, callNumbers, subjectColor, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
 import { BASICS_CATEGORIES } from '../../site.config';
