@@ -13,6 +13,9 @@ import KeyWords from '../../components/KeyWords.astro';
 import QuickCards from '../../components/QuickCards.astro';
 import Illustration from '../../components/Illustration.astro';
 import ToiletTank from '../../components/models/ToiletTank.astro';
+import HelpPanel from '../../components/HelpPanel.astro';
+// Guides that talk about distress, self-harm or suicide carry the worldwide help panel.
+const HELP_GUIDES = new Set(['mental-health-basics']);
 // Guides with a working model you can operate, shown under the headline.
 const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank };
 import { getBasics, getNews, formatDate, callNumbers, subjectColor, type Basic } from '../../lib/content';
@@ -89,6 +92,7 @@ const jsonLd = [
         <article class="prose" data-pagefind-body>
           <Content />
         </article>
+        {HELP_GUIDES.has(guide.id) && <HelpPanel id="guide-help" />}
         <KeyWords />
         <SelectAsk />
         {d.quiz && d.quiz.length > 0 && <CheckYourself quiz={d.quiz} />}

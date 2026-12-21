@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE, PAGES } from '../site.config';
 import { breadcrumbLd } from '../lib/schema';
+import HelpPanel from '../components/HelpPanel.astro';
 const aiOn = Boolean(SITE.askApi && SITE.turnstileSiteKey);
 const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How do I tie a bowline?', 'What is a black hole?', 'How does Wi-Fi work?'];
 ---
@@ -19,6 +20,14 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     </ul>
     <a hidden id="ask-base" href="/">home</a>
     <div hidden id="ask-ai-config" data-api={aiOn ? SITE.askApi : ""} data-sitekey={aiOn ? SITE.turnstileSiteKey : ""}></div>
+
+    <section id="ask-help" class="ask-help" hidden aria-labelledby="ask-help-h">
+      <h2 id="ask-help-h" tabindex="-1">That sounds hard. You don't have to sort it out alone.</h2>
+      <p class="ask-help-crisis" data-crisis hidden>If you might act on thoughts of ending your life, call your local emergency number now, or talk to a helpline below.</p>
+      <a class="btn ask-help-breathe" href="/calm/?breathe=sigh">Breathe with me <span class="ask-help-sub">5 minutes</span></a>
+      <HelpPanel id="ask-hp" level={3} />
+      <p class="ask-help-more">When you feel ready: <a href="/basics/mental-health-basics/">Mental health basics</a> · <a href="https://www.who.int/publications/i/item/9789240003927" rel="noopener">WHO's free stress guide</a></p>
+    </section>
 
     <section id="ask-out" aria-live="polite" hidden>
       <article class="ask-card ask-ai" id="ask-ai" hidden>
@@ -53,12 +62,22 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
 
   <script>
   import { directAnswer, keywords, hasKeyword } from '../../worker/src/passages.js';
+  import { distressLevel } from '../lib/distress';
   (function () {
     var BASE = new URL((document.getElementById('ask-base') as HTMLAnchorElement).href).pathname.replace(/\/$/, '');
     var $ = function (id: string) { return document.getElementById(id) as HTMLElement; };
     var q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 200);
     if (!q) return;
     ($('ask-q') as HTMLInputElement).value = q;
+    // Someone who sounds in distress gets help first, and no search results: an encyclopedia card
+    // about suicide or depression is the wrong thing to show them. Nothing is sent anywhere.
+    var level = distressLevel(q);
+    if (level) {
+      $('ask-help').hidden = false;
+      ($('ask-help').querySelector('[data-crisis]') as HTMLElement).hidden = level !== 'crisis';
+      ($('ask-help-h') as HTMLElement).focus({ preventScroll: true });
+      return;
+    }
     $('ask-status').textContent = 'Finding an answer…';
     // Search words without the question words, so "How many bones are in the body?" searches "bones body".
     var terms = keywords(q).join(' ') || q;
@@ -115,6 +134,8 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     }
     var wikiReady: null | (() => void) = null;
     if (API && KEY) {
+      // Never leave "Thinking…" on screen: after 8 seconds the Wikipedia answer takes over.
+      setTimeout(function () { if (aiState === 'waiting') aiDone('failed', 'This is taking too long, so here is the quick answer below. Try again in a minute for a fuller one.'); }, 8000);
       $('ask-ai').hidden = false; $('ask-ai-q').textContent = q; $('ask-out').hidden = false;
       (window as any).plainworldTs = function () {
         try {
@@ -124,6 +145,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
               fetch(API + '/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, token: token }) })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
                 .then(function (res) {
+                  if (aiState !== 'waiting') return; // too late: the quick answer already took over
                   if (res.ok && res.d.answer) {
                     render($('ask-ai-text'), res.d.answer);
                     var src = (res.d.sources || []).slice(0, 3);
@@ -137,7 +159,7 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
                     aiDone('ok');
                   } else aiDone('failed', res.d && res.d.message ? res.d.message : '');
                 })
-                .catch(function () { aiDone('failed'); });
+                .catch(function () { if (aiState === 'waiting') aiDone('failed'); });
             },
             'error-callback': function () { aiDone('failed'); }
           });
@@ -205,6 +227,12 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
   <style is:global>
     .ask .ask-form { margin: 1.6rem 0 0; }
     .ask .examples { margin-bottom: 2.5rem; }
+    .ask-help { max-width: 40rem; border-top: 3px solid var(--rule); padding-top: 1.2rem; }
+    .ask-help h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 0.8rem; outline: none; }
+    .ask-help-crisis { font: 600 1.1rem/1.5 var(--sans); }
+    .ask-help-breathe { font-size: 1.1rem; padding: 1rem 1.5rem; }
+    .ask-help-sub { font-weight: 400; opacity: 0.8; }
+    .ask-help-more { color: var(--muted); }
     .ask-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; border-top: 3px solid var(--rule); padding: 1.2rem 0 1.6rem; }
     .ask-ai { display: block; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
     .ask-illo { align-self: start; }

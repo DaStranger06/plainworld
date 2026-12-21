@@ -1,0 +1,41 @@
+{
+  "_about": "Help lines shown by the HelpPanel and the Ask help card. Every service was checked against its provider's own site (source) on the date in checked. scripts/check-help.mjs flags any entry older than 90 days. Only add a number after checking it on the provider's official site.",
+  "worldwide": {
+    "name": "Find A Helpline",
+    "url": "https://findahelpline.com",
+    "about": "Free, confidential helplines in over 130 countries, checked by ThroughLine.",
+    "source": "https://findahelpline.com",
+    "checked": "2026-12-21"
+  },
+  "selfHelp": {
+    "name": "Doing What Matters in Times of Stress",
+    "by": "World Health Organization",
+    "url": "https://www.who.int/publications/i/item/9789240003927",
+    "about": "A free illustrated guide, in many languages.",
+    "checked": "2026-12-21"
+  },
+  "fahCountries": "dz bj bw bf bi cv ci dj sz ga gm gh ke lr mg mw mr mu yt ma mz na ne ng re rw sc sl za tz tg tn ug zm zw ag ar aw bs bb bm bo br ca ky cl co cr cu cw dm do ec sv gf gl gd gp gt gy ht hn jm mq mx ni pa py pe pr lc tt us uy ve vi am az bh bd bt bn kh cn cy ge hk in id ir iq il jp jo kz kw kg la lb mo my mv mn mm np om pk ps ph qa sg kr lk tw th tl tr tm ae vn ye al ad at by be ba bg hr cz dk ee fo fi fr de gi gr gg hu is ie im it je xk lv li lt lu mt md mc me nl mk no pl pt ro ru rs sk si es se ch ua gb as au fj gu ki nr nc nz mp pg ws sb to vu",
+  "countries": {
+    "us": [
+      { "name": "988 Suicide & Crisis Lifeline", "call": "988", "text": "988", "hours": "24/7", "url": "https://988lifeline.org/", "source": "https://988lifeline.org/", "checked": "2026-12-21" }
+    ],
+    "ca": [
+      { "name": "9-8-8 Suicide Crisis Helpline", "call": "988", "text": "988", "hours": "24/7", "url": "https://988.ca/", "source": "https://988.ca/", "checked": "2026-12-21" }
+    ],
+    "gb": [
+      { "name": "Samaritans", "call": "116 123", "hours": "24/7, free", "url": "https://www.samaritans.org/", "source": "https://www.samaritans.org/how-we-can-help/contact-samaritan/", "checked": "2026-12-21" }
+    ],
+    "ie": [
+      { "name": "Samaritans Ireland", "call": "116 123", "hours": "24/7, free", "url": "https://www.samaritans.org/samaritans-ireland/", "source": "https://www.hse.ie/mental-health/services-support/supports-services/", "checked": "2026-12-21" }
+    ],
+    "au": [
+      { "name": "Lifeline", "call": "13 11 14", "text": "0477 13 11 14", "hours": "24/7", "url": "https://www.lifeline.org.au/", "source": "https://www.lifeline.org.au/", "checked": "2026-12-21" }
+    ],
+    "nz": [
+      { "name": "1737, Need to talk?", "call": "1737", "text": "1737", "hours": "24/7, free", "url": "https://1737.org.nz/", "source": "https://1737.org.nz/", "checked": "2026-12-21" }
+    ],
+    "in": [
+      { "name": "Tele-MANAS", "call": "14416", "hours": "24/7, free", "url": "https://telemanas.mohfw.gov.in/", "source": "https://pib.gov.in/PressReleasePage.aspx?PRID=1866498", "checked": "2026-12-21" }
+    ]
+  }
+}

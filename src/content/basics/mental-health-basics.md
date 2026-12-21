@@ -25,6 +25,15 @@ sources:
   - title: "5 steps to mental wellbeing"
     publisher: "NHS"
     url: "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/"
+  - title: "Doing What Matters in Times of Stress: an illustrated guide"
+    publisher: "World Health Organization"
+    url: "https://www.who.int/publications/i/item/9789240003927"
+  - title: "Does asking about suicide and related behaviours induce suicidal ideation? What is the evidence?"
+    publisher: "Psychological Medicine (Dazzi and others, 2014)"
+    url: "https://www.cambridge.org/core/product/FCAEE9E5BC840D76CF10AEBECD921AC9"
+  - title: "Find A Helpline: free helplines worldwide"
+    publisher: "ThroughLine"
+    url: "https://findahelpline.com"
 related: ["sleep-better-basics", "start-running-for-beginners", "time-management-basics"]
 safetyNote: "If you or someone else is in immediate danger or thinking about suicide, contact your local emergency number or a crisis line right away. You do not have to cope alone."
 ---
@@ -59,9 +68,9 @@ Add the foundations: **sleep**, **regular meals**, **daylight** and **less alcoh
 
 ## Quick tools for stressful moments
 
-- **Slow breathing:** breathe in gently through your nose for about four seconds, out for about six. Repeat for a couple of minutes. A longer out-breath helps calm the body.
-- **Grounding (5-4-3-2-1):** name five things you can see, four you can touch, three you can hear, two you can smell and one you can taste.
-- **Write it down:** putting worries on paper makes them more manageable and helps you plan.
+- **Slow breathing:** breathe in gently through your nose for about four seconds, out for about six. Repeat for a couple of minutes. A longer out-breath may help your body settle. [Breathe along in the Hideout](/calm/?breathe=sigh).
+- **Grounding (5-4-3-2-1):** name five things you can see, four you can touch, three you can hear, two you can smell and one you can taste. The [Hideout](/calm/) has a Five senses guide that walks you through it.
+- **Write it down:** putting worries on paper makes them more manageable and helps you plan. The Hideout's Let it go box is a small version of this, and nothing you type is saved.
 - **Break it down:** turn a huge task into the next small step.
 
 ## Watch for warning signs
@@ -87,6 +96,10 @@ If someone talks about suicide, ask them directly. Asking does not put the idea 
 
 ## Getting help
 
-Help comes in many forms: talking to a doctor, counselling and talking therapies, support groups, workplace or school support services, and sometimes medication. Many countries have free helplines and online services. Reaching out early often means recovery is quicker.
+Help comes in many forms: talking to a doctor, counselling and talking therapies, support groups, workplace or school support services, and sometimes medication. Reaching out early often means recovery is quicker.
+
+- **Talk to someone now:** [Find A Helpline](https://findahelpline.com) lists free, private helplines in over 130 countries. Pick your country in the box below this guide to see lines near you.
+- **In danger right now:** call your local emergency number.
+- **Self-help you can start today:** the World Health Organization's free guide [Doing What Matters in Times of Stress](https://www.who.int/publications/i/item/9789240003927) comes in many languages.
 
 Looking after your mind is like looking after your body: small, steady habits matter most, and getting help when something is wrong is the sensible thing to do.

@@ -1,0 +1,82 @@
+---
+// "Need to talk to someone?": a quiet, always-visible panel that works in every country.
+// Find A Helpline first (verified lines in over 130 countries), then the reader's own country.
+// The country is guessed on the device from the browser's language and time zone, never from a
+// server, and saved only in localStorage (see src/lib/help.ts). Numbers live in src/data/help.json.
+import { HELP, pickerCodes } from '../lib/help';
+interface Props { id?: string; heading?: string; level?: 2 | 3; class?: string }
+const { id = 'help', heading = 'Need to talk to someone?', level = 2, class: cls = '' } = Astro.props;
+const names = new Intl.DisplayNames(['en'], { type: 'region' });
+const countries = pickerCodes()
+  .map((c) => ({ c, n: names.of(c.toUpperCase()) || c.toUpperCase() }))
+  .filter((x) => x.n !== x.c.toUpperCase())
+  .sort((a, b) => a.n.localeCompare(b.n));
+const H = level === 3 ? 'h3' : 'h2';
+---
+<section id={id} class:list={['help-panel', cls]} aria-labelledby={`${id}-h`} data-help-panel>
+  <H id={`${id}-h`}>{heading}</H>
+  <p class="help-lead">Free, private helplines in over 130 countries:</p>
+  <a class="help-main" href={HELP.worldwide.url} rel="noopener" target="_blank">{HELP.worldwide.name} <span aria-hidden="true">↗</span></a>
+  <label class="help-pick" for={`${id}-cc`}>Your country</label>
+  <select id={`${id}-cc`} data-help-country>
+    <option value="">Choose a country</option>
+    {countries.map((x) => <option value={x.c}>{x.n}</option>)}
+  </select>
+  <div class="help-list" data-help-list aria-live="polite"></div>
+  <p class="help-sos">In danger right now? Call your local emergency number.</p>
+  <p class="help-fine">Your country choice stays on this device.</p>
+</section>
+
+<script>
+  import { HELP_KEY, guessCountry, servicesFor, fahUrl, dial } from '../lib/help';
+  const el = (tag: string, cls?: string, text?: string) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const link = (href: string, text: string, cls?: string) => { const a = el('a', cls, text) as HTMLAnchorElement; a.href = href; if (/^https:/.test(href)) { a.rel = 'noopener'; a.target = '_blank'; } return a; };
+  function show(panel: HTMLElement, cc: string) {
+    const list = panel.querySelector<HTMLElement>('[data-help-list]')!;
+    list.textContent = '';
+    if (!cc) return;
+    const name = (panel.querySelector<HTMLSelectElement>('[data-help-country]')!.selectedOptions[0]?.textContent) || '';
+    for (const s of servicesFor(cc)) {
+      const row = el('div', 'help-svc');
+      row.append(link(s.url, s.name, 'help-name'));
+      const ways = el('p', 'help-ways');
+      if (s.call) { ways.append('Call '); ways.append(link(`tel:${dial(s.call)}`, s.call, 'help-num')); }
+      if (s.text) { ways.append(s.call ? ' · Text ' : 'Text '); ways.append(link(`sms:${dial(s.text)}`, s.text, 'help-num')); }
+      if (s.hours) ways.append(` · ${s.hours}`);
+      row.append(ways);
+      list.append(row);
+    }
+    list.append(link(fahUrl(cc), servicesFor(cc).length ? `More lines in ${name} ↗` : `Helplines in ${name} ↗`, 'help-more'));
+  }
+  let saved = '';
+  try { saved = localStorage.getItem(HELP_KEY) || ''; } catch {}
+  const guess = saved || guessCountry(navigator.languages || [navigator.language], Intl.DateTimeFormat().resolvedOptions().timeZone);
+  document.querySelectorAll<HTMLElement>('[data-help-panel]').forEach((panel) => {
+    const sel = panel.querySelector<HTMLSelectElement>('[data-help-country]')!;
+    if (guess && sel.querySelector(`option[value="${guess}"]`)) sel.value = guess;
+    show(panel, sel.value);
+    sel.addEventListener('change', () => {
+      try { if (sel.value) localStorage.setItem(HELP_KEY, sel.value); else localStorage.removeItem(HELP_KEY); } catch {}
+      // Keep every panel on the page in step.
+      document.querySelectorAll<HTMLElement>('[data-help-panel]').forEach((p) => { p.querySelector<HTMLSelectElement>('[data-help-country]')!.value = sel.value; show(p, sel.value); });
+    });
+  });
+</script>
+
+<style>
+  .help-panel { border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem 1rem; margin: 2rem 0; max-width: 34rem; font: 400 1rem/1.5 var(--sans); background: color-mix(in srgb, var(--paper) 92%, var(--ink)); color: var(--ink); }
+  .help-panel :is(h2, h3) { font: 600 1.25rem/1.2 var(--sans); margin: 0 0 0.4rem; letter-spacing: 0; }
+  .help-lead { margin: 0 0 0.35rem; color: var(--muted); }
+  .help-main { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; font-size: 1.1rem; color: var(--link, var(--ink)); }
+  .help-pick { display: block; margin: 0.8rem 0 0.25rem; font-weight: 600; font-size: 0.95rem; }
+  .help-panel select { min-height: 44px; width: 100%; max-width: 22rem; font: inherit; padding: 0 0.6rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .help-list:empty { display: none; }
+  .help-list { margin-top: 0.8rem; display: grid; gap: 0.6rem; }
+  .help-svc { border-top: 1px solid var(--line); padding-top: 0.6rem; }
+  .help-name { font-weight: 650; color: var(--ink); }
+  .help-ways { margin: 0.15rem 0 0; }
+  .help-num { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.15rem; font-weight: 700; font-size: 1.15rem; color: var(--link, var(--ink)); }
+  .help-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--link, var(--ink)); }
+  .help-sos { margin: 0.8rem 0 0; font-weight: 600; }
+  .help-fine { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--muted); }
+</style>

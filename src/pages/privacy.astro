@@ -2,19 +2,38 @@
 import Page from '../layouts/Page.astro';
 import { SITE } from '../site.config';
 ---
-<Page title="Privacy" description="Sekai's privacy policy: what data the site collects (very little) and why." updated="8 December 2026">
-  <p>{SITE.name} is a static website. It does not use accounts, advertising trackers or third-party cookies.</p>
-  <h2>What is stored</h2>
+<Page title="Privacy" description="Sekai's privacy policy: what stays on your device, what is sent to other services, and why." updated="21 December 2026">
+  <p>{SITE.name} is a static website. It has no accounts, no advertising, no analytics and no tracking cookies.</p>
+
+  <h2>What stays on your device</h2>
+  <p>These are saved in your own browser (local storage). They never leave your device, and clearing your browser's site data deletes them.</p>
   <ul>
-    <li><strong>Your theme choice.</strong> If you switch between light and dark mode, that choice is saved in your own browser (local storage). It never leaves your device.</li>
-    <li><strong>Search.</strong> Site search runs entirely in your browser. Your search terms are not sent to us.</li>
-    <li><strong>Server logs.</strong> Our hosting provider may keep standard request logs (such as IP address and pages requested) for security and reliability, under its own privacy policy.</li>
+    <li><strong>Your settings:</strong> light or dark mode, Hideout sound levels and breathing choice, game sound, and the country you pick for help lines.</li>
+    <li><strong>Things you write:</strong> your Hideout to-do list, journal notes and words you highlight on articles.</li>
+    <li><strong>Your progress:</strong> guides you stamp as learned and when they come due back, quiz answers, game scores, Stash, days you visited, and your place in a book or the Qur'an.</li>
+    <li><strong>Prayer room:</strong> your prayer time method and, only if you tap to share it, your location for prayer times, rounded to about a kilometre.</li>
+    <li><strong>Weather:</strong> the latest weather for your area, kept for 30 minutes.</li>
   </ul>
+  <p>Words you type into "Let it go" in the Hideout are not saved at all.</p>
+
+  <h2>What is sent to other services</h2>
+  <ul>
+    <li><strong>Search.</strong> Site search runs in your browser. Your search terms are not sent anywhere.</li>
+    <li><strong>Ask.</strong> Your question is sent from your browser to Wikipedia (Wikimedia Foundation) to fetch a short answer and picture. If AI answers are on, the question also goes to our answer service on Cloudflare, which uses Cloudflare Turnstile to check you are human and a Cloudflare Workers AI model to write the answer. We do not log or keep questions. If a question sounds like someone is going through a hard time, the page shows help lines instead and sends the question nowhere.</li>
+    <li><strong>Night Owl.</strong> The hangout keeps a live connection to our service on Cloudflare while the page is open. It sends only what other visitors see: your light's colour, where you walk or sit, the drink in your hand, the gestures you tap, piano notes, darts and jukebox picks. Your light gets a random name for that visit only. There is no chat and no account. When you leave, your light disappears and nothing about you is kept. The room remembers only which song its jukebox is playing.</li>
+    <li><strong>Weather and the sky.</strong> To match the page to your season and weather, your browser asks Open-Meteo for the weather at the main city of your time zone. If you have already allowed this site to know your location, it uses that instead, rounded to about 10 kilometres.</li>
+    <li><strong>Matchday.</strong> Scores come through our Cloudflare service, which fetches them from ESPN. Team logos load from ESPN's image server.</li>
+    <li><strong>Prayer room and Night Owl music.</strong> Qur'an verses come from AlQuran.cloud, and recordings stream from the Internet Archive.</li>
+    <li><strong>Help lines.</strong> Links to Find A Helpline and other help services open their own sites. We never look up where you are to choose your country: it is guessed on your device from your browser's language and time zone.</li>
+  </ul>
+  <p>Each of these services may keep standard request logs, such as your IP address, under its own privacy policy. Our hosting provider, GitHub Pages, may do the same.</p>
+
   <h2>Links to other sites</h2>
-  <p><strong>Ask page.</strong> When you use the Ask page, your question is sent from your browser to Wikipedia (run by the Wikimedia Foundation) to fetch a short answer and picture. Wikimedia handles that request under its own privacy policy. We do not store your questions. If AI answers are switched on, your question is also sent to our answer service on Cloudflare, which uses Cloudflare Turnstile to check you are human and a Cloudflare Workers AI model to write the answer. We do not log or keep the questions, though Cloudflare processes the request under its own privacy policy.</p>
   <p>Articles link to their sources. Other websites have their own privacy policies.</p>
+
   <h2>Changes</h2>
   <p>If we add analytics or anything else that collects data, we will update this page first.</p>
+
   <h2>Contact</h2>
   <p><a href={SITE.contactUrl} rel="noopener">Write to us on GitHub</a></p>
 </Page>
