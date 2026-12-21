@@ -74,7 +74,7 @@ const jsonLd = [
       <div class="conf" data-conf="b" role="group" aria-label="Know this already?"><span class="conf-k">Know this already?</span><button type="button" data-v="1" aria-pressed="false">Not yet</button><button type="button" data-v="2" aria-pressed="false">A little</button><button type="button" data-v="3" aria-pressed="false">Mostly</button><button type="button" data-v="4" aria-pressed="false">Yes</button><p class="conf-out" data-conf-out aria-live="polite" hidden></p></div>
     </header>
     {!Model && <figure class="article-figure">
-      <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={`Illustration: ${d.title}`} />
+      <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={d.title} />
     </figure>}
     </div>
     {Model && <Model />}
