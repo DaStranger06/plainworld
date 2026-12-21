@@ -191,6 +191,10 @@ const calmLd = [
           <button type="submit" class="share-fact" id="letgo-btn">Into the stove</button>
         </form>
         <p class="tool-note">Nothing is saved or sent.</p>
+
+        <h2 id="h-reset">Stuck or scattered?</h2>
+        <a class="share-fact calm-reset" href="/reset/">Open Reset</a>
+        <p class="tool-note">Start a task, restart after a lost day, read one paragraph at a time, or practise tracing.</p>
       </section>
       <section aria-labelledby="h-sounds" class="calm-sounds">
         <h2 id="h-sounds">Sounds</h2>
@@ -266,6 +270,7 @@ const calmLd = [
   .calm.breathing * { animation-play-state: paused !important; }
   .calm.breathing .breathe { background: rgb(24 20 17 / 0.72); }
   .breathe-stop { position: absolute; top: 4%; right: 3%; pointer-events: auto; min-height: 44px; min-width: 64px; padding: 0 1rem; border: 1px solid rgb(255 248 224 / 0.6); border-radius: 999px; background: rgb(24 20 17 / 0.6); color: #fff8e0; font: 600 0.95rem/1 var(--sans); cursor: pointer; }
+  .calm-reset { display: inline-flex; align-items: center; text-decoration: none; }
   .h-unit { font-weight: 500; color: var(--muted); font-size: 0.85em; }
   /* Room tabs wrap on phones so all eight rooms are in view. */
   @media (max-width: 760px) { .room-nav { flex-wrap: wrap; justify-content: center; overflow: visible; } .room-nav button { min-height: 44px; padding: 0.55rem 0.8rem; } }

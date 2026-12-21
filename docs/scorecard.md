@@ -14,3 +14,14 @@ Six scores from 0 to 10, from Siam's brief ("make Sekai an 11/10 site for anxiou
 | Craft | 6 | Tap targets raised to 44 px on calm controls, tabs wrap on phones, reduced motion skips smooth scrolling. Lighthouse and axe not run yet. |
 
 Next round: "Why this works" notes with sources on each calm tool, Lighthouse and axe on /calm/ and /ask/, then the P2 and P3 items.
+
+## Round 2, 21 December 2026
+
+| Area | Score | Evidence |
+|---|---|---|
+| Calm | 7 | Unchanged from round 1. Reset adds "How are you right now?" with three answers, each one tap from a tool. |
+| Learning | 7 | Reading trainer: five paragraphs, a line in your own words unlocks the next, a summary of your lines at the end. Tested on the mental health guide at 375 and 1440 px. |
+| Trust | 6 | Every Reset tool has a "Why this works" note with its source and says plainly when evidence is mixed (task starter) or only shows a link (forgive and restart). The Mills mind-wandering figure (20 to 40%) comes from Siam's brief; the source page could not be re-opened this round, so it is unchecked. Calm breathing still has no on-page source. |
+| Craft | 6 | Tracing works with mouse in tests (pointer events, so touch and pen use the same path); not yet tried on a real phone or stylus. Lighthouse and axe still not run. |
+
+Explainers and Safety unchanged from round 1.
