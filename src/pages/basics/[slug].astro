@@ -72,7 +72,7 @@ const jsonLd = [
       <QuickCards quiz={d.quiz ?? []} url={`/basics/${guide.id}/`} />
     </header>
     {!Model && <figure class="article-figure">
-      <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={`Illustration: ${d.title}`} />
+      <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={d.title} />
     </figure>}
     </div>
     {Model && <Model />}

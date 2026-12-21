@@ -6,6 +6,11 @@ import { BASICS_CATEGORIES, PAGES } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
 const guides = await getBasics();
 const calls = callNumbers(guides);
+// Minutes to read, from the guide's own "timeToLearn" ("15 minutes to read; 30 the first time" gives 15).
+const mins = (t: string) => { const m = /(\d+)(?:\s*to\s*\d+)?\s*(hour|min)/.exec(t); return m ? Number(m[1]) * (m[2] === 'hour' ? 60 : 1) : 0; };
+const label = (n: number) => (n >= 60 ? `${n / 60} hr` : `${n} min`);
+const SHORT = 12; // every guide says 10 minutes or more, so "short" means 12 minutes or less
+const shortCount = guides.filter((g) => mins(g.data.timeToLearn) <= SHORT).length;
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Basics', href: '/basics/' }];
 // The catalogue: one drawer per subject, every guide listed by call number. Titles only, so the whole
 // library fits on a screen or two (the old page listed four cards per subject and ran to 7,800px).
@@ -20,6 +25,7 @@ const groups = Object.entries(BASICS_CATEGORIES)
       <h1>{PAGES.basics.name} <span class="bh-count">Basics: {guides.length} guides to how things work</span></h1>
       <div class="basics-actions">
         <button type="button" class="btn" id="surprise">Surprise me</button>
+        <button type="button" class="btn btn-line" id="short-only" aria-pressed="false">Short ones <span class="short-n">({shortCount})</span></button>
         <a class="learn-progress" href="/saved/" id="learn-progress" hidden><span class="meter"><span id="lp-fill"></span></span><span id="lp-text"></span></a>
       </div>
     </header>
@@ -35,7 +41,7 @@ const groups = Object.entries(BASICS_CATEGORIES)
           </header>
           <ol class="drawer-list">
             {g.items.map((x) => (
-              <li class="story"><span class="callno">{calls.get(x.id)}</span><h3><a href={`/basics/${x.id}/`}>{x.data.title}</a></h3><span class="learned-badge" aria-label="Learned"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3 8.5 3 3 7-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+              <li class="story" data-short={mins(x.data.timeToLearn) <= SHORT ? '' : undefined}><span class="callno">{calls.get(x.id)}</span><h3><a href={`/basics/${x.id}/`}>{x.data.title}</a><span class="g-min">{label(mins(x.data.timeToLearn))}</span></h3><span class="learned-badge" aria-label="Learned"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3 8.5 3 3 7-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
             ))}
           </ol>
         </section>
@@ -65,6 +71,11 @@ const groups = Object.entries(BASICS_CATEGORIES)
     .drawer-list li::after { content: ''; position: absolute; left: -0.8rem; right: -0.8rem; top: 2px; bottom: 2px; border-radius: 12px; background: var(--c); opacity: 0; z-index: -1; transform: scaleX(0.96); transition: opacity 200ms, transform 260ms cubic-bezier(.2,.8,.2,1); }
     .drawer-list li { isolation: isolate; }
     .drawer-list li:hover::after { opacity: 0.1; transform: none; }
+    .g-min { display: block; margin-top: 0.2rem; font: 500 0.85rem/1.2 var(--sans); color: var(--muted); }
+    .short-n { font-weight: 400; opacity: 0.8; }
+    #short-only[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+    .catalogue.short-only .drawer-list li:not([data-short]) { display: none; }
+    .catalogue.short-only .drawer:not(:has(li[data-short])) { display: none; }
     .drawer-list .learned-badge { color: var(--accent); align-self: center; }
     .drawer-list li.is-learned h3 a { color: var(--ink-2); }
     @media (max-width: 800px) { .drawer { grid-template-columns: 1fr; padding: 0.5rem 0.5rem 0.2rem; } .drawer-head { position: relative; min-height: 0; gap: 1.4rem; } .drawer-head::before { font-size: 6rem; bottom: -1.4rem; } .drawer-list { padding-inline: 0.9rem; } }
@@ -81,6 +92,11 @@ const groups = Object.entries(BASICS_CATEGORIES)
       location.href = pool[Math.floor(Math.random() * pool.length)].href;
     };
     document.getElementById('surprise')?.addEventListener('click', surprise);
+    // Short ones: only guides of 12 minutes or less. The choice is kept for this visit only.
+    const shortBtn = document.getElementById('short-only')!; const cat = document.querySelector('.catalogue')!;
+    const setShort = (on: boolean) => { shortBtn.setAttribute('aria-pressed', String(on)); cat.classList.toggle('short-only', on); try { sessionStorage.setItem('pw-short', on ? '1' : ''); } catch {} };
+    shortBtn.addEventListener('click', () => setShort(shortBtn.getAttribute('aria-pressed') !== 'true'));
+    try { if (sessionStorage.getItem('pw-short')) setShort(true); } catch {}
     if (location.hash === '#surprise') { history.replaceState(null, '', location.pathname); surprise(); }
     const n = links.filter((a) => learned.has(strip(a.pathname))).length;
     if (n > 0) {
