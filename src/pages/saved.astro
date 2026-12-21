@@ -1,22 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import { PAGES } from '../site.config';
-import { getBasics, callNumbers } from '../lib/content';
-const guides = await getBasics();
-const calls = callNumbers(guides);
-const total = guides.length;
-// What "Due back" needs to quiz you on a guide without opening it: its title, call number and the points it teaches.
-const shelf = Object.fromEntries(guides.map((g) => [`/basics/${g.id}/`, { t: g.data.title, c: calls.get(g.id), p: g.data.youWillLearn }]));
+import { PAGES, BASICS_CATEGORIES } from '../site.config';
+import { getBasics } from '../lib/content';
+import '../styles/learn.css';
+const total = (await getBasics()).length;
+const cats = Object.fromEntries(Object.entries(BASICS_CATEGORIES).map(([k, v]) => [k, v.label]));
 ---
-<Base title="Your shelf: saved, learned and due back" description="Articles you saved, guides you learned, and the ones due back for a quick check. Stored privately in your browser." noindex>
+<Base title="Your shelf: checks, what you know, saved and learned" description="Quick recall checks for what you learned, a private map of what you know, and articles you saved. Stored only in your browser." noindex>
   <div class="wrap shelf-page" data-total={total}>
-    <header class="page-head"><h1>{PAGES.shelf.name}<span class="h-plain">Saved, learned and due back</span></h1>
-      <p class="lede">Kept in this browser only. No account, nothing sent to us.</p></header>
+    <header class="page-head"><h1>{PAGES.shelf.name}<span class="h-plain">What you know, and what comes back</span></h1>
+      <p class="lede">Kept in this browser only. No account, nothing sent to us. <a href="/learn/">How this helps you learn</a></p></header>
 
     <section id="due" class="shelf-sec" aria-labelledby="due-h">
       <h2 id="due-h" class="plate">Due back</h2>
-      <div id="due-list" class="due-list"></div>
-      <p class="muted shelf-empty" id="due-empty"></p>
+      <p class="due-line" id="due-line" aria-live="polite"></p>
+      <div id="due-box" class="due-box"></div>
+    </section>
+
+    <section id="know" class="shelf-sec" aria-labelledby="know-h">
+      <h2 id="know-h" class="plate">What you know now</h2>
+      <ul class="know-facts" id="know-facts"></ul>
+      <div class="know-map" id="know-map"></div>
+      <p class="muted shelf-empty" id="know-empty">Ideas show up here once you recall them from memory, not just read them.</p>
     </section>
 
     <section class="shelf-sec" aria-labelledby="learned-h">
@@ -31,85 +36,120 @@ const shelf = Object.fromEntries(guides.map((g) => [`/basics/${g.id}/`, { t: g.d
       <ul class="saved-list" id="saved-list"></ul>
       <p class="muted shelf-empty" id="saved-empty">Nothing saved. Tap Save on any article.</p>
     </section>
-  </div>
-  <template id="due-tpl">
-    <article class="index-card due-card">
-      <h3 class="dc-title"><span class="callno"></span> <a></a></h3>
-      <p class="dc-ask">Before you look: what can you remember about this?</p>
-      <button type="button" class="btn btn-line dc-show">Show the points</button>
-      <div class="dc-back" hidden>
-        <ul></ul>
-        <p class="dc-q">Did you remember most of these?</p>
-        <div class="dc-actions"><button type="button" class="btn dc-yes">I remembered</button><button type="button" class="btn btn-line dc-no">Not yet</button><a class="dc-reread">Reread</a></div>
+
+    <section class="shelf-sec shelf-quiet" aria-labelledby="remind-h">
+      <h2 id="remind-h" class="plate">A reminder, if you want one</h2>
+      <p>Off unless you add it. It goes in your own calendar, at a time you pick, and Sekai never sees it.</p>
+      <div class="remind-row">
+        <label>After <select id="remind-after"><option>breakfast</option><option>lunch</option><option>work</option><option>dinner</option><option>my commute</option></select></label>
+        <label>at <input type="time" id="remind-time" value="08:30" /></label>
+        <button type="button" class="btn btn-line" id="remind-get">Add to my calendar</button>
       </div>
-    </article>
-  </template>
+    </section>
+
+    <section class="shelf-sec shelf-quiet" aria-labelledby="data-h">
+      <h2 id="data-h" class="plate">Your data</h2>
+      <p>Everything above lives in this browser. Take a copy, or wipe it.</p>
+      <div class="remind-row">
+        <button type="button" class="btn btn-line" id="data-export">Export my data</button>
+        <button type="button" class="btn btn-line" id="data-wipe">Delete everything</button>
+      </div>
+      <p class="rc-msg" id="data-msg" aria-live="polite"></p>
+    </section>
+  </div>
   <style>
     .shelf-sec { margin-top: 3rem; }
     .shelf-sec > .plate { margin-bottom: 1.2rem; }
     .shelf-empty { margin: 0; }
     .shelf-count { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1rem; color: var(--ink-2); }
     .shelf-count .meter { width: 10rem; }
-    .due-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1.6rem; }
-    .due-card { display: flex; flex-direction: column; align-items: flex-start; }
-    .dc-title { align-self: stretch; min-width: 0; margin: 0; min-height: 1.9rem; font: 650 1rem/2rem var(--sans); letter-spacing: 0; display: flex; gap: 0.6rem; align-items: baseline; overflow: hidden; }
-    .dc-title a { min-width: 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
-    .dc-title a:hover { text-decoration: underline; }
-    .dc-ask, .dc-q { margin: 0.7rem 0 0; font: 400 1.02rem/1.75rem var(--sans); color: var(--ink); }
-    .dc-show { margin-top: 0.6rem; }
-    .dc-back { width: 100%; }
-    .dc-back ul { margin-top: 0 !important; }
-    .dc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.7rem; }
-    .dc-reread { font-size: 0.92rem; }
-    .due-card.done { opacity: 0.6; }
+    .due-line { margin: 0 0 1rem; font: 500 var(--t0)/1.5 var(--sans); color: var(--ink); max-width: var(--measure); }
+    .due-box { max-width: 40rem; }
+    .shelf-quiet p { max-width: var(--measure); color: var(--ink-2); }
+    .remind-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-top: 0.8rem; }
+    .remind-row label { font: 500 0.98rem/1 var(--sans); display: inline-flex; align-items: center; gap: 0.5rem; }
+    .remind-row select, .remind-row input { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); }
   </style>
   <style is:global>
+    .shelf-page .know-facts { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; gap: 0.4rem; max-width: var(--measure); }
+    .shelf-page .know-facts li { font: 400 1.02rem/1.6 var(--sans); color: var(--ink); }
+    .shelf-page .know-facts strong { font-family: var(--print); font-weight: 400; font-size: var(--t1); line-height: 1; margin-right: 0.35rem; color: var(--accent); }
+    .shelf-page .know-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.6rem 2.4rem; }
+    .shelf-page .know-map h3 { margin: 0 0 0.4rem; font: 650 0.8rem/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .shelf-page .know-map ul { list-style: none; margin: 0; padding: 0; }
+    .shelf-page .know-map li { padding: 0.35rem 0; border-top: 1px solid var(--line); font: 400 0.98rem/1.45 var(--sans); }
+    .shelf-page .know-map li a { color: var(--ink); text-decoration: none; }
+    .shelf-page .know-map li a:hover { text-decoration: underline; }
+    .shelf-page .know-map li span { color: var(--muted); font-size: 0.85rem; margin-left: 0.3rem; }
     .shelf-page .saved-list .stamp { align-self: flex-start; margin: 0.35rem 0 0.2rem 0.2rem; font-size: 0.68rem; }
   </style>
-  <script define:vars={{ shelf }}>window.__pwShelf = shelf;</script>
+  <script define:vars={{ cats }}>window.__pwCats = cats;</script>
   <script>
     import { getList, removeItem, href, type Item } from '../lib/reader';
-    import { lend, unlend, loan, dueList, allLoans, returned, stampDate } from '../lib/review';
-    const shelf = (window as any).__pwShelf as Record<string, { t: string; c: string; p: string[] }>;
+    import { lend, unlend, loan, stampDate } from '../lib/review';
+    import { cards, sync, todayQueue, load, worth, ourKeys, type Card } from '../lib/learn';
+    import { later, recalled, calibration, daysThisWeek, doneToday, DAILY_CAP } from '../lib/learn-core';
+    import { runChecks, worthAsk } from '../lib/recall-ui';
+    const cats = (window as any).__pwCats as Record<string, string>;
     const page = document.querySelector<HTMLElement>('.shelf-page')!;
     const total = Number(page.dataset.total);
     const $ = (id: string) => document.getElementById(id)!;
-    // Guides learned before "Due back" existed get a loan from the day they were learned.
+    // Guides learned before cards existed are enrolled from the day they were learned.
     for (const i of getList('learned')) if (i.kind === 'basics' && !loan(i.url)) lend(i.url, i.at ?? Date.now());
-    const later = (t: number) => { const d = Math.round((t - Date.now()) / 86400000); return d <= 1 ? 'tomorrow' : `in ${d} days`; };
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-    function renderDue() {
-      const box = $('due-list'); box.textContent = '';
-      const due = dueList().filter(([u]) => shelf[u]);
-      const tpl = $('due-tpl') as HTMLTemplateElement;
-      for (const [url] of due) {
-        const g = shelf[url];
-        const card = (tpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
-        card.querySelector('.callno')!.textContent = g.c;
-        const a = card.querySelector<HTMLAnchorElement>('.dc-title a')!; a.href = href(url); a.textContent = g.t;
-        card.querySelector<HTMLAnchorElement>('.dc-reread')!.href = href(url);
-        const ul = card.querySelector('.dc-back ul')!;
-        g.p.forEach((p) => { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
-        const show = card.querySelector<HTMLButtonElement>('.dc-show')!;
-        show.addEventListener('click', () => { show.remove(); card.querySelector<HTMLElement>('.dc-back')!.hidden = false; card.querySelector<HTMLElement>('.dc-yes')!.focus(); });
-        const answer = (ok: boolean) => {
-          const l = returned(url, ok);
-          card.classList.add('done');
-          card.querySelector('.dc-back')!.innerHTML = '';
-          const p = document.createElement('p'); p.className = 'dc-q'; p.textContent = ok ? `Back on the shelf. Next check ${later(l.due)}.` : 'No problem. It comes back tomorrow.';
-          card.querySelector('.dc-back')!.appendChild(p);
-          renderLearned();
-        };
-        card.querySelector('.dc-yes')!.addEventListener('click', () => answer(true));
-        card.querySelector('.dc-no')!.addEventListener('click', () => answer(false));
-        box.appendChild(card);
+    async function renderDue() {
+      const all = await cards(); const byId = new Map(all.map((c) => [c.id, c]));
+      const s = sync(all);
+      const ids = todayQueue((id) => byId.has(id));
+      const box = $('due-box'), line = $('due-line'); box.textContent = '';
+      if (ids.length) {
+        // An invitation, never a debt: no "overdue", and never more than five in a day.
+        line.textContent = ids.length === 1 ? '1 idea is ready for a quick check.' : `${ids.length} ideas are ready for a quick check.`;
+        runChecks(box, ids.map((id) => byId.get(id)!), {
+          where: 'due',
+          onEnd: () => {
+            line.textContent = 'Done for today. Come back tomorrow if you like.';
+            const end = document.createElement('div'); end.className = 'rc rc-end'; box.append(end);
+            worthAsk(end, 'due', worth); renderKnow(all);
+          },
+        });
+        return;
       }
-      const next = allLoans().find(([u, l]) => shelf[u] && l.due > Date.now());
-      const empty = $('due-empty');
-      empty.hidden = due.length > 0;
-      empty.textContent = allLoans().length === 0
-        ? 'Stamp a guide learned and it comes back here the next day for a quick check, then after 3, 7 and 16 days.'
-        : next ? `Nothing due today. Next: ${shelf[next[0]].t}, ${later(next[1].due)}.` : 'Nothing due today.';
+      const next = Object.entries(s.cards).filter(([id]) => byId.has(id)).sort((a, b) => a[1].due - b[1].due)[0];
+      if (doneToday(s.cards, Date.now()) >= DAILY_CAP) line.textContent = 'That is today’s checks done. The rest can wait.';
+      else if (!next) line.textContent = 'Stamp a guide learned and its key ideas come back here for a quick check after 1, 3, 7, 21 and 60 days.';
+      else line.textContent = `Nothing to check today. Next up: ${byId.get(next[0])!.t}, ${later(next[1].due, Date.now())}.`;
+    }
+
+    function renderKnow(all: Card[]) {
+      const s = load(); const now = Date.now(); const byId = new Map(all.map((c) => [c.id, c]));
+      const r = recalled(s.cards, now);
+      const facts = $('know-facts'); facts.textContent = '';
+      const fact = (n: number | string, text: string) => { const li = document.createElement('li'); const b = document.createElement('strong'); b.textContent = String(n); li.append(b, text); facts.append(li); };
+      if (r.ids.length) {
+        fact(r.thisMonth, ` ${r.thisMonth === 1 ? 'idea' : 'ideas'} recalled from memory this month${r.lastMonth ? ` (last month: ${r.lastMonth})` : ''}.`);
+        const days = daysThisWeek(s.days, now); if (days) fact(days, ` ${days === 1 ? 'day' : 'days'} with some learning this week. Rest days count too.`);
+        const cal = calibration(s.cards);
+        if (cal.sure.n >= 3) fact(`${Math.round((cal.sure.right / cal.sure.n) * 100)}%`, ` of the time you felt sure, you were right${cal.guess.n >= 3 ? `; when guessing, ${Math.round((cal.guess.right / cal.guess.n) * 100)}%` : ''}. Close to your gut means you can trust it.`);
+        const up = Object.values(s.conf).filter((c) => c.b && c.a && c.a > c.b).length;
+        if (up) fact(up, ` ${up === 1 ? 'guide' : 'guides'} you feel surer about than before you read ${up === 1 ? 'it' : 'them'}.`);
+      }
+      // The map: only ideas recalled correctly, grouped by subject. Never compared with anyone else.
+      const groups = new Map<string, Map<string, { u: string; n: number }>>();
+      for (const id of r.ids) {
+        const c = byId.get(id); if (!c) continue;
+        const g = c.c === 'news' ? 'From the news' : cats[c.c] ?? 'Other';
+        if (!groups.has(g)) groups.set(g, new Map());
+        const m = groups.get(g)!; const e = m.get(c.t) ?? { u: c.u, n: 0 }; e.n++; m.set(c.t, e);
+      }
+      const map = $('know-map'); map.textContent = '';
+      for (const [g, m] of groups) {
+        const col = document.createElement('div'); const h = document.createElement('h3'); h.textContent = g; const ul = document.createElement('ul');
+        for (const [t, e] of m) { const li = document.createElement('li'); const a = document.createElement('a'); a.href = href(e.u); a.textContent = t; li.append(a); if (e.n > 1) { const sp = document.createElement('span'); sp.textContent = `${e.n} ideas`; li.append(sp); } ul.append(li); }
+        col.append(h, ul); map.append(col);
+      }
+      $('know-empty').hidden = groups.size > 0;
     }
 
     function renderList(name: 'saved' | 'learned') {
@@ -123,7 +163,7 @@ const shelf = Object.fromEntries(guides.map((g) => [`/basics/${g.id}/`, { t: g.d
         if (name === 'learned') {
           const st = document.createElement('span'); st.className = 'stamp';
           const l = loan(i.url);
-          st.innerHTML = `<b>LEARNED</b><span>${stampDate(i.at ?? Date.now())}</span>${l ? `<span>Due ${stampDate(l.due)}</span>` : ''}`;
+          st.innerHTML = `<b>LEARNED</b><span>${stampDate(i.at ?? Date.now())}</span>${l ? `<span>Back ${stampDate(l.due)}</span>` : ''}`;
           li.append(st);
         } else {
           const p = document.createElement('p'); p.textContent = i.desc; li.append(p);
@@ -140,7 +180,37 @@ const shelf = Object.fromEntries(guides.map((g) => [`/basics/${g.id}/`, { t: g.d
       $('meter-fill').style.transform = `scaleX(${Math.min(1, n / total)})`;
       page.querySelector('[role=progressbar]')!.setAttribute('aria-valuenow', String(n));
     }
-    const renderLearned = () => { renderList('learned'); meter(); };
-    renderDue(); renderLearned(); renderList('saved');
+
+    const download = (name: string, type: string, text: string) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    };
+    // A plain calendar event that repeats daily. Neutral words, no guilt, and the reader can delete it any time.
+    $('remind-get').addEventListener('click', () => {
+      const [h, m] = (($('remind-time') as HTMLInputElement).value || '08:30').split(':');
+      const after = ($('remind-after') as HTMLSelectElement).value;
+      const d = new Date(); d.setDate(d.getDate() + 1);
+      const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      const url = location.origin + href('/saved/#due');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sekai//Learn//EN', 'BEGIN:VEVENT', `UID:sekai-${Date.now()}@sekai`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+        `DTSTART:${day}T${h}${m}00`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', `SUMMARY:Sekai after ${after}`, `DESCRIPTION:A few ideas may be ready for a quick check. Skip it any day you like. ${url}`, `URL:${url}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      download('sekai-reminder.ics', 'text/calendar', ics);
+    });
+    $('data-export').addEventListener('click', () => {
+      const out: Record<string, unknown> = {}; for (const k of ourKeys()) { const v = localStorage.getItem(k); try { out[k] = JSON.parse(v ?? 'null'); } catch { out[k] = v; } }
+      download(`sekai-data-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', JSON.stringify(out, null, 2));
+      $('data-msg').textContent = 'Saved a copy to your downloads.';
+    });
+    // Two taps, no pop-up: the button asks once in its own words, then wipes.
+    const wipe = $('data-wipe') as HTMLButtonElement; let armed = 0;
+    wipe.addEventListener('click', () => {
+      if (!armed) { wipe.textContent = 'Tap again to delete it all'; armed = window.setTimeout(() => { armed = 0; wipe.textContent = 'Delete everything'; }, 6000); return; }
+      clearTimeout(armed); armed = 0; for (const k of ourKeys()) localStorage.removeItem(k);
+      wipe.textContent = 'Delete everything'; $('data-msg').textContent = 'Done. Nothing from Sekai is left in this browser.';
+      renderList('learned'); renderList('saved'); meter(); renderDue(); cards().then(renderKnow);
+    });
+
+    renderList('learned'); meter(); renderList('saved');
+    renderDue(); cards().then(renderKnow);
   </script>
 </Base>

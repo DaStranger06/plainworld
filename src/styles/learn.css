@@ -1,0 +1,40 @@
+/* Recall checks (src/lib/recall-ui.ts) and Today's three. Calm by design: no red, no crosses, no timers. */
+.rc { display: grid; gap: 0.7rem; padding: var(--s3); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.rc-src { margin: 0; font: 500 0.85rem/1.4 var(--sans); color: var(--muted); }
+.rc-src a { color: inherit; }
+.rc-q { margin: 0; font: 400 var(--t0)/1.45 var(--serif); color: var(--ink); text-wrap: pretty; }
+.rc-hint { margin: 0; font: italic 400 0.95rem/1.5 var(--serif); color: var(--ink-2); }
+.rc-area { display: grid; gap: 0.7rem; }
+.rc-label { font: 500 0.88rem/1.3 var(--sans); color: var(--ink-2); }
+.rc-input { width: 100%; font: 400 1rem/1.5 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 0.8rem; resize: vertical; min-height: 44px; }
+.rc-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.rc-actions, .rc-grade, .worth-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.8rem; }
+.rc-grade .rc-k { flex-basis: 100%; }
+.rc-k { margin: 0; font: 650 0.78rem/1.3 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.rc-yours { margin: 0; padding-left: 0.8rem; border-left: 2px solid var(--line); font: 400 1rem/1.55 var(--sans); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rc-back { display: grid; gap: 0.45rem; }
+.rc-ans { margin: 0; padding-left: 1.2rem; font: 500 1.02rem/1.55 var(--sans); color: var(--ink); }
+.rc-why { margin: 0; font: 400 0.98rem/1.6 var(--sans); color: var(--ink-2); }
+.rc-foot { display: grid; gap: 0.5rem; justify-items: start; }
+.rc-msg { margin: 0; font: 500 1rem/1.5 var(--sans); color: var(--ink); }
+.rc-soft { color: var(--ink-2); font-weight: 400; }
+.rc-opts { display: grid; gap: 0.5rem; }
+.rc-opt { text-align: left; font: 500 1rem/1.4 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 0.9rem; min-height: 44px; cursor: pointer; }
+.rc-opt:hover { border-color: var(--ink); }
+.rc-dunno, .rc-mic { min-height: 44px; }
+.rc-end { margin-top: 1rem; }
+.worth { display: grid; gap: 0.6rem; justify-items: start; }
+.worth .rc-input { max-width: 28rem; }
+
+/* One-tap confidence on guides: before you read, and after Say it back. */
+.conf { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; margin: 0.9rem 0 0; font: 500 0.9rem/1.3 var(--sans); color: var(--ink-2); }
+.conf-k { margin-right: 0.3rem; }
+.conf button { font: 500 0.88rem/1 var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 0 0.8rem; min-height: 36px; cursor: pointer; }
+.conf button:hover { border-color: var(--ink); }
+.conf button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.conf-out { flex-basis: 100%; margin: 0.2rem 0 0; color: var(--ink-2); }
+
+/* Teach it back, inside Say it back. */
+.teach { display: grid; gap: 0.6rem; margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px dashed var(--line); }
+.teach h3 { margin: 0; font: 650 1rem/1.3 var(--sans); }
+.teach p { margin: 0; }
