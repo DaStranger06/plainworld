@@ -8,6 +8,7 @@
 //   Ewer and basin: water for wudu.            Compass on the floor: the qibla from where you are.
 //   Incense burner: light the bakhoor.         Books on the shelf: a du'a from the Qur'an.
 //   Curtain: draw it across the window.        Window: rain; the palm outside: birds.
+//   Card by the beads: today's good deeds.     Open book on the little stand: a hadith (src/data/sunnah.ts).
 // The window light on the floor slides with the sun, and the moon in the window is today's real phase.
 import Rain from './Rain.astro';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
@@ -90,9 +91,23 @@ const art = (l: string) => `${base}art/prayer-${l}-1920.webp`;
     <text class="pr-board-h" x="790" y="214" text-anchor="middle" id="pr-hijri"></text>
   </g>
 
-  <!-- Shelf of books: a du'a from the Qur'an -->
+  <!-- Shelf of books: a du'a from the Qur'an; the open book on its little stand: a hadith -->
   <g class="pr-books" data-pr="dua" role="button" tabindex="0" aria-label="A du'a from the Qur'an">
-    <rect x="740" y="240" width="140" height="86" fill="transparent" />
+    <rect x="740" y="236" width="82" height="92" fill="transparent" />
+  </g>
+  <g class="pr-hadith-book" data-pr="hadith" role="button" tabindex="0" aria-label="A hadith">
+    <rect x="822" y="236" width="66" height="92" fill="transparent" />
+  </g>
+
+  <!-- Today's good deeds: a card pinned to the wall, ticks shown without a tap -->
+  <g class="pr-deeds-card" data-pr="deeds" role="button" tabindex="0" aria-label="Today's good deeds">
+    <rect x="232" y="186" width="70" height="118" fill="transparent" />
+    <rect class="pr-card-shadow" x="242" y="200" width="58" height="96" rx="2" />
+    <rect class="pr-card" x="238" y="196" width="58" height="96" rx="2" />
+    <circle class="pr-pin" cx="267" cy="200" r="2.6" />
+    <text class="pr-card-k" x="267" y="215" text-anchor="middle">Today</text>
+    <text class="pr-card-n" x="267" y="230" text-anchor="middle" id="pr-deeds-n">0 / 7</text>
+    {Array.from({ length: 7 }, (_, i) => <g><rect class="pr-tick" x="245" y={238 + i * 7.6} width="5" height="5" rx="1" /><path class="pr-tick-line" d={`M254 ${240.5 + i * 7.6}h${30 - (i * 7) % 12}`} /></g>)}
   </g>
 
   <!-- Qibla compass on the floor: painted case, live needle -->
@@ -167,6 +182,27 @@ const art = (l: string) => `${base}art/prayer-${l}-1920.webp`;
   .calm[data-phase='night'] .pr-board-k { fill: #3a3430; } .calm[data-phase='night'] .pr-board-n { fill: #16120e; } .calm[data-phase='night'] .pr-board-t { fill: #4a1a16; } .calm[data-phase='night'] .pr-board-h { fill: #2e2822; }
   .calm .pr-needle { transition: transform 1.6s cubic-bezier(.3,1.5,.4,1); } .calm .pr-needle-q { fill: #8e3b2c; } .calm .pr-needle-t { fill: #4a4a52; }
   .calm[data-phase='night'] .pr-needle-q { fill: #5a2420; } .calm[data-phase='night'] .pr-needle-t { fill: #2a2a30; }
+  .calm .scene .pr-wudu .pr-ripples { display: inline; }
+  .calm .pr-card { fill: #f6efde; } .calm .pr-card-shadow { fill: rgb(60 36 20 / 0.18); } .calm .pr-pin { fill: #8e3b2c; }
+  .calm .pr-card-k { fill: #8a7356; font: 600 7.5px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  .calm .pr-card-n { fill: #2b2520; font: 700 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .calm .pr-tick { fill: none; stroke: #a8957a; stroke-width: 0.9; transition: fill 0.4s; } .calm .pr-tick.on { fill: #c99a4e; stroke: #a87c34; }
+  .calm .pr-tick-line { stroke: #cbbca2; stroke-width: 1.4; stroke-linecap: round; }
+  .calm[data-phase='night'] .pr-card { fill: #5e5850; } .calm[data-phase='night'] .pr-card-shadow { fill: rgb(0 0 0 / 0.3); } .calm[data-phase='night'] .pr-pin { fill: #4a2224; }
+  .calm[data-phase='night'] .pr-card-k { fill: #2e2822; } .calm[data-phase='night'] .pr-card-n { fill: #16120e; }
+  .calm[data-phase='night'] .pr-tick { stroke: #3a342e; } .calm[data-phase='night'] .pr-tick.on { fill: #8a7040; stroke: #6a5430; } .calm[data-phase='night'] .pr-tick-line { stroke: #4a443c; }
+  /* Sheets for the deeds list and hadiths (sheets can move to <body> on phones, so these are not scoped to .calm). */
+  .sheet-card .pr-hadith { margin: 0.2rem 0 0.5rem; font: 400 1.12rem/1.55 var(--serif, Georgia, serif); }
+  .pr-deeds { display: grid; gap: 0.15rem; margin: 0.2rem 0 0.6rem; }
+  .pr-deed { -webkit-tap-highlight-color: transparent; display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: start; padding: 0.55rem 0.4rem; border-radius: 10px; cursor: pointer; min-height: 44px; }
+  .pr-deed:hover { background: rgb(201 154 78 / 0.1); }
+  .pr-deed input { width: 1.35rem; height: 1.35rem; margin: 0.1rem 0 0; accent-color: #a87c34; cursor: pointer; }
+  .pr-deed b { display: block; font: 600 1rem/1.3 var(--sans); }
+  .pr-deed small { display: block; margin-top: 0.15rem; font: 400 0.84rem/1.4 var(--sans); color: #7a6d5c; }
+  .pr-deed:has(input:checked) b { color: #8a6428; }
+  .sheet-card .pr-alldone { margin: 0 0 0.6rem; font: 600 0.95rem/1.4 var(--sans); color: #8a6428; text-align: center; } .sheet-card .pr-alldone:empty { display: none; }
+  .pr-today-hadith { margin: 0.4rem 0 0.6rem; padding: 0.8rem 1rem; border-radius: 12px; background: rgb(37 51 90 / 0.07); }
+  .pr-today-hadith h4 { margin: 0 0 0.3rem; font: 700 0.78rem/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: #8a7356; }
   .calm .pr-ripples ellipse { fill: none; stroke: #e8f2f2; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
   .calm .pr-ewer { transform-box: view-box; transform-origin: 192px 452px; transition: transform 0.7s cubic-bezier(.3,.7,.2,1); }
   .calm .pr-ewer-body { fill: #b88a3e; } .calm .pr-ewer-neck { fill: #a87c34; } .calm .pr-ewer-lid { fill: #c99a4e; }
