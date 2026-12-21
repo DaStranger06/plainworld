@@ -162,7 +162,7 @@ export function initPrayer(ctx: Ctx) {
   // ---- Moon and floor light: the real moon phase, and the patch slides with the sun ----
   const moon = $<SVGPathElement>('#pr-moon-lit'); const patch = $<SVGGElement>('#pr-patch-shape');
   const paintSky = () => {
-    const now = new Date(); const ph = moonPhase(now); const r = 15, cx = 520, cy = 112;
+    const now = new Date(); const ph = moonPhase(now); const r = 8, cx = 510, cy = 112;
     // Lit part: the outer half on the lit side plus the terminator, an ellipse of width r·cos(2π·phase).
     const k = Math.cos(ph * 2 * Math.PI); const right = ph < 0.5; const s = right ? 1 : 0;
     const tx = Math.abs(k) * r; const inner = k > 0 ? (right ? 0 : 1) : (right ? 1 : 0);
