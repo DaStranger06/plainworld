@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+// "How Sekai helps you learn": the research behind Due back, Today's three and the confidence taps.
+// Every claim links to the study or a page that reports it. Checked 21 Dec 2026.
+const points = [
+  {
+    h: 'You answer before you look',
+    p: 'Testing yourself and spreading practice over days were the two most useful study habits in a big review of ten techniques. Rereading and highlighting came out low. So every check asks you to answer first, in your own words, then shows the answer.',
+    src: [['Dunlosky and others, 2013', 'https://scholars.duke.edu/publication/954654'], ['A 2021 meta-analysis of the same ten techniques', 'https://www.doi.org/10.3389/feduc.2021.581216']],
+  },
+  {
+    h: 'Ideas come back at growing gaps',
+    p: 'A learned idea returns after 1, 3, 7, 21 and 60 days. Get it and the gap grows. Miss it and it comes back tomorrow. Never more than five checks in a day, so nothing piles up.',
+    src: [['Dunlosky and others, 2013', 'https://scholars.duke.edu/publication/954654']],
+  },
+  {
+    h: 'Explaining it yourself helps',
+    p: 'Putting an idea in your own words, and asking why it is true, rated as moderately useful in the same review. That is what Teach it back and the harder “say why” questions are for.',
+    src: [['Dunlosky and others, 2013', 'https://scholars.duke.edu/publication/954654']],
+  },
+  {
+    h: 'Confidence comes from getting things right',
+    p: 'Succeeding at something a little hard builds belief in yourself more than praise does. So the first question is an easy one, and a wrong answer is just “not yet”, with the explanation.',
+    src: [['Bandura’s four sources of self-efficacy', 'https://www.simplypsychology.org/self-efficacy.html']],
+  },
+  {
+    h: 'Not too easy, not too hard',
+    p: 'One study found learning was fastest at about 85% right. It was shown in computer models, not classrooms, so Sekai treats it as a rough aim: after two misses you get a hint, after a run of wins a harder question.',
+    src: [['Wilson and others, 2019', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6831579']],
+  },
+  {
+    h: 'Missing a day changes nothing',
+    p: 'Habits took 66 days on average to form, from 18 to 254, and one missed day made little difference. So there are no streaks to break, just how many days you learned this week.',
+    src: [['UCL on Lally and others, 2010', 'https://www.ucl.ac.uk/epidemiology-health-care/research/behavioural-science-health/research/healthy-habits/science-of-habits']],
+  },
+  {
+    h: 'Built to help, not to hook',
+    p: 'Apps can use our need for choice, skill and connection to keep us scrolling instead of helping us. Europe acted against TikTok over infinite scroll, autoplay and push alerts. Sekai has none of those. It ends, and asks if the time was worth it.',
+    src: [['Peters, Calvo and Ryan, 2018', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5985470'], ['European Commission on TikTok’s design', 'https://digital-strategy.ec.europa.eu/en/news/commission-preliminarily-finds-tiktoks-addictive-design-breach-digital-services-act'], ['Our explainer on the fine', '/news/eu-tiktok-fine-addictive-design/']],
+  },
+];
+---
+<Base title="How Sekai helps you learn" description="Why Sekai asks before it tells, brings ideas back at growing gaps, and never uses streaks. The research behind each choice, with links.">
+  <div class="wrap learn-page">
+    <header class="page-head"><h1>How Sekai helps you learn<span class="h-plain">Seven choices, and the research behind them</span></h1>
+      <p class="lede">Your answers, ratings and progress stay in this browser. <a href="/saved/">Open your Stash</a></p></header>
+    <ol class="learn-list">
+      {points.map((x) => (
+        <li class="learn-item">
+          <h2>{x.h}</h2>
+          <p>{x.p}</p>
+          <ul class="learn-src">{x.src.map(([t, u]) => <li><a href={u} rel={u.startsWith('http') ? 'noopener' : undefined}>{t}</a></li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <style>
+    .learn-list { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s4); max-width: 44rem; counter-reset: l; }
+    li.learn-item { counter-increment: l; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); column-gap: 1rem; }
+    li.learn-item::before { content: counter(l); grid-row: span 3; font: 400 var(--t2)/0.9 var(--print); color: var(--accent); }
+    .learn-list h2 { margin: 0 0 0.4rem; font: 650 1.2rem/1.3 var(--sans); }
+    .learn-list p { margin: 0; font: 400 1.04rem/1.65 var(--serif); color: var(--ink); }
+    .learn-list .learn-src { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.2rem; font: 400 0.88rem/1.5 var(--sans); color: var(--muted); }
+    .learn-src a { color: inherit; }
+  </style>
+</Base>

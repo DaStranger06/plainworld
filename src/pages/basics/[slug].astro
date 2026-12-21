@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import '../../styles/learn.css';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Toc from '../../components/Toc.astro';
@@ -70,6 +71,7 @@ const jsonLd = [
         <ArticleTools kind="basics" title={d.title} description={d.description} category={d.category} />
       </div>
       <QuickCards quiz={d.quiz ?? []} url={`/basics/${guide.id}/`} />
+      <div class="conf" data-conf="b" role="group" aria-label="Know this already?"><span class="conf-k">Know this already?</span><button type="button" data-v="1" aria-pressed="false">Not yet</button><button type="button" data-v="2" aria-pressed="false">A little</button><button type="button" data-v="3" aria-pressed="false">Mostly</button><button type="button" data-v="4" aria-pressed="false">Yes</button><p class="conf-out" data-conf-out aria-live="polite" hidden></p></div>
     </header>
     {!Model && <figure class="article-figure">
       <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={`Illustration: ${d.title}`} />
@@ -96,6 +98,19 @@ const jsonLd = [
           <h2 id="sayback">Say it back</h2>
           <p class="sb-how">Cover the page and explain each point out loud. Tick the ones you could.</p>
           <ul>{d.youWillLearn.map((t) => <li><label><input type="checkbox" /><span>{t}</span></label></li>)}</ul>
+          <div class="teach" data-teach>
+            <h3>Teach it back</h3>
+            <p class="sb-how">Explain it to a friend in three sentences, in your own words. Then compare.</p>
+            <label class="rc-label" for="teach-in">Your explanation</label>
+            <textarea class="rc-input" id="teach-in" rows="4" maxlength="1200"></textarea>
+            <div><button type="button" class="btn btn-line" data-teach-go>Compare with the key points</button></div>
+            <div data-teach-back hidden>
+              <p class="rc-k">Did you cover these?</p>
+              <ul class="teach-list">{(d.gist?.length ? d.gist : d.youWillLearn.slice(0, 3)).map((t) => <li><label><input type="checkbox" /><span>{t}</span></label></li>)}</ul>
+              <p class="rc-msg" data-teach-out aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="conf" data-conf="a" role="group" aria-label="How sure do you feel now?"><span class="conf-k">How sure do you feel now?</span><button type="button" data-v="1" aria-pressed="false">Not yet</button><button type="button" data-v="2" aria-pressed="false">A little</button><button type="button" data-v="3" aria-pressed="false">Mostly</button><button type="button" data-v="4" aria-pressed="false">Yes</button><p class="conf-out" data-conf-out aria-live="polite" hidden></p></div>
           <div class="sb-foot">
             <button type="button" class="btn" data-finish aria-pressed="false">Stamp it learned</button>
             <div class="stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span><span data-stamp-due></span></div>
@@ -121,6 +136,37 @@ const jsonLd = [
       </section>
     )}
   </div>
+  <script>
+    // Confidence before and after, one tap each, kept on this device. Stash shows how it changes over time,
+    // next to real recall, so confidence can be checked against memory rather than taken on faith.
+    import { setConf, load, touchDay } from '../../lib/learn';
+    const WORDS = ['', 'Not yet', 'A little', 'Mostly', 'Yes'];
+    const url = location.pathname.replace(/^.*?(\/basics\/)/, '$1');
+    const paintConf = () => {
+      const c = load().conf[url] ?? {};
+      document.querySelectorAll<HTMLElement>('[data-conf]').forEach((g) => {
+        const w = g.dataset.conf as 'b' | 'a'; const v = c[w];
+        g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === v)));
+        const out = g.querySelector<HTMLElement>('[data-conf-out]')!;
+        if (w === 'a' && c.a && c.b) { out.hidden = false; out.textContent = c.a > c.b ? `Before: ${WORDS[c.b]}. Now: ${WORDS[c.a]}. That is the guide doing its job.` : c.a === c.b ? `Same as before: ${WORDS[c.a]}. A quick check in a few days will show what stuck.` : `Before: ${WORDS[c.b]}. Now: ${WORDS[c.a]}. Finding the hard parts is useful, and they come back to practise.`; }
+        else out.hidden = true;
+      });
+    };
+    document.querySelectorAll<HTMLElement>('[data-conf]').forEach((g) => g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-v]'); if (!b) return;
+      setConf(url, g.dataset.conf as 'b' | 'a', Number(b.dataset.v)); paintConf();
+    }));
+    paintConf();
+    // Teach it back: explaining in your own words (self-explanation, Dunlosky et al. 2013), then checking the key points.
+    const teach = document.querySelector<HTMLElement>('[data-teach]');
+    if (teach) {
+      const back = teach.querySelector<HTMLElement>('[data-teach-back]')!; const out = teach.querySelector<HTMLElement>('[data-teach-out]')!;
+      const ticks = [...back.querySelectorAll<HTMLInputElement>('input')];
+      const count = () => { const n = ticks.filter((t) => t.checked).length; out.textContent = n === ticks.length ? `All ${n} covered. You can teach this.` : n ? `${n} of ${ticks.length} covered. The others are worth one more look.` : ''; };
+      ticks.forEach((t) => t.addEventListener('change', count));
+      teach.querySelector('[data-teach-go]')!.addEventListener('click', () => { back.hidden = false; touchDay(); ticks[0]?.focus(); });
+    }
+  </script>
   <script>
     // Say it back: once every point is ticked, the stamp button is the obvious next step.
     const box = document.querySelector<HTMLElement>('[data-sayback]');
