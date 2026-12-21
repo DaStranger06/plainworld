@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Drawing"
 related: ["photography-basics", "learn-faster-with-spaced-repetition"]
+recall:
+  - q: "How do you start drawing a complex object?"
+    a: "Lightly sketch the simple shapes it is made of: boxes, cylinders, spheres, ovals."
+  - q: "How do you measure proportions with a pencil?"
+    a: "Hold it at arm's length, elbow locked, one eye closed, and compare lengths with your thumb."
+  - q: "What does 'draw what you see, not what you think you see' mean?"
+    a: "Your brain uses symbols (an almond eye, a lollipop tree). Look at the subject more than the paper."
 ---
 
 Many adults say "I can't draw", usually because they stopped practising at around age ten. Drawing is not a magic talent; it is a set of skills, mostly about **seeing** carefully, and skills improve with practice.

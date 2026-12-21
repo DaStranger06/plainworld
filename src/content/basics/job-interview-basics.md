@@ -29,6 +29,13 @@ sources:
     publisher: "Goldsmiths, University of London Careers Service"
     url: "https://www.gold.ac.uk/careers/working/job-interviews/"
 related: ["write-a-cv", "public-speaking-basics", "tie-a-tie"]
+recall:
+  - q: "What does STAR stand for?"
+    a: "Situation, task, action, result."
+  - q: "How long should your answer to 'tell me about yourself' be?"
+    a: "About 60 to 90 seconds: what you do now, relevant experience, why this role."
+  - q: "What should you bring for the end of the interview?"
+    a: "Two or three good questions of your own."
 ---
 
 An interview is a conversation with a purpose: the employer wants to know if you can do the job and will fit the team, and you want to know if the job is right for you. Preparation is what turns nerves into confidence. Most of it can be done in an evening.

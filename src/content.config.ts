@@ -55,6 +55,8 @@ const basics = defineCollection({
       answer: z.number().int().min(0),
       why: z.string().min(8),
     })).max(5).optional(),
+    // Short-answer recall questions for Due back (answer from memory, then compare). a = the model answer.
+    recall: z.array(z.object({ q: z.string().min(8), a: z.string().min(1).max(200) })).max(4).optional(),
     author: z.string().default('Plainworld Desk'),
     draft: z.boolean().default(false),
   }),

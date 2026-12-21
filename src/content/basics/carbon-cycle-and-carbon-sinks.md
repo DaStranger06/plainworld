@@ -32,6 +32,13 @@ sources:
     publisher: "NOAA Global Monitoring Laboratory"
     url: "https://gml.noaa.gov/ccgg/trends/"
 related: ["reading-numbers-in-the-news"]
+recall:
+  - q: "What is a carbon sink?"
+    a: "Anything that absorbs more carbon than it releases, like oceans, forests and soils."
+  - q: "Roughly how much of our CO2 emissions do natural sinks soak up?"
+    a: "About half."
+  - q: "Why can heat weaken a forest's carbon sink?"
+    a: "In hot, dry conditions plants close the pores in their leaves to save water, so they take in less CO2."
 ---
 
 Carbon is in you, in every tree, in the oceans, in rocks and in the air. It constantly moves between these places. That movement is the **carbon cycle**, and it decides how much of the carbon dioxide (CO<sub>2</sub>) we release stays in the air to warm the planet.

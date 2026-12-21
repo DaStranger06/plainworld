@@ -26,6 +26,13 @@ sources:
     publisher: "International Energy Agency"
     url: "https://www.iea.org/topics/energy-efficiency"
 related: ["how-electricity-works", "money-basics-budget-save-grow", "how-batteries-work"]
+recall:
+  - q: "What uses the most energy in most homes?"
+    a: "Heating (and cooling) and hot water."
+  - q: "What is one of the most effective free changes to heating?"
+    a: "Turn the thermostat down by 1°C in winter."
+  - q: "How much less electricity do LED bulbs use than old bulbs?"
+    a: "Up to about 80 to 90% less."
 ---
 
 Saving energy at home lowers your bills and your carbon footprint at the same time. You do not need to sit in the dark. Focus first on the things that use the most energy.

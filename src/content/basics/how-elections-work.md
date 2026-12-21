@@ -29,6 +29,13 @@ sources:
     publisher: "International IDEA"
     url: "https://www.idea.int/gsod-2017/files/IDEA-GSOD-2017-RESOURCE-GUIDE-ELECTIONS.pdf"
 related: ["how-the-un-works", "spot-misinformation", "reading-numbers-in-the-news"]
+recall:
+  - q: "How does first-past-the-post work?"
+    a: "Each area elects one person, and whoever gets the most votes there wins."
+  - q: "What does proportional representation aim for?"
+    a: "Each party's share of seats is close to its share of votes."
+  - q: "What is turnout?"
+    a: "The share of eligible people who actually voted."
 ---
 
 An election seems simple: people vote and the most popular choice wins. But "most popular" can be counted in many ways. The **electoral system**, the rules that turn votes into seats, can decide who governs just as much as voters do.

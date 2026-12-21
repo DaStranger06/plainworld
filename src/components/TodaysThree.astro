@@ -3,12 +3,10 @@
 // About five minutes, in any order, every step skippable, and it ends. No feed, no "next" that never stops.
 // Why: recall practice and spacing (Dunlosky et al. 2013), a first question you can get right (Bandura:
 // real success builds confidence more than praise), and a clear end, because time on site is never the goal.
-import { getNews, getBasics } from '../lib/content';
+import { todaysStory } from '../lib/content';
+import { PAGES } from '../site.config';
 import '../styles/learn.css';
-const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
-const guides = new Map((await getBasics()).map((g) => [g.id, g]));
-const story = news.slice(0, 6).find((p) => p.data.basics.some((b) => guides.has(b))) ?? news[0];
-const guide = guides.get(story.data.basics.find((b) => guides.has(b)) ?? '');
+const { story, guide } = await todaysStory();
 const su = `/news/${story.id}/`;
 const gu = guide ? `/basics/${guide.id}/` : '';
 const easy = guide?.data.quiz?.length ? `${gu}#q0` : `${su}#gist`;
@@ -41,6 +39,7 @@ const easy = guide?.data.quiz?.length ? `${gu}#q0` : `${su}#gist`;
   <div class="three-end" id="three-end" hidden>
     <p class="three-fin">Done for today. Come back tomorrow if you like.</p>
     <div class="three-peek"><button type="button" class="link-btn" id="three-peek">Show me tomorrow’s question</button><p class="rc-why" id="three-peek-q" hidden></p></div>
+    <p class="three-also">Everyone gets this story today. It is on the board in <a href="/hangout/">{PAGES.hangout.name}</a> tonight, and today's <a href="/games/">{PAGES.games.name}</a> puzzles are the same for everyone too.</p>
     <div id="three-worth"></div>
   </div>
   <p class="three-why"><a href="/learn/">Why it works</a></p>
@@ -66,6 +65,7 @@ const easy = guide?.data.quiz?.length ? `${gu}#q0` : `${su}#gist`;
   .three-recall :global(.rc) { padding: 0; background: none; border: 0; }
   .three-end { margin-top: var(--s4); display: grid; gap: 1rem; justify-items: start; max-width: var(--measure); }
   .three-fin { margin: 0; font: 400 var(--t1)/1.2 var(--print); color: var(--ink); text-wrap: balance; }
+  .three-also { margin: 0; font: 400 1rem/1.55 var(--sans); color: var(--ink-2); }
   .three-why { margin: var(--s3) 0 0; font: 500 0.9rem/1 var(--sans); }
   @media (max-width: 860px) { .three-steps { grid-template-columns: 1fr; } .three-step .three-done { margin-top: 0.3rem; } }
 </style>

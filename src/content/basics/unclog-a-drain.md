@@ -27,6 +27,13 @@ sources:
     url: "https://www.rotorooter.com/frequently-asked-questions/drains/clear-your-clogged-drain-without-chemicals/"
 related: ["essential-knots", "laundry-and-ironing-basics"]
 safetyNote: "Never mix drain cleaners with each other or with bleach, and never plunge or open pipes after pouring in a chemical cleaner: the liquid can splash and burn. Wear gloves, and keep children away while you work."
+recall:
+  - q: "What should you try first on a blocked drain?"
+    a: "Pull out the hair and gunk you can see."
+  - q: "Why block the overflow hole when plunging a sink?"
+    a: "So the plunger's pressure goes into the clog instead of escaping."
+  - q: "What is the trap under a sink for?"
+    a: "It holds water to block sewer smells, and it catches things that can clog."
 ---
 
 A slow or blocked drain is one of the most common household annoyances, and usually one of the easiest to fix yourself. Bathroom drains are mostly blocked by **hair and soap scum**. Kitchen sinks are blocked by **fat, oil and food scraps**. Toilets are blocked by too much paper or things that should never be flushed.

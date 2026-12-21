@@ -26,6 +26,13 @@ sources:
     publisher: "Microsoft Support"
     url: "https://support.microsoft.com/en-au/office/examples-of-commonly-used-formulas-b45a3946-819e-455e-ac20-770ea6aa05da"
 related: ["money-basics-budget-save-grow", "reading-numbers-in-the-news", "start-coding-from-zero"]
+recall:
+  - q: "What must every spreadsheet formula start with?"
+    a: "An equals sign (=)."
+  - q: "Why point formulas at cells instead of typing numbers?"
+    a: "When the numbers in those cells change, the result updates itself."
+  - q: "When sorting, why select the whole table, not one column?"
+    a: "Otherwise rows get scrambled, because only that column moves."
 ---
 
 A spreadsheet is a grid that can do maths for you. Budgets, timetables, sports scores, stock lists and science results all fit naturally into one. The ideas here work the same way in Microsoft Excel, Google Sheets, Apple Numbers and the free LibreOffice Calc.

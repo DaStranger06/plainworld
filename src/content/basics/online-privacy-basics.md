@@ -26,6 +26,13 @@ sources:
     publisher: "UK National Cyber Security Centre"
     url: "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online"
 related: ["strong-passwords-and-two-factor", "spot-phishing-scams", "how-social-media-algorithms-work"]
+recall:
+  - q: "What should you secure first, and how?"
+    a: "Your accounts: a unique password for each (a password manager helps) and two-factor authentication."
+  - q: "What location setting suits most apps?"
+    a: "'While using' or 'Never'. Few apps need 'Always'."
+  - q: "Why are 'fun' quizzes asking your first pet's name risky?"
+    a: "Those answers are common security questions for resetting accounts."
 ---
 
 Privacy online is not about having something to hide. It is about deciding who gets to know where you are, what you buy, who you talk to and what you care about. The good news: a few changes make a big difference.

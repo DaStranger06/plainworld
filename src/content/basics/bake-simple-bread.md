@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Bread"
 related: ["cook-perfect-rice", "cook-eggs-four-ways", "read-food-labels"]
+recall:
+  - q: "Why does strong bread flour help bread rise?"
+    a: "It has more protein, which forms gluten: stretchy strands that trap gas."
+  - q: "How do you know a loaf is baked?"
+    a: "The base sounds hollow when you tap it."
+  - q: "Your loaf did not rise. What are the two likely causes?"
+    a: "Old yeast, or water that was too hot. Use fresh yeast and lukewarm water."
 ---
 
 People have baked bread for thousands of years with little more than flour, water and time. Your first loaf can be just as simple. It takes about 20 minutes of actual work; the rest is waiting while yeast does the job.

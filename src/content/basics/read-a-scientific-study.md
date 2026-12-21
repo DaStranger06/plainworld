@@ -25,6 +25,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation"
 related: ["reading-numbers-in-the-news", "spot-misinformation", "how-vaccines-work"]
+recall:
+  - q: "What is the difference between 'linked to' and 'caused by'?"
+    a: "Linked means two things happen together; caused means one makes the other happen."
+  - q: "A risk 'doubles' from 1 in 100,000 to 2 in 100,000. Is that big?"
+    a: "No. The real change is tiny; always look at the absolute risk."
+  - q: "Why can a study of 20 people mislead?"
+    a: "Small samples easily produce flukes; thousands give more reliable results."
 ---
 
 "Coffee prevents cancer." "Coffee causes cancer." Science headlines often contradict each other, which makes people distrust science itself. Usually the research is fine; the problem is how it is reported. A few questions help you tell solid findings from hype.

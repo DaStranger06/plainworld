@@ -29,6 +29,13 @@ sources:
     publisher: "Pro Git book (git-scm.com)"
     url: "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
 related: ["start-coding-from-zero", "build-your-first-web-page"]
+recall:
+  - q: "What is a commit?"
+    a: "A snapshot of your tracked files, plus a short message explaining the change."
+  - q: "Why use a branch?"
+    a: "To try an idea on a separate line of work without breaking main; merge it if it works."
+  - q: "How do you undo a commit that you have already shared?"
+    a: "git revert, which adds a new commit that undoes it."
 ---
 
 If you have ever saved files called `essay-final.doc`, `essay-final-2.doc` and `essay-REALLY-final.doc`, you already understand the problem Git solves. **Git** is a version control system: it records snapshots of your project over time, so you can see what changed, when and why, and go back to any earlier point.

@@ -27,6 +27,13 @@ sources:
     url: "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)"
 related: ["first-aid-basics", "start-running-for-beginners", "read-food-labels"]
 safetyNote: "Chest pain, pressure or tightness, especially with breathlessness, sweating or pain spreading to the arm, jaw or back, can be a heart attack. Call your local emergency number immediately."
+recall:
+  - q: "What do the heart's valves do?"
+    a: "They act as one-way doors, keeping blood flowing in the right direction."
+  - q: "What starts each heartbeat?"
+    a: "An electrical signal from the sinoatrial (SA) node, the heart's natural pacemaker."
+  - q: "Which carry blood away from the heart: arteries or veins?"
+    a: "Arteries. Veins bring it back."
 ---
 
 Your heart is a muscle about the size of your fist. It beats roughly **100,000 times a day**, pumping blood through tens of thousands of kilometres of blood vessels, without a single day off in your whole life.

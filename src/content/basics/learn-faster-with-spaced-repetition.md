@@ -26,6 +26,13 @@ sources:
     publisher: "Cognitive Research: Principles and Implications (Springer)"
     url: "https://cognitiveresearchjournal.springeropen.com/articles/10.1186/s41235-017-0087-y"
 related: ["time-management-basics", "sleep-better-basics", "start-coding-from-zero"]
+recall:
+  - q: "What is retrieval practice?"
+    a: "Pulling information out of memory (testing yourself) instead of reading it again."
+  - q: "What is spaced practice?"
+    a: "Spreading study over several sessions with gaps, instead of all at once."
+  - q: "Why is an all-night cram a bad idea?"
+    a: "Memories are consolidated during sleep, so losing sleep undoes much of the studying."
 ---
 
 Most of us were never taught *how* to learn. We reread notes, highlight textbooks and cram the night before. These feel productive because the material starts to look familiar. But familiarity is not the same as being able to remember and use something later.

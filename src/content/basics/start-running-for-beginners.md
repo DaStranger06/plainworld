@@ -27,6 +27,13 @@ sources:
     url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
 related: ["how-the-heart-works", "sleep-better-basics", "mental-health-basics"]
 safetyNote: "If you have a heart condition, chest pain, dizziness, a long-term health condition or have been inactive for a long time, talk to a doctor before starting a new exercise programme."
+recall:
+  - q: "What is the run-walk method?"
+    a: "Alternate short runs with walking; the running parts grow over the weeks."
+  - q: "How fast should a beginner run?"
+    a: "Slow enough to talk in full sentences."
+  - q: "By how much should you increase weekly running?"
+    a: "By no more than about 10% a week."
 ---
 
 Running is one of the cheapest, simplest ways to get fitter. You need no gym and little equipment. But many beginners quit in the first few weeks because they start too fast. Start slower than feels necessary.

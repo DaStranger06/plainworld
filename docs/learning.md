@@ -33,7 +33,14 @@ Honest limit: Learning and Confidence are outcomes over 7 and 30 days, measured 
 
 To reach 9: at 30 days, read the worth-it answers on our own devices, fix whatever gets "no", and only if Siam approves add opt-in anonymous counts after updating the privacy page.
 
+## Round 2 (21 Dec, evening)
+
+- Every guide now has short-answer recall questions: 3 each for the 56 guides that had no Check yourself quiz (`recall:` in front matter, answers taken from the guide's own text). 352 cards in all.
+- A guide's cards come back one a day (day 1, 2, 3...) instead of all at once.
+- News articles have "Ask me later", so any article can become a recall card, not only the one in Today's three.
+- Relatedness without comparison: Night Owl shows tonight's topic (the same guide as Today's three) on its board, and Today's three ends by pointing to it and to the Arcade's shared daily puzzles.
+
 ## Not done yet
 
-- Daily shared puzzle and Night Owl tied to the day's topic (relatedness).
-- Cards for the 56 guides without Check yourself questions are gist-only; adding 2 to 3 short-answer questions per guide would give more and better cards.
+- A chart of confidence against accuracy over time (today Stash shows the overall match only).
+- Puzzles whose content follows the day's topic (today they are only shared, not on-topic).
