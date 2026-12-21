@@ -24,6 +24,7 @@ for (const l of ['night', 'day']) jobs.push({ name: `cozy-${l}`, group: 'cozy', 
 for (const l of ['night', 'day']) jobs.push({ name: `study-${l}`, group: 'study', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.STUDY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/study.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 for (const l of ['night', 'day']) jobs.push({ name: `lake-${l}`, group: 'lake', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.LAKE_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/lake.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 jobs.push({ name: 'sleep-room', group: 'sleep', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/sleep.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+jobs.push({ name: 'unwind-room', group: 'unwind', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/unwind.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 const only = process.argv.slice(2);
 mkdirSync('public/art/scene', { recursive: true });
 const browser = await chromium.launch();
