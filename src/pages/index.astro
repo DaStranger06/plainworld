@@ -35,6 +35,14 @@ const quoteWords = `“${quote.text}”`.split(' ');
 ---
 <Base title={SITE.name} description={SITE.description} isHome>
   <h1 class="visually-hidden">{SITE.name}: {SITE.tagline}</h1>
+  <script is:inline>
+    // "Start on Hideout": a visitor who chose it lands in the calm rooms, once per visit, and only when
+    // they come from outside the site (the Sekai logo still brings them home).
+    try {
+      var r = document.referrer && new URL(document.referrer).origin === location.origin;
+      if (localStorage.getItem('pw-land') === 'calm' && !r && !sessionStorage.getItem('pw-landed')) { sessionStorage.setItem('pw-landed', '1'); location.replace(new URL('calm/', location.href.replace(/[?#].*$/, '').replace(/\/?$/, '/'))); }
+    } catch (e) {}
+  </script>
 
   <section class="scene-hero" aria-label="Today's line and a strange fact">
     <div class="scene print-stage" id="print-stage">
@@ -108,6 +116,11 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
   <TodaysThree />
 
+  <aside class="calm-door wrap" aria-label="A calm place">
+    <a class="calm-door-go" href="/calm/#calm-now">Need a breather first? <b>Calm down now</b></a>
+    <label class="calm-door-land"><input type="checkbox" id="land-calm" /> Start on Hideout when I visit</label>
+  </aside>
+
   <section class="pulse wrap" aria-labelledby="h-pulse">
     <h2 class="pulse-h" id="h-pulse"><a href="/news/">{PAGES.news.name}</a></h2>
     <article class="pulse-lead">
@@ -129,7 +142,20 @@ const quoteWords = `“${quote.text}”`.split(' ');
   </section>
 </Base>
 
+<script>
+  const land = document.getElementById('land-calm') as HTMLInputElement | null;
+  if (land) {
+    try { land.checked = localStorage.getItem('pw-land') === 'calm'; } catch {}
+    land.addEventListener('change', () => { try { if (land.checked) localStorage.setItem('pw-land', 'calm'); else localStorage.removeItem('pw-land'); } catch {} });
+  }
+</script>
+
 <style is:global>
+  .calm-door { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.5rem; margin-top: 2.5rem; padding-block: 0.4rem; border-block: 1px solid var(--line); font: 500 1rem/1.4 var(--sans); }
+  .calm-door-go { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--ink); text-decoration: none; }
+  .calm-door-go b { text-decoration: underline; text-underline-offset: 3px; }
+  .calm-door-land { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: var(--muted); font-size: 0.92rem; cursor: pointer; }
+  .calm-door-land input { width: 20px; height: 20px; accent-color: var(--ink); }
   /* Guess first: a ruler you slide along, then the real answer drops onto it like an ink flag. */
   .guess-q { margin: 0 0 1.6rem; font: 650 clamp(1.25rem, 2.6vw, 1.6rem)/1.3 var(--sans); letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; max-width: 30ch; }
   .ruler { --pad: 14px; position: relative; padding: 3.2rem 0 0.4rem; margin-bottom: 1.2rem; max-width: 34rem; }
