@@ -239,6 +239,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   import { COLOURS, SEATS, DRINKS, KETTLE } from '../lib/hangout-art';
   import { Engine, type RecordId } from '../lib/calm-audio';
   import { Jukebox } from '../lib/hangout-jukebox';
+  import { SongAsk } from '../lib/jukebox-ask';
   import { Jam } from '../lib/jam-ui';
   import { BAND } from '../lib/hangout-art';
   import { INSTRUMENTS } from '../data/jam';
@@ -362,6 +363,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   const sleeveOf = (s: number) => jkBin.querySelector<HTMLElement>(`[data-s="${s}"] svg`);
   const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
   let shownS = -1; let shownI = -1;
+  const heard: string[] = []; // lately played here, so "Next song" does not repeat itself
   const renderTracks = (s: number, i: number) => {
     const names = s >= HOUSE ? HOUSE_NAMES.map((t) => ({ t, len: 0 })) : STATIONS[s].tracks;
     jkTracks.replaceChildren(...names.map((tr, j) => {
@@ -375,6 +377,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   juke.onTrack = (s, i, tr) => {
     const title = tr ? tr.t : HOUSE_NAMES[i] ?? 'House band';
     const by = tr ? (tr.year ? `${tr.by}, ${tr.year}` : tr.by) : 'The house band, played live on your device';
+    heard.push(`${s}:${i}`); if (heard.length > 40) heard.shift();
     npT.textContent = title; np.hidden = false;
     np.querySelector('.np-sl')?.remove();
     const sl = sleeveOf(s); if (sl) { const w = document.createElement('span'); w.className = 'np-sl'; w.append(sl.cloneNode(true)); np.prepend(w); }
@@ -392,13 +395,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   };
   jkVinyl.addEventListener('animationend', (e) => { if (e.animationName === 'swap-in') jkVinyl.classList.remove('swap'); });
   // The tonearm creeps inward as the song plays, like a real one; the time sits under the title.
-  window.setInterval(() => {
+  const tick = () => {
     if (pops.juke.hidden) return;
     const w = juke.where(); const tr = juke.current();
     if (!w || !tr) { jkTime.textContent = ''; stage.style.setProperty('--p', '0.5'); return; }
     stage.style.setProperty('--p', (w.off / tr.len).toFixed(3));
-    jkTime.textContent = `${fmt(w.off)} of ${fmt(tr.len)}`;
-  }, 1000);
+    jkTime.textContent = juke.loading ? 'Finding the song' : `${fmt(w.off)} of ${fmt(tr.len)}`;
+  };
+  window.setInterval(tick, 1000);
   juke.onHouse = async (k) => {
     if (k === null) { if (eng) eng.set('lofi', false); return; }
     const e = await engine(); const r = HOUSE_RECORDS[k] ?? 'club';
@@ -408,6 +412,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   juke.set({ s: 0, k: 0, at: 0 }); // offline default: the room schedule from the epoch
   if (import.meta.env.DEV) (window as any).__juke = juke; // for local testing only
   const setSound = async (on: boolean) => {
+    if (on) juke.unlock();
     const e = await engine();
     e.set('rain', on); if (!on) e.set('lofi', false);
     room.music = on; saved.music = on; remember();
@@ -416,9 +421,10 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     jkSound.setAttribute('aria-pressed', String(!on)); jkSound.textContent = on ? 'Lift the needle' : 'Drop the needle';
     bMusic.setAttribute('aria-pressed', String(on));
   };
+  const ask = new SongAsk((s, k) => { if (!ws || ws.readyState !== 1) return false; send({ t: 'jb', s, k }); return true; });
   const pickStation = (s: number, k = 0) => {
-    juke.set({ s, k, at: juke.now() });
-    send({ t: 'jb', s, k });
+    juke.set({ s, k, at: juke.now() }); tick();
+    ask.pick(s, k);
     room.bubble(me, 'note');
     if (!room.music) setSound(true);
   };
@@ -428,7 +434,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     if (!w) { pickStation(HOUSE, (juke.state.k + 1) % HOUSE_RECORDS.length); return; }
     // On a record someone chose, the next song on it. Otherwise anything, from a different record.
     if (chosen === w.s) { pickStation(w.s, (w.i + 1) % STATIONS[w.s].tracks.length); return; }
-    let n = w; for (let i = 0; i < 40 && n.s === w.s; i++) n = programmeAt(Math.random() * 6e12);
+    let n = w; for (let i = 0; i < 60 && (n.s === w.s || heard.includes(`${n.s}:${n.i}`)); i++) n = programmeAt(Math.random() * 6e12);
     chosen = -1; pickStation(n.s, n.i);
   };
   const showList = (on: boolean) => {
@@ -487,11 +493,13 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
         case 'all':
           myId = m.me; clearOthers();
           for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: typeof p.cup === 'number' ? p.cup : -1, v: p.v || 0 });
-          if (m.jb) juke.set(m.jb, m.now);
+          if (m.jb && ask.heard({ ...m.jb, now: m.now }, myId) === 'room') juke.set(m.jb, m.now);
           break;
         case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1, v: m.v || 0 }, true); break;
         case 'jb': {
-          if (m.by === myId && juke.state.s === m.s && juke.state.k === m.k && Math.abs(juke.state.at - m.at) < 3000) { juke.skew = m.now - Date.now(); juke.state.at = m.at; break; }
+          const mine = ask.heard(m, myId);
+          if (mine === 'mine') { juke.skew = m.now - Date.now(); juke.state.at = m.at; }
+          if (mine !== 'room') break;
           juke.set(m, m.now);
           const by = dotOf(m.by); if (by && by !== me) room.bubble(by, 'note');
           break;
