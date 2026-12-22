@@ -27,6 +27,7 @@ const STATIONS = [12, 13, 11, 10, 10, 11, 9, 8, 8, 9, 10, 12, 12, 12, 12, 7, 12,
 // with the band: tune, instrument and note packed into one number (src/data/jam.ts encode).
 const FX = { glass: 16, bass: 8, lamp: 2, fan: 1, horn: 1, knock: 1, steam: 1, jam: 256 };
 const JB_COOLDOWN = 4000; // one song change per room every 4 seconds
+const JB_OWN = 500; // but whoever changed it last may keep skipping (src/lib/jukebox-ask.ts)
 const IDLE_MS = 90000; // a socket with no message or ping for this long is a ghost (a phone asleep)
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -176,7 +177,7 @@ export class Hangout extends DurableObject {
       ws.serializeAttachment(p);
       const st = num(m.s, 0, STATIONS.length - 1, -1);
       const now = Date.now();
-      if (st < 0 || now - this.jb.at < JB_COOLDOWN) { this.send(ws, JSON.stringify({ t: 'jb', ...this.jb, now })); return; }
+      if (st < 0 || now - this.jb.at < (this.jb.by === p.id ? JB_OWN : JB_COOLDOWN)) { this.send(ws, JSON.stringify({ t: 'jb', ...this.jb, now })); return; }
       this.jb = { s: st, k: num(m.k, 0, STATIONS[st] - 1, 0), at: now, by: p.id };
       this.ctx.storage.put('jb', this.jb);
       this.broadcast({ t: 'jb', ...this.jb, now });
