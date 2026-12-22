@@ -75,7 +75,7 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
         {w.slug === 'sooner' && <div class="toy-body so" data-pair></div>}
 
         {w.slug === 'lighthouse' && <div class="toy-body lh">
-          <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path class="lh-beam" d="M452 74L0-60V230z"/><path class="lh-sea" d="M0 236h600v64H0z"/><path class="lh-rock" d="M360 300c14-44 46-62 92-64s84 18 104 64z"/><path class="lh-tower" d="M426 238l10-138h32l10 138z"/><path class="lh-band" d="M431.500 162h41l3 38h-47z"/><path class="lh-top" d="M432 94h40v8h-40zM434 54l18-18 18 18z"/><path class="lh-lamp" d="M438 56h28v36h-28z"/></svg>
+          <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path class="lh-beam" d="M452 74L-900 40V300z"/><path class="lh-sea" d="M-900 236h2400v64H-900z"/><path class="lh-rock" d="M360 300c14-44 46-62 92-64s84 18 104 64z"/><path class="lh-tower" d="M426 238l10-138h32l10 138z"/><path class="lh-band" d="M431.500 162h41l3 38h-47z"/><path class="lh-top" d="M432 94h40v8h-40zM434 54l18-18 18 18z"/><path class="lh-lamp" d="M438 56h28v36h-28z"/></svg>
           <p class="lh-out"><b data-text aria-live="polite">S O S</b><span data-code>··· −−− ···</span></p>
           <button type="button" class="tb full lh-key" data-key>Hold to shine</button>
         </div>}
@@ -165,6 +165,7 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
 
     .lh { justify-content: flex-end; margin-top: -3rem; }
     .lh svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 86%; z-index: 0; }
+    .lh svg { overflow: visible; }
     .lh-beam { fill: var(--accent); opacity: 0; transition: opacity 50ms; } .lh-lamp { fill: color-mix(in srgb, var(--ink) 35%, var(--paper)); }
     .lh:global(.lit) .lh-beam { opacity: 0.85; } .lh:global(.lit) .lh-lamp { fill: #fff4cf; }
     .lh-sea { fill: color-mix(in srgb, var(--paper) 70%, #051230); } .lh-rock { fill: color-mix(in srgb, var(--paper) 45%, #051230); }

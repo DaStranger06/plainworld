@@ -138,7 +138,7 @@ import GameShell from '../../components/games/GameShell.astro';
       phase = 'end'; finish('flicker', total, false, daily);
       const wasDaily = daily; daily = false; shareB.hidden = !wasDaily;
       card.hidden = false;
-      $('[data-card-h]').textContent = total === N ? 'You found all five' : `You found ${total} of ${N}`;
+      $('[data-card-h]').textContent = total === N ? 'You found all five' : !total ? 'Five tricky ones' : `You found ${total} of ${N}`;
       $('[data-card-p]').textContent = `${wasDaily ? 'There are new pictures tomorrow. ' : ''}In tests, people often take many seconds to spot changes this large.`;
       go.textContent = 'Five new pictures'; status.textContent = '';
       showBest('flicker', best); finale();

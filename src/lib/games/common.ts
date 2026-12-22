@@ -140,7 +140,7 @@ export function soundToggle() {
 export function showBest(game: string, fmt: (n: number) => string, lead = 'Your best: ') {
   const el = document.querySelector<HTMLElement>('[data-best]');
   const r = read(game);
-  if (el && r.best != null) { el.textContent = lead + fmt(r.best); el.hidden = false; }
+  if (el && r.best != null && !fmt(r.best).startsWith('0 ')) { el.textContent = lead + fmt(r.best); el.hidden = false; }
 }
 
 /** Older versions scored some games by the clock. Forget those times once, so they are not read as the new score. */
