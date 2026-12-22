@@ -89,7 +89,7 @@ const calmLd = [
         <Cozy />
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
-        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div></div>
+        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
         <button type="button" class="room-arrow prev" id="room-prev" aria-label="Previous room">‹</button>
         <button type="button" class="room-arrow next" id="room-next" aria-label="Next room">›</button>
 
@@ -467,6 +467,7 @@ const calmLd = [
   .room-veil .slab { position: absolute; inset: 0; background: var(--veil, #e9dcc8); transform: translateX(100%); will-change: transform; }
   .room-veil.open { opacity: 1; } .room-veil.open .iris { transform: scale(1); transition: transform 0.46s cubic-bezier(0.5, 0, 0.3, 1); }
   .room-veil.drag { opacity: 1; }
+  .room-veil.wait { pointer-events: auto; }
   /* Fade each flat layer on its own: fading their parent would redraw the whole stack every frame. */
   .room-veil.melt .iris, .room-veil.melt .slab, .room-veil.melt > .veil-sign { opacity: 0; transition: opacity 0.55s ease 0.05s; }
   .veil-sign { position: relative; display: grid; justify-items: center; gap: 0.5rem; color: var(--veil-ink, #2b2520); opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.35s; }
@@ -495,7 +496,7 @@ const calmLd = [
   .room-cap p { margin: 0; font: 600 0.95rem/1 var(--sans); }
   .cap-text { display: grid; gap: 0.25rem; }
   .room-cap .cap-hint { font: 500 0.78rem/1.2 var(--sans); opacity: 0.85; max-height: 2.6em; overflow: hidden; transition: opacity 0.6s, max-height 0.6s; }
-  .room-cap .cap-hint.gone { opacity: 0; max-height: 0; }
+  .room-cap .cap-hint.gone { opacity: 0; max-height: 0; max-width: 0; white-space: nowrap; }
   .room-cap button { font: 600 0.85rem/1 var(--sans); padding: 0.5rem 0.8rem; min-height: 34px; border-radius: 999px; border: 0; background: #fff8e0; color: #2b2520; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .room-arrow { position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; border: 0; background: rgb(43 37 32 / 0.45); color: #fff8e0; font: 400 1.8rem/1 var(--sans); cursor: pointer; opacity: 0; transition: opacity 0.3s, background 0.3s; }
   .calm-stage:hover .room-arrow, .room-arrow:focus-visible { opacity: 1; }
@@ -730,6 +731,8 @@ const calmLd = [
 <script>
   import { Engine, type SoundId, type RecordId } from '../lib/calm-audio';
   import { initToys } from '../lib/calm-toys';
+  import { initLake } from '../lib/calm-lake';
+  import { initDrag } from '../lib/calm-drag';
   import { initStudy } from '../lib/calm-study';
   import { initPrayer } from '../lib/calm-prayer';
   import { base as siteBase } from '../lib/reader';
@@ -1046,7 +1049,7 @@ const calmLd = [
     veilIcon.setAttribute('d', r.icon); veilName.textContent = r.name;
     document.getElementById('slab-icon')!.setAttribute('d', r.icon); document.getElementById('slab-name')!.textContent = r.name;
   };
-  const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); scenes.forEach((sc) => {
+  const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
     sc.classList.toggle('active', on);
     sc.setAttribute('aria-hidden', String(!on));
@@ -1072,16 +1075,33 @@ const calmLd = [
   let veilT = 0;
   const iris = document.getElementById('veil-iris')!; const slab = document.getElementById('veil-slab')!;
   const resetVeil = () => { veil.className = 'room-veil'; slab.style.transform = ''; slab.style.transition = ''; };
-  const melt = (r: Room) => {
-    swapTo(r); veil.classList.add('melt');
-    clearTimeout(veilT); veilT = window.setTimeout(resetVeil, 700);
+  // A room is only shown once its painting has arrived. On a slow connection the door stays shut with
+  // the room's sign on it, so nothing ever floats over a half-loaded picture. After 45 seconds it opens anyway.
+  const painted = new Map<string, true | Promise<void>>();
+  const ready = (r: Room): true | Promise<void> => {
+    const light = room.dataset.phase === 'night' ? 'night' : 'day';
+    const urls = [...document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image`)].map((i) => i.getAttribute('href')!)
+      .filter((u) => !/-(day|night)-/.test(u) || u.includes(`-${light}-`));
+    const key = urls.join(); const got = painted.get(key); if (got) return got;
+    const all = Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); }));
+    const p = Promise.race([all, new Promise((ok) => setTimeout(ok, 45000))]).then(() => { painted.set(key, true); });
+    painted.set(key, p); return p;
   };
+  let door = 0;
+  const melt = (r: Room) => {
+    swapTo(r); const id = ++door; clearTimeout(veilT);
+    const open = () => { if (id !== door) return; veil.classList.remove('wait'); veil.classList.add('melt'); veilT = window.setTimeout(resetVeil, 700); };
+    const got = ready(r); if (got === true) open(); else { veil.classList.add('wait'); got.then(open); }
+  };
+  // The door already shut: used when a page opens straight into a room, and with reduced motion.
+  const shut = (r: Room) => { dress(r); resetVeil(); veil.classList.add('drag'); slab.style.transform = 'translateX(0)'; slab.style.setProperty('--sx', '50%'); };
   const mod = (i: number) => (i + ROOMS.length) % ROOMS.length;
   const goRoom = (i: number, opts: { quiet?: boolean; at?: [number, number] } = {}) => {
     i = mod(i); const r = ROOMS[i];
     if (i === current && !opts.quiet) return;
     clearTimeout(veilT);
-    if (opts.quiet || reduceMotion.matches) { resetVeil(); swapTo(r); settle(i, opts.quiet); return; }
+    if (opts.quiet || reduceMotion.matches) { door++; resetVeil(); swapTo(r); settle(i, opts.quiet); if (ready(r) !== true) { shut(r); melt(r); } return; }
+    door++;
     dress(r); resetVeil();
     const [x, y] = opts.at ?? [50, 50];
     const w = room.clientWidth, h = room.clientHeight; const cx = (x / 100) * w, cy = (y / 100) * h;
@@ -1114,7 +1134,7 @@ const calmLd = [
     const dx = ev.touches[0].clientX - drag.x; const dy = ev.touches[0].clientY - drag.y;
     if (!drag.on) {
       if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) > 20) drag = null; return; }
-      drag.on = true; drag.dir = dx < 0 ? 1 : -1; clearTimeout(veilT); dress(ROOMS[mod(current + drag.dir)]); resetVeil(); veil.classList.add('drag');
+      drag.on = true; door++; drag.dir = dx < 0 ? 1 : -1; clearTimeout(veilT); dress(ROOMS[mod(current + drag.dir)]); resetVeil(); veil.classList.add('drag');
     }
     drag.p = Math.max(0, Math.min(1, (-dx * drag.dir) / room.clientWidth));
     slab.style.transform = `translateX(${(1 - drag.p) * 100 * drag.dir}%)`;
@@ -1164,6 +1184,8 @@ const calmLd = [
     e.burst(t, 0.025, 0.08, 'bandpass', 2200, 2.5, e.master, 0.25);
     if (beads % 33 === 0 || beads === 100) e.burst(t + 0.09, 0.025, 0.07, 'bandpass', 1800, 2.5, e.master, 0.25);
   }));
+  initDrag(room);
+  const lake = initLake({ room, engine, press, chip: showChip, setPhase, has: (id) => state.has(id), sound: set, breathe: () => bb.click() });
   const toys = initToys({ room, engine, chip: showChip, press, base: siteBase() });
   initStudy({ room, engine, chip: showChip, press, base: siteBase(), openSheet: toys.openSheet, closeSheet: toys.closeSheet });
   initPrayer({ room, engine, chip: showChip, press, openSheet: toys.openSheet, closeSheet: toys.closeSheet });
