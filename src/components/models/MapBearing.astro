@@ -3,10 +3,10 @@
 import { contour, skyline, MAP, PLACES, YOU } from '../../lib/models/bearing';
 const u = (m: number) => m / MAP.unit;
 const levels = Array.from({ length: 22 }, (_, i) => 130 + i * 10);
-const lines = levels.map((l) => ({ l, d: contour(l) })).filter((x) => x.d);
+const lines = levels.map((l) => ({ l, d: contour(l, 52) })).filter((x) => x.d);
 // The skyline, 10 drawing units to a degree, eye level at y = 215. Drawn 3 times so you can turn all the way round.
 const ridge = (near: number, far: number, lift: number) => {
-  const pts = skyline(near, far); const one = (k: number) => pts.map((p) => `${(p.b + k * 360) * 10} ${(215 - lift - p.up * 9).toFixed(1)}`);
+  const pts = skyline(near, far, 4); const one = (k: number) => pts.map((p) => `${(p.b + k * 360) * 10} ${Math.round(215 - lift - p.up * 9)}`);
   return `M-3600 420L${[-1, 0, 1].flatMap(one).join('L')}L7200 420Z`;
 };
 const ridges = [ridge(1300, 3200, 22), ridge(550, 1300, 6), ridge(120, 550, -34)];
