@@ -25,7 +25,7 @@ const news = defineCollection({
     takeaways: z.array(z.string()).min(3).max(5),
     sources: z.array(source).min(2),
     basics: z.array(z.string()).default([]), // slugs of related basics guides
-    author: z.string().default('Plainworld Desk'),
+    author: z.string().default('Sekai Desk'),
     draft: z.boolean().default(false),
   }),
 });
@@ -57,7 +57,7 @@ const basics = defineCollection({
     })).max(5).optional(),
     // Short-answer recall questions for Due back (answer from memory, then compare). a = the model answer.
     recall: z.array(z.object({ q: z.string().min(8), a: z.string().min(1).max(200) })).max(4).optional(),
-    author: z.string().default('Plainworld Desk'),
+    author: z.string().default('Sekai Desk'),
     draft: z.boolean().default(false),
   }),
 });

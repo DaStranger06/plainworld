@@ -1,18 +1,29 @@
 ---
 import Page from '../layouts/Page.astro';
-import { SITE } from '../site.config';
+import { SITE, PAGES } from '../site.config';
 ---
 <Page title="Privacy" description="Sekai's privacy policy: what data the site collects (very little) and why." updated="22 December 2026">
-  <p>{SITE.name} is a static website. It does not use accounts, advertising trackers or third-party cookies.</p>
-  <h2>What is stored</h2>
-  <ul>
-    <li><strong>Your theme choice.</strong> If you switch between light and dark mode, that choice is saved in your own browser (local storage). It never leaves your device.</li>
-    <li><strong>Search.</strong> Site search runs entirely in your browser. Your search terms are not sent to us.</li>
-    <li><strong>Night Owl.</strong> The café is a live shared room, so while you are in it your browser stays connected to our small server on Cloudflare. It sends your light’s colour and position, your seat, drink and gestures, the lines you pick or type, how many nights you have visited, the record you pick and the notes you play with the band. Everyone in the room can see or hear these. No name or microphone sound is sent. What you type is checked by an automatic filter and, in the open bar, by a safety model on Cloudflare Workers AI, then shown to the people in the room. We do not store it: your last message stays on your open connection so that a report can be checked, and it goes when you leave. The server keeps which record is playing. If you are removed after a report, it also keeps a scrambled mark made from your IP address for one day, to stop you coming straight back. Chat has <a href="/night-owl-rules/">rules</a>. A private booth is open to anyone who has its link, up to two people. It stores no lines, and it is wiped when the last person leaves. To stop one visitor opening booths by the thousand, Cloudflare counts connections from your IP address for a minute. That you are 18 or over, your colour, last drink, visits, last tune and longest remembered phrase are saved in your own browser. The records stream from the Internet Archive, which sees a normal request from your browser.</li>
-    <li><strong>Server logs.</strong> Our hosting provider may keep standard request logs (such as IP address and pages requested) for security and reliability, under its own privacy policy.</li>
-  </ul>
+  <p><strong>The short version:</strong> no accounts, no ads, no advertising trackers. What you save stays in your browser.</p>
+  <h2>What stays in your browser</h2>
+  <p>Your Stash, notes, recall answers, game results, match picks, plans, tracing scores, prayer settings and light or dark choice are kept in this browser (local storage) and are not sent to us. You can download or delete all of it from your <a href="/saved/">Stash</a>.</p>
+  <h2>What leaves it</h2>
+  <h3>Weather</h3>
+  <p>The site matches your season and weather. Every page can ask <a href="https://open-meteo.com/en/terms" rel="noopener">Open-Meteo</a> for the weather near you, up to twice an hour. Your browser works out a rough place from your time zone and sends that. If you have allowed this site to use your location, it sends that instead, rounded to about 10 km. We never receive it.</p>
+  <h3>{PAGES.ask.name} and search</h3>
+  <p>Your question is sent to our answer service on Cloudflare. It uses Cloudflare Turnstile to check you are human and a Cloudflare Workers AI model to write the answer. The service looks up matching Wikipedia articles (run by the Wikimedia Foundation) from its own servers, so Wikipedia sees the article names or search words, not you. We do not log or keep the questions, though Cloudflare processes the request under its own privacy policy.</p>
+  <p>Matching Sekai articles are found in your browser.</p>
+  <h3>{PAGES.hangout.name}</h3>
+  <p>The café is a live shared room, so while you are in it your browser stays connected to our small server on Cloudflare. It sends your light’s colour and position, your seat, drink and gestures, the lines you pick or type, how many nights you have visited, the record you pick and the notes you play with the band. Everyone in the room can see or hear these. No name or microphone sound is sent.</p>
+  <p>What you type is checked by an automatic filter and, in the open bar, by a safety model on Cloudflare Workers AI, then shown to the people in the room. We do not store it: your last message stays on your open connection so that a report can be checked, and it goes when you leave. The server keeps which record is playing. If you are removed after a report, it also keeps a scrambled mark made from your IP address for one day, to stop you coming straight back. Chat has <a href="/night-owl-rules/">rules</a>.</p>
+  <p>A private booth is open to anyone who has its link, up to two people. It stores no lines, and it is wiped when the last person leaves. To stop one visitor opening booths by the thousand, Cloudflare counts connections from your IP address for a minute.</p>
+  <p>That you are 18 or over, your colour, last drink, visits, last tune and longest remembered phrase are saved in your own browser. The records stream from the Internet Archive, which sees a normal request from your browser.</p>
+  <h3>{PAGES.scores.name}</h3>
+  <p>Scores come through our server on Cloudflare. Team badges load from ESPN, which sees a normal request from your browser.</p>
+  <h3>The prayer room</h3>
+  <p>Qur’an text and recitation load from AlQuran Cloud and the Islamic Network when you open them. They see which part you asked for. Prayer times and the qibla are worked out on your device.</p>
+  <h3>Server logs</h3>
+  <p>Our hosting provider may keep standard request logs (such as IP address and pages requested) for security and reliability, under its own privacy policy.</p>
   <h2>Links to other sites</h2>
-  <p><strong>Ask page.</strong> When you use the Ask page, your question is sent to our answer service on Cloudflare. It uses Cloudflare Turnstile to check you are human and a Cloudflare Workers AI model to write the answer. The service looks up matching Wikipedia articles (run by the Wikimedia Foundation) from its own servers, so Wikipedia sees the article names or search words, not you. We do not log or keep the questions, though Cloudflare processes the request under its own privacy policy.</p>
   <p>Articles link to their sources. Other websites have their own privacy policies.</p>
   <h2>Changes</h2>
   <p>If we add analytics or anything else that collects data, we will update this page first.</p>

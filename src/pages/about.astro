@@ -1,19 +1,109 @@
 ---
-import Page from '../layouts/Page.astro';
-import { SITE } from '../site.config';
+import Base from '../layouts/Base.astro';
+import { breadcrumbLd } from '../lib/schema';
+import { getBasics } from '../lib/content';
+import { PAGES } from '../site.config';
+import { WORLDS, tokens, world } from '../data/games/worlds';
+import { ROOMS } from '../data/calm-rooms';
+import { TIMES, WANTS } from '../data/pick';
+// One thing to do at the top: finish the sentence and the page answers with a place to go. Then who, what and how, briefly.
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }];
+const guides = (await getBasics()).length;
+const places: [name: string, href: string, what: string][] = [
+  [PAGES.basics.name, '/basics/', `${guides} beginner guides, from first aid to first code`],
+  [PAGES.news.name, '/news/', 'World news with the background filled in'],
+  [PAGES.ask.name, '/ask/', 'Ask anything, get two sentences and a source'],
+  [PAGES.games.name, '/games/', `${WORLDS.length} small games`],
+  [PAGES.scores.name, '/scores/', 'Live scores and fixtures'],
+  [PAGES.nook.name, '/calm/', `${ROOMS.length} calm rooms with rain, music and slow breathing`],
+  [PAGES.hangout.name, '/hangout/', 'A late-night café you share with whoever is up'],
+  [PAGES.shelf.name, '/saved/', 'What you saved, and what you now know'],
+  ['Reset', '/reset/', 'Five-minute tools for when you feel stuck'],
+];
+const css = WANTS.map((w) => { const c = world(w.world); return `.w-${c.slug}{${tokens(c.day)}}:root[data-theme='dark'] .w-${c.slug}{${tokens(c.night)}}`; }).join('');
+const [first] = WANTS;
 ---
-<Page title="About Sekai" description="Sekai explains world news in plain English and pairs each story with beginner guides to the basics behind it.">
-  <p>Most news assumes you already know the background. {SITE.name} doesn't.</p>
-  <p>Each news explainer opens with the key points, names its sources and links to a <a href="/basics/">basics guide</a> on the ideas underneath it. Read about a warning on encryption, and you can learn how encryption works on the next page.</p>
-  <h2>What you will find</h2>
-  <ul>
-    <li><strong><a href="/news/">News explainers</a></strong> on world events, chosen for stories that are important but under-explained.</li>
-    <li><strong><a href="/basics/">The basics</a></strong>: short beginner guides to almost anything, from writing your first line of code to tying a bowline.</li>
-  </ul>
-  <h2>How it is made</h2>
-  <p>{SITE.name} is produced with heavy use of AI. An AI assistant researches each story from multiple named sources, drafts it, and checks it against those sources before publishing. Automated checks reject any news story with fewer than two sources, missing key points or text too similar to something we have already published. Read the full <a href="/editorial-policy/">editorial policy</a>.</p>
-  <h2>Who it is for</h2>
-  <p>Curious people anywhere in the world who read English, including people reading in a second language. We write short sentences, explain jargon the first time we use it and avoid assuming you live in any one country.</p>
-  <h2>Contact</h2>
-  <p>Corrections, tips and questions are welcome. See the <a href="/contact/">contact page</a>.</p>
-</Page>
+<Base title="About Sekai" description="Sekai explains the news, teaches the basics and gives you somewhere quiet to sit. Free, with no account and no ads." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <style is:inline set:html={css}></style>
+  <div class="wrap">
+    <header class="page-head"><h1>About Sekai</h1>
+      <p class="lede">Sekai (<span lang="ja">世界</span>) is Japanese for “the world”. It explains the news, teaches the basics and gives you somewhere quiet to sit. It is free, with no account and no ads.</p></header>
+  </div>
+
+  <section class={`pick w-${first.world}`} id="pick" aria-label="Find something to do">
+    <div class="wrap">
+      <p class="pick-line">I have <button type="button" id="pick-time" disabled>{TIMES[0]}</button> <span class="pick-half">and I want to <button type="button" id="pick-want" disabled>{first.word}</button></span></p>
+      <div class="pick-out" aria-live="polite">
+        <a class="pick-go" id="pick-go" href={first.picks[0][1]}><span id="pick-name">{first.picks[0][0]}</span><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+        <p id="pick-say">{first.picks[0][2]}</p>
+      </div>
+      <p class="pick-hint" id="pick-hint">Tap the underlined words to change them.</p>
+      {/* Every answer is a real link, so the build adds the site's address to it; the script copies from here. */}
+      <div hidden id="pick-all">{WANTS.map((w) => <div data-word={w.word} data-world={w.world}>{w.picks.map(([n, h, s]) => <a href={h} data-say={s}>{n}</a>)}</div>)}</div>
+    </div>
+  </section>
+
+  <div class="wrap about-rest">
+    <section aria-labelledby="h-places">
+      <h2 id="h-places">What is where</h2>
+      <ul class="places">{places.map(([n, h, w]) => <li><a href={h}>{n}</a><span>{w}</span></li>)}</ul>
+    </section>
+    <section class="made" aria-labelledby="h-made">
+      <h2 id="h-made">Who writes it</h2>
+      <p>An AI, Claude, does most of the work. It reads the sources, writes the drafts and checks them. News stories name at least two sources, so you can check too.</p>
+      <p>AI makes mistakes. If you spot one, <a href="/contact/">tell us</a> and we will fix it and <a href="/corrections/">say so</a>.</p>
+      <ul class="more-links">
+        <li><a href="/editorial-policy/">How we choose and check stories</a></li>
+        <li><a href="/learn/">How Sekai helps you learn</a></li>
+        <li><a href="/privacy/">What we know about you</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <style>
+    .pick { background: var(--paper); color: var(--ink); padding: clamp(2.4rem, 6vw, 4.5rem) 0; margin-top: 1rem; transition: background-color 320ms ease, color 200ms ease; }
+    .pick-line { margin: 0; max-width: 20ch; font: 400 clamp(2.3rem, 7vw, 5rem)/1.16 var(--print); letter-spacing: -0.025em; min-height: 2.32em; }
+    .pick-half { display: block; }
+    .pick-line button { appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; white-space: nowrap; opacity: 1; }
+    .pick-line button:enabled { cursor: pointer; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .pick-line button:enabled:hover { background: var(--hl); }
+    .pick-out { margin-top: clamp(1.8rem, 4vw, 2.8rem); min-height: 8rem; }
+    .pick-go { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 56px; padding: 0.5rem 1.4rem; border-radius: 12px; background: var(--ink); color: var(--paper); font: 650 1.2rem/1.25 var(--sans); text-decoration: none; }
+    .pick-go:hover { color: var(--paper); } .pick-go svg { flex: none; transition: transform 240ms var(--ease-out); } .pick-go:hover svg { transform: translateX(6px); }
+    .pick-out p { margin: 0.9rem 0 0; font: 400 1.15rem/1.45 var(--serif); }
+    #pick:has(#pick-time:disabled) .pick-hint, .pick-hint.done { visibility: hidden; }
+    .pick-hint { margin: 0.6rem 0 0; font: 500 1rem/1.4 var(--sans); }
+    .about-rest { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: 1rem clamp(2rem, 6vw, 5rem); padding-bottom: 4rem; }
+    .about-rest h2 { margin: 3.2rem 0 1rem; }
+    .places { list-style: none; margin: 0; padding: 0; }
+    .places li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.2rem 1.2rem; align-items: baseline; border-top: 1px solid var(--line); padding: 0.35rem 0; }
+    .places a { display: flex; align-items: center; min-height: 44px; font: 400 1.45rem/1.1 var(--print); color: var(--ink); text-decoration: none; }
+    .places a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1.5px; }
+    .places span { font: 400 1.05rem/1.4 var(--serif); color: var(--ink-2); }
+    .made p { font: 400 1.1rem/1.6 var(--serif); }
+    .more-links { list-style: none; margin: 1.4rem 0 0; padding: 0; } .more-links a { display: inline-flex; align-items: center; min-height: 44px; font: 600 1rem/1.3 var(--sans); }
+    @media (max-width: 800px) { .about-rest { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) { .pick-line { min-height: 3.48em; } }
+    @media (max-width: 560px) { .places li { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0.3rem 0 0.8rem; } }
+    @media (prefers-reduced-motion: reduce) { .pick, .pick-go svg { transition: none; } }
+  </style>
+  <script>
+    import { TIMES } from '../data/pick';
+    const $ = (id: string) => document.getElementById(id)!;
+    const field = $('pick'), time = $('pick-time') as HTMLButtonElement, want = $('pick-want') as HTMLButtonElement, go = $('pick-go') as HTMLAnchorElement;
+    const wants = [...document.querySelectorAll<HTMLElement>('#pick-all > div')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let t = 0, w = 0;
+    const paint = () => {
+      const row = wants[w], a = row.children[t] as HTMLAnchorElement;
+      time.textContent = TIMES[t]; want.textContent = row.dataset.word!;
+      field.className = `pick w-${row.dataset.world}`;
+      go.href = a.href; $('pick-name').textContent = a.textContent; $('pick-say').textContent = a.dataset.say!;
+    };
+    // The new word rises into place, once per tap.
+    const rise = (el: HTMLElement) => { if (!calm.matches) el.animate([{ opacity: 0, transform: 'translateY(0.3em)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.75,.25,1)' }); };
+    time.addEventListener('click', () => { t = (t + 1) % TIMES.length; paint(); rise(time); $('pick-hint').classList.add('done'); });
+    want.addEventListener('click', () => { w = (w + 1) % wants.length; paint(); rise(want); $('pick-hint').classList.add('done'); });
+    time.disabled = want.disabled = false;
+  </script>
+</Base>

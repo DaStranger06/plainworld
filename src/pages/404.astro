@@ -1,9 +1,34 @@
 ---
 import Base from '../layouts/Base.astro';
+import { PAGES } from '../site.config';
+// People guess addresses from the page names ("/night-owl/"), but the real ones are older words ("/hangout/"). Offer the match.
+const guess: [string, string, string][] = [
+  ['cheat|code|guide|learn|basic', '/basics/', PAGES.basics.name], ['pulse|news|story', '/news/', PAGES.news.name],
+  ['rabbit|hole|ask|question', '/ask/', PAGES.ask.name], ['arcade|game|play', '/games/', PAGES.games.name],
+  ['match|score|sport', '/scores/', PAGES.scores.name], ['hideout|nook|calm|room', '/calm/', PAGES.nook.name],
+  ['owl|hangout|cafe|bar', '/hangout/', PAGES.hangout.name], ['stash|shelf|saved', '/saved/', PAGES.shelf.name], ['reset', '/reset/', 'Reset'],
+];
 ---
 <Base title="Page not found" description="This page could not be found." noindex>
-  <div class="wrap measure">
-    <header class="page-head"><h1>We couldn't find that page</h1></header>
-    <p>It may have moved, or the link may be wrong. Try <a href="/ask/">asking or searching</a>, or start from the <a href="/news/">latest news</a> or <a href="/basics/">the basics</a>.</p>
+  <div class="wrap lost">
+    <header class="page-head"><h1>That page isn’t here</h1></header>
+    <p class="lost-guess" id="lost-guess" hidden>Were you looking for <a id="lost-link" href="/">Sekai</a>?</p>
+    <form class="search-form" action="/ask/" method="get" role="search">
+      <label class="visually-hidden" for="lost-q">Search Sekai</label>
+      <input id="lost-q" name="q" type="search" placeholder="What were you after?" maxlength="200" autocomplete="off" required />
+      <button type="submit">Search</button>
+    </form>
+    <p class="lost-ways"><a class="btn" href="/">Go home</a> <a class="btn btn-line" href="/basics/#surprise">Surprise me</a></p>
+    <div hidden id="lost-all">{guess.map(([k, h, n]) => <a href={h} data-k={k}>{n}</a>)}</div>
   </div>
+  <script>
+    const path = decodeURI(location.pathname).toLowerCase().replace(/^\/plainworld/, '');
+    const hit = [...document.querySelectorAll<HTMLAnchorElement>('#lost-all a')].find((a) => new RegExp(`\\b(${a.dataset.k})`).test(path));
+    if (hit) { const l = document.getElementById('lost-link') as HTMLAnchorElement; l.href = hit.href; l.textContent = hit.textContent; document.getElementById('lost-guess')!.hidden = false; }
+  </script>
+  <style>
+    .lost { padding-bottom: 4rem; }
+    .lost-guess { margin: 0 0 1.6rem; font: 400 1.35rem/1.5 var(--serif); }
+    .lost-ways { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.6rem 0 0; }
+  </style>
 </Base>

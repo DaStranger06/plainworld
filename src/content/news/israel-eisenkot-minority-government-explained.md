@@ -90,7 +90,7 @@ On Friday 11 December, his first full day in office, Israeli strikes killed at l
 
 ## Hard to topple, hard to govern
 
-This section is Plainworld's analysis of the rules. Israel uses a **constructive no-confidence vote**. Section 28 of the Basic Law says the Knesset can only bring down a government by a resolution "adopted by a majority of its Members" expressing confidence in **another** government. So the opposition needs 61 members who agree on a replacement, not just 61 who dislike Eisenkot. Netanyahu's bloc has 53, and the Arab-led parties that kept Eisenkot in power are unlikely to back a Netanyahu government.
+This section is Sekai's analysis of the rules. Israel uses a **constructive no-confidence vote**. Section 28 of the Basic Law says the Knesset can only bring down a government by a resolution "adopted by a majority of its Members" expressing confidence in **another** government. So the opposition needs 61 members who agree on a replacement, not just 61 who dislike Eisenkot. Netanyahu's bloc has 53, and the Arab-led parties that kept Eisenkot in power are unlikely to back a Netanyahu government.
 
 Day-to-day votes work differently. A bill passes when more members vote for it than against, so the government needs Ra'am, or the abstainers, to keep cooperating on each one. The budget matters most. According to the IDI, the Knesset dissolves automatically if a budget is not approved by the end of March, or within 145 days of a new government forming, which would mean another election.
 
