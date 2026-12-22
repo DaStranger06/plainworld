@@ -4,6 +4,7 @@
 // On special days (src/data/occasions.ts) the sky adds fireworks, flags, flowers, bunting or strings of lights;
 // tap on a fireworks night to launch one. Runs only while the scene is on screen and the tab is visible; reduced motion gets one still frame.
 import type { Ambient } from './ambient';
+import { sunAltitude } from './sun';
 
 type P = { x: number; y: number; vx: number; vy: number; s: number; a: number; r: number; k: number };
 const TAU = Math.PI * 2;
@@ -36,14 +37,19 @@ export function startSky(host: HTMLElement) {
   };
 
   const night = () => amb?.light === 'night';
+  // How dark the sky is, 0 to 1. The visitor can pull the sun to another hour (src/lib/sun-drag.ts).
+  let pulled: { night: number; at: number } | null = null;
+  const dark = () => (pulled ? pulled.night : night() ? 1 : 0);
+  const moonUp = () => (!amb ? 0 : pulled ? sunAltitude(new Date(pulled.at - amb.moon * 24.84 * 3600000), amb.lat, amb.lon) : amb.moonAlt);
+  addEventListener('pw-sun', (e) => { pulled = (e as CustomEvent).detail; });
   const clearSky = () => amb && (amb.weather === 'clear' || amb.weather === 'cloud');
 
   // The moon at its real phase, drawn only when it is up. The unlit part is cut away, not painted dark.
   function drawMoon() {
-    if (!amb || amb.moonAlt < 3) return; const ph = amb.moon;
+    if (!amb) return; const high = moonUp(); if (high < 3) return; const ph = amb.moon;
     const lit = 0.5 - 0.5 * Math.cos(ph * TAU); if (lit < 0.03) return; // new moon: nothing to see
-    const R = Math.max(10, Math.min(W, H * 2) * 0.022), narrow = W < 700, mx = W * (narrow ? 0.56 : 0.8), my = H * (narrow ? 0.56 : 0.44 - Math.min(amb.moonAlt, 50) / 50 * 0.08); // clear of the quote and the chop
-    const veil = amb.weather === 'cloud' ? 0.35 : 1;
+    const R = Math.max(10, Math.min(W, H * 2) * 0.022), narrow = W < 700, mx = W * (narrow ? 0.56 : 0.8), my = H * (narrow ? 0.56 : 0.44 - Math.min(high, 50) / 50 * 0.08); // clear of the quote and the chop
+    const veil = (amb.weather === 'cloud' ? 0.35 : 1) * dark();
     // Lit shape: from the bright limb to the terminator, an ellipse whose width follows the phase.
     // Waxing is lit on the right (as seen from the north).
     const t = Math.cos(ph * TAU), side = ph < 0.5 ? 1 : -1; const lim: [number, number][] = [], ter: [number, number][] = [];
@@ -106,8 +112,8 @@ export function startSky(host: HTMLElement) {
     if (!amb) return;
     const t = performance.now() / 1000; const w = amb.weather;
     wind += ((px > -1e3 ? (px / W - 0.5) * 2 : 0) * 0.9 + gust - wind) * Math.min(1, dt * 1.5); gust *= Math.pow(0.4, dt);
-    if (night() && clearSky()) {
-      for (const s of stars) { const tw = 0.55 + 0.45 * Math.sin(t * s.k * 1.7 + s.r); ctx.fillStyle = `rgba(246,236,214,${s.a * tw * (w === 'cloud' ? 0.35 : 1)})`; ctx.fillRect(s.x, s.y, s.s, s.s); }
+    if (dark() > 0.02 && clearSky()) {
+      for (const s of stars) { const tw = 0.55 + 0.45 * Math.sin(t * s.k * 1.7 + s.r); ctx.fillStyle = `rgba(246,236,214,${s.a * tw * dark() * (w === 'cloud' ? 0.35 : 1)})`; ctx.fillRect(s.x, s.y, s.s, s.s); }
       drawMoon();
     }
     for (const m of mist) {
@@ -167,11 +173,12 @@ export function startSky(host: HTMLElement) {
   document.addEventListener('visibilitychange', kick);
   host.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; });
   host.addEventListener('pointerleave', () => { px = py = -1e4; });
-  host.addEventListener('pointerdown', (e) => {
-    if ((e.target as Element).closest('a, button, input, blockquote, .fact-card')) return;
+  host.addEventListener('click', (e) => {
+    if (host.querySelector<HTMLElement>('.scene')?.dataset.dragged) return; // that was a pull on the sun, not a tap
+    if ((e.target as Element).closest('a, button, input, .fact-card')) return;
     const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
     if (fxNow() === 'fireworks') { shell(x, Math.min(y, H * 0.6)); return; }
-    if (night() && clearSky() && !streak) { streak = { x: x - 140, y: Math.min(y, H * 0.4) - 60, vx: 520, vy: 210, life: 0.9 }; if (still) draw(0); return; }
+    if (dark() > 0.5 && clearSky() && !streak) { streak = { x: x - 140, y: Math.min(y, H * 0.4) - 60, vx: 520, vy: 210, life: 0.9 }; if (still) draw(0); return; }
     gust = x < W / 2 ? 1.6 : -1.6; for (const b of bits) b.vy -= 18;
   });
   resize(); kick();

@@ -6,15 +6,15 @@
 
 /* ---------- Palettes: day by season, then golden hour, then night, then weather ---------- */
 :root {
-  --pr-sky: #b9d0d3; --pr-sky2: #e0e8e2; --pr-cloud: #eef2ee; --pr-disc: #de5a33;
+  --pr-sky: #b9d0d3; --pr-sky2: #e0e8e2; --pr-cloud: #eef2ee; --pr-disc: #f0a93c;
   --pr-far: #8aa3b3; --pr-mid: #58788a; --pr-near: #24323d; --pr-water: #a3bfc6; --pr-key: #15202b;
   --pr-crown: #2f4a4c; --pr-snow: #f4f6f4; --pr-kash: #f7f5ee; --pr-sail: #e9e1cf;
   --pr-ink: #131c26; --pr-ink-2: #2c3945; --pr-chop: #c4472a; --pr-on-near: #f2efe6;
 }
 :root[data-season='spring'] { --pr-sky: #c9d8dc; --pr-sky2: #f1e5de; --pr-far: #a5b3bf; --pr-mid: #75898b; --pr-near: #2f3c3d; --pr-crown: #e3a4a2; --pr-water: #b2c8cc; }
-:root[data-season='summer'] { --pr-sky: #a6ccd6; --pr-sky2: #eaefe3; --pr-far: #7d9fa8; --pr-mid: #4d6f73; --pr-near: #22302f; --pr-crown: #2d4645; --pr-water: #8fb8c2; --pr-disc: #e9733c; }
+:root[data-season='summer'] { --pr-sky: #a6ccd6; --pr-sky2: #eaefe3; --pr-far: #7d9fa8; --pr-mid: #4d6f73; --pr-near: #22302f; --pr-crown: #2d4645; --pr-water: #8fb8c2; }
 :root[data-season='autumn'] { --pr-sky: #d4cbbb; --pr-sky2: #efe3cf; --pr-far: #ad9580; --pr-mid: #7c5a49; --pr-near: #2e2423; --pr-crown: #c2552e; --pr-water: #b8b8ae; }
-:root[data-season='grishsho'] { --pr-sky: #eed6aa; --pr-sky2: #f6ead2; --pr-far: #c49d78; --pr-mid: #9b7552; --pr-near: #392a21; --pr-crown: #d2452c; --pr-water: #c9b99a; --pr-disc: #e2532c; }
+:root[data-season='grishsho'] { --pr-sky: #eed6aa; --pr-sky2: #f6ead2; --pr-far: #c49d78; --pr-mid: #9b7552; --pr-near: #392a21; --pr-crown: #d2452c; --pr-water: #c9b99a; }
 :root[data-season='borsha'] { --pr-sky: #9eafb7; --pr-sky2: #ccd5d5; --pr-far: #6c8490; --pr-mid: #4a636c; --pr-near: #1f2c30; --pr-crown: #2f4846; --pr-water: #889fa6; }
 :root[data-season='shorot'] { --pr-sky: #9fc5dc; --pr-sky2: #eef3f2; --pr-far: #86a2b0; --pr-mid: #5b7880; --pr-near: #243036; --pr-crown: #3a5651; --pr-water: #a6c4d0; --pr-cloud: #fbfbf8; }
 :root[data-season='hemonto'] { --pr-sky: #e6d0a4; --pr-sky2: #f4e9cf; --pr-far: #a88d6a; --pr-mid: #c39a43; --pr-near: #3b2c1c; --pr-crown: #5a5636; --pr-water: #cdbf98; }
@@ -57,7 +57,6 @@
 :root[data-season='shorot'] .pr-kash { display: inline; }
 :root[data-weather='snow'] .pr-snowcap { display: inline; }
 :root:not([data-weather='clear']) .pr-cloud, :root[data-season='shorot'] .pr-cloud { display: inline; }
-:root:is([data-light='night'], [data-weather='cloud'], [data-weather='drizzle'], [data-weather='rain'], [data-weather='storm'], [data-weather='fog'], [data-weather='snow']) .pr-sun { display: none; }
 /* Walking a dog reads as a western habit; on a Bangladeshi river bank the walker goes alone. */
 :root[data-region='bd'] .pr-dog { display: none; }
 /* People out only by day, in dry weather (Siam: scenes must make sense). */
@@ -68,6 +67,48 @@
 .printing .pr-l:nth-child(odd) .reg { animation-delay: 60ms; }
 @keyframes pr-reg { from { opacity: 0; transform: translate(10px, -7px); } }
 @media (prefers-reduced-motion: reduce) { .pr-l { transition: none; } .printing .reg { animation: none; } }
+
+/* ---------- The sun you can pull along today's path (src/lib/sun-drag.ts) ---------- */
+.print-stage { touch-action: pan-y; }
+.sun-skies, .sun-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sun-sky { background: linear-gradient(var(--pr-sky), var(--pr-sky2)); }
+.sun-plate { opacity: 0; will-change: opacity; }
+.sun-plate .pr-l { will-change: auto; transition: none; }
+.sun-moved > .pr:not(.sun-plate) { visibility: hidden; }
+.lt-night .pr-walker { display: none; }
+.sun-disc, .sun-grip, .sun-tag { position: absolute; left: 0; top: 0; visibility: hidden; }
+.sun-ready :is(.sun-disc, .sun-grip, .sun-tag) { visibility: visible; }
+.sun-disc { z-index: 0; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: var(--pr-disc); pointer-events: none; }
+/* Weather hides the sun's edge, not the sun: a pale disc behind the cloud. */
+:root:not([data-weather='clear']) .sun-disc { opacity: 0.55; }
+/* The grip is a thin ring round the sun. Under the horizon the ring is all you see: the sun is on the other side of the world. */
+.sun-grip { z-index: 4; width: 76px; height: 76px; margin: -38px; border-radius: 50%; touch-action: none; cursor: grab; pointer-events: none; }
+.sun-grip::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid var(--pr-ink); opacity: 0; transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1), opacity 240ms; }
+.sun-grip.under::before { inset: 9px; border-width: 2px; border-color: var(--pr-on-near); opacity: 0.9; }
+.sun-grab .sun-grip::before { transform: scale(1.14); opacity: 1; }
+.sun-grip:focus-visible { outline: 3px solid var(--pr-ink); outline-offset: 2px; }
+.sun-ready { cursor: grab; }
+.sun-grab { cursor: grabbing; user-select: none; }
+.sun-tag { z-index: 4; min-height: 44px; padding: 0; border: 0; background: none; font: 650 0.9rem/1 var(--sans); white-space: nowrap; color: var(--pr-sky2); cursor: pointer; transition: opacity 200ms; }
+.sun-tag { padding: 0 0.85rem; background: linear-gradient(var(--pr-ink), var(--pr-ink)) center / 100% 32px no-repeat; }
+.sun-tag:disabled { pointer-events: none; }
+.sun-tag:focus-visible { outline: 3px solid var(--pr-ink); outline-offset: 2px; }
+.sun-grab .sun-tag, .sun-hello .sun-tag { opacity: 0; }
+.sun-path { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 400ms; }
+.sun-path :is(path, line) { fill: none; stroke: var(--pr-ink); stroke-width: 1.5; }
+.sun-path line { opacity: 0.35; }
+:is(.sun-live, .sun-hello) .sun-path { opacity: 0.6; }
+/* While the sun moves, the hour takes the quote's place. */
+.hero-copy { transition: opacity 260ms; }
+.sun-live .hero-copy { opacity: 0; pointer-events: none; }
+.sun-read { position: absolute; z-index: 3; left: var(--gut); top: clamp(6.5rem, 17vh, 10.5rem); color: var(--pr-ink); opacity: 0; transition: opacity 260ms; pointer-events: none; }
+.sun-live .sun-read { opacity: 1; }
+.sun-read p { margin: 0; }
+.sun-read .sun-time { font: 400 clamp(5rem, 13vw, 10rem)/0.9 var(--print); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.sun-read .sun-name { margin-top: 0.7rem; font: 400 clamp(1.5rem, 3vw, 2.2rem)/1.1 var(--print); }
+.sun-read .sun-len { margin-top: 0.5rem; font: 500 1rem/1.4 var(--sans); }
+@media (max-width: 700px) { .sun-read { top: 5.4rem; } }
+@media (prefers-reduced-motion: reduce) { .sun-path, .hero-copy, .sun-read, .sun-grip::before, .sun-tag { transition: none; } }
 
 /* On a phone the slip covers the bank: the walker would show only as a head poking out. */
 @media (max-width: 700px) { .pr-walker { display: none; } }
