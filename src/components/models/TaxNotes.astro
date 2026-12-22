@@ -1,0 +1,110 @@
+---
+// Pay packet as banknotes, each taxed by the band it lands in (How taxes work). Maths: src/lib/models/tax.ts
+import { BANDS, NOTES, rateOf } from '../../lib/models/tax';
+const START = 40;
+---
+<figure class="tx" data-model="tax" aria-label="A pay packet you can change to see how tax bands work">
+  <div class="tx-stage">
+    <div class="tx-bands" data-grid>
+      {BANDS.map((b) => (
+        <div class="tx-band" style={`--n:${(b.to - b.from) / 10}`}>
+          <div class="tx-notes">{Array.from({ length: b.to - b.from }, (_, k) => b.from + k).map((n) => <i data-n={n} class:list={['tx-note', n < START && 'has']} style={`--cut:${rateOf(n) * 100}%`} />)}</div>
+          <p class="tx-rate"><b>{b.rate * 100}%</b><span>{b.rate ? 'tax' : 'no tax'}</span></p>
+        </div>
+      ))}
+    </div>
+    <p class="tx-key"><i class="tx-note has" style="--cut:0%"></i> You keep <i class="tx-note has" style="--cut:100%"></i> Tax <span>One note is 1,000</span></p>
+  </div>
+  <div class="tx-side">
+    <p class="tx-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <div class="tx-ask" data-ask><button type="button" data-guess="less">Yes, less</button><button type="button" data-guess="more">No, more</button></div>
+    <div data-rest hidden>
+      <button type="button" class="tx-go" data-rise>Get a 1,000 pay rise</button>
+      <label class="tx-row"><span>You earn <output data-out="pay"></output></span><input type="range" min="0" max={NOTES} step="1" value={START} data-in></label>
+      <dl class="tx-sums"><div><dt>You keep</dt><dd data-out="keep"></dd></div><div><dt>Tax</dt><dd data-out="tax"></dd></div><div><dt>Overall rate</dt><dd data-out="all"></dd></div><div><dt>Next note</dt><dd data-out="next"></dd></div></dl>
+      <div class="tx-seg" role="group" aria-label="Which way to count"><button type="button" data-way="real" aria-pressed="true">How it works</button><button type="button" data-way="myth" aria-pressed="false">The myth</button></div>
+    </div>
+    <p class="tx-tip">An invented system. Real bands differ by country and change each year.</p>
+  </div>
+</figure>
+<script>
+  import { NOTES, tax, mythTax, overall, rateOf } from '../../lib/models/tax';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const money = (n: number) => Math.round(n).toLocaleString('en-GB'), pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
+
+  document.querySelectorAll<HTMLElement>('[data-model=tax]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const grid = $<HTMLElement>('[data-grid]'), notes = [...grid.querySelectorAll<HTMLElement>('[data-n]')], input = $<HTMLInputElement>('[data-in]'), status = $<HTMLElement>('[data-status]'), rise = $<HTMLButtonElement>('[data-rise]');
+    let pay = 40, myth = false, asked = false, line = 'You earn 40,000. One more note lands in the 40% band. Would you take home less?';
+    const out = (k: string, v: string) => { $<HTMLElement>(`[data-out=${k}]`).textContent = v; };
+
+    function describe() {
+      if (myth) {
+        const drop = pay ? (pay - 1) * 1000 - mythTax(pay - 1) - (pay * 1000 - mythTax(pay)) : 0;
+        return drop > 0 ? `If ${pct(rateOf(pay - 1))} hit every note, that last 1,000 would cost you ${money(drop)}. It doesn't work like that.` : `The myth: ${pay ? pct(rateOf(pay - 1)) : '0%'} on every note. You would keep ${money(pay * 1000 - mythTax(pay))}, not ${money(pay * 1000 - tax(pay))}.`;
+      }
+      if (pay <= 10) return pay ? 'All of it is in the tax-free band. You keep every note.' : 'No pay, no income tax.';
+      return `Only the ${pay > 40 ? `${pay - 40 === 1 ? 'last note is' : `last ${pay - 40} notes are`} taxed at 40%` : `${pay - 10 === 1 ? 'last note is' : `last ${pay - 10} notes are`} taxed at 20%`}. Overall you pay ${pct(overall(pay))}.`;
+    }
+    function draw() {
+      const top = pay ? rateOf(pay - 1) * 100 : 0, due = myth ? mythTax(pay) : tax(pay);
+      notes.forEach((el, n) => { el.classList.toggle('has', n < pay); el.style.setProperty('--cut', `${myth ? top : rateOf(n) * 100}%`); });
+      root.classList.toggle('myth', myth); if (status.textContent !== line) status.textContent = line;
+      $<HTMLElement>('[data-ask]').hidden = asked; $<HTMLElement>('[data-rest]').hidden = !asked;
+      out('pay', money(pay * 1000)); out('keep', money(pay * 1000 - due)); out('tax', money(due)); out('all', pct(pay ? due / (pay * 1000) : 0)); out('next', pay < NOTES ? `${rateOf(pay) * 100}% tax` : 'none left');
+      input.value = String(pay); input.setAttribute('aria-valuetext', `${money(pay * 1000)} earned`); rise.disabled = pay >= NOTES;
+      root.querySelectorAll<HTMLElement>('[data-way]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.way === 'myth') === myth)));
+    }
+    const set = (n: number) => { pay = Math.max(0, Math.min(NOTES, n)); line = describe(); draw(); };
+    const land = () => { if (!calm.matches) notes[pay - 1]?.animate([{ transform: 'translateY(-46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+
+    root.querySelectorAll<HTMLElement>('[data-guess]').forEach((b) => b.addEventListener('click', () => {
+      asked = true; pay = 41; line = `${b.dataset.guess === 'more' ? 'Right, you take home more.' : 'Many people think so, but you take home more.'} The new note loses 400. The other 40 are taxed just as before.`; draw(); land(); rise.focus({ preventScroll: true });
+    }));
+    rise.addEventListener('click', () => {
+      const before = pay * 1000 - (myth ? mythTax(pay) : tax(pay)); pay++; const gain = pay * 1000 - (myth ? mythTax(pay) : tax(pay)) - before;
+      line = myth ? describe() : `You keep ${money(gain)} of that 1,000. ${pay - 1 === 10 ? 'It is the first note in the 20% band.' : pay - 1 === 40 ? 'It is the first note in the 40% band.' : 'The notes before it did not change.'}`; draw(); land();
+    });
+    input.addEventListener('input', () => set(Number(input.value)));
+    root.querySelectorAll<HTMLElement>('[data-way]').forEach((b) => b.addEventListener('click', () => { myth = b.dataset.way === 'myth'; line = describe(); draw(); }));
+    // Press or drag across the notes to set the pay.
+    let held = false; const at = (e: PointerEvent) => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-n]'); if (el && root.contains(el)) set(Number(el.dataset.n) + 1); };
+    grid.addEventListener('pointerdown', (e) => { if (e.button || !asked) return; held = true; at(e); });
+    addEventListener('pointermove', (e) => { if (held) at(e); }); const drop = () => { held = false; }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    draw(); root.dataset.ready = '';
+  });
+</script>
+<style>
+.tx { display: grid; grid-template-columns: 61.8fr 38.2fr; gap: var(--s4); align-items: start; margin: 0 0 var(--s5); --keep: color-mix(in srgb, var(--ink) 26%, var(--paper-2)); }
+.tx [hidden] { display: none; }
+.tx-bands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: clamp(10px, 2vw, 24px); background: var(--paper-2); border-radius: 2px; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.tx-band { display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem; gap: 12px; align-items: stretch; }
+.tx-notes { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-content: center; align-items: start; }
+.tx-note { display: block; position: relative; aspect-ratio: 1.55; }
+.tx-notes .tx-note { cursor: pointer; }
+.tx-note::before { content: ''; position: absolute; inset: 2px; border-radius: 2px; border: 1.5px dashed color-mix(in srgb, var(--ink) 26%, transparent); }
+.tx-note.has::before { border: 0; background: linear-gradient(to left, var(--accent) var(--cut), var(--keep) var(--cut)); }
+.tx-rate { margin: 0; padding-left: 10px; border-left: 3px solid var(--ink); display: flex; flex-direction: column; justify-content: center; font-family: var(--sans); }
+.tx-rate b { font: 400 1.5rem/1 var(--print); } .tx-rate span { white-space: nowrap; font: 600 .92rem/1.2 var(--sans); color: var(--muted); }
+.myth .tx-rate { opacity: .45; }
+.tx-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: var(--s1) 0 0; font: 600 .95rem/1.3 var(--sans); color: var(--muted); }
+.tx-key .tx-note { width: 34px; } .tx-key .tx-note:nth-of-type(2) { margin-left: 12px; } .tx-key span { margin-left: auto; }
+.tx-side { font-family: var(--sans); }
+.tx-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: 0 0 var(--s2); text-wrap: pretty; }
+.tx button { cursor: pointer; }
+.tx-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tx-ask button, .tx .tx-go { min-height: 52px; border: 0; border-radius: 2px; font: 650 1.15rem/1 var(--sans); background: var(--accent); color: var(--on-accent); transition: transform 120ms ease-out; }
+.tx .tx-go { display: block; width: 100%; margin-bottom: var(--s2); } .tx .tx-go:disabled { opacity: .5; cursor: default; }
+.tx-ask button:active, .tx .tx-go:active:not(:disabled) { transform: scale(.98); }
+.tx-row { display: block; } .tx-row span { display: flex; justify-content: space-between; font: 700 .95rem var(--sans); color: var(--muted); }
+.tx-row output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tx input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.tx-sums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s2); margin: 0 0 var(--s1); }
+.tx-sums dt { font: 600 .95rem/1.2 var(--sans); color: var(--muted); } .tx-sums dd { margin: 0; font: 650 1.25rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.tx-seg { display: flex; gap: 0 var(--s3); }
+.tx-seg button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t0) var(--sans); opacity: .75; }
+.tx-seg button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.tx-tip { font-size: .95rem; line-height: 1.45; color: var(--muted); margin: var(--s1) 0 0; }
+@media (max-width: 760px) { .tx { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .tx-status { font-size: 1.45rem; min-height: 4.6em; margin-bottom: var(--s1); } .tx-bands { gap: 10px; } .tx-band { grid-template-columns: minmax(0, 1fr) 4rem; gap: 8px; } .tx-note::before { inset: 1.5px; } }
+@media (prefers-reduced-motion: reduce) { .tx-ask button, .tx .tx-go { transition: none; } }
+</style>
