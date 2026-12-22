@@ -4,7 +4,7 @@
 <figure class="tm" data-model="toilet" aria-label="A cut-away toilet tank you can operate">
   <div class="tm-stage"><canvas width="1000" height="720" aria-label="Cut-away toilet tank. Flush it, break a part, drag the float."></canvas></div>
   <div class="tm-side">
-    <p class="tm-status" data-status aria-live="polite"></p>
+    <p class="tm-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
     <button class="tm-flush" type="button" data-flush>Flush</button>
     <div class="tm-row"><h3>Flapper</h3><div class="tm-seg" data-k="flapper"><button type="button" aria-pressed="true" data-v="good">Sealing</button><button type="button" aria-pressed="false" data-v="worn">Worn out</button></div></div>
     <div class="tm-row"><h3>Chain</h3><div class="tm-seg" data-k="chain"><button type="button" aria-pressed="false" data-v="tight">Too tight</button><button type="button" aria-pressed="true" data-v="good">A little slack</button><button type="button" aria-pressed="false" data-v="loose">Too loose</button></div></div>
@@ -13,7 +13,7 @@
 </figure>
 <script>
   import { toiletTank } from '../../lib/models/toilet';
-  document.querySelectorAll<HTMLElement>('[data-model=toilet]').forEach(toiletTank);
+  document.querySelectorAll<HTMLElement>('[data-model=toilet]').forEach((root) => { toiletTank(root); root.dataset.ready = ''; });
 </script>
 <style>
 /* The working model */

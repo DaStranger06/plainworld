@@ -13,7 +13,7 @@ const ridges = [ridge(1300, 3200, 22), ridge(550, 1300, 6), ridge(120, 550, -34)
 ---
 <figure class="mb" data-model="bearing" data-step="0" aria-label="Take a compass bearing on a map, then walk it">
   <div class="mb-stage">
-    <svg viewBox="0 0 1000 720" role="img" aria-label="A walking map with a compass on it" data-svg>
+    <svg viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A walking map with a compass on it" data-svg>
       <defs><clipPath id="mb-view"><rect x="0" y="0" width="1000" height="330" /></clipPath></defs>
       <g data-map>
         <g class="mb-land">
@@ -38,7 +38,7 @@ const ridges = [ridge(1300, 3200, 22), ridge(550, 1300, 6), ridge(120, 550, -34)
         <rect class="mb-hand" y="330" width="1000" height="390" />
         <path class="mb-ahead" d="M500 300V350" />
       </g>
-      <g data-compass class="mb-compass">
+      <g data-compass class="mb-compass" transform={`translate(${u(YOU.x)} ${u(YOU.y)})`}>
         <rect class="mb-plate" x="0" y="-320" width="140" height="350" rx="14" />
         <path class="mb-edge" d="M0-306V16" />
         <path class="mb-travel" d="M70-226V-296M52-274 70-300 88-274" />
@@ -51,14 +51,14 @@ const ridges = [ridge(1300, 3200, 22), ridge(550, 1300, 6), ridge(120, 550, -34)
             {[-24, -12, 12, 24].map((x) => <path class="mb-ori" d={`M${x}-32V32`} />)}
             <path class="mb-shed" d="M-8 34V-22H-14L0-37 14-22H8V34" />
           </g>
-          <g data-needle><path class="mb-red" d="M0-34 6 0H-6Z" /><path class="mb-white" d="M0 34 6 0H-6Z" /><circle class="mb-pin" r="3" /></g>
+          <g data-needle transform="rotate(28)"><path class="mb-red" d="M0-34 6 0H-6Z" /><path class="mb-white" d="M0 34 6 0H-6Z" /><circle class="mb-pin" r="3" /></g>
         </g>
       </g>
     </svg>
   </div>
   <div class="mb-side">
-    <p class="mb-status" data-status aria-live="polite"></p>
-    <label class="mb-row"><span><span data-what></span> <output data-out></output></span><input type="range" min="0" max="359" step="1" data-in></label>
+    <p class="mb-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <label class="mb-row"><span><span data-what>Compass edge</span> <output data-out>0°</output></span><input type="range" min="0" max="359" step="1" value="0" data-in></label>
     <button type="button" class="mb-go" data-go></button>
     <div class="mb-seg" role="group" aria-label="Where to walk">
       {Object.entries(PLACES).map(([id, p], i) => <button type="button" data-to={id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>)}
@@ -186,7 +186,7 @@ const ridges = [ridge(1300, 3200, 22), ridge(550, 1300, 6), ridge(120, 550, -34)
     // Browsers ignore touch-action on parts of an SVG, so a held compass stops the page scrolling here.
     svg.addEventListener('touchmove', (e) => { if (held && st.step < 2 && e.cancelable) e.preventDefault(); }, { passive: false });
     phone.addEventListener('change', () => look(false));
-    draw(); look(false);
+    draw(); look(false); root.dataset.ready = '';
   });
 </script>
 <style>
