@@ -38,7 +38,7 @@ The key findings reported by Sports Illustrated and PA include:
 
 - **Sponsorships that were not what they seemed.** The panel described some sponsorship deals as "sham" arrangements. It found that money presented as coming from sponsors was in reality funded by the club's owners, and that this inflated City's revenue by about **£900 million over nine seasons**.
 - **Why that matters.** Football's financial rules limit how much owners can pour into a club. Dressing owner money up as commercial income makes a club look more self-sufficient than it is, which can let it spend more on players without breaking the rules.
-- **Named executives.** The panel found no direct evidence that owner **Sheikh Mansour** knew of the arrangements. It found that chairman **Khaldoon Al Mubarak** approved them, described board member **Simon Pearce** as "consistently and repeatedly lying", and called evidence from chief executive **Ferran Soriano** misleading. It also upheld findings about an off-the-books payment linked to former manager **Roberto Mancini**.
+- **Named executives.** The panel found that chairman **Khaldoon Al Mubarak** approved the arrangements, but found no direct evidence that owner **Sheikh Mansour** knew of them. It described board member **Simon Pearce** as "consistently and repeatedly lying", and called evidence from chief executive **Ferran Soriano** misleading. It also upheld findings about an off-the-books payment linked to former manager **Roberto Mancini**.
 
 ## City's response
 

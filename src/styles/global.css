@@ -324,9 +324,9 @@ a.kicker:hover { text-decoration: underline; }
 .prose ul { list-style: none; padding-left: 1.5rem; }
 .prose ul > li { position: relative; }
 .prose ul > li::before { content: ''; position: absolute; left: -1.45rem; top: 0.85em; width: 0.8rem; height: 2px; border-radius: 2px; background: var(--verm); }
-.prose ol { list-style: none; counter-reset: step; padding-left: 0; }
-.prose ol > li { counter-increment: step; position: relative; padding-left: 2.6rem; margin: 0.9em 0; }
-.prose ol > li::before { content: counter(step); position: absolute; left: 0; top: 0.15em; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 9px; background: var(--ink); font: 700 0.9rem/1 var(--display); color: var(--paper); }
+.prose ol { list-style: none; padding-left: 0; }
+.prose ol > li { position: relative; padding-left: 2.6rem; margin: 0.9em 0; }
+.prose ol > li::before { content: counter(list-item); position: absolute; left: 0; top: 0.15em; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 9px; background: var(--ink); font: 700 0.9rem/1 var(--display); color: var(--paper); }
 .prose blockquote { position: relative; margin: 1.8em 0; padding: 0 0 0 1.6em; color: var(--ink-2); font-style: italic; }
 .prose blockquote::before { content: '\201C'; position: absolute; left: 0; top: -0.1em; font: 700 2rem/1 var(--serif); color: var(--accent); }
 .prose code { font-family: var(--mono); font-size: 0.8em; background: var(--paper-2); padding: 0.1em 0.35em; border-radius: 2px; }
@@ -340,9 +340,8 @@ a.kicker:hover { text-decoration: underline; }
 .prose img + em, .prose p:has(> img) + p > em:only-child { display: block; font: 400 0.85rem/1.4 var(--sans); color: var(--muted); }
 .prose a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; }
 .prose a:hover { color: var(--accent); }
-.shiki, .shiki span { background-color: var(--shiki-light-bg) !important; color: var(--shiki-light) !important; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .shiki, :root:not([data-theme='light']) .shiki span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; } }
-:root[data-theme='dark'] .shiki, :root[data-theme='dark'] .shiki span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .astro-code, :root:not([data-theme='light']) .astro-code span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; } }
+:root[data-theme='dark'] .astro-code, :root[data-theme='dark'] .astro-code span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; }
 
 .box { margin: 0 0 2.2rem; font: 400 1rem/1.55 var(--sans); }
 .box h2 { margin: 0 0 0.6rem; font: 650 1.05rem/1.2 var(--sans); color: var(--ink); }

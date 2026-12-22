@@ -4,7 +4,9 @@
 //        npm run check:site -- --external   (also checks every outbound source link; slower)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { parseHTML } from 'linkedom';
 import { ROOT } from './lib.mjs';
+import { ideaCards, cardProblems } from '../src/lib/quick-cards.ts';
 
 const DIST = join(ROOT, 'dist');
 if (!existsSync(DIST)) { console.error('Run npm run build first.'); process.exit(1); }
@@ -54,6 +56,11 @@ for (const f of html) {
   if (!noindex && page !== '/404.html') {
     if (title) titles.set(title, [...(titles.get(title) ?? []), page]);
     if (desc) descs.set(desc, [...(descs.get(desc) ?? []), page]);
+  }
+  // Quick read cards are built in the browser, so build them here too: none may be a fragment.
+  if (s.includes('data-qc-open')) {
+    const prose = parseHTML(s).document.querySelector('.prose');
+    for (const c of prose ? ideaCards(prose) : []) for (const e of cardProblems(c)) p(`Quick read card "${c.title}": ${e}`);
   }
   for (const m of s.matchAll(/<img\b[^>]*>/g)) if (!/\salt=/.test(m[0])) p(`image without alt: ${m[0].slice(0, 80)}`);
   for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {

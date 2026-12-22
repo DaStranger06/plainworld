@@ -43,6 +43,8 @@ const problems = [];
 for (const [size, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 900 }]]) {
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: 'reduce' });
+    // The site picks light or dark by the sun unless told otherwise, so tell it.
+    await context.addInitScript((t) => { try { localStorage.setItem('pw-theme', t); } catch {} }, theme);
     for (const path of paths) {
       const page = await context.newPage();
       const where = `${path} (${size}, ${theme})`;
