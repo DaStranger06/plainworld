@@ -45,6 +45,8 @@ for (const f of html) {
   else if (!canonical.startsWith(SITE.href.replace(/\/?$/, '/'))) p(`canonical ${canonical} is not on ${SITE.href}`);
   else if (!noindex && page !== '/404.html' && canonical !== SITE.href.replace(/\/?$/, '') + page) p(`canonical ${canonical} does not match the page URL`);
   if (BASE && s.includes(`${BASE}${BASE}/`)) p(`doubled base path ${BASE}${BASE}/`);
+  // A site path without the base 404s on GitHub Pages (data-href broke every Hideout painting on 22 Dec 2026).
+  if (BASE) { const miss = [...s.matchAll(/\s(?:href|data-href|src|data-src|srcset)="(\/(?!\/)[^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith(BASE + '/') && u !== BASE); if (miss.length) p(`path without the base ${BASE}: ${miss.slice(0, 3).join(', ')}`); }
   if (!noindex && desc && (desc.length < 50 || desc.length > 170)) p(`description is ${desc.length} chars (want 50-170)`);
   const og = s.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
   if (!og) p('missing og:image');
