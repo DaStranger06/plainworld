@@ -105,7 +105,9 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
   .md-status.is-live, .md-when.is-live { color: var(--live); }
   .md-what { grid-column: 1; color: var(--muted); }
   .md-yours { grid-column: 2; grid-row: 1; font-weight: 550; text-align: right; }
-  .md-full { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); }
+  .md-caption .md-links { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1.4rem; }
+  .md-links a { color: var(--muted); }
+  .md-links .md-watch { color: var(--ink); font-weight: 600; }
   .md-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin: 1.8rem 0 2.6rem; }
   .md-tiles:empty { display: none; }
   .md-tile { min-width: 0; padding: 0; border: 0; background: none; color: var(--ink-2); font: 550 0.9rem/1.2 var(--sans); text-align: left; cursor: pointer; touch-action: manipulation; }
@@ -158,9 +160,9 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/
     .md-seam { left: 50%; top: var(--split); }
     span.md-seam svg { rotate: 90deg; }
     .md-caption { grid-template-columns: 1fr; gap: 0.2rem; }
-    .md-yours, .md-full { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
+    .md-yours, .md-caption .md-links { grid-column: 1; grid-row: auto; justify-content: flex-start; text-align: left; }
     .md-yours:empty { display: none; }
-    .md-full { display: inline-flex; align-items: center; min-height: 44px; }
+    .md-links a { display: inline-flex; align-items: center; min-height: 44px; }
     .md-tiles { gap: 0.5rem; margin: 1.2rem 0 1.8rem; }
     .md-mini { height: 4.4rem; }
     .mh, .ma { gap: 0.25rem; font-size: 0.82rem; letter-spacing: -0.01em; }

@@ -1,7 +1,7 @@
 // Scores: rendering shared by the build (snapshot in src/data/scores.json) and the browser (live refresh
 // from the Worker every minute). Both produce the same HTML from the same functions.
 export type Team = { name: string; abbr: string; logo?: string; score: string; winner: boolean; home: boolean; color?: string; alt?: string };
-export type Match = { id: string; sport: string; league: string; date: string; state: 'pre' | 'in' | 'post'; detail: string; note: string; teams: Team[]; link: string };
+export type Match = { id: string; sport: string; league: string; date: string; state: 'pre' | 'in' | 'post'; detail: string; note: string; teams: Team[]; link: string; tv?: string[] };
 export type Scores = { updated: string | null; matches: Match[] };
 
 export const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

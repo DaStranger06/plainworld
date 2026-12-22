@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canPick, contrast, distance, fieldHTML, lineup, listsHTML, matchColors, poolFor, shortScore, split, status, when } from '../src/lib/matchday.ts';
+import { canPick, captionHTML, contrast, distance, fieldHTML, lineup, listsHTML, matchColors, poolFor, shortScore, split, status, when } from '../src/lib/matchday.ts';
+import { usChannels, watchLink } from '../src/lib/watch.ts';
 import type { Match, Team } from '../src/lib/scores.ts';
 
 const now = Date.parse('2026-12-22T19:40:00Z');
@@ -63,4 +64,20 @@ test('names from the feed cannot inject markup, and lists start folded', () => {
 test('cricket puts national sides, women included, ahead of local leagues', () => {
   const c = (id: string, h: number, a: string, b: string) => match(id, 'pre', h, { sport: 'Cricket', league: id, teams: [team(a), team(b)] });
   assert.deepEqual(lineup([c('street', 2, 'Mumbai', 'Delhi'), c('tour', 9, 'South Africa Women', 'India Women')], now).map((m) => m.id), ['tour', 'street']);
+});
+
+test('watch links are official https pages, only before or during a game, and never a guess', () => {
+  const g = (league: string, state: Match['state'] = 'in', o: Partial<Match> = {}) => match('w', state, 1, { league, ...o });
+  assert.match(watchLink(g('Premier League'))!.href, /^https:\/\/www\.premierleague\.com\//);
+  assert.equal(watchLink(g('Premier League', 'post')), null);
+  assert.equal(watchLink(g('Serie A')), null);
+  assert.equal(watchLink(g('La Liga'), 'Asia/Dhaka'), null);
+  assert.match(watchLink(g('La Liga'), 'Europe/London')!.href, /en-GB/);
+  assert.match(watchLink(g('Indian Super League'))!.label, /YouTube/);
+});
+test('US channels show only to US time zones', () => {
+  const m = match('n', 'pre', 2, { league: 'NBA', tv: ['NBC', '<b>'] });
+  assert.equal(usChannels(m, 'Europe/London'), '');
+  assert.equal(usChannels(m, 'America/Chicago'), 'On NBC, <b>');
+  assert.doesNotMatch(captionHTML(m, now, undefined, 'America/Chicago'), /<b>/);
 });

@@ -67,6 +67,8 @@ function normalise(ev, sport, league) {
   if (teams.length !== 2 || !teams[0].name || !teams[1].name) return null;
   // Home team first ("Arsenal v Spurs"), when the feed says which is home.
   if (teams.some((t) => t.home)) teams.sort((a, b) => Number(b.home) - Number(a.home));
+  // National channels, for the US leagues only: ESPN lists no others.
+  const tv = (Array.isArray(comp.broadcasts) ? comp.broadcasts : []).filter((b) => b?.market === 'national').flatMap((b) => (Array.isArray(b.names) ? b.names : [])).map(str).filter(Boolean).slice(0, 3);
   const link = safeUrl(ev.link) || safeUrl(ev.links?.find?.((l) => l.rel?.includes('summary') || l.rel?.includes('gamecast'))?.href) || safeUrl(ev.links?.[0]?.href);
   return {
     id: str(ev.id),
@@ -78,6 +80,7 @@ function normalise(ev, sport, league) {
     note: str(ev.fullStatus?.summary || ev.note || ''),
     teams,
     link,
+    ...(tv.length && state !== 'post' ? { tv } : {}),
   };
 }
 
