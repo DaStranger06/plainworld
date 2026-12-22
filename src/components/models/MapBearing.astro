@@ -1,0 +1,248 @@
+---
+// Take a bearing and walk it (How to read a map and use a compass). Land and maths: src/lib/models/bearing.ts
+import { contour, skyline, MAP, PLACES, YOU } from '../../lib/models/bearing';
+const u = (m: number) => m / MAP.unit;
+const levels = Array.from({ length: 22 }, (_, i) => 130 + i * 10);
+const lines = levels.map((l) => ({ l, d: contour(l) })).filter((x) => x.d);
+// The skyline, 10 drawing units to a degree, eye level at y = 215. Drawn 3 times so you can turn all the way round.
+const ridge = (near: number, far: number, lift: number) => {
+  const pts = skyline(near, far); const one = (k: number) => pts.map((p) => `${(p.b + k * 360) * 10} ${(215 - lift - p.up * 9).toFixed(1)}`);
+  return `M-3600 420L${[-1, 0, 1].flatMap(one).join('L')}L7200 420Z`;
+};
+const ridges = [ridge(1300, 3200, 22), ridge(550, 1300, 6), ridge(120, 550, -34)];
+---
+<figure class="mb" data-model="bearing" data-step="0" aria-label="Take a compass bearing on a map, then walk it">
+  <div class="mb-stage">
+    <svg viewBox="0 0 1000 720" role="img" aria-label="A walking map with a compass on it" data-svg>
+      <defs><clipPath id="mb-view"><rect x="0" y="0" width="1000" height="330" /></clipPath></defs>
+      <g data-map>
+        <g class="mb-land">
+          {lines.map((x) => <path class:list={['mb-con', x.l % 50 === 0 && 'mb-index']} d={x.d} />)}
+          <path class="mb-water" d="M1000 372C930 380 900 430 838 436S744 470 700 520 560 560 505 600 420 660 392 720" />
+          <path class="mb-path" d="M215 285C280 330 330 330 392 372S470 420 500 425 590 400 640 330 690 250 732 190M500 425C540 480 560 560 640 635" />
+        </g>
+        <g class="mb-grid">{[250, 500, 750].map((x) => <path d={`M${x} 0V720`} />)}{[110, 360, 610].map((y) => <path d={`M0 ${y}H1000`} />)}</g>
+        <path class="mb-want" data-want d="" />
+        <path class="mb-walk" data-walk d="" />
+        <g class="mb-places">
+          <g data-place="hut" transform={`translate(${u(PLACES.hut.x)} ${u(PLACES.hut.y)})`}><path d="M-13 9V-3L0-14 13-3V9Z" /><text x="0" y="36">Hut</text></g>
+          <g data-place="pillar" transform={`translate(${u(PLACES.pillar.x)} ${u(PLACES.pillar.y)})`}><path d="M-13 10 0-14 13 10Z" /><text x="0" y="-24">Pillar</text></g>
+          <g data-place="chapel" transform={`translate(${u(PLACES.chapel.x)} ${u(PLACES.chapel.y)})`}><path d="M-10 13V-3H-3V-9H-9V-14H-3V-20H3V-14H9V-9H3V-3H10V13Z" /><text x="0" y="40">Chapel</text></g>
+        </g>
+        <g class="mb-you" transform={`translate(${u(YOU.x)} ${u(YOU.y)})`} data-you><circle r="10" /></g>
+        <text class="mb-north" x="500" y="30">N</text>
+      </g>
+      <g data-view hidden>
+        <rect class="mb-sky" width="1000" height="330" />
+        <g clip-path="url(#mb-view)"><g data-ridges>{ridges.map((d, i) => <path class={`mb-r${i}`} d={d} />)}</g></g>
+        <rect class="mb-hand" y="330" width="1000" height="390" />
+        <path class="mb-ahead" d="M500 300V350" />
+      </g>
+      <g data-compass class="mb-compass">
+        <rect class="mb-plate" x="0" y="-320" width="140" height="350" rx="14" />
+        <path class="mb-edge" d="M0-306V16" />
+        <path class="mb-travel" d="M70-226V-296M52-274 70-300 88-274" />
+        <path class="mb-read" d="M70-226V-212" />
+        <g transform="translate(70 -146)">
+          <g data-dial>
+            <circle class="mb-dial" r="66" />
+            {Array.from({ length: 36 }, (_, i) => <path class="mb-tick" transform={`rotate(${i * 10})`} d={i % 9 ? 'M0-66V-60' : 'M0-66V-56'} />)}
+            {['N', 'E', 'S', 'W'].map((t, i) => <text class="mb-card" transform={`rotate(${i * 90}) translate(0 -41)`}>{t}</text>)}
+            {[-24, -12, 12, 24].map((x) => <path class="mb-ori" d={`M${x}-32V32`} />)}
+            <path class="mb-shed" d="M-8 34V-22H-14L0-37 14-22H8V34" />
+          </g>
+          <g data-needle><path class="mb-red" d="M0-34 6 0H-6Z" /><path class="mb-white" d="M0 34 6 0H-6Z" /><circle class="mb-pin" r="3" /></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="mb-side">
+    <p class="mb-status" data-status aria-live="polite"></p>
+    <label class="mb-row"><span><span data-what></span> <output data-out></output></span><input type="range" min="0" max="359" step="1" data-in></label>
+    <button type="button" class="mb-go" data-go></button>
+    <div class="mb-seg" role="group" aria-label="Where to walk">
+      {Object.entries(PLACES).map(([id, p], i) => <button type="button" data-to={id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>)}
+    </div>
+    <p class="mb-tip">Real compasses point slightly off map north. The map's margin says by how much.</p>
+  </div>
+</figure>
+<script>
+  import { YOU, PLACES, MAP, bearing, norm, turn, outcome, type PlaceId } from '../../lib/models/bearing';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width: 760px)');
+  const you = { x: YOU.x / MAP.unit, y: YOU.y / MAP.unit };
+
+  document.querySelectorAll<HTMLElement>('[data-model=bearing]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const svg = $<SVGSVGElement>('[data-svg]'), compass = $<SVGGElement>('[data-compass]'), dial = $<SVGGElement>('[data-dial]'), needle = $<SVGGElement>('[data-needle]');
+    const input = $<HTMLInputElement>('[data-in]'), out = $<HTMLOutputElement>('[data-out]'), status = $<HTMLElement>('[data-status]'), go = $<HTMLButtonElement>('[data-go]');
+    // step 0: line up, 1: turn the dial, 2: turn yourself, 3: walked
+    const st = { to: 'hut' as PlaceId, step: 0, edge: 0, dial: 0, heading: 0 };
+    const KEYS = ['edge', 'dial', 'heading'] as const;
+    let box = [0, 0, 1000, 720]; let frame = 0; let walking = 0;
+
+    const goal = () => (st.step === 0 ? bearing(YOU, PLACES[st.to]) : st.step === 1 ? st.edge : st.dial);
+    const set = (v: number, click = false) => {
+      const k = KEYS[st.step]; if (!k) return;
+      st[k] = norm(click && Math.abs(turn(v, goal())) < 1.5 ? goal() : v); draw(); // a dragged dial clicks into place; the slider moves freely
+    };
+
+    function wantBox() {
+      if (st.step === 1) { // close in on the dial
+        const r = st.edge * Math.PI / 180, c = { x: you.x + 70 * Math.cos(r) + 146 * Math.sin(r), y: you.y + 70 * Math.sin(r) - 146 * Math.cos(r) };
+        const w = phone.matches ? 340 : 480, h = phone.matches ? 340 : 345.6; return [c.x - w / 2, c.y - h / 2, w, h];
+      }
+      return phone.matches ? [140, 0, 720, 720] : [0, 0, 1000, 720];
+    }
+    function look(animate: boolean) {
+      cancelAnimationFrame(frame); const from = [...box], to = wantBox(); const t0 = performance.now();
+      const put = (k: number) => { box = to.map((v, i) => from[i] + (v - from[i]) * k); svg.setAttribute('viewBox', box.map((n) => n.toFixed(2)).join(' ')); };
+      if (!animate || calm.matches) { put(1); return; }
+      const run = (t: number) => { const k = Math.min(1, (t - t0) / 500); put(1 - (1 - k) ** 3); if (k < 1) frame = requestAnimationFrame(run); };
+      frame = requestAnimationFrame(run);
+    }
+
+    const near = (a: number, b: number) => Math.abs(turn(a, b)) < 2;
+    function words() {
+      const name = PLACES[st.to].name;
+      if (st.step === 0) return near(st.edge, goal()) ? `The edge runs from you to ${name}.` : `Turn the compass so its long edge runs from you to ${name}.`;
+      if (st.step === 1) return near(st.dial, st.edge) ? `North on the dial matches north on the map. Your bearing is ${Math.round(st.dial) % 360} degrees.` : near(st.dial, st.edge + 180) ? 'The lines match, but N points south. Turn the dial half way round.' : 'Turn the dial until its N points up the map. Ignore the needle.';
+      if (st.step === 2) return near(st.heading, st.dial) ? 'The red needle sits inside the arrow. Walk straight ahead.' : 'Fog has come down. Turn yourself until the red needle sits inside the arrow.';
+      const o = outcome(st.to, st); const m = Math.round(o.miss / 10) * 10; const deg = Math.max(1, Math.round(Math.abs(o.errs[o.worst]))); const degs = deg === 1 ? '1 degree' : `${deg} degrees`;
+      if (o.miss < 45) return `You walked ${(o.distance / 1000).toFixed(1)} km through fog, straight to ${name}.`;
+      const why = { edge: `The edge was ${degs} off when you lined it up.`, dial: deg > 150 ? 'N on the dial pointed south.' : `The dial was ${degs} off north.`, heading: `You faced ${degs} away from your bearing.` }[o.worst];
+      return `You missed ${name} by ${m.toLocaleString('en-GB')} m. ${why}`;
+    }
+
+    function draw() {
+      const s = st.step; root.dataset.step = String(s);
+      const hand = s === 2;
+      $<SVGGElement>('[data-view]').toggleAttribute('hidden', !hand); $<SVGGElement>('[data-map]').toggleAttribute('hidden', hand); compass.toggleAttribute('hidden', s === 3);
+      if (hand) {
+        compass.setAttribute('transform', 'translate(360 822) scale(2)');
+        dial.setAttribute('transform', `rotate(${-st.dial})`); needle.setAttribute('transform', `rotate(${-st.heading})`);
+        $<SVGGElement>('[data-ridges]').setAttribute('transform', `translate(${500 - st.heading * 10} 0)`);
+      } else {
+        compass.setAttribute('transform', `translate(${you.x} ${you.y}) rotate(${st.edge})`);
+        // On the table the needle still finds north, whichever way the map happens to lie.
+        dial.setAttribute('transform', `rotate(${-st.dial})`); needle.setAttribute('transform', `rotate(${28 - st.edge})`);
+      }
+      root.querySelectorAll('[data-place]').forEach((g) => g.classList.toggle('on', (g as SVGGElement).dataset.place === st.to));
+      if (s < 3) {
+        const v = Math.round(st[KEYS[s]]) % 360; if (Number(input.value) !== v) input.value = String(v);
+        out.value = `${v}°`; $<HTMLElement>('[data-what]').textContent = ['Compass edge', 'Dial', 'You face'][s];
+        input.setAttribute('aria-valuetext', `${v} degrees`);
+      }
+      input.disabled = s === 3;
+      const line = words(); if (status.textContent !== line) status.textContent = line;
+      go.textContent = ['Next: turn the dial', 'Next: turn yourself', 'Walk', 'Try another place'][s];
+      svg.setAttribute('aria-label', hand ? `Foggy hills, with the compass in your hand. ${line}` : `Walking map with a compass on it. ${line}`);
+    }
+
+    function showWalk() {
+      const o = outcome(st.to, st); const end = { x: o.end.x / MAP.unit, y: o.end.y / MAP.unit }; const to = PLACES[st.to];
+      $<SVGPathElement>('[data-want]').setAttribute('d', o.miss < 45 ? '' : `M${you.x} ${you.y}L${to.x / MAP.unit} ${to.y / MAP.unit}`);
+      const line = $<SVGPathElement>('[data-walk]'), me = $<SVGGElement>('[data-you]'); const t0 = performance.now();
+      const put = (k: number) => { const x = you.x + (end.x - you.x) * k, y = you.y + (end.y - you.y) * k; line.setAttribute('d', `M${you.x} ${you.y}L${x} ${y}`); me.setAttribute('transform', `translate(${x} ${y})`); };
+      if (calm.matches) { put(1); return; }
+      const run = (t: number) => { const k = Math.min(1, Math.max(0, (t - t0) / 1600)); put(k * k * (3 - 2 * k)); if (k < 1) walking = requestAnimationFrame(run); };
+      walking = requestAnimationFrame(run);
+    }
+    function reset(to: PlaceId) {
+      cancelAnimationFrame(walking); Object.assign(st, { to, step: 0, edge: 0, dial: 0, heading: 0 });
+      $<SVGPathElement>('[data-want]').setAttribute('d', ''); $<SVGPathElement>('[data-walk]').setAttribute('d', ''); $<SVGGElement>('[data-you]').setAttribute('transform', `translate(${you.x} ${you.y})`);
+      root.querySelectorAll<HTMLElement>('[data-to]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === to)));
+      draw(); look(true);
+    }
+
+    go.addEventListener('click', () => {
+      if (st.step === 3) { const ids = Object.keys(PLACES) as PlaceId[]; reset(ids[(ids.indexOf(st.to) + 1) % ids.length]); return; }
+      st.step++; draw(); look(st.step === 1); if (st.step === 3) showWalk();
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-to]').forEach((b) => b.addEventListener('click', () => reset(b.dataset.to as PlaceId)));
+    input.addEventListener('input', () => set(+input.value));
+
+    // Drag: round the pivot on the map, sideways when you are turning yourself.
+    let held = false, last = 0, value = 0;
+    const at = (e: PointerEvent) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse()); return p; };
+    const measure = (e: PointerEvent) => {
+      if (st.step === 2) return -at(e).x / 10;
+      const p = at(e); let c = you;
+      if (st.step === 1) { const b = wantBox(); c = { x: b[0] + b[2] / 2, y: b[1] + b[3] / 2 }; }
+      return Math.atan2(p.x - c.x, c.y - p.y) * 180 / Math.PI;
+    };
+    const grabs = (t: EventTarget | null) => st.step < 3 && (st.step > 0 || !!(t as Element).closest('[data-compass]'));
+    svg.addEventListener('pointerdown', (e) => {
+      if (e.button || !grabs(e.target)) return; held = true; last = measure(e); value = st[KEYS[st.step]];
+      try { svg.setPointerCapture(e.pointerId); } catch {}
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!held) return; const m = measure(e); const d = turn(m, last); last = m;
+      value += st.step === 1 ? -d : d; // the dial turns with your finger, and a clockwise turn lowers the number at the mark
+      set(value, true);
+    });
+    const drop = () => { held = false; };
+    svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+    // Browsers ignore touch-action on parts of an SVG, so a held compass stops the page scrolling here.
+    svg.addEventListener('touchmove', (e) => { if (held && st.step < 2 && e.cancelable) e.preventDefault(); }, { passive: false });
+    phone.addEventListener('change', () => look(false));
+    draw(); look(false);
+  });
+</script>
+<style>
+.mb { display: grid; grid-template-columns: 61.8fr 38.2fr; gap: var(--s4); align-items: start; margin: 0 0 var(--s5); --con: color-mix(in srgb, var(--accent) 48%, var(--paper-2)); }
+.mb [hidden] { display: none; }
+.mb svg { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 720; background: var(--paper-2); border-radius: 2px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.mb-con { fill: none; stroke: var(--con); stroke-width: 1.3; opacity: .7; }
+.mb-index { stroke-width: 2.6; opacity: 1; }
+.mb-water { fill: none; stroke: var(--ok); stroke-width: 4; opacity: .65; }
+.mb-path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 9 7; opacity: .6; }
+.mb-grid path { stroke: var(--ink); stroke-width: 1.4; opacity: .28; }
+.mb[data-step='1'] .mb-grid path { opacity: .6; }
+.mb-places path { fill: var(--ink); }
+.mb-places text, .mb-north { font: 650 25px var(--sans); text-anchor: middle; fill: var(--ink); paint-order: stroke; stroke: var(--paper-2); stroke-width: 6px; stroke-linejoin: round; }
+.mb-places .on path, .mb-places .on text { fill: var(--accent); }
+.mb-you circle { fill: var(--ink); stroke: var(--paper-2); stroke-width: 4; }
+.mb-walk { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.mb-want { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 3 9; stroke-linecap: round; }
+.mb-compass { cursor: grab; }
+.mb-compass:active { cursor: grabbing; }
+.mb-plate { fill: color-mix(in srgb, var(--card) 72%, transparent); stroke: var(--ink); stroke-width: 2; }
+.mb-edge { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.mb-travel { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.mb-read { stroke: var(--ink); stroke-width: 4; }
+.mb-dial { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+.mb-tick { stroke: var(--ink); stroke-width: 1.4; }
+.mb-card { font: 700 15px var(--sans); text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+.mb-ori { stroke: var(--ink); stroke-width: 1.2; opacity: .5; }
+.mb-shed { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.mb-red { fill: var(--live); }
+.mb-white { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.mb-pin { fill: var(--ink); }
+.mb-sky { fill: color-mix(in srgb, var(--ink) 9%, var(--paper-2)); }
+.mb-r0 { fill: color-mix(in srgb, var(--ink) 15%, var(--paper-2)); }
+.mb-r1 { fill: color-mix(in srgb, var(--ink) 25%, var(--paper-2)); }
+.mb-r2 { fill: color-mix(in srgb, var(--ink) 42%, var(--paper-2)); }
+:global(:root[data-theme='dark']) .mb-sky { fill: #57514a; }
+:global(:root[data-theme='dark']) .mb-r0 { fill: #4b4640; }
+:global(:root[data-theme='dark']) .mb-r1 { fill: #3d3934; }
+:global(:root[data-theme='dark']) .mb-r2 { fill: #2f2c28; }
+.mb-hand { fill: color-mix(in srgb, var(--paper-2) 80%, var(--ink) 4%); }
+.mb-ahead { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.mb[data-step='2'] svg { cursor: ew-resize; }
+.mb-side { font-family: var(--sans); }
+.mb-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: 0 0 var(--s2); text-wrap: pretty; }
+.mb-row { display: block; }
+.mb-row > span { display: flex; justify-content: space-between; font: 700 .95rem var(--sans); color: var(--muted); }
+.mb-row output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.mb input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.mb button { cursor: pointer; border: 0; color: inherit; background: none; }
+.mb .mb-go { display: block; width: 100%; min-height: 52px; margin: var(--s1) 0 var(--s2); font: 650 1.15rem/1 var(--sans); background: var(--accent); color: var(--on-accent); border-radius: 2px; transition: transform 120ms ease-out; }
+.mb .mb-go:active { transform: scale(.98); }
+.mb-seg { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.mb-seg button { min-height: 44px; padding: 0; font: 600 var(--t0) var(--sans); opacity: .75; }
+.mb-seg button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.mb-tip { font-size: .95rem; line-height: 1.45; color: var(--muted); margin: var(--s1) 0 0; }
+@media (max-width: 760px) { .mb { grid-template-columns: 1fr; gap: var(--s2); } .mb svg { aspect-ratio: 1; } .mb-status { font-size: 1.45rem; min-height: 3.45em; margin-bottom: var(--s1); } }
+@media (prefers-reduced-motion: reduce) { .mb .mb-go { transition: none; } .mb .mb-go:active { transform: none; } }
+</style>

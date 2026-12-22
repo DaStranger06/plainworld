@@ -1,4 +1,5 @@
 ---
+import { lq } from '../../data/room-lqip';
 // Prayer room: a painted room (art/prayer.js, `npm run paint prayer`, day and night) with an arched star
 // lattice window in a deep recess, a tile band, a cedar floor and a prayer rug laid toward the wall.
 // Everything here is for prayer and remembrance, so there is no music, no bells and no pictures of people
@@ -30,7 +31,9 @@ const art = (l: string) => `${base}art/prayer-${l}-1920.webp?v=4`;
     <!-- The painted lattice and frame, laid back over the live palm, moon and rain -->
     <mask id="pr-latmask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540"><path d={LATTICE} fill="none" stroke="#fff" stroke-width="4.5" /><path d={ARCH} fill="none" stroke="#fff" stroke-width="11" /></mask>
   </defs>
+  <image class="lqip pr-night" href={lq(art('night'))} width="960" height="540" preserveAspectRatio="none" />
   <image class="pr-night" data-href={art('night')} width="960" height="540" preserveAspectRatio="none" />
+  <image class="lqip pr-day" href={lq(art('day'))} width="960" height="540" preserveAspectRatio="none" />
   <image class="pr-day" data-href={art('day')} width="960" height="540" preserveAspectRatio="none" />
   <rect class="lk-dusk st-wash" width="960" height="540" pointer-events="none" />
 
@@ -45,7 +48,9 @@ const art = (l: string) => `${base}art/prayer-${l}-1920.webp?v=4`;
     <Rain x={390} y={40} w={180} h={270} seed={31} />
   </g>
   <g mask="url(#pr-latmask)" pointer-events="none">
+    <image class="lqip pr-night" href={lq(art('night'))} width="960" height="540" preserveAspectRatio="none" />
     <image class="pr-night" data-href={art('night')} width="960" height="540" preserveAspectRatio="none" />
+    <image class="lqip pr-day" href={lq(art('day'))} width="960" height="540" preserveAspectRatio="none" />
     <image class="pr-day" data-href={art('day')} width="960" height="540" preserveAspectRatio="none" />
   </g>
 

@@ -587,6 +587,15 @@ h1 .h-plain { display: block; margin-top: 0.9rem; font: 500 clamp(1rem, 1.6vw, 1
 /* Guide head: a soft wash of the subject's jewel tone, title beside the drawing on wide screens */
 .guide-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin: 0.6rem 0 2.5rem; padding: clamp(1.4rem, 3.5vw, 3rem); border-radius: 22px; background: color-mix(in srgb, var(--c) 11%, var(--paper)); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
 .guide-top .article-head { padding-top: 0; }
+.after-model { grid-template-columns: 1fr; }
+@media (min-width: 901px) {
+  .after-model .article-head { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s4); align-items: start; }
+  .after-model .article-head > * { grid-column: 2; }
+  .after-model .article-head > .gist { grid-column: 1; grid-row: 1 / span 9; margin: 0; }
+  .after-model .byline { border-top: 0; padding-top: 0; }
+}
+.try-head { padding: 0.6rem 0 var(--s2); max-width: none; }
+.try-head h1 { margin-top: 0; font-size: clamp(1.9rem, 4vw, var(--t2)); max-width: 24ch; }
 .guide-top .article-head h1 { margin-top: 0; }
 .guide-top .byline { border-top-color: color-mix(in srgb, var(--c) 30%, transparent); }
 .guide-top .byline .shelf { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }

@@ -1,4 +1,5 @@
 ---
+import { lq } from '../../data/room-lqip';
 // Peace: a painted tea room open onto an autumn garden (art/peace.js, `npm run paint peace`, day and
 // night). Live on top: maple = birds (its leaves drift down), stone basin = water, chime under the eave =
 // chimes, singing bowl = one long ring, sand tray = rake a sand garden.
@@ -11,7 +12,9 @@ const stone = ({ w, h }: { w: number; h: number }, i: number) => { const k = i %
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 <svg class="scene" data-room="peace" viewBox="0 0 960 540" role="group" aria-label="A painted tea room open onto an autumn garden with a maple and a stone water basin">
+  <image class="lqip pc-night" href={lq(`${base}art/peace-night-1920.webp?v=4`)} width="960" height="540" preserveAspectRatio="none" />
   <image class="pc-night" data-href={`${base}art/peace-night-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="lqip pc-day" href={lq(`${base}art/peace-day-1920.webp?v=4`)} width="960" height="540" preserveAspectRatio="none" />
   <image class="pc-day" data-href={`${base}art/peace-day-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
   <rect class="lk-dusk st-wash" width="960" height="540" pointer-events="none" />
   <!-- The gravel: drag to rake it. Lines stay off the basin, the stones and the tree. -->

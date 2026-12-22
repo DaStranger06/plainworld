@@ -87,9 +87,11 @@ const calmLd = [
     <div class="calm-stage">
       <div class="calm" id="calm" data-phase="night"><script is:inline>{ const h = new Date().getHours(); document.getElementById('calm').dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; }</script>
         <Cozy />
+        <script is:inline>{ const small = innerWidth * devicePixelRatio <= 1400 || (navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''))); document.documentElement.dataset.art = small ? '960' : '1920';
+          document.querySelectorAll('.scene[data-room="cozy"] image[data-href]').forEach((im) => { im.setAttribute('href', small ? im.dataset.href.replace('-1920.webp', '-960.webp') : im.dataset.href); im.removeAttribute('data-href'); }); }</script>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
-        <button type="button" class="veil-retry" id="veil-retry" hidden>This room didn’t load. Tap to try again.</button><div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
+        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
         <button type="button" class="room-arrow prev" id="room-prev" aria-label="Previous room">‹</button>
         <button type="button" class="room-arrow next" id="room-next" aria-label="Next room">›</button>
 
@@ -485,8 +487,6 @@ const calmLd = [
   .room-veil.open { opacity: 1; } .room-veil.open .iris { transform: scale(1); transition: transform 0.46s cubic-bezier(0.5, 0, 0.3, 1); }
   .room-veil.drag { opacity: 1; }
   .room-veil.wait { pointer-events: auto; }
-  .veil-retry { position: absolute; left: 50%; bottom: 12%; z-index: 3; transform: translateX(-50%); min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: rgb(24 20 17 / 0.75); color: #fff8e0; font: 600 0.95rem/1.2 var(--sans); cursor: pointer; }
-  .veil-retry[hidden] { display: none; }
   /* Fade each flat layer on its own: fading their parent would redraw the whole stack every frame. */
   .room-veil.melt .iris, .room-veil.melt .slab, .room-veil.melt > .veil-sign { opacity: 0; transition: opacity 0.55s ease 0.05s; }
   .veil-sign { position: relative; display: grid; justify-items: center; gap: 0.5rem; color: var(--veil-ink, #2b2520); opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.35s; }
@@ -1083,8 +1083,9 @@ const calmLd = [
   // Only the Cozy room's painting is in the page's first download; another room's painting starts
   // loading when you head for it, and the rest once the page has loaded. ready() keeps the door shut
   // until the painting has decoded, so a room never shows half-loaded.
-  const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', im.dataset.href!); im.removeAttribute('data-href'); });
-  addEventListener('load', () => setTimeout(() => scenes.forEach(wake), 1500), { once: true });
+  // Phones and slow connections get the 960 px paintings (about half the bytes); the choice is made once, inline, above.
+  const sized = (u: string) => (document.documentElement.dataset.art === '960' ? u.replace('-1920.webp', '-960.webp') : u);
+  const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', sized(im.dataset.href!)); im.removeAttribute('data-href'); });
   const swapTo = (r: Room) => { const sc0 = scenes.find((x) => x.dataset.room === r.id); if (sc0) wake(sc0); setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); if (r.id !== 'train') train.leave(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
     sc.classList.toggle('active', on);
@@ -1111,19 +1112,16 @@ const calmLd = [
   let veilT = 0;
   const iris = document.getElementById('veil-iris')!; const slab = document.getElementById('veil-slab')!;
   const resetVeil = () => { veil.className = 'room-veil'; slab.style.transform = ''; slab.style.transition = ''; };
-  // A room is only shown once its painting has arrived. On a slow connection the door stays shut with
-  // the room's sign on it, so nothing ever floats over a missing picture. A painting that fails to load
-  // is tried again (three more times, a fresh copy each time); if it still fails, the door stays shut
-  // and offers "Tap to try again". The door never opens on a room without its painting.
+  // ready() fetches a room's full painting and retries a failed load (three more times, a fresh copy each time).
   const painted = new Map<string, true | Promise<boolean>>();
   const loadUrl = (u: string) => new Promise<boolean>((ok) => {
-    const im = new Image(); im.onload = () => { im.decode().catch(() => {}).finally(() => ok(true)); }; im.onerror = () => ok(false); im.src = u;
+    const im = new Image(); im.onload = () => { Promise.race([im.decode().catch(() => {}), new Promise((w) => setTimeout(w, 2000))]).then(() => ok(true)); }; im.onerror = () => ok(false); im.src = u;
   });
   // If the room's own copy of a painting failed (a dropped connection), the next try must use a fresh URL,
   // because setting the same address again would not make the browser fetch it again.
-  document.querySelectorAll<SVGImageElement>('.scene image').forEach((el) => el.addEventListener('error', () => { el.dataset.broken = '1'; }));
+  document.querySelectorAll<SVGImageElement>('.scene image:not(.lqip)').forEach((el) => el.addEventListener('error', () => { el.dataset.broken = '1'; }));
   const fetchPainting = async (el: SVGImageElement) => {
-    const u0 = (el.getAttribute('href') || el.dataset.href || '').split('&r=')[0];
+    const u0 = sized((el.getAttribute('href') || el.dataset.href || '').split('&r=')[0]);
     for (let k = 0; k < 4; k++) {
       const u = k || el.dataset.broken ? `${u0}${u0.includes('?') ? '&' : '?'}r=${Date.now()}` : u0;
       if (await loadUrl(u)) { if (el.getAttribute('href') !== u) el.setAttribute('href', u); el.removeAttribute('data-href'); delete el.dataset.broken; return true; }
@@ -1133,7 +1131,7 @@ const calmLd = [
   };
   const ready = (r: Room): true | Promise<boolean> => {
     const light = room.dataset.phase === 'night' ? 'night' : 'day';
-    const els = [...document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image`)]
+    const els = [...document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image:not(.lqip)`)]
       .filter((i) => { const u = i.getAttribute('href') || i.dataset.href || ''; return !/-(day|night)-/.test(u) || u.includes(`-${light}-`); });
     // The other light's painting (shown later in the day) is mended in the background if it failed.
     document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image[data-broken]`).forEach((el) => { if (!els.includes(el)) fetchPainting(el); });
@@ -1148,22 +1146,32 @@ const calmLd = [
     })).then((oks) => { const ok = oks.every(Boolean); if (ok) painted.set(key, true); else painted.delete(key); return ok; });
     painted.set(key, p); return p;
   };
-  const retryBtn = document.getElementById('veil-retry') as HTMLButtonElement;
-  let door = 0;
-  const melt = (r: Room) => {
-    swapTo(r); const id = ++door; clearTimeout(veilT);
-    const open = () => { if (id !== door) return; veil.classList.remove('wait'); veil.classList.add('melt'); veilT = window.setTimeout(resetVeil, 700); };
-    retryBtn.hidden = true;
-    const got = ready(r); if (got === true) open(); else { veil.classList.add('wait'); got.then((ok) => { if (id !== door) return; if (ok) open(); else { retryBtn.hidden = false; retryBtn.onclick = () => melt(r); } }); }
+  // Once the room you're in is showing, fetch the other rooms' paintings one at a time, so they never
+  // crowd out the room you're waiting for.
+  let preloading = false;
+  const preloadNext = async () => {
+    if (preloading) return; preloading = true;
+    for (const other of ROOMS) {
+      const sc = scenes.find((x) => x.dataset.room === other.id); if (!sc) continue;
+      wake(sc); const got = ready(other); if (got !== true) await got;
+    }
+    preloading = false;
   };
-  // The door already shut: used when a page opens straight into a room, and with reduced motion.
-  const shut = (r: Room) => { dress(r); resetVeil(); veil.classList.add('drag'); slab.style.transform = 'translateX(0)'; slab.style.setProperty('--sx', '50%'); };
+  let door = 0;
+  // The door never waits for a painting: every room has a tiny blurred copy of its painting built into the
+  // page, so it opens at once and the full painting sharpens in on top when it arrives (ready() fetches it,
+  // retrying a failed load). Nothing can hold a room shut, and nothing floats on a bare page.
+  const melt = (r: Room) => {
+    swapTo(r); ++door; clearTimeout(veilT);
+    veil.classList.remove('wait'); veil.classList.add('melt'); veilT = window.setTimeout(resetVeil, 700);
+    const got = ready(r); if (got === true) preloadNext(); else got.then(() => preloadNext());
+  };
   const mod = (i: number) => (i + ROOMS.length) % ROOMS.length;
   const goRoom = (i: number, opts: { quiet?: boolean; at?: [number, number] } = {}) => {
     i = mod(i); const r = ROOMS[i];
     if (i === current && !opts.quiet) return;
     clearTimeout(veilT);
-    if (opts.quiet || reduceMotion.matches) { door++; resetVeil(); swapTo(r); settle(i, opts.quiet); if (ready(r) !== true) { shut(r); melt(r); } return; }
+    if (opts.quiet || reduceMotion.matches) { door++; resetVeil(); swapTo(r); settle(i, opts.quiet); const got = ready(r); if (got === true) preloadNext(); else got.then(() => preloadNext()); return; }
     door++;
     dress(r); resetVeil();
     const [x, y] = opts.at ?? [50, 50];
