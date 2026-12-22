@@ -17,7 +17,8 @@ import ToiletTank from '../../components/models/ToiletTank.astro';
 // Guides with a working model you can operate. It comes straight after the title, before any reading.
 import LoanPayoff from '../../components/models/LoanPayoff.astro';
 import MapBearing from '../../components/models/MapBearing.astro';
-const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank, 'how-loans-and-interest-work': LoanPayoff, 'read-a-map-and-compass': MapBearing };
+import ChessBoard from '../../components/models/ChessBoard.astro';
+const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank, 'how-loans-and-interest-work': LoanPayoff, 'read-a-map-and-compass': MapBearing, 'chess-rules-basics': ChessBoard };
 import { getBasics, getNews, formatDate, callNumbers, subjectColor, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
 import { BASICS_CATEGORIES } from '../../site.config';

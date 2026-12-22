@@ -1,0 +1,228 @@
+---
+// A board you can play on (How to play chess). Rules, exercises and opponent: src/lib/models/chess.ts
+// The pieces are drawn for Sekai.
+const BASE = '<path d="M9 35.5V32h22v3.5Z"/>';
+const ART: Record<string, string> = {
+  p: '<path d="M20 17c4.5 3 4.5 9 8 13H12c3.5-4 3.5-10 8-13Z"/><circle cx="20" cy="13" r="5.2"/>',
+  r: '<path d="M11 8h4v3h3V8h4v3h3V8h4v7.5l-3 2.5v9l2.5 3h-17l2.5-3v-9l-3-2.5Z"/>',
+  b: '<path d="M20 8.5C27 14 28 20.5 24 25.5l3 4.5H13l3-4.5C12 20.5 13 14 20 8.5Z"/><circle cx="20" cy="6.5" r="2.3"/><path class="cb-cut" d="M20 14v8M16.8 17.5h6.4"/>',
+  n: '<path d="M13 30c0-7 6-9 6-13-3 1-5 4-7.5 3.5S9.5 17 11 15.5l5-6L16.5 6 20 9c7 .5 10 8 8.5 21Z"/><circle class="cb-eye" cx="17.5" cy="13" r="1.2"/>',
+  q: '<path d="M8.5 11 13.5 20 14.5 8.5 18.5 19 20 6.5 21.5 19 25.5 8.5 26.5 20 31.5 11 28 26l1 4H11l1-4Z"/>',
+  k: '<path class="cb-cross" d="M20 3v9M16.5 6.2h7"/><path d="M20 14.5C22.5 8.5 32 10 31 17.5 30.3 22.5 27 24.5 27 30H13c0-5.5-3.3-7.5-4-12.5C8 10 17.5 8.5 20 14.5Z"/>',
+};
+const PICK = [['n', 'Knight'], ['b', 'Bishop'], ['r', 'Rook'], ['q', 'Queen'], ['k', 'King'], ['p', 'Pawn']];
+---
+<figure class="cb" data-model="chess" aria-label="A chess board you can move pieces on">
+  <div class="cb-stage">
+    <div class="cb-board" data-board role="group" aria-label="Chess board">
+      {Array.from({ length: 64 }, (_, i) => { const x = i % 8, y = i >> 3; return (
+        <button type="button" class:list={['cb-sq', (x + y) % 2 && 'cb-dark']} data-i={i} tabindex="-1">
+          {x === 0 && <span class="cb-co cb-rank" aria-hidden="true">{8 - y}</span>}{y === 7 && <span class="cb-co cb-file" aria-hidden="true">{'abcdefgh'[x]}</span>}<span class="cb-man" data-man></span>
+        </button>); })}
+    </div>
+  </div>
+  <div class="cb-side">
+    <p class="cb-status" data-status aria-live="polite"></p>
+    <div class="cb-pick" data-pick role="group" aria-label="Piece to try">
+      {PICK.map(([k, n]) => <button type="button" data-piece={k} aria-label={n}><svg viewBox="0 0 40 40" class="cb-w" aria-hidden="true" set:html={BASE + ART[k]} /></button>)}
+    </div>
+    <button type="button" class="cb-go" data-go></button>
+    <div class="cb-seg" role="group" aria-label="What to practise">
+      <button type="button" data-mode="moves">One piece</button><button type="button" data-mode="mate">Checkmate</button><button type="button" data-mode="play">Full game</button>
+    </div>
+  </div>
+  <template data-art>{Object.entries(ART).map(([k, d]) => <svg viewBox="0 0 40 40" data-k={k} aria-hidden="true" set:html={BASE + d} />)}</template>
+</figure>
+<script>
+  import { read, moves, make, inCheck, ending, attackers, kingAt, keyOf, loose, reply, name, sideOf, NAMES, START, LESSONS, MATES, type State, type Move } from '../../lib/models/chess';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ORDER = ['n', 'b', 'r', 'q', 'k', 'p'];
+
+  document.querySelectorAll<HTMLElement>('[data-model=chess]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const board = $<HTMLElement>('[data-board]'), status = $<HTMLElement>('[data-status]'), go = $<HTMLButtonElement>('[data-go]'), pick = $<HTMLElement>('[data-pick]');
+    const sqs = [...board.querySelectorAll<HTMLButtonElement>('.cb-sq')];
+    const art = Object.fromEntries([...$<HTMLTemplateElement>('[data-art]').content.querySelectorAll<SVGElement>('svg')].map((s) => [s.dataset.k!, s]));
+    let mode: 'moves' | 'mate' | 'play' = 'moves', piece = 'n', puzzle = 0, count = 0, over = false, wrong = false, told = false;
+    let s: State = read(LESSONS.n.fen), sel = -1, focus = 57, last: number[] = [], line = '', past: { s: State; seen: string[] }[] = [], seen: string[] = [], timer = 0, marks: number[] = [];
+
+    const say = (t: string) => { line = t; };
+    const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+    const label = (i: number) => { const p = s.b[i]; return `${name(i)}${p ? `, ${sideOf(p) === 'w' ? 'white' : 'black'} ${NAMES[p.toLowerCase()]}` : ''}`; };
+
+    function draw() {
+      const can = sel >= 0 ? moves(s, sel).map((m) => m.to) : [];
+      const hot = inCheck(s) ? kingAt(s.b, s.turn) : -1;
+      sqs.forEach((el, i) => {
+        const p = s.b[i], man = el.querySelector<HTMLElement>('[data-man]')!;
+        if (man.dataset.p !== p) { man.dataset.p = p; man.replaceChildren(...(p ? [art[p.toLowerCase()].cloneNode(true)] : [])); man.className = `cb-man ${p ? (sideOf(p) === 'w' ? 'cb-w' : 'cb-b') : ''}`; }
+        el.classList.toggle('can', can.includes(i)); el.classList.toggle('sel', i === sel); el.classList.toggle('last', last.includes(i));
+        el.classList.toggle('hot', i === hot); el.classList.toggle('mark', marks.includes(i)); el.classList.toggle('mine', !over && !wrong && s.turn === 'w' && sideOf(p) === 'w');
+        el.tabIndex = i === focus ? 0 : -1;
+        el.setAttribute('aria-label', label(i) + (i === sel ? ', picked up' : can.includes(i) ? ', can move here' : ''));
+      });
+      if (status.textContent !== line) status.textContent = line;
+      pick.hidden = mode !== 'moves';
+      root.querySelectorAll<HTMLElement>('[data-piece]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.piece === piece)));
+      root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      go.textContent = mode === 'moves' ? (over ? (piece === 'p' ? 'Now try a checkmate' : `Next: the ${NAMES[ORDER[ORDER.indexOf(piece) + 1]]}`) : 'Start again')
+        : mode === 'mate' ? (over ? (puzzle === MATES.length - 1 ? 'Play a full game' : 'Next one') : wrong ? 'Put it back' : 'Show me')
+        : over ? 'New game' : 'Take back a move';
+      go.disabled = mode === 'moves' ? !over && !count : mode === 'play' && !over && !past.length;
+      go.classList.toggle('quiet', !over && !wrong);
+    }
+    function slide(m: Move) {
+      if (calm.matches) return;
+      const run = (from: number, to: number) => {
+        const man = sqs[to].querySelector<HTMLElement>('[data-man]')!, a = sqs[from].getBoundingClientRect(), b = sqs[to].getBoundingClientRect();
+        sqs[to].classList.add('moving'); // above the other squares while it travels
+        const glide = man.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        glide.onfinish = glide.oncancel = () => sqs[to].classList.remove('moving');
+      };
+      run(m.from, m.to); if (m.castle) run(m.castle === 'K' ? m.to + 1 : m.to - 2, m.castle === 'K' ? m.to - 1 : m.to + 1);
+    }
+
+    function open(what = mode) {
+      clearTimeout(timer); mode = what; sel = -1; last = []; marks = []; count = 0; over = wrong = told = false; past = []; seen = [];
+      if (mode === 'moves') { s = read(LESSONS[piece].fen); say(`${LESSONS[piece].how} Take all three pawns.`); }
+      if (mode === 'mate') { s = read(MATES[puzzle].fen); say(`Checkmate in one move. ${MATES[puzzle].ask}`); }
+      if (mode === 'play') { s = read(START); seen = [keyOf(s)]; say('You are White. Start with a pawn in the middle.'); }
+      focus = s.b.findIndex((p) => sideOf(p) === 'w'); draw();
+    }
+
+    const ENDS = { mate: '', stalemate: 'Stalemate: no legal move, but no check. A draw.', material: 'A draw. Neither side has enough left to checkmate.', fifty: 'A draw. Fifty moves each with no capture or pawn move.', repeat: 'A draw. The same position came up three times.' };
+    function hint() {
+      if (inCheck(s)) return 'Check. Move your king, block the line, or take the attacker.';
+      const l = loose(s, 'w')[0]; if (l !== undefined) { marks = [l]; return `Your ${NAMES[s.b[l].toLowerCase()]} on ${name(l)} can be taken. Move it, guard it, or find something better.`; }
+      if (!told && moves(s).some((m) => m.castle)) { told = true; return 'You can castle: move your king two squares towards a rook.'; }
+      const free = loose(s, 'b').find((i) => moves(s).some((m) => m.to === i)); if (free !== undefined) return `Look for a piece you can win.`;
+      return 'Your move.';
+    }
+
+    function play(m: Move, dragged = false) {
+      const before = s; s = make(s, m); sel = -1; last = [m.from, m.to]; marks = []; focus = m.to; count++;
+      if (mode === 'moves') {
+        s = { ...s, turn: 'w', ep: -1 }; const left = s.b.filter((p) => sideOf(p) === 'b').length, best = LESSONS[piece].best;
+        over = !left;
+        say(over ? (count <= best ? `All three in ${count} moves. It can't be done in fewer.` : `All three in ${count} moves. It can be done in ${best}, if you want another go.`)
+          : !moves(s).length ? 'The pawn is stuck: it cannot take straight ahead. Start again.' : m.taken ? `${left === 2 ? 'Two' : 'One'} to go.`  : `${cap(name(m.to))}. ${left === 3 ? 'Three' : left === 2 ? 'Two' : 'One'} to go.`);
+      } else if (mode === 'mate') {
+        const end = ending(s); over = end === 'mate'; wrong = !over;
+        if (over) say('Checkmate. The king is attacked and has nowhere to go.');
+        else if (end === 'stalemate') say('Stalemate, so only a draw. The king has no move, but nothing attacks it.');
+        else {
+          const out = moves(s); const run = out.find((x) => x.piece === 'k'), hit = out.find((x) => x.to === m.to);
+          if (!inCheck(s)) say('Not check yet: nothing attacks the king.');
+          else if (hit) { marks = [hit.from]; say(`Check, but the ${NAMES[hit.piece.toLowerCase()]} on ${name(hit.from)} can take your ${NAMES[m.piece.toLowerCase()]}.`); }
+          else if (run) { marks = [run.to]; say(`Check, but the king can step to ${name(run.to)}.`); }
+          else { marks = [out[0].to]; say(`Check, but the ${NAMES[out[0].piece.toLowerCase()]} can block on ${name(out[0].to)}.`); }
+        }
+      } else {
+        past.push({ s: before, seen: [...seen] }); seen.push(keyOf(s)); const end = ending(s, seen);
+        if (end) { over = true; say(end === 'mate' ? 'Checkmate. You won.' : ENDS[end]); }
+        else { say('Black is thinking.'); timer = window.setTimeout(answer, calm.matches ? 300 : 650); }
+      }
+      draw(); if (!dragged) slide(m);
+    }
+    function answer() {
+      const m = reply(s); s = make(s, m); seen.push(keyOf(s)); last = [m.from, m.to]; marks = [];
+      const end = ending(s, seen); over = !!end; const did = m.castle ? 'Black castled.' : m.taken ? `Black took your ${NAMES[m.taken.toLowerCase()]}.` : '';
+      say(end === 'mate' ? 'Checkmate. Black won this one. Look at what boxed your king in.' : end ? ENDS[end] : `${did} ${hint()}`.trim()); draw(); slide(m);
+    }
+
+    const idle = () => over || wrong || s.turn !== 'w';
+    function tap(i: number) {
+      focus = i;
+      if (idle()) { draw(); return; }
+      const m = sel >= 0 ? moves(s, sel).find((x) => x.to === i) : undefined; // promotion always picks the queen, which is listed first
+      if (m) { play(m); sqs[focus].focus({ preventScroll: true }); return; }
+      if (sideOf(s.b[i]) === 'w') { sel = sel === i ? -1 : i; if (sel >= 0 && !moves(s, i).length) say(inCheck(s) ? 'That piece cannot stop the check.' : `That ${NAMES[s.b[i].toLowerCase()]} has no move right now.`); }
+      else sel = -1;
+      draw();
+    }
+
+    // Drag a piece, or tap it and then tap where it goes. A pick-up shows every legal square.
+    let grab: { i: number; id: number; x: number; y: number; man: HTMLElement; on: boolean; was: boolean } | null = null, skip = false;
+    board.addEventListener('pointerdown', (e) => {
+      skip = false; const el = (e.target as Element).closest<HTMLElement>('.cb-sq'); if (e.button || grab || !el || !el.classList.contains('mine')) return;
+      const i = Number(el.dataset.i); grab = { i, id: e.pointerId, x: e.clientX, y: e.clientY, man: el.querySelector<HTMLElement>('[data-man]')!, on: false, was: sel === i };
+    });
+    board.addEventListener('pointermove', (e) => {
+      if (!grab || e.pointerId !== grab.id) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+      if (!grab.on) { if (Math.hypot(dx, dy) < 6) return; grab.on = true; sel = grab.i; focus = grab.i; draw(); grab.man.classList.add('held'); try { board.setPointerCapture(e.pointerId); } catch {} }
+      grab.man.style.transform = `translate(${dx}px, ${dy}px) scale(1.15)`;
+    });
+    const drop = (e: PointerEvent) => {
+      if (!grab || e.pointerId !== grab.id) return; const g = grab; grab = null; if (!g.on) return;
+      g.man.classList.remove('held'); g.man.style.transform = ''; skip = e.type === 'pointerup';
+      const r = board.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
+      const m = e.type === 'pointerup' && x >= 0 && x < 8 && y >= 0 && y < 8 ? moves(s, g.i).find((q) => q.to === y * 8 + x) : undefined;
+      if (m) play(m, true); else draw();
+    };
+    board.addEventListener('pointerup', drop); board.addEventListener('pointercancel', drop);
+    board.addEventListener('click', (e) => { if (skip && e.detail) { skip = false; return; } const el = (e.target as Element).closest<HTMLElement>('.cb-sq'); if (el) tap(Number(el.dataset.i)); });
+    board.addEventListener('keydown', (e) => {
+      const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key];
+      if (e.key === 'Escape' && sel >= 0) { sel = -1; draw(); return; }
+      if (!d) return; e.preventDefault(); e.stopPropagation();
+      const x = Math.min(7, Math.max(0, focus % 8 + d[0])), y = Math.min(7, Math.max(0, (focus >> 3) + d[1])); focus = y * 8 + x; draw(); sqs[focus].focus();
+    });
+
+    go.addEventListener('click', () => {
+      if (mode === 'moves') { if (over) { const n = ORDER[ORDER.indexOf(piece) + 1]; if (!n) { puzzle = 0; open('mate'); return; } piece = n; } open(); return; }
+      if (mode === 'mate') {
+        if (wrong) { open(); return; }
+        if (over) { if (puzzle === MATES.length - 1) { open('play'); return; } puzzle++; open(); return; }
+        const m = moves(s).find((x) => ending(make(s, x)) === 'mate')!; play(m); say(`${cap(NAMES[m.piece.toLowerCase()])} to ${name(m.to)} is checkmate: the king is attacked and has nowhere to go.`); draw(); return;
+      }
+      if (over || !past.length) { open(); return; }
+      clearTimeout(timer); const p = past.pop()!; s = p.s; seen = p.seen; sel = -1; last = []; marks = []; say('Taken back. Your move.'); draw();
+    });
+    root.querySelectorAll<HTMLElement>('[data-piece]').forEach((b) => b.addEventListener('click', () => { piece = b.dataset.piece!; open(); }));
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.mode !== mode) open(b.dataset.mode as typeof mode); }));
+    open();
+  });
+</script>
+<style is:global>
+.cb { display: grid; grid-template-columns: 50fr 38.2fr; gap: var(--s4); align-items: start; margin: 0 0 var(--s5); --lt: #ece2cf; --dk: #b98a6b; --go: #e0a93f; }
+.cb-board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 2px; user-select: none; -webkit-user-select: none; }
+.cb .cb-sq { position: relative; padding: 0; border: 0; border-radius: 0; background: var(--lt); aspect-ratio: 1; min-width: 0; cursor: default; }
+.cb .cb-dark { background: var(--dk); }
+.cb .cb-sq.mine { cursor: grab; touch-action: none; }
+.cb .cb-sq.last { background: color-mix(in srgb, var(--go) 30%, var(--lt)); }
+.cb .cb-dark.last { background: color-mix(in srgb, var(--go) 38%, var(--dk)); }
+.cb .cb-sq.can { background: color-mix(in srgb, var(--go) 78%, var(--lt)); cursor: pointer; box-shadow: inset 0 0 0 1px #1a181655; }
+.cb .cb-dark.can { background: color-mix(in srgb, var(--go) 78%, var(--dk)); }
+.cb .cb-sq.sel { box-shadow: inset 0 0 0 4px #1a1816; }
+.cb .cb-sq.hot { background: #d0573c; }
+.cb .cb-sq.mark { box-shadow: inset 0 0 0 4px #ad3f10; }
+.cb .cb-sq:focus-visible { outline: 3px solid #1a1816; outline-offset: -3px; box-shadow: inset 0 0 0 6px #fffaf2; z-index: 1; }
+.cb-man { position: absolute; inset: 0; display: block; pointer-events: none; }
+.cb-man.held { z-index: 5; }
+.cb-man svg, .cb-pick svg { display: block; width: 100%; height: 100%; }
+.cb-man svg { padding: 4%; box-sizing: border-box; }
+.cb-sq:has(.held), .cb .cb-sq.moving { z-index: 5; }
+.cb-w path, .cb-w circle { fill: #fffaf2; stroke: #1a1816; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.cb-b path, .cb-b circle { fill: #2a2522; stroke: #1a1816; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.cb-w .cb-cut { fill: none; } .cb-b .cb-cut { fill: none; stroke: #ece2cf; }
+.cb-w .cb-eye { fill: #1a1816; stroke: none; } .cb-b .cb-eye { fill: #ece2cf; stroke: none; }
+.cb .cb-cross { fill: none; stroke-width: 3; } .cb-w .cb-cross { stroke: #1a1816; } .cb-b .cb-cross { stroke: #1a1816; }
+.cb-co { position: absolute; font: 700 .72rem/1 var(--sans); color: #1a1816; opacity: .75; pointer-events: none; }
+.cb-rank { left: 3px; top: 3px; } .cb-file { right: 3px; bottom: 3px; }
+.cb-side { font-family: var(--sans); }
+.cb-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: 0 0 var(--s2); text-wrap: pretty; }
+.cb button { color: inherit; cursor: pointer; }
+.cb-pick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: var(--s2); }
+.cb-pick[hidden] { display: none; }
+.cb-pick button { aspect-ratio: 1; padding: 4px; border: 0; background: var(--lt); border-bottom: 3px solid transparent; }
+.cb-pick button[aria-pressed='true'] { border-color: var(--accent); background: var(--go); }
+.cb .cb-go { display: block; width: 100%; min-height: 52px; margin: 0 0 var(--s2); border: 2px solid var(--accent); border-radius: 2px; font: 650 1.15rem/1 var(--sans); background: var(--accent); color: var(--on-accent); transition: transform 120ms ease-out; }
+.cb .cb-go.quiet { background: none; color: var(--ink); border-color: var(--line); }
+.cb .cb-go:disabled { opacity: .5; cursor: default; }
+.cb .cb-go:active:not(:disabled) { transform: scale(.98); }
+.cb-seg { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.cb-seg button { min-height: 44px; padding: 0; border: 0; background: none; font: 600 var(--t0) var(--sans); opacity: .75; }
+.cb-seg button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+@media (max-width: 760px) { .cb { grid-template-columns: 1fr; gap: var(--s2); } .cb-status { font-size: 1.45rem; min-height: 3.45em; margin-bottom: var(--s1); } .cb-co { font-size: .62rem; } }
+@media (prefers-reduced-motion: reduce) { .cb .cb-go { transition: none; } .cb .cb-go:active:not(:disabled) { transform: none; } }
+</style>
