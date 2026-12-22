@@ -1,0 +1,26 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE, PAGES } from '../site.config';
+---
+<Page title="Night Owl chat rules" description="The rules for typing in Night Owl, the late-night café on Sekai: what is not allowed, how to mute or report someone, and how to complain." updated="22 December 2026">
+  <p>These rules cover everything typed in {PAGES.hangout.name}, in the bar and in private booths. By typing there you agree to them.</p>
+  <h2>Who can type</h2>
+  <p>Typing is for people aged 18 and over. Everyone can use the ready-made lines.</p>
+  <h2>What is not allowed</h2>
+  <ul>
+    <li>Threats, bullying, or hate aimed at anyone for who they are.</li>
+    <li>Telling or encouraging anyone to hurt themselves.</li>
+    <li>Sexual messages, and anything sexual about a child.</li>
+    <li>Selling, scams, links, or asking for money.</li>
+    <li>Personal details such as names, addresses, emails or phone numbers, yours or anyone else’s.</li>
+    <li>Anything against the law, including praise for terrorism or offers of drugs or weapons.</li>
+  </ul>
+  <h2>If someone breaks them</h2>
+  <p>Tap their light and choose <strong>Mute</strong> to stop seeing them, or <strong>Report</strong>. A report mutes them for you at once and sends their last message to a safety check. If the check agrees, or a second person reports them, they are removed for a day.</p>
+  <p>You can leave a private booth at any time with <strong>Back to the bar</strong>.</p>
+  <p>No person watches the chat as it happens. An automatic filter blocks links, contact details and many abusive words before a message is shown, and it will miss some. If someone is in danger, contact your local emergency services.</p>
+  <h2>Complaints</h2>
+  <p>If you were removed unfairly, a message was blocked by mistake, or a report did not work, <a href={SITE.contactUrl} rel="noopener">write to us on GitHub</a>. That page is public, so leave out personal details. If the chat causes harm, we can switch typing off.</p>
+  <h2>What we keep</h2>
+  <p>We do not store messages. The <a href="/privacy/">privacy page</a> says what is sent and for how long.</p>
+</Page>

@@ -12,12 +12,16 @@ const FOLDS = Array.from({ length: 9 }, (_, i) => i);
 <div class="talk" id="talk">
   <p class="talk-note" id="talk-note" role="status"></p>
   <div class="talk-ask" id="ask" role="status" hidden><p id="ask-t"></p><button type="button" id="ask-yes">See the invite</button><button type="button" id="ask-no">No, thanks</button></div>
-  <button type="button" class="talk-say" id="hb-say" aria-haspopup="dialog" aria-expanded="false">Say something</button>
-  <button type="button" class="talk-book" id="hb-book" title="Private booth for two" aria-label="Private booth for two">
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9h14v11H5z" fill="currentColor"/><path d="M7 9V4m3.3 5V4m3.4 5V4M17 9V4" stroke="currentColor" stroke-width="1.6"/><path d="M6 3.4h2v2H6zM9.3 3.4h2v2h-2zM12.7 3.4h2v2h-2zM16 3.4h2v2h-2z" fill="#d8573a"/><path d="M5 16.4h14v1.8H5z" fill="#241811"/></svg>
-    <span>Booth for two</span>
-  </button>
-  <button type="button" class="talk-book" id="hb-show" hidden aria-haspopup="menu" aria-expanded="false">Show time</button>
+  <div class="talk-ask" id="rules" role="group" aria-labelledby="rules-t" hidden>
+    <p id="rules-t">Typing is for people aged 18 and over. Be kind, and keep names, addresses and numbers to yourself. <a href="/night-owl-rules/">Chat rules</a></p>
+    <button type="button" id="rules-yes">I’m 18 or over</button><button type="button" id="rules-no">Use ready-made lines</button>
+  </div>
+  <form class="chat" id="chat" autocomplete="off">
+    <button type="button" class="talk-say" id="hb-say" aria-haspopup="dialog" aria-expanded="false" aria-label="Ready-made lines and reactions" title="Ready-made lines and reactions"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Say something</span></button>
+    <input type="text" id="chat-in" maxlength="140" placeholder="Say something" aria-label="Message" enterkeyhint="send" autocapitalize="sentences" />
+    <button type="submit" class="chat-go" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </form>
+  <button type="button" class="talk-more" id="hb-more" aria-label="More to do" aria-controls="tray" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
 
 <div class="hang-pop lines" id="pop-lines" hidden role="dialog" aria-label="Say something">
@@ -70,11 +74,24 @@ const FOLDS = Array.from({ length: 9 }, (_, i) => i);
 <div class="sr-only" id="heard" role="log" aria-live="polite" aria-label="What people say"></div>
 
 <style is:global>
-  .talk { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.2rem); transform: translateX(-50%); width: min(23.5rem, calc(100% - 1rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+  .talk { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.2rem); transform: translateX(-50%); width: min(27rem, calc(100% - 1rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+  .talk .talk-more { display: none; width: 2.9rem; padding: 0; place-items: center; background: rgba(14, 9, 14, 0.92); color: #f1e8d4; box-shadow: inset 0 0 0 1px rgba(241, 232, 212, 0.3); } .talk-more svg { transition: transform 0.2s ease-out; }
   .talk button { min-height: 2.9rem; border-radius: 24px; font: 600 0.98rem/1 var(--sans); cursor: pointer; border: 0; }
   .talk [hidden] { display: none; }
-  .talk-say { text-align: left; padding: 0 1.1rem; background: #f1e8d4; color: #241811; }
-  .talk-say:hover { background: #fff6e2; }
+  .chat { display: flex; align-items: center; min-width: 0; background: #f1e8d4; color: #241811; border-radius: 24px; }
+  .chat:focus-within { box-shadow: 0 0 0 2px #ffd38a; }
+  .talk .chat button { flex: none; width: 2.9rem; padding: 0; display: grid; place-items: center; background: transparent; color: #241811; border-radius: 50%; }
+  .talk .chat button:hover { background: rgba(36, 24, 17, 0.08); }
+  .talk .chat .chat-go { background: #5a1a28; color: #f1e8d4; width: 2.4rem; min-height: 2.4rem; margin-right: 0.25rem; } .talk .chat .chat-go:hover { background: #6d2232; }
+  .talk .talk-say span { display: none; }
+  #chat-in { flex: 1; min-width: 0; height: 2.9rem; padding: 0; border: 0; background: transparent; color: #241811; font: 500 1rem/1.2 var(--sans); outline: none; user-select: text; -webkit-user-select: text; }
+  #chat-in::placeholder { color: #6b5a4c; opacity: 1; }
+  /* Typing switched off on the server: the box becomes one button for the ready-made lines. */
+  .talk[data-typing='off'] :is(#chat-in, .chat-go) { display: none; }
+  .talk[data-typing='off'] .chat .talk-say { width: 100%; display: block; text-align: left; padding: 0 1.1rem; border-radius: 24px; } .talk[data-typing='off'] .talk-say svg { display: none; } .talk[data-typing='off'] .talk-say span { display: inline; }
+  /* The phone's keyboard is up: the box rides on top of it. */
+  .talk.up { bottom: calc(var(--kb, 0px) + 0.5rem); z-index: 3; }
+  .talk-ask a { color: #ffd38a; }
   .talk-book { display: flex; align-items: center; gap: 0.45rem; padding: 0 1rem 0 0.8rem; background: #5a1a28; color: #f1e8d4; box-shadow: inset 0 0 0 1px #8a3a48; }
   .talk-book:hover { background: #6d2232; }
   #hb-show { padding: 0 1.1rem; background: #e9b334; color: #241811; box-shadow: none; }
@@ -90,11 +107,13 @@ const FOLDS = Array.from({ length: 9 }, (_, i) => i);
   .hang.jamming :is(.talk, .bt) { display: none; }
 
   .hang .lines { flex-direction: column; align-items: stretch; gap: 0.6rem; width: min(27rem, calc(100% - 1rem)); padding: 0.8rem; border-radius: 16px; max-height: calc(100% - 9.5rem); overflow-y: auto; overscroll-behavior: contain; background: #1b1316; }
-  .ln-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .hang .lines > * { flex: none; }
+  .ln-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; max-height: 9.5rem; overflow-y: auto; overscroll-behavior: contain; }
   .ln-log:empty { display: none; }
   .ln-log li { display: flex; align-items: center; gap: 0.5rem; min-height: 2rem; font: 500 0.95rem/1.3 var(--sans); }
   .ln-log i { flex: none; width: 0.5rem; height: 1.2rem; border-radius: 2px; background: var(--c); }
-  .ln-log b { font-weight: 600; } .ln-log span { flex: 1; min-width: 0; }
+  .ln-log b { font-weight: 600; } .ln-log span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hang-pop .ln-log button { min-width: 0; min-height: 2.2rem; padding: 0 0.6rem; border-radius: 6px; font: 600 0.85rem/1 var(--sans); box-shadow: inset 0 0 0 1px #57454a; }
   .ln-tabs { display: flex; gap: 0.3rem; overflow-x: auto; scrollbar-width: none; margin: 0 -0.8rem; padding: 0 0.8rem; }
   .hang-pop .ln-tabs button { flex: none; min-width: 0; padding: 0 0.75rem; border-radius: 22px; font: 600 0.92rem/1 var(--sans); white-space: nowrap; box-shadow: inset 0 0 0 1px #57454a; }
   .hang-pop .ln-tabs button[aria-pressed='true'] { background: #e9b334; color: #241811; box-shadow: none; }
@@ -146,11 +165,29 @@ const FOLDS = Array.from({ length: 9 }, (_, i) => i);
   .mb.lit .flame { transform: scale(1.7) rotate(-16deg); } .mb.lit .head { fill: #2a1d18; }
   .mb.lit .mb-tip, .mb.lit .mb-do { visibility: hidden; }
   .mb-do { display: flex; gap: 0.5rem; margin-top: 0.3rem; }
-  @media (max-width: 420px) { .talk-book { padding: 0 0.8rem 0 0.65rem; } }
-  @media (max-height: 460px) {
-    .talk { left: auto; right: 0.6rem; bottom: 0.7rem; transform: none; width: auto; grid-template-columns: auto auto; } .hang:not(.jamming) .hang-bar { left: 0.6rem; transform: none; }
-    .talk-book span { display: none; } .hang .hang-hint { bottom: 4.6rem; } .hang .hang-pop:not(.hang-person) { bottom: 4.4rem; } .hang .lines { max-height: calc(100% - 5rem); width: min(40rem, calc(100% - 1rem)); }
-    .ln-list { min-height: 0; } .hang.booth .hang-board { top: 0.6rem; } .bt { top: 4.4rem; } .mb { grid-template-columns: auto 1fr; width: min(38rem, 100%); align-items: center; } .mb-scene { grid-row: 1 / 4; width: 15rem; }
+  /* Phones, upright or on their side: one row at the bottom, and everything else waits behind the plus. */
+  @media (max-width: 700px), (max-height: 460px) {
+    .hang { --foot: max(0.75rem, env(safe-area-inset-bottom)); }
+    .talk { bottom: var(--foot); width: min(30rem, calc(100% - 1.5rem)); }
+    .talk .talk-more { display: grid; } .hang.tray .talk-more svg { transform: rotate(45deg); }
+    .hang .hang-bar { display: none; bottom: calc(var(--foot) + 3.5rem); width: min(30rem, calc(100% - 1.5rem)); padding: 0.6rem; gap: 0.5rem; border-radius: 18px; background: #1b1316; }
+    .hang.tray:not(.jamming) .hang-bar { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .hang .hang-bar :is(.jam-in, .talk-book) { grid-column: span 2; width: auto; height: 3rem; margin: 0; justify-content: center; border-radius: 10px; }
+    .hang .hang-bar .hb:not(.jam-in) { width: auto; height: 3.6rem; border-radius: 10px; align-content: center; gap: 0.25rem; }
+    .hang-bar .hb-l { display: block; }
+    .hang.tray :is(.hang-hint, .talk-note) { display: none; }
+    .hang .hang-board { display: none; }
+    .hang .hang-hint { bottom: calc(var(--foot) + 3.7rem); }
+    .hang .hang-pop:not(.hang-person), .hang .hang-pop.crate { bottom: calc(var(--foot) + 3.5rem); }
+    .hang .lines { max-height: calc(100% - 5.5rem); }
+    /* The booth: two slim curtains, one button until your friend arrives, and the way out in the corner. */
+    .hang[data-cur='booth'] .cur-l { transform: translateX(-94%); } .hang[data-cur='booth'] .cur-r { transform: translateX(94%); }
+    .hang.booth .hang-np { left: 1.25rem; max-width: 48vw; } .hang.booth .hang-count { display: none; }
+    .bt, .bt.two { top: 0.7rem; width: calc(100% - 2.5rem); grid-template-columns: 1fr; padding: 0; background: none; pointer-events: none; } .bt > *, .bt button { pointer-events: auto; }
+    .bt-t { display: none; } .bt-do { width: 100%; display: grid; grid-template-columns: 1fr; justify-items: center; gap: 1.1rem; pointer-events: none; }
+    .bt #bt-leave { order: -1; justify-self: end; background: rgba(14, 9, 14, 0.8); }
+    .hang:has(.talk.up) .bt #bt-share { display: none; }
   }
+  @media (max-height: 460px) { .ln-list { min-height: 0; } .mb { grid-template-columns: auto 1fr; width: min(38rem, 100%); align-items: center; } .mb-scene { grid-row: 1 / 4; width: 15rem; } }
   @media (prefers-reduced-motion: reduce) { .cur, .mb-match .flame { transition: none; } }
 </style>

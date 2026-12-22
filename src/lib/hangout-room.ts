@@ -23,6 +23,7 @@ export type Dot = {
   dance?: number; // seconds left of a dance move
   bubbles: { kind: Bubble; at: number }[];
   onArrive?: () => void;
+  typed?: boolean; // has typed something, so can be reported
   line?: { text: string; at: number }; // what they just said
 };
 export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave' | 'right';
@@ -437,8 +438,8 @@ export class Room {
       const age = this.t - d.line.at; const life = 4.5 + d.line.text.length * 0.07;
       if (age > life) { d.line = undefined; continue; }
       g.font = `500 ${15 * px}px "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif`;
-      const rows: string[] = []; let row = '';
-      for (const word of d.line.text.split(' ')) { const next = row ? `${row} ${word}` : word; if (row && g.measureText(next).width > 170 * px) { rows.push(row); row = word; } else row = next; }
+      const rows: string[] = []; let row = ''; const wide = (d.line.text.length > 60 ? 230 : 170) * px;
+      for (const word of d.line.text.split(' ').flatMap((w) => w.match(/.{1,20}/gu) ?? [])) { const next = row ? `${row} ${word}` : word; if (row && g.measureText(next).width > wide) { rows.push(row); row = word; } else row = next; }
       rows.push(row);
       const w = Math.max(...rows.map((r) => g.measureText(r).width)) + 22 * px; const h = (rows.length * 19 + 13) * px;
       const o = this.orbAt(d); if (o.x < vx - 20 || o.x > vx + vw + 20) continue;
