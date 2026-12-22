@@ -5,7 +5,7 @@ import { breadcrumbLd } from '../lib/schema';
 const aiOn = Boolean(SITE.askApi && SITE.turnstileSiteKey);
 const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is inflation?', 'How do I tie a bowline?', 'What is a black hole?', 'How does Wi-Fi work?'];
 ---
-<Base title="Ask anything: instant basic answers" description="Ask any question and get an instant plain-English answer with an illustration, drawn from Sekai guides and Wikipedia." image="/og/section/ask.png" jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Ask', href: '/ask/' }])]}>
+<Base title="Ask anything: instant basic answers" description="Ask any question and get a two-sentence answer in plain English, with its source and one quick question to help you remember it." image="/og/section/ask.png" jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Ask', href: '/ask/' }])]}>
   <div class="wrap ask">
     <header class="page-head"><h1>{PAGES.ask.name}<span class="h-plain">Ask anything</span></h1>
       </header>
@@ -21,24 +21,22 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     <div hidden id="ask-ai-config" data-api={aiOn ? SITE.askApi : ""} data-sitekey={aiOn ? SITE.turnstileSiteKey : ""}></div>
 
     <section id="ask-out" aria-live="polite" hidden>
-      <article class="ask-card ask-ai" id="ask-ai" hidden>
+      <article class="ask-card no-illo" id="ask-card">
+        <div class="ask-illo" id="ask-illo" hidden></div>
         <div class="ask-body">
-          <p class="kicker">Answer</p>
-          <h2 id="ask-ai-q"></h2>
-          <div id="ask-ai-text" class="ask-text"><p class="ask-thinking">Thinking…</p></div>
-          <p class="ask-credit" id="ask-ai-src" hidden></p>
-          <div id="ask-ts"></div>
-        </div>
-      </article>
-      <article class="ask-card">
-        <div class="ask-illo" id="ask-illo"></div>
-        <div class="ask-body">
-          <p class="kicker" id="ask-kicker">Quick answer</p>
           <h2 id="ask-title"></h2>
-          <p class="ask-desc" id="ask-desc"></p>
-          <div id="ask-text" class="ask-text"></div>
-          <figure id="ask-photo" class="ask-photo" hidden><img id="ask-img" alt="" loading="lazy" decoding="async" /><figcaption>Photo from Wikimedia</figcaption></figure>
-          <p class="ask-credit" id="ask-credit"></p>
+          <p class="ask-wait" id="ask-wait">Thinking…</p>
+          <div id="ask-ts"></div>
+          <div id="ask-answer" hidden>
+            <p class="ask-lead" id="ask-short"></p>
+            <details id="ask-more-box"><summary>Tell me more</summary><div class="ask-more" id="ask-more"></div></details>
+            <div class="ask-recall" id="ask-recall">
+              <p id="ask-recall-q"></p>
+              <details id="ask-recall-box"><summary>Check my answer</summary><p id="ask-recall-a"></p></details>
+            </div>
+            <p class="ask-credit" id="ask-src"></p>
+          </div>
+          <p class="ask-retry" id="ask-retry" hidden><a id="ask-again" href="/ask/">Try again</a> <a id="ask-wiki" href="https://en.wikipedia.org/" rel="noopener">Search Wikipedia</a></p>
         </div>
       </article>
       <div id="ask-guides" class="ask-guides" hidden>
@@ -48,11 +46,11 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     </section>
     <p id="ask-status" class="ask-status" role="status"></p>
     <noscript><p>Ask needs JavaScript. You can browse <a href="/basics/">basics</a> or <a href="/news/">news</a> instead.</p></noscript>
-    <p class="ask-note">{aiOn ? "Answers are written by AI from Wikipedia and can be wrong. " : "Answers come from Wikipedia (CC BY-SA 4.0). "}Check anything important. <a href="/privacy/">Privacy</a></p>
+    <p class="ask-note">Answers are written by AI and can be wrong. Check anything important. <a href="/privacy/">Privacy</a></p>
   </div>
 
   <script>
-  import { directAnswer, keywords, hasKeyword } from '../../worker/src/passages.js';
+  import { keywords, hasKeyword } from '../../worker/src/passages.js';
   (function () {
     var BASE = new URL((document.getElementById('ask-base') as HTMLAnchorElement).href).pathname.replace(/\/$/, '');
     var $ = function (id: string) { return document.getElementById(id) as HTMLElement; };
@@ -72,12 +70,6 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
       return null; // no fitting drawing: show none rather than a random one
     }
 
-    // Whole article text (not just the intro), so the sentence that answers the question can be found.
-    var wikiUrl = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&generator=search&gsrlimit=1&gsrsearch=' +
-      encodeURIComponent(terms) + '&prop=extracts|pageimages|description|info&inprop=url&explaintext=1&piprop=thumbnail&pithumbsize=640';
-
-    var wiki = fetch(wikiUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    var motifs = fetch(BASE + '/ask-motifs.json').then(function (r) { return r.json(); }).catch(function () { return null; });
     var guides = import(/* @vite-ignore */ BASE + '/pagefind/pagefind.js').then(function (pf) {
       return pf.options({ baseUrl: BASE + '/' }).then(function () { return pf.search(terms); }).then(function (res: any) {
         if (res.results.length) return res;
@@ -88,11 +80,17 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
       return Promise.all(res.results.slice(0, 6).map(function (r: any) { return r.data(); }));
     }).catch(function () { return []; });
 
+    var motifs = fetch(BASE + '/ask-motifs.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+
     var cfg = $('ask-ai-config'), API = cfg.getAttribute('data-api'), KEY = cfg.getAttribute('data-sitekey');
-    var aiState = API && KEY ? 'waiting' : 'off';
+    $('ask-title').textContent = q; $('ask-out').hidden = false; $('ask-status').textContent = '';
+    ($('ask-again') as HTMLAnchorElement).href = location.href;
+    ($('ask-wiki') as HTMLAnchorElement).href = 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(q);
+
+    // Plain text from the model into paragraphs, bullets and steps.
     function render(box: HTMLElement, text: string) {
       box.textContent = '';
-      var list: HTMLElement | null = null, first = true;
+      var list: HTMLElement | null = null;
       text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line) {
         var m = line.match(/^(-|\d+[.)])\s+/);
         if (m) {
@@ -100,92 +98,74 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
           if (!list || list.tagName !== tag) { list = document.createElement(tag); box.appendChild(list); }
           var li = document.createElement('li'); li.textContent = line.slice(m[0].length); list.appendChild(li);
         } else {
-          list = null; var p = document.createElement('p'); p.textContent = line;
-          if (first) p.className = 'ask-lead';
-          box.appendChild(p);
+          list = null; var p = document.createElement('p'); p.textContent = line; box.appendChild(p);
         }
-        first = false;
       });
     }
-    function aiDone(state: string, msg?: string) {
-      aiState = state;
-      if (state === 'ok') return;
-      if (msg) { $('ask-ai-text').textContent = msg; } else { $('ask-ai').hidden = true; }
-      if (wikiReady) wikiReady();
+
+    // Never leave "Thinking…" up: say so after 8 seconds, and stop waiting after 25.
+    var done = false, timers: number[] = [];
+    function wait(text: string) { $('ask-wait').textContent = text; $('ask-wait').hidden = false; }
+    function stopClock() { timers.forEach(clearTimeout); timers = []; }
+    function startClock() {
+      stopClock();
+      timers = [
+        window.setTimeout(function () { wait('Still thinking. This one is taking longer than usual.'); }, 8000),
+        window.setTimeout(function () { fail(); }, 25000),
+      ];
     }
-    var wikiReady: null | (() => void) = null;
+    function fail(msg?: string) {
+      if (done) return;
+      stopClock(); wait(msg || 'No answer came back this time.'); $('ask-retry').hidden = false;
+    }
+    function show(d: any) {
+      done = true; stopClock();
+      $('ask-wait').hidden = true; $('ask-retry').hidden = true; $('ask-ts').hidden = true;
+      $('ask-short').textContent = d.short;
+      $('ask-more-box').hidden = !d.more; if (d.more) render($('ask-more'), d.more);
+      $('ask-recall').hidden = !d.recall;
+      if (d.recall) { $('ask-recall-q').textContent = d.recall.q; $('ask-recall-a').textContent = d.recall.a; }
+      var src = $('ask-src'), list = (d.sources || []).slice(0, 3);
+      src.textContent = list.length ? 'Source: ' : 'No source checked. This comes from what the AI already knows.';
+      list.forEach(function (x: any, i: number) {
+        var a = document.createElement('a'); a.href = x.url; a.rel = 'noopener'; a.textContent = x.title;
+        if (i) src.append(', '); src.append(a, x.guide ? ' (Sekai guide)' : ' (Wikipedia)');
+      });
+      $('ask-answer').hidden = false;
+    }
+
     if (API && KEY) {
-      $('ask-ai').hidden = false; $('ask-ai-q').textContent = q; $('ask-out').hidden = false;
+      startClock();
       (window as any).plainworldTs = function () {
         try {
           (window as any).turnstile.render('#ask-ts', {
             sitekey: KEY, appearance: 'interaction-only', action: 'ask',
+            'before-interactive-callback': function () { stopClock(); wait('Tick the box below and I’ll answer.'); },
+            'after-interactive-callback': function () { if (!done) { wait('Thinking…'); startClock(); } },
             callback: function (token: string) {
+              wait('Thinking…'); startClock();
               fetch(API + '/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, token: token }) })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
                 .then(function (res) {
-                  if (res.ok && res.d.answer) {
-                    render($('ask-ai-text'), res.d.answer);
-                    var src = (res.d.sources || []).slice(0, 3);
-                    if (src.length) {
-                      var c = $('ask-ai-src'); c.textContent = 'Based on Wikipedia: '; c.hidden = false;
-                      src.forEach(function (x: any, i: number) {
-                        var a = document.createElement('a'); a.href = x.url; a.rel = 'noopener'; a.textContent = x.title;
-                        if (i) c.append(', '); c.append(a);
-                      });
-                    }
-                    aiDone('ok');
-                  } else aiDone('failed', res.d && res.d.message ? res.d.message : '');
+                  if (res.ok && res.d.short) show(res.d);
+                  else fail(res.d && res.d.message);
                 })
-                .catch(function () { aiDone('failed'); });
+                .catch(function () { fail(); });
             },
-            'error-callback': function () { aiDone('failed'); }
+            'error-callback': function () { fail(); }
           });
-        } catch (e) { aiDone('failed'); }
+        } catch (e) { fail(); }
       };
       var ts = document.createElement('script');
       ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=plainworldTs';
-      ts.async = true; ts.defer = true; ts.onerror = function () { aiDone('failed'); };
+      ts.async = true; ts.defer = true; ts.onerror = function () { fail(); };
       document.head.appendChild(ts);
-    }
+    } else fail();
 
-    Promise.all([wiki, motifs, guides]).then(function (out: any[]) {
-      var w = out[0], m = out[1], g = out[2] || [];
-      var page = w && w.query && w.query.pages ? w.query.pages[0] : null;
+    Promise.all([motifs, guides]).then(function (out: any[]) {
+      var m = out[0], g = out[1] || [];
       var motif = m && pickMotif(m);
-      var hasPhoto = page && page.thumbnail && /^https:\/\/upload\.wikimedia\.org\//.test(page.thumbnail.source);
-      // One picture is enough: the Wikipedia photo if there is one, else a matching drawing, else nothing.
-      if (motif && !hasPhoto) $('ask-illo').innerHTML = m.svgs[motif]; // trusted: our own build output
-      else { $('ask-illo').hidden = true; $('ask-illo').parentElement!.classList.add('no-illo'); }
-
-      if (page && page.extract) {
-        $('ask-title').textContent = page.title;
-        $('ask-desc').textContent = page.description ? page.description.charAt(0).toUpperCase() + page.description.slice(1) : '';
-        // The sentence that best answers the question comes first.
-        var lines = directAnswer(page.extract, q, 4);
-        // With AI on, this card is the source: fewer lines. Without AI (or if it failed), it is the answer.
-        var fill = function () {
-          var main = aiState !== 'ok' && aiState !== 'waiting';
-          $('ask-kicker').textContent = main || aiState === 'off' ? 'Answer from Wikipedia' : 'From Wikipedia';
-          $('ask-text').textContent = '';
-          lines.slice(0, main || aiState === 'off' ? 4 : 2).forEach(function (t, i) {
-            var p = document.createElement('p'); p.textContent = t; if (i === 0 && (main || aiState === 'off')) p.className = 'ask-lead';
-            $('ask-text').appendChild(p);
-          });
-        };
-        fill(); wikiReady = fill;
-        if (hasPhoto) {
-          ($('ask-img') as HTMLImageElement).src = page.thumbnail.source; ($('ask-img') as HTMLImageElement).alt = page.title; $('ask-photo').hidden = false;
-        }
-        var a = document.createElement('a');
-        a.href = page.fullurl || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(page.title));
-        a.rel = 'noopener'; a.textContent = 'Read more on Wikipedia';
-        $('ask-credit').append(a, ' (CC BY-SA 4.0)');
-      } else {
-        $('ask-kicker').textContent = 'Nothing found on Wikipedia';
-        $('ask-title').textContent = 'Try fewer words';
-        $('ask-desc').textContent = 'For example "photosynthesis" or "how rainbows form".';
-      }
+      if (motif) { $('ask-illo').innerHTML = m.svgs[motif]; $('ask-illo').hidden = false; $('ask-card').classList.remove('no-illo'); } // trusted: our own build output
 
       // Only our pages that are actually about the question, by title.
       g = g.filter(function (d: any) { return hasKeyword((d.meta && d.meta.title) || '', q); }).slice(0, 4);
@@ -196,8 +176,6 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
         li.appendChild(a); li.appendChild(s); $('ask-list').appendChild(li);
       });
       $('ask-guides').hidden = g.length === 0;
-      $('ask-out').hidden = false;
-      $('ask-status').textContent = '';
       document.title = q + ' | Ask | ' + document.title.split(' | ').pop();
     });
   })();
@@ -206,23 +184,27 @@ const examples = ['Why is the sky blue?', 'How do vaccines work?', 'What is infl
     .ask .ask-form { margin: 1.6rem 0 0; }
     .ask .examples { margin-bottom: 2.5rem; }
     .ask-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; border-top: 3px solid var(--rule); padding: 1.2rem 0 1.6rem; }
-    .ask-ai { display: block; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
     .ask-illo { align-self: start; }
     .ask-card.no-illo { grid-template-columns: 1fr; }
     .ask-card.no-illo .ask-body { max-width: 44rem; }
     .ask-illo svg { width: 100%; height: auto; display: block; border-radius: 2px; }
     .ask-body h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0.5rem 0 0.2rem; }
-    .ask-desc { color: var(--muted); margin: 0 0 1rem; }
-    .ask-text p, .ask-ai ul { font: 400 1.15rem/1.65 var(--serif); }
-    .ask-ai ul { padding-left: 1.2rem; }
-    .ask-ai li::marker { color: var(--accent); }
-    .ask-thinking { color: var(--muted); font-style: italic; }
-    .ask-text p.ask-lead { font-size: 1.32rem; font-weight: 560; line-height: 1.45; }
-    .ask-ai ol { padding-left: 1.4rem; font: 400 1.15rem/1.65 var(--serif); }
-    .ask-ai ol li::marker { color: var(--accent); font-weight: 600; }
-    .ask-photo { margin: 1rem 0; }
-    .ask-photo img { max-width: 100%; max-height: 22rem; width: auto; height: auto; border: 1px solid var(--line); }
-    .ask-photo figcaption, .ask-credit, .ask-note { font-size: 0.85rem; color: var(--muted); }
+    .ask-body h2 { margin-bottom: 0.8rem; }
+    .ask-wait { color: var(--muted); font: 400 1.15rem/1.6 var(--serif); }
+    .ask-lead { font: 560 1.32rem/1.5 var(--serif); margin: 0 0 1rem; }
+    .ask-body summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); cursor: pointer; list-style: none; }
+    .ask-body summary::-webkit-details-marker { display: none; }
+    .ask-body summary::after { content: '+'; margin-left: 0.5rem; }
+    .ask-body details[open] > summary::after { content: '\2212'; }
+    .ask-more p, .ask-more ul, .ask-more ol { font: 400 1.15rem/1.65 var(--serif); }
+    .ask-more ul, .ask-more ol { padding-left: 1.4rem; }
+    .ask-more li { margin-bottom: 0.4rem; }
+    .ask-more li::marker { color: var(--accent); }
+    .ask-recall { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+    .ask-recall p { font: 400 1.15rem/1.5 var(--serif); margin: 0; }
+    .ask-credit { margin-top: 1.5rem; }
+    .ask-retry a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.5rem; }
+    .ask-credit, .ask-note { font-size: 0.85rem; color: var(--muted); }
     .ask-guides { margin-top: 3rem; }
     .ask-guides h2 { border-top: 3px solid var(--rule); padding-top: 0.7rem; }
     .ask-list { list-style: none; padding: 0; display: grid; gap: 0 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
