@@ -8,7 +8,7 @@
 // Movement is time-based, so a dropped frame never changes speed.
 
 import {
-  W, H, ART_X, ART_W, FLOOR, ENTRY, BAR, GRAMO, WINDOW, BAND, BASS_FOOT, PENDANTS, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
+  W, H, ART_X, ART_W, ART_V, FLOOR, ENTRY, BAR, GRAMO, WINDOW, BAND, BASS_FOOT, PENDANTS, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
   COLOURS, DRINKS, SEATS, OBSTACLES,
 } from './hangout-art';
 import type { Inst } from '../data/jam';
@@ -95,7 +95,7 @@ export class Room {
   loadArt(base: string) {
     const big = (window.devicePixelRatio || 1) * Math.max(window.innerWidth, window.innerHeight * 1.43) > 1500;
     const size = big ? 2800 : 1400;
-    this.art = Promise.all([loadImg(`${base}art/owl-room-${size}.webp`), loadImg(`${base}art/owl-front-${size}.webp`)]);
+    this.art = Promise.all([loadImg(`${base}art/owl-room-${size}.webp${ART_V}`), loadImg(`${base}art/owl-front-${size}.webp${ART_V}`)]);
   }
 
   canPan() { return this.vw / this.scale < W - 4; }
