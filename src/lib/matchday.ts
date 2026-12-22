@@ -1,6 +1,7 @@
 // Matchday: one big match in the two teams' colours, a short line-up, and folded lists.
 // The line between the colours is the only chart on the page: it leans towards whoever is ahead.
 // Pure functions, shared by the build and the browser (src/lib/matchday-client.ts).
+import { usChannels, watchLink } from './watch.ts';
 import { SPORTS, crestHTML, esc, initials, matchHTML, type Match, type Team } from './scores.ts';
 
 // ---------- Colour ----------
@@ -162,10 +163,13 @@ export function captionHTML(m: Match, now: number, pick?: PickState, zone?: stri
   const yours = canPick(m, now)
     ? name ? `You picked ${name}. Tap it again to undo.` : 'Who wins? Tap a side or pull the line.'
     : !name ? '' : pick!.res === 'won' ? `You picked ${name}, and got it right.` : pick!.res === 'lost' ? `You picked ${name}. Not this time.` : `You picked ${name}.`;
+  const watch = watchLink(m, zone), tv = usChannels(m, zone);
+  const links = (watch ? `<a class="md-watch" href="${esc(watch.href)}" rel="noopener">${esc(watch.label)}</a>` : '')
+    + (m.link ? `<a href="${esc(m.link)}" rel="noopener">${m.state === 'in' ? 'Follow live on ESPN' : 'Match details on ESPN'}</a>` : '');
   return `<p class="md-status${m.state === 'in' ? ' is-live' : ''}">${esc(status(m, now, zone))}</p>`
-    + `<p class="md-what">${esc(m.league)}${note ? `. ${esc(note)}` : ''}</p>`
+    + `<p class="md-what">${esc(m.league)}${note ? `. ${esc(note)}` : ''}${tv ? `. ${esc(tv)}` : ''}</p>`
     + `<p class="md-yours" aria-live="polite">${esc(yours)}</p>`
-    + (m.link ? `<a class="md-full" href="${esc(m.link)}" rel="noopener">Match details on ESPN</a>` : '');
+    + (links ? `<p class="md-links">${links}</p>` : '');
 }
 
 export function tilesHTML(list: Match[], current: string, now: number, zone?: string): string {

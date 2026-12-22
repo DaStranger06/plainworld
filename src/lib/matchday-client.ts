@@ -15,6 +15,8 @@ export function startMatchday(cfg: { api: string; initial: Match[]; fixtures: Ma
   const open = new Set<string>();
   let dragging = false;
 
+  // The device's own time zone picks the right country's page. It never leaves the browser.
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const last = new Map<HTMLElement, string>();
   /** Replace a part only when it changed, and put keyboard focus back where it was. */
   const put = (el: HTMLElement, html: string) => {
@@ -62,7 +64,7 @@ export function startMatchday(cfg: { api: string; initial: Match[]; fixtures: Ma
     root.classList.toggle('is-empty', !m);
     if (m) {
       if (!dragging) drawField(m);
-      put(caption, captionHTML(m, now, getPick(m.id)));
+      put(caption, captionHTML(m, now, getPick(m.id), zone));
       put(tiles, tilesHTML(five, shown, now));
     }
     if (put(lists, listsHTML(pool, open))) localTimes(lists);
@@ -79,7 +81,7 @@ export function startMatchday(cfg: { api: string; initial: Match[]; fixtures: Ma
     el.style.setProperty('--to', `${split(m, choice ?? undefined)}%`);
     el.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === choice)));
     last.set(field, fieldHTML(m, Date.now(), choice ?? undefined));
-    put(caption, captionHTML(m, Date.now(), getPick(m.id)));
+    put(caption, captionHTML(m, Date.now(), getPick(m.id), zone));
     const tally = $('pick-tally');
     tally.textContent = tallyText(); tally.hidden = !tally.textContent;
     try { navigator.vibrate?.(8); } catch {}
