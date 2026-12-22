@@ -8,6 +8,7 @@ export interface IdeaCard {
   items: Item[];         // list items; `label` is the bold start of `text`, if it has one
   ordered: boolean;
   more: number;          // list items left for "Show the details"
+  rest: Item[];          // steps that carry on after that table or code ("4. Double-click the file")
   block: string;         // a table or code sample the text points at
   full: string;          // the whole section, or '' when the card already shows all of it
 }
@@ -64,7 +65,7 @@ function html(e: Element): string {
 }
 
 function card(title: string, parts: Element[]): IdeaCard {
-  const c: IdeaCard = { title, lead: '', items: [], ordered: false, more: 0, block: '', full: '' };
+  const c: IdeaCard = { title, lead: '', items: [], ordered: false, more: 0, rest: [], block: '', full: '' };
   let i = parts.findIndex((p) => p.tagName === 'P' ? !!squash(p.textContent) : isList(p) || isBlock(p));
   if (i >= 0) {
     if (parts[i].tagName === 'P') {
@@ -83,7 +84,10 @@ function card(title: string, parts: Element[]): IdeaCard {
       const all = [...parts[i].children].filter((e) => e.tagName === 'LI');
       const show = parts[i].tagName === 'UL' && all.length > MAX_ITEMS ? all.slice(0, MAX_ITEMS - 1) : all;
       c.items = show.map((li) => item(li, parts[i].tagName === 'OL')); c.ordered = parts[i].tagName === 'OL'; c.more = all.length - show.length;
-      if (!c.more && c.items.at(-1)?.text.endsWith(':')) i++;
+      // A numbered list split by a table or code sample is still one set of steps.
+      const on = parts.findIndex((p, k) => k > i && p.tagName === 'OL' && Number(p.getAttribute('start')) === all.length + 1);
+      if (c.ordered && on > 0 && parts.slice(i + 1, on).every(isBlock)) c.rest = [...parts[on].children].filter((e) => e.tagName === 'LI').map((li) => item(li, true));
+      if (c.rest.length || (!c.more && c.items.at(-1)?.text.endsWith(':'))) i++;
     } else if (/^H[3-6]$/.test(parts[i]?.tagName ?? '')) {
       const heads = parts.filter((p) => p.tagName === parts[i].tagName);
       // Sub-headings become bullets only when each can bring its opening sentence with it.
@@ -94,8 +98,8 @@ function card(title: string, parts: Element[]): IdeaCard {
     if (isBlock(parts[i])) c.block = html(parts[i]);
   }
   const words = (s: string) => s.replace(/\s+/g, '');
-  const shown = words(c.lead + c.items.map((x) => x.text).join('')) + (c.block ? words(parts.find(isBlock)?.textContent ?? '') : '');
-  if (words(parts.map((p) => p.textContent).join('')) !== shown || parts.some((p) => p.querySelector('img, svg') || /^(IMG|FIGURE)$/.test(p.tagName))) c.full = parts.map(html).join('');
+  const shown = words(c.lead + [...c.items, ...c.rest].map((x) => x.text).join('')) + (c.block ? words(parts.find(isBlock)?.textContent ?? '') : '');
+  if (words(parts.map((p) => p.textContent).join('')).length !== shown.length || parts.some((p) => p.querySelector('img, svg') || /^(IMG|FIGURE)$/.test(p.tagName))) c.full = parts.map(html).join('');
   return c;
 }
 

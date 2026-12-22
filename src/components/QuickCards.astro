@@ -26,7 +26,7 @@ const { quiz, url, kind = 'guide' } = Astro.props;
 
 <script>
   import { lend } from '../lib/review';
-  import { ideaCards, type IdeaCard } from '../lib/quick-cards';
+  import { ideaCards, type IdeaCard, type Item } from '../lib/quick-cards';
   type Q = { q: string; options: string[]; answer: number; why: string };
   type Card = { kind: 'idea'; c: IdeaCard } | { kind: 'q'; q: Q } | { kind: 'end' };
   const dlg = document.querySelector<HTMLDialogElement>('[data-qc]');
@@ -54,9 +54,11 @@ const { quiz, url, kind = 'guide' } = Astro.props;
       if (c.kind === 'idea') {
         const i = c.c, tag = i.ordered ? 'ol' : 'ul';
         const lead = i.lead ? i.lead.split('\n').map((t) => `<p>${esc(t)}</p>`).join('') : '';
-        const list = i.items.length ? `<${tag}>${i.items.map((x) => `<li>${x.label ? `<strong>${esc(x.label)}</strong>` : ''}${esc(x.text.slice(x.label.length))}</li>`).join('')}</${tag}>` : '';
+        const li = (x: Item) => `<li>${x.label ? `<strong>${esc(x.label)}</strong>` : ''}${esc(x.text.slice(x.label.length))}</li>`;
+        const list = i.items.length ? `<${tag}>${i.items.map(li).join('')}</${tag}>` : '';
+        const rest = i.rest.length ? `<ol start="${i.items.length + 1}">${i.rest.map(li).join('')}</ol>` : '';
         const more = i.more ? `<p class="qc-left">${i.more} more in the details.</p>` : '';
-        el.innerHTML = `<p class="qc-k">${at + 1} of ${cards.length - 1}</p><h2>${esc(i.title)}</h2><div class="qc-short">${lead}${list}${i.block}${more}</div>` + (i.full ? `<button type="button" class="qc-more">Show the details</button><div class="qc-full" tabindex="-1" hidden>${i.full}</div>` : '');
+        el.innerHTML = `<p class="qc-k">${at + 1} of ${cards.length - 1}</p><h2>${esc(i.title)}</h2><div class="qc-short">${lead}${list}${i.block}${rest}${more}</div>` + (i.full ? `<button type="button" class="qc-more">Show the details</button><div class="qc-full" tabindex="-1" hidden>${i.full}</div>` : '');
         // The details hold the whole section, so they take the summary's place.
         el.querySelector('.qc-more')?.addEventListener('click', (e) => {
           const full = el.querySelector<HTMLElement>('.qc-full')!;

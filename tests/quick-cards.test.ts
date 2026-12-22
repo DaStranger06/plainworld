@@ -25,6 +25,11 @@ test('numbered steps are never shortened or dropped', () => {
   assert.ok(c.items.every((x) => x.text === step));
 });
 
+test('steps carry on after a code sample', () => {
+  const [c] = cards('<h2>Make a file</h2><ol><li>Make a folder.</li><li>Paste this in:</li></ol><pre>code</pre><ol start="3"><li>Open the file.</li></ol>');
+  assert.match(c.block, /code/); assert.deepEqual(c.rest.map((x) => x.text), ['Open the file.']); assert.equal(c.full, '');
+});
+
 test('a long bullet list says how many are left', () => {
   const [c] = cards(`<h2>Words</h2><ul>${'<li>One plain bullet here.</li>'.repeat(8)}</ul>`);
   assert.equal(c.items.length, 5); assert.equal(c.more, 3); assert.ok(c.full);
@@ -42,13 +47,18 @@ test('paragraphs are cut at the end of a sentence', () => {
   assert.deepEqual(sentences('Dr. Khan met the U.S. President (a friend. Really). They spoke at 5 p.m. in Rome.').length, 2);
 });
 
+test('sub-headings never stand alone as bullets', () => {
+  const [a, b] = cards('<h2>Tyres</h2><p>They matter most.</p><h3>Pressure</h3><p>Check it cold.</p><h3>Tread</h3><p>Look for wear.</p><h2>Oil</h2><p>It matters.</p><h3>One</h3><ol><li>Park.</li></ol><h3>Two</h3><p>Check it.</p>');
+  assert.deepEqual(a.items.map((x) => x.text), ['Pressure: Check it cold.', 'Tread: Look for wear.']); assert.equal(b.items.length, 0);
+});
+
 test('details are offered only when there is more to read', () => {
   const [a, b] = cards('<h2>A</h2><p>Short and complete.</p><h2>B</h2><p>Short and complete.</p><h3>More</h3><p>Another paragraph.</p>');
   assert.equal(a.full, ''); assert.ok(b.full);
 });
 
 test('the build check catches fragments', () => {
-  const base = { title: 't', lead: '', ordered: false, more: 0, block: '', full: '' };
+  const base = { title: 't', lead: '', ordered: false, more: 0, rest: [], block: '', full: '' };
   assert.equal(cardProblems({ ...base, items: [{ label: 'Red:', text: 'Red:' }, { label: '', text: 'Fine.' }] }).length, 1);
   assert.equal(cardProblems({ ...base, lead: 'Paste this in:', items: [] }).length, 1);
   assert.equal(cardProblems({ ...base, lead: 'Fine.', items: [] }).length, 0);
