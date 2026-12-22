@@ -46,3 +46,5 @@ Other scores unchanged. Before calling any area 9: run Lighthouse on a throttled
 | Safety | 8 once PR 64 is live | Help links re-opened 21 Dec: Find A Helpline, Samaritans Ireland (116 123), WHO "Doing What Matters", Tele-MANAS (number from the PIB release). Bangladesh still has no checked number. |
 
 Learning unchanged (the learning thread owns it). Nothing reaches 9 until a real person tries Reset, the Ask help card and Calm down now, and /calm/ loads faster on a phone.
+
+Note, 22 December 2026: Siam said there is no need for distress help, so PR 64 (Ask distress check and help panels) was closed unmerged. Its branch `claude/help-safety` is kept. Safety stays at its live score until Siam decides otherwise.
