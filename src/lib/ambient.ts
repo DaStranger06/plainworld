@@ -4,26 +4,16 @@
 // - Light: the sun's height there now. Above 8 degrees is day, -6 to 8 is golden hour, below that is night.
 // - Weather: Open-Meteo (free, no key, CORS), cached for 30 minutes. Offline or blocked, the scene stays clear.
 // The result lands on <html> as data-season, data-light and data-weather, the painted scene as --scene,
-// and the page goes dark at night unless the visitor picked a theme in the last 8 hours.
+// and the page goes dark at night unless the visitor chose light or dark for good (src/lib/theme.ts).
 import { seasonFor, zoneInfo, type Scene } from './season';
 import { occasionOn, type Occasion } from '../data/occasions';
 
-export type Light = 'day' | 'golden' | 'night';
 export type Weather = 'clear' | 'cloud' | 'fog' | 'drizzle' | 'rain' | 'storm' | 'snow';
 export interface Ambient { scene: Scene; light: Light; weather: Weather; lat: number; lon: number; temp?: number; wind?: number; moon: number; sunAlt: number; moonAlt: number; country: string; place: string; occasion: Occasion | null }
 
-const RAD = Math.PI / 180;
-/** The sun's altitude in degrees (NOAA's simplified solar position; good to about a degree). */
-export function sunAltitude(date: Date, lat: number, lon: number): number {
-  const d = date.getTime() / 86400000 - 10957.5; // days since J2000
-  const g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d;
-  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD;
-  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
-  const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
-  const ha = ((gmst * 15 + lon) * RAD - ra);
-  return Math.asin(Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(ha)) / RAD;
-}
-export const lightFor = (alt: number): Light => (alt > 8 ? 'day' : alt > -6 ? 'golden' : 'night');
+import { paintTheme } from './theme';
+import { lightFor, sunAltitude, type Light } from './sun';
+export { lightFor, sunAltitude, type Light };
 
 /** Moon phase, 0 new, 0.5 full, from a known new moon (6 Jan 2000 18:14 UTC) and the synodic month. */
 export const moonPhase = (date: Date) => ((((date.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) / 29.530588853) % 1 + 1) % 1;
@@ -79,17 +69,15 @@ export function placeKind(place: string, scene: Scene): string {
 }
 
 /** Apply a mood to the page: data attributes, the painted scene, and the automatic theme. */
-export function apply(a: Pick<Ambient, 'scene' | 'light' | 'weather' | 'place'> & { occasion?: Occasion | null }) {
+export function apply(a: Pick<Ambient, 'scene' | 'light' | 'weather' | 'place' | 'lat' | 'lon'> & { occasion?: Occasion | null }) {
   const root = document.documentElement; const base = (document.querySelector('meta[name="pw-art"]') as HTMLMetaElement | null)?.content ?? '/art/scene/';
   root.dataset.season = a.scene; root.dataset.light = a.light; root.dataset.weather = a.weather;
   root.dataset.place = placeKind(a.place, a.scene); root.dataset.region = TEMPERATE.includes(a.scene) ? 't' : 'bd';
   const f = (w: number) => `url(${base}${a.place}-${a.light}-${w}.webp)`;
   root.style.setProperty('--scene', `image-set(${f(1440)} 1x, ${f(2880)} 2x)`);
   root.style.setProperty('--scene-1x', f(1440));
-  let manual = false;
-  try { const m = JSON.parse(localStorage.getItem('theme-at') || 'null'); manual = !!m && Date.now() - m < 8 * 3600000 && !!localStorage.getItem('theme'); } catch {}
-  if (!manual) root.dataset.theme = a.light === 'night' ? 'dark' : 'light';
-  try { localStorage.setItem('pw-mood', JSON.stringify({ scene: a.scene, place: a.place, light: a.light, weather: a.weather, t: Date.now() })); } catch {}
+  paintTheme(a.light);
+  try { localStorage.setItem('pw-mood', JSON.stringify({ scene: a.scene, place: a.place, light: a.light, weather: a.weather, lat: a.lat, lon: a.lon, t: Date.now() })); } catch {}
 }
 
 /** Work out the visitor's mood now; calls back once at once (season and sun) and again when the weather arrives. */

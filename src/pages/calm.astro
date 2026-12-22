@@ -263,7 +263,9 @@ const calmLd = [
   /* The prayer room has no music, no bells and no chimes: recitation, and nature only if you ask for it. */
   html[data-nook='prayer'] .music-only { display: none !important; }
   html[data-nook] body { background-color: color-mix(in srgb, var(--paper) 86%, var(--nook-tint)); transition: background-color 1.2s ease; }
-  html[data-nook='sleep'] body, html[data-nook='train'] body { background-color: color-mix(in srgb, var(--paper) 78%, var(--nook-tint)); }
+  html[data-nook='sleep'] body, html[data-nook='train'] body { background-color: color-mix(in srgb, var(--paper) 92%, var(--nook-tint)); }
+  /* After dark the page stays charcoal, with only a trace of the room's colour. */
+  :root[data-theme='dark'][data-nook] body, :root[data-theme='dark']:is([data-nook='sleep'], [data-nook='train']) body { background-color: color-mix(in srgb, var(--paper) 95%, var(--nook-tint)); }
   .calm-head { display: flex; align-items: baseline; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; text-align: center; }
   .calm-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
   .calm-hint { margin: 0; color: var(--muted); font: 500 1rem/1.4 var(--sans); }
