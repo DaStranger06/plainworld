@@ -3,14 +3,23 @@ import { DurableObject } from 'cloudflare:workers';
 // Hangout: a shared late-night cafe where every visitor is a glowing dot.
 // One Durable Object per room holds the open WebSockets. It uses the hibernation API, so between
 // messages the object sleeps and costs nothing; each visitor's state lives on their socket.
-// There is no chat: visitors can only move, sit, change colour and do a few fixed gestures,
-// so there is nothing to moderate. Every message is size-capped, validated and rate-limited.
+// Nobody types: visitors move, sit, change colour, do a few fixed gestures and pick ready-made lines
+// (sent as a number, src/data/say.ts), so there is nothing to moderate. Every message is size-capped,
+// validated and rate-limited. A private booth is the same object under a random 22-character name: two
+// people, shared animations, and it wipes itself when the last one leaves.
 //
 // Free-plan budget: incoming WebSocket messages count 20 to 1 against 100,000 requests a day.
 // Clients send a destination per tap (not a stream of positions), so a visitor sends a few
 // messages a minute.
 
 export const ROOM_CAP = 32;
+export const PRIVATE_CAP = 2;
+export const PRIVATE_KEY = /^[A-Za-z0-9_-]{22}$/;
+const SAY = 47; // ready-made lines (src/data/say.ts)
+const SAY_GAP = 1200;
+const SHOWS = 6; // shared animations in private rooms
+const SHOW_GAP = 6000;
+const INVITE_GAP = 10000;
 const W = 1000;
 const FLOOR = [430, 690]; // walkable band of the room, in room units (y)
 const COLOURS = 8;
@@ -41,24 +50,30 @@ export class Hangout extends DurableObject {
     // The room's jukebox: which station, which track, and when it started. Everyone computes the
     // same playing position from this, so the whole room hears the same moment of the same song.
     this.jb = { s: 0, k: 0, at: 0, by: '' };
-    ctx.blockConcurrencyWhile(async () => { const j = await ctx.storage.get('jb'); if (j) this.jb = j; });
+    ctx.blockConcurrencyWhile(async () => {
+      const j = await ctx.storage.get('jb'); if (j) this.jb = j;
+      this.priv = !!(await ctx.storage.get('priv'));
+    });
   }
 
   /** Close sockets that have gone quiet: a phone put to sleep can hold a socket open for hours. */
-  sweep() {
+  sweep(quiet = IDLE_MS) {
     const now = Date.now();
     for (const ws of this.ctx.getWebSockets()) {
       const p = ws.deserializeAttachment();
       if (!p) continue;
       let pinged = 0;
       try { pinged = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() || 0; } catch {}
-      if (now - Math.max(p.at || 0, pinged) > IDLE_MS) { this.leave(ws); try { ws.close(4003, 'idle'); } catch {} }
+      if (now - Math.max(p.at || 0, pinged) > quiet) { this.leave(ws); try { ws.close(4003, 'idle'); } catch {} }
     }
   }
   async alarm() {
     this.sweep();
     if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + 60000);
+    else if (this.priv) await this.forget();
   }
+  /** An empty private room keeps nothing. */
+  async forget() { this.priv = false; this.jb = { s: 0, k: 0, at: 0, by: '' }; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
   async keepSweeping() {
     if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + 60000);
   }
@@ -73,20 +88,22 @@ export class Hangout extends DurableObject {
   }
 
   async fetch(request) {
-    this.sweep();
+    const priv = PRIVATE_KEY.test(new URL(request.url).searchParams.get('room') || '');
+    this.sweep(priv ? 40000 : IDLE_MS); // a booth has two seats, so a phone that dropped off must not hold one
     if (request.headers.get('Upgrade') !== 'websocket') {
       return Response.json({ here: this.people().length });
     }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    const full = this.ctx.getWebSockets().length >= ROOM_CAP;
+    const full = this.ctx.getWebSockets().length >= (priv ? PRIVATE_CAP : ROOM_CAP);
     this.ctx.acceptWebSocket(server);
     if (full) {
       server.send(JSON.stringify({ t: 'full' }));
       server.close(4001, 'full');
     } else {
-      server.serializeAttachment({ id: crypto.randomUUID().slice(0, 8), ready: false, tokens: 12, at: Date.now(), strikes: 0 });
+      server.serializeAttachment({ id: crypto.randomUUID().slice(0, 8), priv, ready: false, tokens: 12, at: Date.now(), strikes: 0 });
     }
+    if (priv && !this.priv) { this.priv = true; this.ctx.storage.put('priv', true); }
     await this.keepSweeping();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -189,6 +206,26 @@ export class Hangout extends DurableObject {
       if (m.f === 'glass' || m.f === 'bass' || m.f === 'jam') p.tokens += 0.5; // notes are cheap, like piano keys
       ws.serializeAttachment(p);
       this.broadcast({ t: 'fx', id: p.id, f: m.f, n: num(m.n, 0, FX[m.f] - 1, 0) }, ws);
+    } else if (m.t === 'say') {
+      const n = num(m.n, 0, SAY - 1, -1);
+      const quiet = n < 0 || now - (p.said || 0) < SAY_GAP;
+      if (!quiet) p.said = now;
+      ws.serializeAttachment(p);
+      if (!quiet) this.broadcast({ t: 'say', id: p.id, n }, ws);
+    } else if (m.t === 'invite' && typeof m.to === 'string' && typeof m.k === 'string' && PRIVATE_KEY.test(m.k)) {
+      // "Come to a booth": only the person asked sees it, with the key to the booth.
+      const target = this.people().find(({ p: q }) => q.id === m.to);
+      const ok = !p.priv && target && target.ws !== ws && now - (p.asked || 0) >= INVITE_GAP;
+      if (ok) p.asked = now;
+      ws.serializeAttachment(p);
+      if (ok) this.send(target.ws, JSON.stringify({ t: 'invite', id: p.id, k: m.k }));
+    } else if (m.t === 'show') {
+      // An animation for the whole private room. The seed makes everyone's look the same.
+      ws.serializeAttachment(p);
+      const n = num(m.n, 0, SHOWS - 1, -1);
+      if (!p.priv || n < 0 || now - (this.shownAt || 0) < SHOW_GAP) return;
+      this.shownAt = now;
+      this.broadcast({ t: 'show', id: p.id, n, r: Math.floor(Math.random() * 1e9) });
     } else if (m.t === 'act' && ACTS.has(m.a)) {
       ws.serializeAttachment(p);
       this.broadcast({ t: 'act', id: p.id, a: m.a }, ws);
@@ -207,8 +244,9 @@ export class Hangout extends DurableObject {
       this.broadcast({ t: 'bye', id: p.id }, ws);
     }
   }
-  async webSocketClose(ws, code) { this.leave(ws); try { ws.close(1000, 'bye'); } catch {} }
-  async webSocketError(ws) { this.leave(ws); }
+  async webSocketClose(ws, code) { this.leave(ws); try { ws.close(1000, 'bye'); } catch {} await this.lastOut(ws); }
+  async webSocketError(ws) { this.leave(ws); await this.lastOut(ws); }
+  async lastOut(ws) { if (this.priv && !this.ctx.getWebSockets().some((o) => o !== ws)) await this.forget(); }
 }
 
 const pub = (p) => ({ id: p.id, c: p.c, x: p.x, y: p.y, s: p.s, cup: p.cup, v: p.v || 0 });

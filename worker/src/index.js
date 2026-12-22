@@ -2,6 +2,7 @@ import { collectScores } from './scores.js';
 import { wikiContext } from './passages.js';
 import { parsePlan, parseReply, matchNotes } from './reply.js';
 
+import { PRIVATE_KEY } from './hangout.js';
 export { Hangout } from './hangout.js';
 
 // Plainworld Ask: turns a visitor's question into a short, plain-English beginner answer.
@@ -123,7 +124,14 @@ async function hangout(request, env, url) {
   if (!allowed.includes(origin)) return new Response('Forbidden', { status: 403 });
   if (!env.HANGOUT) return new Response('Hangout is not set up', { status: 503 });
   if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
-  const room = Math.max(1, Math.min(6, Number(url.searchParams.get('room')) || 1));
+  const asked = url.searchParams.get('room') || '';
+  if (PRIVATE_KEY.test(asked)) {
+    // A private room: whoever has the link. The limit stops one visitor opening rooms by the thousand.
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    if (env.PRIVATE_ROOMS && !(await env.PRIVATE_ROOMS.limit({ key: ip })).success) return new Response('Slow down', { status: 429 });
+    return env.HANGOUT.get(env.HANGOUT.idFromName(`private-${asked}`)).fetch(request);
+  }
+  const room = Math.max(1, Math.min(6, Number(asked) || 1));
   const stub = env.HANGOUT.get(env.HANGOUT.idFromName(`cafe-${room}`));
   return stub.fetch(request);
 }

@@ -23,6 +23,7 @@ export type Dot = {
   dance?: number; // seconds left of a dance move
   bubbles: { kind: Bubble; at: number }[];
   onArrive?: () => void;
+  line?: { text: string; at: number }; // what they just said
 };
 export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave' | 'right';
 export type Hit =
@@ -83,6 +84,10 @@ export class Room {
   barista = { x: BARISTA_HOME, tx: BARISTA_HOME, busy: 0, queue: [] as { k: number; ready: () => void }[], making: null as null | { k: number; ready: () => void; until: number } };
   look: number | null = null; lookUntil = 0;
   onFrame?: () => void;
+  /** Private-room animations (hangout-shows.ts): over everything, and outside the window. */
+  overlay?: (g: CanvasRenderingContext2D) => void; outside?: (g: CanvasRenderingContext2D) => void;
+  /** 0 to 1: how far the visitors float off the floor (the room is under water). */
+  lift = 0;
 
   constructor(public canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -172,6 +177,8 @@ export class Room {
     return p;
   }
   sit(d: Dot, s: number) { const seat = SEATS[s]; if (!seat) return; d.seat = s; d.tx = seat.x; d.ty = seat.base + 1; d.onArrive = undefined; }
+  /** Get up without going anywhere (a new room has its own seats). */
+  stand(d: Dot) { if (d.seat >= 0) this.walk(d, d.x, d.y + 20); }
   clampFloor(x: number, y: number) {
     x = Math.max(FLOOR.left, Math.min(FLOOR.right, x)); y = Math.max(FLOOR.top, Math.min(FLOOR.bottom, y));
     for (const o of OBSTACLES) {
@@ -181,7 +188,8 @@ export class Room {
     return { x: Math.max(FLOOR.left, Math.min(FLOOR.right, x)), y: Math.max(FLOOR.top, Math.min(FLOOR.bottom, y)) };
   }
   seatTaken(s: number, except?: Dot) { for (const d of this.dots.values()) if (d !== except && d.seat === s && !d.leaving) return true; return false; }
-  orbAt(d: Dot) { const s = this.depth(d.y) * this.dotK; return { x: d.x, y: d.y - d.h * s }; }
+  orbAt(d: Dot) { const s = this.depth(d.y) * this.dotK; return { x: d.x, y: d.y - d.h * s - this.floating(d) }; }
+  floating(d: Dot) { return this.lift * (70 + 40 * Math.sin(d.phase * 3) + (this.reduced ? 0 : 8 * Math.sin(this.t * 1.3 + d.phase))); }
   /** What is under a point. Generous targets: a finger is wide and the room is small on phones. */
   hit(x: number, y: number): Hit {
     const pad = 10 / Math.min(1, this.scale);
@@ -298,6 +306,7 @@ export class Room {
     g.setTransform(k, 0, 0, k, -this.camX * k, -this.camY * k);
 
     this.drawWindow(g, t);
+    this.outside?.(g);
     this.drawCat(g, t);
     this.drawGramophone(g, t);
     this.drawBarista(g, t);
@@ -316,7 +325,9 @@ export class Room {
     this.drawNotes(g);
     this.drawFlying(g, t);
     this.drawSparks(g, t);
+    this.overlay?.(g);
     for (const d of this.dots.values()) this.drawBubbles(g, d);
+    this.drawLines(g);
     this.drawHints(g, t);
     this.taps = this.taps.filter((p) => t - p.at < 0.5);
     for (const p of this.taps) {
@@ -377,7 +388,7 @@ export class Room {
     const dancing = d.seat < 0 && !moving && (d.dance || (this.music && this.onRug(d)));
     const beat = dancing ? Math.abs(Math.sin(t * Math.PI * 2.1 + d.phase)) : 0;
     const x = d.x + sway * 1.5 + (dancing ? Math.sin(t * Math.PI * 1.05 + d.phase) * 5 * s : 0);
-    const y = d.y - d.h * s - bob - beat * 7 * s;
+    const y = d.y - d.h * s - bob - beat * 7 * s - this.floating(d);
     g.globalAlpha = a;
     if (d.me) {
       g.strokeStyle = col; g.globalAlpha = a * 0.6; g.lineWidth = 1.4;
@@ -414,6 +425,34 @@ export class Room {
       g.strokeStyle = '#e8c27a'; g.lineWidth = 1; g.globalAlpha = a * 0.7;
       g.beginPath(); g.arc(x, y, 8.5 * s, 0, Math.PI * 2); g.stroke(); g.globalAlpha = a;
     }
+  }
+
+  say(d: Dot, text: string) { d.line = { text, at: this.t }; }
+  /** Spoken lines on slips of paper above each light. Text keeps one size on screen, whatever the zoom. */
+  drawLines(g: CanvasRenderingContext2D) {
+    const px = 1 / this.scale; const placed: { x: number; y: number; w: number; h: number }[] = [];
+    const vx = this.camX; const vw = this.vw * px;
+    for (const d of [...this.dots.values()].sort((a, b) => b.y - a.y)) {
+      if (!d.line) continue;
+      const age = this.t - d.line.at; const life = 4.5 + d.line.text.length * 0.07;
+      if (age > life) { d.line = undefined; continue; }
+      g.font = `500 ${15 * px}px "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif`;
+      const rows: string[] = []; let row = '';
+      for (const word of d.line.text.split(' ')) { const next = row ? `${row} ${word}` : word; if (row && g.measureText(next).width > 170 * px) { rows.push(row); row = word; } else row = next; }
+      rows.push(row);
+      const w = Math.max(...rows.map((r) => g.measureText(r).width)) + 22 * px; const h = (rows.length * 19 + 13) * px;
+      const o = this.orbAt(d); if (o.x < vx - 20 || o.x > vx + vw + 20) continue;
+      const x = Math.max(vx + 6 * px, Math.min(vx + vw - w - 6 * px, o.x - w / 2)); let y = o.y - 22 * this.dotK - h;
+      for (const p of placed) if (x < p.x + p.w && x + w > p.x && y < p.y + p.h && y + h > p.y) y = p.y - h - 5 * px;
+      placed.push({ x, y, w, h });
+      g.globalAlpha = Math.min(1, age * 6, (life - age) * 2) * this.alpha(d);
+      g.fillStyle = '#f1e8d4'; g.beginPath(); g.roundRect(x, y, w, h, 6 * px); g.fill();
+      const tx = Math.max(x + 12 * px, Math.min(x + w - 12 * px, o.x));
+      g.beginPath(); g.moveTo(tx - 6 * px, y + h - 0.5 * px); g.lineTo(tx + 6 * px, y + h - 0.5 * px); g.lineTo(o.x, y + h + 8 * px); g.fill();
+      g.fillStyle = COLOURS[d.c]; g.fillRect(x + 11 * px, y + h - 6 * px, w - 22 * px, 2.5 * px);
+      g.fillStyle = '#241811'; g.textBaseline = 'top'; rows.forEach((r, i) => g.fillText(r, x + 11 * px, y + (6 + i * 19) * px)); g.textBaseline = 'alphabetic';
+    }
+    g.globalAlpha = 1;
   }
 
   drawBubbles(g: CanvasRenderingContext2D, d: Dot) {
