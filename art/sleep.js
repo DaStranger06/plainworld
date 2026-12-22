@@ -30,8 +30,7 @@ x.restore();
 x.save(); arch(); x.lineWidth = 10; x.strokeStyle = '#3e3046'; x.stroke(); x.restore();
 x.fillStyle = '#3e3046'; x.fillRect(647, 40, 6, 210); x.fillRect(560, 158, 180, 5);
 poly([[544, 250], [756, 250], [762, 262], [538, 262]], '#4a3a4e'); x.fillStyle = '#1a121c'; x.fillRect(538, 262, 224, 4);
-// sheer curtains pulled to each side
-for (const [x0, dir] of [[536, 1], [764, -1]]) { poly([[x0, 36], [x0 + dir * 26, 36], [x0 + dir * 18, 180], [x0 + dir * 30, 440], [x0, 444]], 'rgba(200,180,210,.16)'); for (let k = 0; k < 3; k++) P.stroke([[x0 + dir * (6 + k * 7), 40], [x0 + dir * (4 + k * 8), 440]], 'rgba(220,200,230,.08)', 2, 2); }
+// the curtain rail (the sheer curtains are live)
 x.fillStyle = '#120c14'; x.fillRect(520, 30, 260, 5);
 
 // --- moonlight: a pale shape falling from the window across the floor and the bed
