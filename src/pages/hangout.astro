@@ -6,12 +6,13 @@ import { COLOURS, DRINKS, ART_V } from '../lib/hangout-art';
 import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
 import Jam from '../components/hangout/Jam.astro';
+import Booth from '../components/hangout/Booth.astro';
 import '@fontsource/big-shoulders-display/800';
 
 // Night Owl: a shared late-night jazz café, painted like the rest of the site. Everyone on the
 // page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
 // pick a record on the gramophone, sit in with the band, swing the lamps, call lightning over the city, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
-// There is no chat, so there is nothing to moderate.
+// People talk by picking ready-made lines, so there is nothing to moderate. Two can share a private booth.
 // The day's topic from Today's three, chalked on the board: the same for everyone in the room.
 const { story: tStory, guide: tGuide } = await todaysStory();
 const topic = (tGuide?.data.title ?? tStory.data.title).split(':')[0];
@@ -49,9 +50,6 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     <div class="hang-pop hang-drinks" id="pop-drinks" hidden role="menu" aria-label="Drinks">
       {DRINKS.map((d, i) => <button type="button" role="menuitem" data-k={i}><Fragment set:html={cup(d.fill, d.id === 'soda')} /><span>{d.name}</span></button>)}
     </div>
-    <div class="hang-pop hang-reacts" id="pop-reacts" hidden role="menu" aria-label="Reactions">
-      {REACTS.map((r) => <button type="button" role="menuitem" data-r={r.id} aria-label={r.label} title={r.label}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={r.svg} /></svg></button>)}
-    </div>
     <div class="hang-pop hang-colours" id="pop-colours" hidden role="menu" aria-label="Your colour">
       {COLOURS.map((c, i) => <button type="button" role="menuitem" data-c={i} style={`--c:${c}`} aria-label={`Colour ${i + 1}`}></button>)}
     </div>
@@ -59,6 +57,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       <button type="button" role="menuitem" data-p="wave" aria-label="Wave at them" title="Wave"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS.find((r) => r.id === 'wave')!.svg} /></svg></button>
       <button type="button" role="menuitem" data-p="gift" aria-label="Send them a drink" title="Send a drink"><Fragment set:html={cup('#c99a6b')} /></button>
       <button type="button" role="menuitem" data-p="cheers" aria-label="Go over and say cheers" title="Cheers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[2].svg} /></svg></button>
+      <button type="button" class="wide" role="menuitem" data-p="booth">Invite to a booth</button>
+      <button type="button" class="wide" role="menuitem" data-p="mute">Mute</button>
     </div>
     <div class="hang-pop crate" id="pop-juke" hidden role="dialog" aria-label="Jukebox">
       <div class="deck">
@@ -96,13 +96,13 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       </div>
     </div>
 
+    <Booth reacts={REACTS} />
     <Jam />
     <div class="hang-bar" role="toolbar" aria-label="What to do">
       <button type="button" class="hb jam-in" id="hb-jam">Play along</button>
       <button type="button" class="hb hb-help" id="hb-help" aria-label="Show what you can tap" title="What can I tap?">?</button>
       <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span></button>
       <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /></button>
-      <button type="button" class="hb" id="hb-react" aria-label="React" aria-haspopup="menu" title="React"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[0].svg} /></svg></button>
       <button type="button" class="hb" id="hb-music" aria-label="Jukebox" aria-haspopup="dialog" title="Jukebox">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.8" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.6" r="2.4" fill="currentColor"/></svg>
       </button>
@@ -236,10 +236,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 
 <script>
   import { Room, type Dot, type Bubble } from '../lib/hangout-room';
-  import { COLOURS, SEATS, DRINKS, KETTLE } from '../lib/hangout-art';
+  import { COLOURS, COLOUR_NAMES, SEATS, DRINKS, KETTLE } from '../lib/hangout-art';
   import { Engine, type RecordId } from '../lib/calm-audio';
   import { Jukebox } from '../lib/hangout-jukebox';
   import { SongAsk } from '../lib/jukebox-ask';
+  import { SAY, SHOWS } from '../data/say';
+  import { Shows } from '../lib/hangout-shows';
+  import { Lines } from '../lib/hangout-say';
+  import { Booth } from '../lib/hangout-booth';
   import { Jam } from '../lib/jam-ui';
   import { BAND } from '../lib/hangout-art';
   import { INSTRUMENTS } from '../data/jam';
@@ -248,8 +252,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   const $ = (id: string) => document.getElementById(id)!;
   const stage = $('hang'); const canvas = $('hang-canvas') as HTMLCanvasElement;
   const countEl = $('hang-count'); const nEl = $('hang-n'); const hint = $('hang-hint');
-  const bColour = $('hb-colour'); const bDrink = $('hb-drink'); const bReact = $('hb-react'); const bMusic = $('hb-music');
-  const pops = { drinks: $('pop-drinks'), reacts: $('pop-reacts'), colours: $('pop-colours'), person: $('pop-person'), juke: $('pop-juke')};
+  const bColour = $('hb-colour'); const bDrink = $('hb-drink'); const bSay = $('hb-say'); const bShow = $('hb-show') as HTMLButtonElement; const bMusic = $('hb-music');
+  const pops = { drinks: $('pop-drinks'), lines: $('pop-lines'), shows: $('pop-shows'), colours: $('pop-colours'), person: $('pop-person'), juke: $('pop-juke')};
   const api = document.querySelector<HTMLMetaElement>('meta[name="pw-hang-api"]')?.content || '';
   const audioBase = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
@@ -470,13 +474,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   }, { capture: true });
 
   // ---------- Network ----------
+  let booth: Booth | undefined; const muted = new Set<string>();
   let ws: WebSocket | null = null; let roomNo = 1; let retry = 0; let pingT = 0;
   const send = (m: object) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
   const clearOthers = () => { for (const d of room.dots.values()) if (!d.me) room.dots.delete(d.id); };
   const dotOf = (id: string) => (id === myId ? me : room.dots.get(id));
   const connect = () => {
     if (!api || document.hidden) return;
-    try { ws = new WebSocket(`${api}?room=${roomNo}`); } catch { return; }
+    try { ws = new WebSocket(`${api}?room=${booth?.key || roomNo}`); } catch { return; }
     const sock = ws;
     sock.onopen = () => {
       retry = 0; countEl.classList.remove('offline');
@@ -489,13 +494,15 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       if (e.data === 'pong') return;
       let m: any; try { m = JSON.parse(e.data); } catch { return; }
       const d = m.id ? room.dots.get(m.id) : undefined;
+      if (muted.has(m.t === 'gift' ? m.from : m.id) && ['say', 'act', 'gift', 'fx', 'invite'].includes(m.t)) return;
       switch (m.t) {
         case 'all':
           myId = m.me; clearOthers();
           for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: typeof p.cup === 'number' ? p.cup : -1, v: p.v || 0 });
           if (m.jb && ask.heard({ ...m.jb, now: m.now }, myId) === 'room') juke.set(m.jb, m.now);
+          booth?.arrived();
           break;
-        case 'join': room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1, v: m.v || 0 }, true); break;
+        case 'join': if (booth?.key) { sfx.chime(true); note('Your friend is here.'); } room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1, v: m.v || 0 }, true); booth?.count(); break;
         case 'jb': {
           const mine = ask.heard(m, myId);
           if (mine === 'mine') { juke.skew = m.now - Date.now(); juke.state.at = m.at; }
@@ -517,9 +524,12 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
         }
         case 'act': if (d) actOn(d, m.a, false); break;
         case 'fx': if (d) playFx(d, m.f, m.n | 0, false); break;
-        case 'bye': room.remove(m.id); break;
+        case 'bye': room.remove(m.id); muted.delete(m.id); if (booth?.key) note('Your friend has left.'); booth?.count(); break;
+        case 'say': if (d && SAY[m.n]) { room.say(d, SAY[m.n].t); lines.add(m.n, d.c, false); } break;
+        case 'show': { const w = dotOf(m.id); shows.play(m.n, m.r, w ? room.orbAt(w) : undefined); showSound(m.n); break; }
+        case 'invite': if (d && !booth?.key && !booth?.open && !jam.isOpen && !refused.has(m.id)) offer(m.id, m.k, `${COLOUR_NAMES[d.c]} light`); break;
         case 'taken': if (me.seat === m.s) room.walk(me, SEATS[m.s].x, SEATS[m.s].base + 24); break;
-        case 'full': if (roomNo < 6) { roomNo++; retry = -1; } break;
+        case 'full': if (booth?.key) { note('This booth already has two people.'); ws = null; booth.arrived(); window.setTimeout(() => booth!.leave(), 1200); break; } if (roomNo < 6) { roomNo++; retry = -1; } break;
       }
     };
     sock.onclose = () => {
@@ -530,7 +540,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     };
   };
   countEl.classList.add('offline');
-  connect();
+  queueMicrotask(connect); // after the rest of this script is set up
   // Leave cleanly. A phone that locks or switches apps keeps its socket open for a long time, which
   // used to leave a "ghost" in everyone's count; the server also clears quiet sockets after 90 s.
   let hideT = 0;
@@ -553,7 +563,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   // ---------- Doing things ----------
   const closePops = () => {
     for (const p of Object.values(pops)) p.hidden = true;
-    for (const b of [bColour, bDrink, bReact, bMusic]) b.setAttribute('aria-expanded', 'false');
+    for (const b of [bColour, bDrink, bSay, bShow, bMusic]) b.setAttribute('aria-expanded', 'false');
   };
   // A menu that opens under a finger must not catch that same tap's click (it would order a drink by accident).
   let openedAt = 0;
@@ -631,8 +641,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   bDrink.addEventListener('click', () => { if (me.cup >= 0 && pops.drinks.hidden) { sip(); return; } toggle(pops.drinks, bDrink); });
   bDrink.addEventListener('contextmenu', (e) => { e.preventDefault(); toggle(pops.drinks, bDrink); });
   pops.drinks.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]'); if (b) order(Number(b.dataset.k)); });
-  bReact.addEventListener('click', () => toggle(pops.reacts, bReact));
-  pops.reacts.addEventListener('click', (e) => {
+  bSay.addEventListener('click', () => { lines.opened(); toggle(pops.lines, bSay); });
+  $('pop-reacts').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-r]'); if (!b) return;
     actOn(me, b.dataset.r!, true); closePops();
   });
@@ -642,20 +652,51 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     me.c = Number(b.dataset.c); saved.c = me.c; remember(); paintSwatch(); send({ t: 'col', c: me.c }); closePops();
   });
 
+  // ---------- Talking, and the private booth ----------
+  let noteT = 0;
+  function note(text: string) { $('talk-note').textContent = text; clearTimeout(noteT); noteT = window.setTimeout(() => { $('talk-note').textContent = ''; }, 5000); }
+  // An invite from across the bar waits quietly above the buttons. Saying no once is enough for that person.
+  const refused = new Set<string>(); let bid: { id: string; k: string; who: string } | null = null; let askT = 0;
+  const askShut = () => { $('ask').hidden = true; bid = null; clearTimeout(askT); };
+  function offer(id: string, k: string, who: string) { bid = { id, k, who }; $('ask-t').textContent = `${who} would like to share a booth with you.`; $('ask').hidden = false; clearTimeout(askT); askT = window.setTimeout(askShut, 45000); }
+  $('ask-yes').addEventListener('click', () => { const a = bid; askShut(); closePops(); if (a) booth?.asked(a.k, a.who); });
+  $('ask-no').addEventListener('click', () => { if (bid) refused.add(bid.id); askShut(); });
+  const lines = new Lines((n) => { room.say(me, SAY[n].t); send({ t: 'say', n }); lines.add(n, me.c, true); closePops(); bSay.focus({ preventScroll: true }); });
+  const shows = new Shows(room);
+  const showSound = (n: number) => {
+    bShow.disabled = true; window.setTimeout(() => { bShow.disabled = false; }, SHOWS[n].secs * 1000);
+    const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.05; const g = out(e, 0.16);
+    [[659, 784, 988], [784, 988, 1175], [523, 659, 784], [988, 880, 784], [392, 523, 784], [330, 392, 494]][n]?.forEach((f, i) => e.tone(t + i * 0.16, f, 1.1, 0.14, g));
+  };
+  shows.onPop = () => { const e = live(); if (e) e.tone(e.ctx.currentTime + 0.01, 700 + Math.random() * 700, 0.16, 0.14, out(e, 0.25)); };
+  bShow.addEventListener('click', () => toggle(pops.shows, bShow));
+  pops.shows.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-n]'); if (!b) return; closePops(); send({ t: 'show', n: Number(b.dataset.n) }); });
+  booth = new Booth({
+    stage, reduced: room.reduced,
+    go: (key) => { askShut(); shows.stop(); lines.clear(); muted.clear(); closePops(); leave(); clearOthers(); room.stand(me); me.line = undefined; roomNo = 1; retry = 0; connect(); if (!api) booth?.arrived(); else if (!key) note('Back in the bar.'); },
+    invite: (to, k) => send({ t: 'invite', to, k }),
+    scratch: () => { const e = live(); if (e) e.burst(e.ctx.currentTime + 0.01, 0.3, 0.05, 'bandpass', 4200, 0.8, out(e, 0.5)); },
+    strike: () => { const e = live(); if (e) { const t = e.ctx.currentTime + 0.01; const g = out(e, 0.6); e.burst(t, 0.25, 0.12, 'bandpass', 3000, 0.7, g); e.burst(t + 0.12, 1.1, 0.05, 'lowpass', 900, 0.5, g); } },
+    people: () => [...room.dots.values()].filter((d) => !d.leaving).length,
+  });
+
   // Someone else: wave at them, send them a drink, or go over and say cheers.
   let target: Dot | null = null;
   const openPerson = (d: Dot) => {
     target = d; closePops(); openedAt = performance.now();
     const o = room.orbAt(d); const s = room.toScreen(o.x, o.y);
     const pop = pops.person; pop.hidden = false;
+    pop.querySelector<HTMLElement>('[data-p=booth]')!.hidden = !!booth?.key; pop.querySelector('[data-p=mute]')!.textContent = muted.has(d.id) ? 'Unmute' : 'Mute';
     const w = pop.offsetWidth; const x = Math.max(w / 2 + 8, Math.min(stage.clientWidth - w / 2 - 8, s.x));
-    pop.style.left = x + 'px'; pop.style.top = Math.max(8, s.y - 70) + 'px';
+    pop.style.left = x + 'px'; pop.style.top = Math.max(8, Math.min(stage.clientHeight - pop.offsetHeight - 8, s.y - pop.offsetHeight - 24)) + 'px';
   };
   pops.person.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-p]'); if (!b || !target) return;
     const d = target; closePops();
     if (!room.dots.has(d.id)) return;
-    if (b.dataset.p === 'wave') actOn(me, 'wave', true);
+    if (b.dataset.p === 'booth') booth?.make(d.id);
+    else if (b.dataset.p === 'mute') { if (muted.delete(d.id)) note(`${COLOUR_NAMES[d.c]} light can reach you again.`); else { muted.add(d.id); d.line = undefined; note(`Muted. You won’t see what ${COLOUR_NAMES[d.c]} light says or does.`); } }
+    else if (b.dataset.p === 'wave') actOn(me, 'wave', true);
     else if (b.dataset.p === 'gift') {
       const k = saved.drink ?? 1;
       room.order(k, () => room.send(k, KETTLE, d, () => { d.cup = k; sfx.clink(0.5); }));
@@ -671,6 +712,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     if (jam.isOpen) { const at = room.toRoom(px, py); const h = room.hit(at.x, at.y); if (h.kind === 'band') sitIn(h.inst); return; }
     room.look = null;
     const p = room.toRoom(px, py);
+    if (shows.tap(p.x, p.y)) return;
     const hit = room.hit(p.x, p.y);
     room.tapMark(p.x, p.y);
     walked();
@@ -722,7 +764,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     const tag = (e.target as HTMLElement)?.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Escape') { closePops(); return; }
-    if (jam.isOpen) return;
+    if (jam.isOpen || booth?.open) return;
     if (DIRS[k]) { keys.add(k); e.preventDefault(); walked(); }
     else if (k === ' ' && document.activeElement === document.body) { e.preventDefault(); me.cup >= 0 ? sip() : order(saved.drink ?? 1); }
     else if (k === 'h') actOn(me, 'wave', true);

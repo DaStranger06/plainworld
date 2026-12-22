@@ -27,6 +27,14 @@ namespace_id = "4711"
   limit = 4
   period = 60
 
+# Private Night Owl booths: 30 connections a minute from one address (reconnects count).
+[[ratelimits]]
+name = "PRIVATE_ROOMS"
+namespace_id = "4712"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
 # Hangout: one Durable Object per cafe room (SQLite-backed classes are the free-plan kind).
 [[durable_objects.bindings]]
 name = "HANGOUT"

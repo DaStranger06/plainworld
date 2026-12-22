@@ -40,6 +40,7 @@ export const CANDLES = TABLES.map((t) => ({ x: t.x + 18, y: t.y - 32 }));
 export const RUG = { x: 430, y: 598, rx: 210, ry: 63 };
 
 export const COLOURS = ['#ffb44d', '#ff7a5c', '#f49ac1', '#c9a0ff', '#ffe08a', '#ff9d4d', '#f3e6cf', '#a8c8ff'];
+export const COLOUR_NAMES = ['Amber', 'Coral', 'Pink', 'Violet', 'Yellow', 'Orange', 'Cream', 'Blue'];
 export const DRINKS = [
   { id: 'chai', name: 'Masala chai', fill: '#b07a45' },
   { id: 'espresso', name: 'Espresso', fill: '#3a1d10' },
