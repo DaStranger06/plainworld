@@ -1036,6 +1036,56 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <g transform="translate(170 124)"><circle cy="-12" r="14" fill="#c8402e" ${o}/><path d="M-20 20c0-16 9-22 20-22s20 6 20 22z" fill="#c8402e" ${o}/></g>
     <g transform="translate(300 70)"><rect x="0" y="0" width="76" height="84" rx="6" fill="${W}" ${o}/><path d="M0 22h76" ${thin}/><rect x="0" y="0" width="76" height="22" rx="6" fill="${p.d}" ${thin}/>
       <text x="38" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="${INK}">21</text></g>`,
+
+  // A computer chip left idle while two small round agents stand under a wedding arch, with a sheet of poetry beside them.
+  'agent-wedding': (p) => `${shadow(200, 160)}
+    <path d="M150 208V96a62 62 0 0 1 124 0v112" fill="none" stroke="${LEAF}" stroke-width="12" stroke-linecap="round"/>
+    ${[[152, 130], [158, 74], [192, 42], [234, 42], [266, 74], [272, 130]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${CREAM}" ${thin}/>`).join('')}
+    ${[[186, p.m], [238, '#c98a8a']].map(([x, c]) => `<g transform="translate(${x} 160)"><rect x="-19" y="-26" width="38" height="32" rx="10" fill="${c}" ${o}/><rect x="-16" y="10" width="32" height="38" rx="8" fill="${c}" ${o}/><circle cx="-7" cy="-11" r="3.5" fill="${W}"/><circle cx="7" cy="-11" r="3.5" fill="${W}"/><path d="M0-26v-12" ${thin}/></g>`).join('')}
+    <circle cx="207" cy="98" r="11" fill="none" stroke="${SUN}" stroke-width="5"/><circle cx="221" cy="98" r="11" fill="none" stroke="${SUN}" stroke-width="5"/>
+    <g transform="translate(80 164)"><path d="M-20-32v-12M0-32v-12M20-32v-12M-20 32v12M0 32v12M20 32v12M-32-18h-12M-32 0h-12M-32 18h-12M32-18h12M32 0h12M32 18h12" ${thin}/><rect x="-32" y="-32" width="64" height="64" rx="8" fill="${p.d}" ${o}/><rect x="-16" y="-16" width="32" height="32" rx="4" fill="${GREY}" ${thin}/></g>
+    <g transform="translate(332 150) rotate(7)"><rect x="-30" y="-46" width="60" height="88" rx="4" fill="${W}" ${o}/><path d="M-18-28h30M-18-14h22M-18 0h32M-18 14h18M-18 28h26" stroke="${p.m}" stroke-width="4" stroke-linecap="round"/></g>`,
+
+  // A six-armed snow crystal seen through a lens: patterned on one half, smooth on the other.
+  'snow-microscope': (p) => `<path d="M0 0h400v240H0z" fill="#c9d6e2"/>
+    <path d="M0 196c60-22 120-14 190-6s140-8 210-2v52H0z" fill="${W}" ${o}/>
+    <path d="M284 164l54 54" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M288 168l48 48" stroke="${SUN}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="210" cy="112" r="92" fill="#4f6f8f" ${o}/><path d="M210 20a92 92 0 0 1 0 184z" fill="#2c3e55" ${thin}/>
+    <g transform="translate(210 112)" fill="none" stroke="${W}" stroke-linecap="round">
+    ${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})"><path d="M0-14V-74" stroke-width="7"/>${a >= 180 ? '<path d="M0-36l-13-13M0-36l13-13M0-54l-11-11M0-54l11-11" stroke-width="4.5"/>' : ''}</g>`).join('')}
+    <path d="M0-20l17.3 10v20L0 20l-17.3-10v-20z" fill="${SKY}" stroke-width="5"/></g>
+    ${[[52, 60], [84, 128], [350, 54], [362, 118], [40, 164]].map(([x, y]) => `<path d="M${x - 8} ${y}h16M${x - 4} ${y - 7}l8 14M${x + 4} ${y - 7}l-8 14" stroke="${W}" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`,
+
+  // A round Stone Age pot with winding bands and punched marks beside a plain later jar, with an eye looking at the older one.
+  'neolithic-pots': (p) => `${shadow(200, 150)}
+    <path d="M30 210h340" ${o}/>
+    <g transform="translate(130 146)"><path d="M-40-62h80l-6 16c34 14 44 46 24 78-6 10-16 26-26 32h-64c-10-6-20-22-26-32-20-32-10-64 24-78z" fill="#c98f5e" ${o}/>
+      <path d="M-56-6c14-22 34-22 44-4s26 18 38 0 24-12 32 0M-60 14c14-22 38-22 48-4s26 18 38 0 26-12 34 0" fill="none" stroke="#5a3620" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-44 36l6 5M-28 40l6 5M-12 42l6 5M4 42l6 5M20 40l6 5M36 36l6 5M-28-46h56" stroke="#5a3620" stroke-width="5" stroke-linecap="round"/></g>
+    <g transform="translate(290 150)"><path d="M-26-60h52l-5 18c22 10 28 34 22 58l-15 44h-56l-15-44c-6-24 0-48 22-58z" fill="#a9a296" ${o}/><path d="M-30-10c4-10 8-14 14-18" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".6"/></g>
+    <g transform="translate(212 46)"><path d="M-46 0C-28-26 28-26 46 0 28 26-28 26-46 0z" fill="${W}" ${o}/><circle cx="-9" cy="3" r="15" fill="${p.m}" ${thin}/><circle cx="-11" cy="5" r="6" fill="${INK}"/></g>`,
+
+  // A large open laptop hanging from a spring scale beside a feather: a big screen that weighs under a kilogram.
+  'feather-laptop': (p) => `${shadow(180, 120)}
+    <path d="M180 14v26" ${o}/><rect x="152" y="26" width="56" height="42" rx="8" fill="${SUN}" ${o}/><text x="180" y="53" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="800" fill="${INK}">990g</text>
+    <path d="M180 68v12M180 80L92 100M180 80l88 20" fill="none" ${thin}/>
+    <rect x="80" y="98" width="200" height="88" rx="8" fill="${INK}" ${o}/><rect x="90" y="107" width="180" height="71" rx="3" fill="${SKY}"/><path d="M90 178v-16c34-26 60-22 92-8s56 2 88-18v42z" fill="${p.m}"/>
+    <path d="M62 188h236l12 14H50z" fill="${GREY}" ${o}/>
+    <g transform="translate(340 126) rotate(18)"><path d="M0 62C-30 30-28-28 6-60 30-24 28 28 0 62z" fill="${CREAM}" ${o}/><path d="M4-44L-2 84M2-10l14-12M1 10l16-12M0 30l13-10M2-6l-14-10M1 16l-16-11" fill="none" ${thin}/></g>`,
+
+  // A five-step hunger scale with the fourth and fifth steps lit, beside a food sack: famine is a measured level.
+  'famine-scale': (p) => `${shadow(200, 150)}
+    ${[['#e9dfc4', 30], ['#e8c878', 54], ['#dd9a4a', 80], ['#b9603a', 108], ['#6e2f2a', 138]].map(([c, h], i) => `<rect x="${44 + i * 40}" y="${210 - (h as number)}" width="40" height="${h}" fill="${c}" ${o}/><text x="${64 + i * 40}" y="${200}" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${i > 2 ? W : INK}">${i + 1}</text>`).join('')}
+    <g transform="translate(314 156)"><path d="M-40-44c-14 28-16 74-6 98h92c10-24 8-70-6-98z" fill="${CREAM}" ${o}/><path d="M-44-56c16 10 72 10 88 0l-4 14h-80z" fill="${GREY}" ${o}/>
+      <path d="M0 40V-20M0-8c-12-2-16-10-16-18 12 0 16 8 16 18zM0-8c12-2 16-10 16-18-12 0-16 8-16 18zM0 12c-12-2-16-10-16-18 12 0 16 8 16 18zM0 12c12-2 16-10 16-18-12 0-16 8-16 18z" fill="${SUN}" ${thin}/></g>
+    <path d="M44 210h200" ${o}/>`,
+
+  // A seesaw with a percent sign up on one side and a bond certificate down on the other: rates up, prices down.
+  'bond-seesaw': (p) => `${shadow(200, 150)}
+    <path d="M200 142l-34 68h68z" fill="${p.d}" ${o}/>
+    <path d="M70 106l260 72" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M70 106l260 72" stroke="${SUN}" stroke-width="8" stroke-linecap="round"/>
+    <g transform="translate(96 62) rotate(15)"><circle r="38" fill="${p.m}" ${o}/><path d="M13-15l-26 30" stroke="${W}" stroke-width="6" stroke-linecap="round"/><circle cx="-12" cy="-11" r="7" fill="none" stroke="${W}" stroke-width="5"/><circle cx="12" cy="11" r="7" fill="none" stroke="${W}" stroke-width="5"/></g>
+    <g transform="translate(300 126) rotate(15)"><rect x="-52" y="-36" width="104" height="70" rx="4" fill="${CREAM}" ${o}/><rect x="-43" y="-27" width="86" height="52" rx="2" fill="none" stroke="${p.m}" stroke-width="3"/><path d="M-30-14h44M-30-2h32M-30 10h24" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".6"/><circle cx="27" cy="9" r="10" fill="#c8402e" ${thin}/></g>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
