@@ -179,7 +179,9 @@ export function initLake(ctx: Ctx) {
   press(boatEl, () => { if (!calm.matches) { boat.vx += 62; boat.vy -= 26; } });
 
   // ---------- Ducks ----------
-  const spot = (x = rnd(150, 330), y = rnd(330, 440)): Pt => ({ x: clamp(x, 140, 345), y: clamp(y, 322, 452) });
+  // Clear of the reeds, which stand further in on phones.
+  const west = () => (phone.matches ? 222 : 140);
+  const spot = (x = rnd(west(), 335), y = rnd(330, 440)): Pt => ({ x: clamp(x, west(), 345), y: clamp(y, 322, 452) });
   const ducks: Duck[] = [...scene.querySelectorAll<SVGGElement>('.lk-duck')].map((el, i) => ({ el, x: 250 - i * 56, y: 380 + i * 22, dir: 1, to: spot(), pose: 'swim', until: 0 }));
   type Grain = Pt & { el: SVGElement; ready: number; gone: number }; let grains: Grain[] = [];
   const grainHost = $('#lk-grain');
@@ -192,7 +194,7 @@ export function initLake(ctx: Ctx) {
   }, x);
   const pose = (d: Duck, p: Duck['pose']) => { d.pose = p; d.el.dataset.pose = p; };
   const paintDuck = (d: Duck) => { const s = depth(d.y) * 1.12; d.el.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) scale(${(s * d.dir).toFixed(3)} ${s.toFixed(3)})`); };
-  const bedtime = (night: boolean) => { grains.forEach((g) => g.el.remove()); grains = []; ducks.forEach((d, i) => { if (night) d.to = { x: 168 + i * 52, y: 436 - i * 14 }; else { pose(d, 'swim'); d.to = spot(); d.until = 0; } }); };
+  const bedtime = (night: boolean) => { grains.forEach((g) => g.el.remove()); grains = []; ducks.forEach((d, i) => { if (night) d.to = { x: west() + 28 + i * 52, y: 436 - i * 14 }; else { pose(d, 'swim'); d.to = spot(); d.until = 0; } }); };
   ducks.forEach((d) => press(d.el, () => {
     ring(d.x, d.y + 2, 1, 0.5);
     if (d.pose === 'sleep') { quack(d.x, 0.35, 1); chip('Shh, asleep', 2200); return; }
