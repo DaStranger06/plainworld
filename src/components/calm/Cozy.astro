@@ -33,8 +33,8 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
     <clipPath id="cz-behind"><path d="M360 80H600V380H407V316H387V300H360V243H385V175H360z" /></clipPath>
     <filter id="cz-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" /></filter>
     <filter id="cz-steam" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="2.2" /></filter>
-    <image id="cz-n" href={NIGHT} width="960" height="540" preserveAspectRatio="none" />
-    <image id="cz-d" href={DAY} width="960" height="540" preserveAspectRatio="none" />
+    <image id="cz-n" data-href={NIGHT} width="960" height="540" preserveAspectRatio="none" />
+    <image id="cz-d" data-href={DAY} width="960" height="540" preserveAspectRatio="none" />
   </defs>
 
   <use class="cz-night" href="#cz-n" />
