@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePlan, parseReply } from '../worker/src/reply.js';
+import { parsePlan, parseReply, matchNotes } from '../worker/src/reply.js';
+import { bestPassages, hasKeyword } from '../worker/src/passages.js';
 
 const ids = ['time-management-basics', 'inflation-explained'];
 
@@ -28,4 +29,17 @@ test('reply: text without labels is still shown', () => {
 });
 test('reply: a yes or no check is dropped', () => {
   assert.equal(parseReply('ANSWER: Prices rise.\nQUESTION: Do prices rise?\nREPLY: Yes, they do.\nNOTES: none', 0).recall, null);
+});
+test('a forgotten source is found again, an unrelated note is not', () => {
+  const said = 'Make a small loop, pass the working end through, wrap it behind the standing part, then tighten.';
+  const knots = 'To tie it, make a small loop in the standing part. Pass the working end up through the loop, wrap behind and tighten.';
+  assert.deepEqual(matchNotes(said, [knots, 'Bananas are yellow berries grown in tropical countries.']), [1]);
+});
+test('guide matching: "cats" is not "catch"', () => {
+  assert.equal(hasKeyword('Bug zappers catch hardly any mosquitoes', 'Why do cats purr?'), false);
+  assert.equal(hasKeyword('Beat procrastination', 'How do I stop procrastinating?'), true);
+});
+test('passages keep the whole opening section', () => {
+  const intro = Array.from({ length: 6 }, (_, i) => `Opening sentence number ${i} about something general.`).join(' ');
+  assert.match(bestPassages(`${intro}\n== Later ==\nCats purr in many places and at many times.`, 'Why do cats purr?', 2).join(' '), /number 5/);
 });
