@@ -4,6 +4,7 @@
 import type { Engine, SoundId } from './calm-audio';
 import { boatStep, depth, lightFor, ropePath, skyline, throwStone, WATERLINE, type Boat, type Pt } from './lake';
 import { onDrag, toScene } from './calm-drag';
+import { initSeat, phone } from './calm-seat';
 
 type Ctx = {
   room: HTMLElement; engine: () => Promise<Engine>; chip: (text: string, ms?: number) => void;
@@ -22,8 +23,6 @@ export function initLake(ctx: Ctx) {
   const { room, engine, chip, press } = ctx;
   const scene = $<SVGSVGElement>('.scene[data-room="calm"]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  // Phones see a taller crop of the lake (the frame is set in Lake.astro).
-  const phone = matchMedia('(max-width: 600px) and (orientation: portrait)');
   const here = () => room.dataset.room === 'calm';
   const thing = (name: string) => scene.querySelector<SVGGElement>(`[data-lake="${name}"]`)!;
   /** Sound for something at x: a quiet no-op if the browser has no audio. */
@@ -272,18 +271,11 @@ export function initLake(ctx: Ctx) {
   });
 
   // ---------- The chair: sit down, and the lake comes closer ----------
-  const whole = () => (phone.matches ? [110, 0, 740, 540] : [0, 0, 960, 540]); const seat = () => (phone.matches ? [205, 34, 548, 400] : [150, 80, 640, 360]);
-  let view = whole(); let viewRun = 0; const stand = document.getElementById('stand-up')!;
-  const look = (to: number[], ms = 1500) => {
-    const id = ++viewRun; const from = view; const t0 = performance.now(); if (calm.matches) ms = 0;
-    const f = (t: number) => { if (id !== viewRun) return; const k = ms ? clamp((t - t0) / ms, 0, 1) : 1; const q = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; view = from.map((v, i) => v + (to[i] - v) * q); scene.setAttribute('viewBox', view.map((v) => v.toFixed(2)).join(' ')); if (k < 1) requestAnimationFrame(f); }; f(t0);
-  };
-  const rise = (ms = 1200) => { if (!room.classList.contains('seated')) return; room.classList.remove('seated'); look(whole(), ms); };
-  press(thing('chair'), () => { room.classList.add('seated'); look(seat()); stand.focus({ preventScroll: true }); play((e, t) => e.burst(t, 0.12, 0.05, 'lowpass', 420, 1.5, e.master, 0, 'pink')); });
-  stand.addEventListener('click', (ev) => { ev.stopPropagation(); rise(); thing('chair').focus({ preventScroll: true }); });
-  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') rise(); });
-
-  look(whole(), 0); phone.addEventListener('change', () => look(room.classList.contains('seated') ? seat() : whole(), 0));
+  const { rise } = initSeat({
+    room, id: 'calm', scene, chair: thing('chair'), press,
+    whole: () => (phone.matches ? [110, 0, 740, 540] : [0, 0, 960, 540]), near: () => (phone.matches ? [205, 34, 548, 400] : [150, 80, 640, 360]),
+    onSit: () => play((e, t) => e.burst(t, 0.12, 0.05, 'lowpass', 420, 1.5, e.master, 0, 'pink')),
+  });
 
   // ---------- One slow clock for the boat and the ducks, only while you are here ----------
   let raf = 0; let last = 0;
