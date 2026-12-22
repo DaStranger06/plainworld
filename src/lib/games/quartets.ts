@@ -6,10 +6,11 @@ export interface Puzzle { groups: { name: string; level: number; words: string[]
 
 /** Best of many tries: the puzzle with the most false trails (another group that three tiles seem to
  *  belong to), but never a false group of four, which would be unfair. */
-export function makePuzzle(all: Group[], clash: [string, string][], r: () => number, tries = 80): Puzzle {
+export function makePuzzle(all: Group[], clash: [string, string][], r: () => number, tries = 80, leave = new Set<string>()): Puzzle {
   let best: Puzzle | null = null, bestScore = -1;
+  const from = all.filter((g) => !leave.has(g.name));
   for (let t = 0; t < tries; t++) {
-    const p = onePuzzle(all, clash, r);
+    const p = onePuzzle(from, clash, r);
     const tiles = new Set(p.tiles.map((w) => w.toLowerCase())), names = new Set(p.groups.map((g) => g.name));
     let score = 0, fair = true;
     for (const g of all) {
@@ -49,4 +50,14 @@ function onePuzzle(all: Group[], clash: [string, string][], r: () => number): Pu
     return { groups: out, tiles: shuffle(out.flatMap((g) => g.words), r) };
   }
   throw new Error('No puzzle found');
+}
+
+/** A puzzle from groups this player has not found yet. `seen` lists the found ones, oldest first. There is
+ *  always another grid: when a level runs short, the groups found longest ago come
+ *  back in, with new neighbours. */
+export function freshPuzzle(all: Group[], clash: [string, string][], r: () => number, seen: string[]): Puzzle {
+  for (let skip = 0; ; skip += Math.max(1, Math.ceil(seen.length / 8))) {
+    const out = new Set(seen.slice(skip));
+    try { return makePuzzle(all, clash, r, 80, out); } catch (e) { if (!out.size) throw e; }
+  }
 }

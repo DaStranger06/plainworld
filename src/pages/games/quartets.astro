@@ -3,10 +3,10 @@ import GameShell from '../../components/games/GameShell.astro';
 import { GROUPS, CLASH } from '../../data/games/quartets';
 ---
 <GameShell slug="quartets" title="Quartets" seoTitle="Quartets: sort sixteen words into four hidden groups"
-  description="A daily sorting puzzle. Sixteen words hide four groups of four. Some words look as if they fit two groups. Try as often as you like."
+  description="A sorting puzzle that is new every time. Sixteen words hide four groups of four. Some words look as if they fit two groups. Try as often as you like."
   how="Find four words that belong together. Some seem to fit two groups.">
   <section class="qt" data-qt aria-label="Quartets game">
-    <div class="qt-top"><span class="qt-label" data-label>Today’s puzzle</span><span class="qt-slips" data-slips></span></div>
+    <div class="qt-top"><span class="qt-label" data-label>Four hidden groups</span><span class="qt-slips" data-slips></span></div>
     <div class="qt-solved" data-solved></div>
     <div class="qt-grid" data-grid role="group" aria-label="Words"></div>
     <p class="qt-msg" data-msg aria-live="polite"></p>
@@ -25,25 +25,24 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
 
   <script define:vars={{ G: GROUPS, C: CLASH }}>window.__pwQt = { G, C };</script>
   <script>
-    import { rng, todayKey, finish, finale, sfx, buzz, reduced, showBest, playedToday, shareButton, dayLabel, daysPlayed, shuffle, tone } from '../../lib/games/common';
-    import { makePuzzle, type Puzzle } from '../../lib/games/quartets';
+    import { saw, seenIn, finish, finale, sfx, buzz, reduced, showBest, shareButton, dayLabel, daysPlayed, shuffle, tone } from '../../lib/games/common';
+    import { freshPuzzle, type Puzzle } from '../../lib/games/quartets';
     const { G, C } = (window as any).__pwQt;
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
-    const grid = $('[data-grid]'), solvedEl = $('[data-solved]'), msg = $('[data-msg]'), slipsEl = $('[data-slips]'), label = $('[data-label]');
+    const grid = $('[data-grid]'), solvedEl = $('[data-solved]'), msg = $('[data-msg]'), slipsEl = $('[data-slips]');
     const bSubmit = $<HTMLButtonElement>('[data-submit]'), bClear = $<HTMLButtonElement>('[data-clear]'), bShuffle = $<HTMLButtonElement>('[data-shuffle]');
     const act = $('[data-act]'), after = $('[data-after]'), more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
     const bClue = $<HTMLButtonElement>('[data-clue]');
     const MARK = ['▤', '▥', '▦', '▩'];
     let P: Puzzle, tiles: string[] = [], picked = new Set<string>(), solved: number[] = [], slips = 0, tries: number[][] = [], tried = new Set<string>();
-    let daily = !playedToday('quartets'), over = false;
+    let over = false;
     const best = (n: number) => (n ? `${n} ${n === 1 ? 'miss' : 'misses'}` : 'no misses');
     showBest('quartets', best);
     const groupOf = (w: string) => P.groups.findIndex((g) => g.words.includes(w));
 
     function load() {
-      P = makePuzzle(G, C, daily ? rng(`quartets:${todayKey()}`) : Math.random);
+      P = freshPuzzle(G, C, Math.random, seenIn('quartets'));
       tiles = P.tiles.slice(); picked.clear(); solved = []; slips = 0; tries = []; tried.clear(); over = false; bClue.hidden = true;
-      label.textContent = daily ? `Today’s puzzle, ${dayLabel()}` : 'Fresh puzzle';
       solvedEl.textContent = ''; msg.textContent = ''; act.hidden = false; after.hidden = true;
       paint(); paintSlips();
     }
@@ -97,7 +96,7 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
       const counts = sel.map(groupOf).reduce((m, g) => m.set(g, (m.get(g) ?? 0) + 1), new Map<number, number>());
       const top = Math.max(...counts.values());
       if (top === 4) {
-        const gi = groupOf(sel[0]); solved.push(gi);
+        const gi = groupOf(sel[0]); solved.push(gi); saw('quartets', P.groups[gi].name);
         const from = [...grid.querySelectorAll<HTMLElement>('.qt-tile[aria-pressed="true"]')].map((t) => ({ t, r: t.getBoundingClientRect() }));
         const was = new Map([...grid.querySelectorAll<HTMLElement>('.qt-tile')].map((t) => [t.dataset.w!, t.getBoundingClientRect()]));
         tiles = tiles.filter((w) => !picked.has(w)); picked.clear();
@@ -113,9 +112,9 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
       }
     }
     function end() {
-      over = true; finish('quartets', slips, true, daily);
-      msg.textContent = `${slips === 0 ? 'All four, no misses.' : 'All four found.'}${daily ? ' There is a new puzzle tomorrow.' : ''}`;
-      act.hidden = true; after.hidden = false; shareB.hidden = !daily; finale();
+      over = true; finish('quartets', slips, true);
+      msg.textContent = `${slips === 0 ? 'All four, no misses.' : 'All four found.'}`;
+      act.hidden = true; after.hidden = false; finale();
       const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : '';
       showBest('quartets', best);
       more.focus({ preventScroll: true });
@@ -126,7 +125,7 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
     bSubmit.addEventListener('click', submit);
     bClear.addEventListener('click', () => { picked.clear(); paint(); });
     bShuffle.addEventListener('click', () => { tiles = shuffle(tiles, Math.random); paint(); });
-    more.addEventListener('click', () => { daily = false; load(); });
+    more.addEventListener('click', load);
     load();
   </script>
 

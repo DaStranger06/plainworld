@@ -30,7 +30,7 @@ import { MASSES } from '../../data/games/masses';
 
   <script define:vars={{ POOL: MASSES }}>window.__pwBa = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, tone, showBest, shareButton, dayLabel } from '../../lib/games/common';
+    import { deal as draw, saw, unplayed, startOver, allPlayed, newLine, AGAIN, finish, finale, sfx, buzz, tone, showBest, shareButton, dayLabel } from '../../lib/games/common';
     import { pairs, judge, tilt, MAX, type Pair } from '../../lib/games/balance';
     import { mountScale, pourButton } from '../../lib/games/scale';
     const ALL = pairs((window as any).__pwBa), N = 5, id = (p: Pair) => p.id;
@@ -38,16 +38,19 @@ import { MASSES } from '../../data/games/masses';
     const scale = mountScale($<SVGSVGElement>('[data-scale]'));
     const q = $('[data-q]'), count = $('[data-count]'), ctl = $('[data-ctl]'), res = $('[data-res]'), endEl = $('[data-end]'), dots = $('[data-dots]');
     const go = $<HTMLButtonElement>('[data-go]'), next = $<HTMLButtonElement>('[data-next]'), shareB = $<HTMLButtonElement>('[data-share]');
-    let daily = !playedToday('balance'), round: Pair[] = [], idx = 0, n = 0, good = 0, marks: string[] = [], held = true, settle = 0;
+    let round: Pair[] = [], idx = 0, n = 0, good = 0, marks: string[] = [], held = true, settle = 0;
     showBest('balance', (b) => `${b} of ${N}`);
-    dots.innerHTML = '<li></li>'.repeat(N);
+    const more = $('[data-more]'), moreText = more.textContent; let bare = false;
 
     // Five questions with ten different things in them: no thing twice in a round.
     function spread(list: Pair[]) { const used = new Set<string>(); return list.filter((p) => { const k = [p.big.one, p.small.one]; if (k.some((x) => used.has(x))) return false; k.forEach((x) => used.add(x)); return true; }).slice(0, N); }
     function deal() {
-      if (daily) { round = spread(dailyPick('balance', ALL, ALL.length)); markSeen('balance', round, id); }
-      else round = freshPick('balance', ALL, N, id);
-      idx = 0; good = 0; marks = []; [...dots.children].forEach((d) => (d.className = '')); endEl.hidden = true; ask();
+      // Pairs this browser has not weighed, with ten different things in them while enough are left.
+      const left = draw('balance', ALL, ALL.length, id), apart = spread(left);
+      round = apart.length === N ? apart : left.slice(0, N);
+      dots.innerHTML = '<li></li>'.repeat(round.length);
+      if (!round.length) return end(true);
+      idx = 0; good = 0; marks = []; endEl.hidden = true; ask();
     }
     function ask() {
       const p = round[idx]; held = true; clearInterval(settle);
@@ -60,7 +63,7 @@ import { MASSES } from '../../data/games/masses';
     const add = (k: number) => { if (!held || (k > 0 && n >= MAX)) return; set(n + k); tone(210 + n * 7, 70, 'triangle', 0.06); buzz(5); };
     function release() {
       if (!held || !n) return;
-      held = false; const p = round[idx], how = judge(p, n), said = n;
+      held = false; saw('balance', id(round[idx])); const p = round[idx], how = judge(p, n), said = n;
       scale.tip(tilt(p, n)); ctl.hidden = true; res.hidden = false;
       if (how !== 'off') good++;
       marks.push(how === 'level' ? '◆' : how === 'near' ? '◈' : '◇');
@@ -73,7 +76,7 @@ import { MASSES } from '../../data/games/masses';
         const a = document.createElement('a'); a.href = m.url; a.rel = 'noopener'; a.textContent = m.one[0].toUpperCase() + m.one.slice(1);
         why.append(i ? ' ' : '', a, `: ${m.say}.`);
       });
-      next.textContent = idx < N - 1 ? 'Next' : 'Finish';
+      next.textContent = idx < round.length - 1 ? 'Next' : 'Finish';
       next.focus({ preventScroll: true });
       // After the swing, the pile grows or shrinks to the real answer and the beam comes level.
       if (how !== 'level') { const at = idx; window.setTimeout(() => { if (idx !== at || held) return; const step = Math.max(1, Math.ceil(Math.abs(p.n - n) / 24)); settle = window.setInterval(() => {
@@ -86,16 +89,17 @@ import { MASSES } from '../../data/games/masses';
     $('[data-less]').addEventListener('click', () => add(-1));
     $('[data-scale]').addEventListener('click', () => add(1));
     go.addEventListener('click', release);
-    next.addEventListener('click', () => { idx++; if (idx < N) return ask(); end(); });
-    function end() {
-      clearInterval(settle); finish('balance', good, false, daily); showBest('balance', (b) => `${b} of ${N}`);
-      res.hidden = true; endEl.hidden = false;
-      $('[data-score]').textContent = good ? `${good} of ${N} level or close.` : 'Five weights you know now.';
-      $('[data-day]').textContent = daily ? 'That was today’s set. There is a new one tomorrow.' : '';
-      shareB.hidden = !daily; finale();
+    next.addEventListener('click', () => { idx++; if (idx < round.length) return ask(); end(); });
+    function end(empty = false) {
+      clearInterval(settle); bare = empty; res.hidden = true; endEl.hidden = false; shareB.hidden = empty; more.textContent = empty ? AGAIN : moreText;
+      if (empty) { ctl.hidden = true; q.textContent = ''; $('[data-score]').textContent = allPlayed(ALL.length, 'pairs'); $('[data-day]').textContent = ''; return; }
+      finish('balance', good); showBest('balance', (b) => `${b} of ${N}`);
+      $('[data-score]').textContent = good ? `${good} of ${round.length} level or close.` : 'Five weights you know now.';
+      $('[data-day]').textContent = newLine(unplayed('balance', ALL, id).length);
+      finale();
     }
-    shareButton(shareB, () => `Sekai Balance, ${dayLabel()}: ${good}/${N}\n${marks.join(' ')}`);
-    $('[data-more]').addEventListener('click', () => { daily = false; deal(); });
+    shareButton(shareB, () => `Sekai Balance, ${dayLabel()}: ${good}/${round.length}\n${marks.join(' ')}`);
+    more.addEventListener('click', () => { if (bare) startOver('balance'); deal(); });
     deal();
   </script>
 

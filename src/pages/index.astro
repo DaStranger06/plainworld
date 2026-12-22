@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getNews } from '../lib/content';
 import { SITE, NEWS_CATEGORIES, PAGES } from '../site.config';
-import { QUOTES, FACTS, pick, padFor, answersFor, dayNumber } from '../data/daily';
+import { QUOTES, FACTS, PAD, pick, answersFor, dayNumber } from '../data/daily';
 import { GUESSES } from '../data/guesses';
 import { homeHTML, type Match } from '../lib/scores';
 import scores from '../data/scores.json';
@@ -19,9 +19,12 @@ import { headlineArt } from '../lib/headline-motif';
 // News comes last and stays short: one lead story and three headlines from three outlets.
 const quote = pick(QUOTES);
 const guess = pick(GUESSES);
-// Today's pad of strange facts, each with a word to fill in. Never the one today's guess will reveal.
-const pad = padFor(FACTS, guess.fact); const day = dayNumber();
-const fact = FACTS[pad[0]]; const [gapA, gapB] = fact.text.split(fact.gap!.word); const answers = answersFor(fact, day);
+// Eight strange facts are in the page, a different eight each day, plus the ones Guess first needs. The rest are in
+// /daily.json. Which one you get depends on what you have answered (src/lib/slip.ts). The first is never today's guess.
+const gaps = FACTS.flatMap((f, i) => (f.gap && i !== guess.fact ? [i] : [])), day = dayNumber();
+const slips = Array.from({ length: 8 }, (_, k) => gaps[(day * 8 + k) % gaps.length]);
+const inPage = new Set([...slips, ...GUESSES.map((g) => g.fact)]), someFacts = FACTS.map((f, i) => (inPage.has(i) ? f : null));
+const fact = FACTS[slips[0]]; const [gapA, gapB] = fact.text.split(fact.gap!.word); const answers = answersFor(fact, day);
 const matches = (scores.matches ?? []) as Match[];
 const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
 const cat = (c: string) => NEWS_CATEGORIES[c as keyof typeof NEWS_CATEGORIES] ?? c;
@@ -66,7 +69,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
         <aside class="fact-card" id="fact-card" aria-labelledby="h-fact">
           <div class="slip-toss"><div class="slip">
             <div class="slip-face slip-front">
-              <div class="slip-top"><h2 class="slip-k" id="h-fact">Strange but <span class="slip-stamp">true</span></h2><span class="slip-n" id="ff-n">1 of {pad.length}</span></div>
+              <div class="slip-top"><h2 class="slip-k" id="h-fact">Strange but <span class="slip-stamp">true</span></h2><span class="slip-n" id="ff-n">1 of {PAD}</span></div>
               <p class="fact-big" id="ff-text">{gapA}<span class="gap" id="ff-gap">{answers.map((w) => <span class="gap-w" aria-hidden="true">{w}</span>)}<span class="visually-hidden">(missing word)</span></span>{gapB}</p>
               <div class="slip-play">
                 <div class="gap-opts" id="ff-opts" role="group" aria-label="Fill the gap">{answers.map((w) => <button type="button" disabled>{w}</button>)}</div>
@@ -123,6 +126,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
     </div>
   </section>
 
+  <a hidden id="daily-src" href="/daily.json">more facts</a>
   <TodaysThree />
 
   <aside class="calm-door wrap" aria-label="A calm place">
@@ -247,6 +251,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .slip-top { display: flex; align-items: center; justify-content: space-between; margin: 0.2rem 0 0.5rem; }
   .slip-k { margin: 0; font: 600 0.95rem/1.2 var(--sans); letter-spacing: 0; color: var(--slip-accent); }
   .slip-n { font: 500 0.85rem/1 var(--sans); color: color-mix(in srgb, var(--slip-ink) 72%, transparent); font-variant-numeric: tabular-nums; }
+  .all-read #ff-turn { display: none; }
   /* "true" is only stamped on once the sentence is whole. */
   .slip-stamp { display: inline-block; margin-left: 0.15rem; padding: 0.22rem 0.45rem; border: 1.5px solid currentColor; border-radius: 3px; }
   .fact-card.answered .slip-stamp { background: var(--slip-accent); border-color: var(--slip-accent); color: var(--slip-bg); transform: rotate(-5deg); }
@@ -320,9 +325,9 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
 </style>
 
-<script define:vars={{ api: SITE.scoresApi, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), pad, day }}>
+<script define:vars={{ api: SITE.scoresApi, quotes: QUOTES, facts: someFacts, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), first: slips[0] }}>
   window.__pwScores = { api };
-  window.__pwDaily = { quotes, facts, guesses, qi, gi, pad, day };
+  window.__pwDaily = { quotes, facts, guesses, qi, gi, first };
 </script>
 <script>
   import { startHomeScores } from '../lib/scores-client';
@@ -332,7 +337,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   import { startSunDrag } from '../lib/sun-drag';
   import { startSlip } from '../lib/slip';
   import type { Ambient } from '../lib/ambient';
-  const $ = (id: string) => document.getElementById(id)!;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const now = new Date();
   const hero = document.querySelector<HTMLElement>('.scene-hero'); if (hero) startSky(hero);
   const stage = $('print-stage'); startPrint(stage); startSunDrag(stage);
@@ -352,9 +357,11 @@ const quoteWords = `“${quote.text}”`.split(' ');
   const swap = (els: HTMLElement[], fill: () => void) => { els.forEach((e) => e.classList.add('swapping')); setTimeout(() => { fill(); els.forEach((e) => e.classList.remove('swapping')); }, 200); };
   if (daily) {
     // Another line: a different quote, words rise again.
-    let qi = daily.qi;
+    let qi = daily.qi, unread: number[] = [];
     $('q-again').addEventListener('click', () => {
-      let n = qi; while (n === qi && daily.quotes.length > 1) n = Math.floor(Math.random() * daily.quotes.length); qi = n;
+      // Every other line once before any of them comes round again.
+      if (!unread.length) unread = daily.quotes.map((_: unknown, i: number) => i).filter((i: number) => i !== qi);
+      qi = unread.splice(Math.floor(Math.random() * unread.length), 1)[0];
       const q = daily.quotes[qi], t = $('q-text');
       swap([t], () => {
         t.innerHTML = ''; `“${q.text}”`.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', String(i)); s.textContent = w + ' '; t.appendChild(s); });
@@ -362,8 +369,11 @@ const quoteWords = `“${quote.text}”`.split(' ');
         fitQuote(stage); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) reprint(stage);
       });
     });
-    startSlip(daily);
-    initGuess(daily);
+    // Everything else the page can ask: fetched once, after the first answer or when the ones in the page are used up.
+    let rest: Promise<any> | null = null;
+    const load = () => (rest ??= fetch($<HTMLAnchorElement>('daily-src').href).then((r) => r.json()).catch(() => (rest = null)));
+    const hidden = initGuess(daily, load);
+    startSlip(daily, () => load().then((d) => d?.facts ?? null), hidden);
   }
 
   // A weekly rhythm, not a streak: days with some learning this week. Rest days are never shown as misses.
