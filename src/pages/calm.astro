@@ -87,7 +87,7 @@ const calmLd = [
     <div class="calm-stage">
       <div class="calm" id="calm" data-phase="night"><script is:inline>{ const h = new Date().getHours(); document.getElementById('calm').dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; }</script>
         <Cozy />
-        <script is:inline>{ const small = innerWidth * devicePixelRatio <= 1400 || (navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''))); document.documentElement.dataset.art = small ? '960' : '1920';
+        <script is:inline>{ const small = !!(navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''))); document.documentElement.dataset.art = small ? '960' : '1920';
           document.querySelectorAll('.scene[data-room="cozy"] image[data-href]').forEach((im) => { im.setAttribute('href', small ? im.dataset.href.replace('-1920.webp', '-960.webp') : im.dataset.href); im.removeAttribute('data-href'); }); }</script>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
