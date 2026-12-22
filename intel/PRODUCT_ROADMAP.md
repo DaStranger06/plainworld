@@ -12,7 +12,6 @@ Sorted by value to visitors, then cost. The daily improvement run takes the top 
 ## Experiment
 - Page transitions with a clear choreography (clip reveal or colour stack) on top of View Transitions.
 - One shader-driven room in the Hideout (vgpu or plain WebGL) with a static fallback.
-- Theme change as a visible event, tied to the sky.
 - First-visit preloader under 1.5 s.
 - Footer as a reveal.
 - Daily space card from NASA's free API (picture of the day, asteroids passing Earth).
