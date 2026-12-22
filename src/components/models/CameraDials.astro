@@ -1,0 +1,86 @@
+---
+// Three camera dials and the photo they give (Photography basics). Maths: src/lib/models/camera.ts, picture: camera-scene.ts
+---
+<figure class="cd" data-model="camera" aria-label="A camera with three dials you can turn">
+  <div class="cd-stage">
+    <canvas width="900" height="600" role="img" aria-label="Photo of a cyclist beside a canal"></canvas>
+    <div class="cd-meter" aria-hidden="true"><span>Too dark</span><div class="cd-scale"><i data-needle></i></div><span>Too bright</span></div>
+  </div>
+  <div class="cd-side">
+    <div class="cd-seg" role="group" aria-label="Photo to take">
+      <button type="button" data-goal="freeze" aria-pressed="true">Freeze it</button><button type="button" data-goal="soft" aria-pressed="false">Blur behind</button><button type="button" data-goal="speed" aria-pressed="false">Show speed</button>
+    </div>
+    <p class="cd-status" data-status aria-live="polite"></p>
+    <label class="cd-row"><span>Shutter <output data-out="t"></output></span><input type="range" data-in="t" min="0" max="9" step="1"></label>
+    <label class="cd-row"><span>Aperture <output data-out="a"></output></span><input type="range" data-in="a" min="0" max="6" step="1"></label>
+    <label class="cd-row"><span>ISO <output data-out="i"></output></span><input type="range" data-in="i" min="0" max="7" step="1"></label>
+    <div class="cd-foot">
+      <button type="button" class="cd-go" data-fix>Fix the brightness</button>
+      <div class="cd-seg" role="group" aria-label="Light"><button type="button" data-time="day" aria-pressed="true">Day</button><button type="button" data-time="dusk" aria-pressed="false">Dusk</button></div>
+    </div>
+    <p class="cd-tip">Right is brighter on every slider.</p>
+  </div>
+</figure>
+<script>
+  import { APERTURES, SHUTTERS, ISOS, stops, met, well, balance, travel, type Dials, type Goal, type Light } from '../../lib/models/camera';
+  import { makeCamera } from '../../lib/models/camera-scene';
+
+  document.querySelectorAll<HTMLElement>('[data-model=camera]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const cv = $<HTMLCanvasElement>('canvas'), status = $<HTMLElement>('[data-status]'); const shoot = makeCamera(cv);
+    const FIRST: Record<Goal, Dials> = { freeze: { a: 1, t: 5, i: 0 }, soft: { a: 1, t: 3, i: 2 }, speed: { a: 5, t: 1, i: 0 } };
+    let goal: Goal = 'freeze', light: Light = 'day', d: Dials = { ...FIRST.freeze }, due = 0, moving = false, settle = 0;
+    const KEYS = ['a', 't', 'i'] as const;
+    const f = () => `f/${APERTURES[d.a]}`, sec = () => `1/${SHUTTERS[d.t]}`;
+
+    function words() {
+      const s = stops(d, light), ok = met(goal, d);
+      const grain = ISOS[d.i] >= 3200 ? ' The high ISO adds grain.' : '';
+      if (!ok) return { freeze: 'The ride is a blur. Use a faster shutter.', soft: APERTURES[d.a] <= 2.8 ? 'The background is soft, but so is the ride. Use a faster shutter.' : 'The houses are too sharp. Open the aperture to f/2.8 or f/2.', speed: 'The ride is frozen. Use a slower shutter, around 1/30.' }[goal];
+      if (s > 1) return { freeze: 'Frozen, but too bright.', soft: 'Soft background, but too bright.', speed: 'Lots of speed, but too bright.' }[goal] + (goal === 'soft' ? ' Use a faster shutter.' : goal === 'speed' ? ' Close the aperture.' : ' Turn something down.');
+      if (s < -1) return { freeze: 'Frozen, but too dark: less time means less light. Open the aperture or raise ISO.', soft: 'Soft background, but too dark. Raise ISO.', speed: 'Lots of speed, but too dark. Open the aperture or raise ISO.' }[goal];
+      return { freeze: `Got it. In ${sec()} of a second the wheels barely turn.`, soft: `Got it. At ${f()} only the ride is in focus.`, speed: `Got it. The ride moved ${(travel(d.t) / 281.25).toFixed(1)} m while the shutter was open.` }[goal] + grain;
+    }
+    function draw() {
+      for (const k of KEYS) $<HTMLInputElement>(`[data-in=${k}]`).value = String(d[k]);
+      const say = { a: f(), t: `${sec()} s`, i: String(ISOS[d.i]) }; const read = { a: `f ${APERTURES[d.a]}`, t: `1 over ${SHUTTERS[d.t]} seconds`, i: say.i };
+      for (const k of KEYS) { $<HTMLOutputElement>(`[data-out=${k}]`).value = say[k]; $<HTMLInputElement>(`[data-in=${k}]`).setAttribute('aria-valuetext', read[k]); }
+      const line = words(); if (status.textContent !== line) status.textContent = line; cv.setAttribute('aria-label', `Photo of a cyclist beside a canal. ${line}`);
+      $<HTMLElement>('[data-needle]').style.left = `${50 + Math.max(-4, Math.min(4, stops(d, light))) * 12}%`;
+      root.classList.toggle('off', !well(d, light)); root.classList.toggle('got', well(d, light) && met(goal, d)); $<HTMLButtonElement>('[data-fix]').disabled = well(d, light);
+      root.querySelectorAll<HTMLElement>('[data-goal]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.goal === goal)));
+      root.querySelectorAll<HTMLElement>('[data-time]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === light)));
+      if (!due) due = requestAnimationFrame(() => { due = 0; shoot(d, light, moving); clearTimeout(settle); if (moving) settle = window.setTimeout(() => { moving = false; shoot(d, light); }, 160); });
+    }
+    for (const k of KEYS) $<HTMLInputElement>(`[data-in=${k}]`).addEventListener('input', (e) => { moving = true; d = { ...d, [k]: Number((e.target as HTMLInputElement).value) }; draw(); });
+    root.querySelectorAll<HTMLElement>('[data-goal]').forEach((b) => b.addEventListener('click', () => { goal = b.dataset.goal as Goal; d = { ...FIRST[goal] }; if (light === 'dusk') d = balance(d, light, goal); draw(); }));
+    root.querySelectorAll<HTMLElement>('[data-time]').forEach((b) => b.addEventListener('click', () => { light = b.dataset.time as Light; draw(); }));
+    $<HTMLButtonElement>('[data-fix]').addEventListener('click', () => { d = balance(d, light, goal); draw(); });
+    draw();
+  });
+</script>
+<style>
+.cd { display: grid; grid-template-columns: 61.8fr 38.2fr; gap: var(--s4); align-items: start; margin: 0 0 var(--s5); }
+.cd canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 2px; background: #a3a9ab; }
+.cd-meter { display: flex; align-items: center; gap: var(--s2); padding-top: var(--s1); font: 600 .95rem/1 var(--sans); color: var(--muted); }
+.cd-scale { position: relative; flex: 1; height: 16px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 24% 4px no-repeat; }
+.cd-scale i { position: absolute; top: 0; width: 6px; height: 16px; margin-left: -3px; background: var(--ink); transition: left 160ms ease-out; }
+.cd.off .cd-scale i { background: var(--accent); }
+.cd-side { font-family: var(--sans); }
+.cd-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: var(--s1) 0; text-wrap: pretty; }
+.cd-row { display: block; }
+.cd-row span { display: flex; justify-content: space-between; font: 700 .95rem var(--sans); color: var(--muted); }
+.cd-row output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.cd input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.cd button { cursor: pointer; border: 0; color: inherit; background: none; min-height: 44px; }
+.cd-seg { display: flex; gap: 0 var(--s3); flex-wrap: wrap; }
+.cd-seg button { padding: 0; font: 600 var(--t0) var(--sans); opacity: .75; }
+.cd-seg button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.cd-foot { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); align-items: center; margin-top: var(--s1); }
+.cd .cd-go { padding: 0 1.2rem; font: 650 var(--t0)/1 var(--sans); background: var(--accent); color: var(--on-accent); border-radius: 2px; transition: transform 120ms ease-out; }
+.cd .cd-go:disabled { background: none; color: var(--muted); box-shadow: inset 0 0 0 2px var(--line); cursor: default; }
+.cd .cd-go:active:not(:disabled) { transform: scale(.98); }
+.cd-tip { font-size: .95rem; color: var(--muted); margin: var(--s1) 0 0; }
+@media (max-width: 760px) { .cd { grid-template-columns: 1fr; gap: var(--s1); } .cd-status { font-size: 1.45rem; min-height: 3.45em; } .cd-seg { gap: 0 1.1rem; } .cd-seg button { font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .cd-scale i, .cd .cd-go { transition: none; } .cd .cd-go:active:not(:disabled) { transform: none; } }
+</style>
