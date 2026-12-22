@@ -1,4 +1,5 @@
 ---
+import { lq } from '../../data/room-lqip';
 // Sleep: a painted bedroom at night (art/sleep.js, `npm run paint sleep`). Live on top: window = soft
 // rain, moon = fade out in 30 minutes, pillow = count sheep, cat on the quilt = purring, music box =
 // the lullaby record, bedside lamp = switch it. Always night, everything slow.
@@ -12,6 +13,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   <defs><clipPath id="sl-pane"><path d="M560 250V130a90 90 0 0 1 180 0v120z" /></clipPath>
     <clipPath id="sl-glass"><path d="M560 40H647V158H560zM653 40H740V158H653zM560 163H647V250H560zM653 163H740V250H653z" /></clipPath>
     <clipPath id="sl-hang"><path clip-rule="evenodd" d="M520 30H780V444H520zM234 340H624L640 400 636 446H234zM660 360H780V450H660zM658 300L666 266H694L702 300zM678 300H682V328H678zM668 344a12 16 0 1 0 24 0a12 16 0 1 0-24 0z" /></clipPath></defs>
+  <image class="lqip" href={lq(`${base}art/sleep-room-1920.webp?v=4`)} width="960" height="540" preserveAspectRatio="none" />
   <image data-href={`${base}art/sleep-room-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
   <!-- Window: rain on the glass; the moon starts the sleep timer -->
   <g clip-path="url(#sl-pane)">

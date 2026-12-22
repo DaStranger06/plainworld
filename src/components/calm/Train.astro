@@ -1,4 +1,5 @@
 ---
+import { lq } from '../../data/room-lqip';
 // Night train: a painted sleeper compartment (art/train.js, `npm run paint train-room`; always night, lamp-lit)
 // with the land sliding past the window. The view is live under the painting, which is masked away over
 // the glass. Every moving layer of the view repeats exactly, so it scrolls forever without a jump.
@@ -65,6 +66,7 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
     </g>
     <!-- Lights from a passing station flicker across the glass -->
     <g class="tr-passing" pointer-events="none" clip-path="url(#tr-pane)"><rect x="250" y="90" width="460" height="220" /></g>
+    <image class="lqip" href={lq(`${base}art/train-room-1920.webp?v=4`)} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
     <image data-href={`${base}art/train-room-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
     <!-- Lamp off: the compartment falls dark, lit only from the window -->
     <rect class="tr-dim" width="960" height="540" pointer-events="none" />
