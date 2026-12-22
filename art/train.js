@@ -110,11 +110,7 @@ x.fillStyle = D('rgba(200,120,60,.6)', 'rgba(120,70,40,.5)'); for (const k of [1
 // right: the blanket spread over the seat
 x.fillStyle = D('#2e3e5e', '#161c2c'); x.beginPath(); x.moveTo(752, 356); x.bezierCurveTo(800, 348, 900, 348, 956, 356); x.lineTo(960, 392); x.lineTo(748, 392); x.fill();
 x.fillStyle = D('rgba(200,120,60,.55)', 'rgba(120,70,40,.45)'); for (const k of [790, 840, 890, 930]) x.fillRect(k, 352, 3, 40); x.fillRect(750, 370, 208, 3);
-// a framed little route map on the right wall: one line, four stops
-rr(806, 196, 96, 52, 2, D('#3a2214', '#1e120c')); rr(810, 200, 88, 44, 1, D('#efe6d2', '#6a6258'));
-x.fillStyle = D('#bccad4', '#4a5260'); x.beginPath(); x.ellipse(880, 234, 13, 7, -.3, 0, 7); x.fill();
-P.stroke(curve([[818, 236], [832, 220], [850, 228], [868, 212], [890, 216]], 10), D('#b5432c', '#5a2420'), 2.2, 2.2);
-for (const [sx, sy] of [[818, 236], [850, 228], [890, 216]]) { x.fillStyle = D('#2b2520', '#1a1614'); x.beginPath(); x.arc(sx, sy, 2.6, 0, 7); x.fill(); }
+// (the route map, lever and whistle cord are live)
 
 // --- the reading lamp on the left wall: brass arm and a pleated shade (lit at night)
 P.stroke([[150, 214], [150, 204], [138, 200]], D('#a07a40', '#7a5a30'), 4, 4);

@@ -3,28 +3,36 @@ import { lq } from '../../data/room-lqip';
 // Night train: a painted sleeper compartment (art/train.js, `npm run paint train-room`; always night, lamp-lit)
 // with the land sliding past the window. The view is live under the painting, which is masked away over
 // the glass. Every moving layer of the view repeats exactly, so it scrolls forever without a jump.
-// Compartment = the train itself, window = rain (drag to draw on the misty glass), radio = music,
-// reading lamp = light, tea glass = a sip.
-// Things to play with (data-train, run by src/lib/calm-train.ts): the ride itself, route map = next stop,
-// a blind to pull down, a pack of cards, the berth to lie on.
+// The view is one of four places (LANDS in src/lib/train.ts), changed inside a tunnel. Each has a far and a
+// mid layer, two copies wide. Anything outside with class tr-out answers a tap on the glass (data-out says what it is).
+// Inside: speed lever, whistle cord, route map, blind, umbrella = rain, cards, orange, berth. Run by src/lib/calm-train.ts.
 import Rain from './Rain.astro';
-import { STOPS } from '../../lib/train';
+import { LANDS, TUNNEL } from '../../lib/train';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-// Hills are drawn twice side by side; each layer moves left by exactly one copy's width.
-const hills = (w: number, base: number, amp: number, n: number, phase = 0) => {
+const W = 620; const two = [0, W];
+const hills = (base: number, amp: number, n: number, phase = 0) => {
   let d = `M0 ${base}`;
-  for (let i = 0; i <= n * 2; i++) d += `Q${(i - 0.5) * (w / n)} ${base - amp * (0.6 + 0.4 * Math.sin((i % n) * 2.1 + phase))} ${i * (w / n)} ${base}`;
+  for (let i = 1; i <= n * 2; i++) d += `Q${((i - 0.5) * W) / n} ${(base - amp * (1 + 0.7 * Math.sin((i % n) * 2.1 + phase))).toFixed(1)} ${(i * W) / n} ${base}`;
   return d + `V320H0z`;
 };
-// A row of pines along a ridge, also two copies wide.
-const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2 }, (_, i) => { const px = (i + 0.5) * (w / n) + ((i % n) * 37 % 23) - 11; const h = 16 + ((i % n) * 53 % 14); return `M${px - 6} ${base}L${px} ${base - h}L${px + 6} ${base}z`; }).join('');
+// Snowy peaks: a ridge, and a cap on each top.
+const PEAKS = [[0, 250], [70, 176], [120, 214], [190, 150], [262, 222], [330, 182], [392, 226], [470, 160], [548, 218], [620, 250]];
+const ridge = two.map((o) => PEAKS.map(([x, y]) => `L${x + o} ${y}`).join('')).join('').replace('L', 'M') + `V320H0z`;
+const caps = two.flatMap((o) => [1, 3, 5, 7].map((i) => { const [x, y] = PEAKS[i], a = PEAKS[i - 1], b = PEAKS[i + 1]; const L = [x + (a[0] - x) * 0.36, y + (a[1] - y) * 0.36], R = [x + (b[0] - x) * 0.36, y + (b[1] - y) * 0.36]; return `M${x + o} ${y}L${L[0] + o} ${L[1]}l8-4 6 7 7-6 7 6L${R[0] + o} ${R[1]}z`; })).join('');
+const FIRS = Array.from({ length: 13 }, (_, i) => ({ x: 24 + i * 47 + ((i * 37) % 19), h: 42 + ((i * 53) % 26), y: 292 - ((i * 29) % 12) })).filter((t) => Math.abs(t.x - 330) > 34);
+const SHEEP = [[92, 258], [128, 264], [372, 262], [408, 256], [440, 264]];
+// The town: far roofs, then streets of houses whose windows can be tapped on and off.
+const FAR = Array.from({ length: 16 }, (_, i) => ({ x: i * 39, w: 34, h: 34 + ((i * 47) % 40) }));
+const HOUSES = [[8, 62, 66], [78, 54, 92], [138, 70, 58], [330, 56, 84], [392, 64, 62], [462, 52, 98], [522, 78, 70]];
+const panes = ([x, w, h]: number[]) => Array.from({ length: Math.floor((w - 10) / 17) * Math.floor((h - 18) / 21) }, (_, k) => { const c = Math.floor((w - 10) / 17); return { x: x + 8 + (k % c) * 17, y: 300 - h + 14 + Math.floor(k / c) * 21, on: (k * 7 + x) % 5 < 2 }; });
+const ICON = ['M-9 5Q-4-5 1 2Q5-3 9 5z', 'M0-9L6 1H3L8 7H-8L-3 1H-6z', 'M-6 7V-4L0-10 6-4V7z', 'M-9-1q4.500-6 9 0t9 0v7H-9z'.replace('4.500', '4.5')];
 ---
-<svg class="scene" data-room="train" viewBox="0 0 960 540" role="group" aria-label="A sleeper compartment on a night train, the countryside sliding past">
+<svg class="scene" data-room="train" viewBox="0 0 960 540" role="group" aria-label="A sleeper compartment on a night train, a new place after every tunnel">
   <defs>
     <linearGradient id="tr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1026" /><stop offset=".7" stop-color="#22264a" /><stop offset="1" stop-color="#3a3654" /></linearGradient>
     <pattern id="tr-weave" width="46" height="46" patternUnits="userSpaceOnUse" x="250" y="88"><rect width="46" height="46" fill="#693629" /><path d="M23 0V46" stroke="#784233" stroke-width="13" /><path d="M23 0V46" stroke="#a87a4e" stroke-width="1" /></pattern>
     <clipPath id="tr-pane"><rect x="250" y="90" width="460" height="220" rx="28" /></clipPath>
-    <linearGradient id="tr-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef2" stop-opacity=".1" /><stop offset="1" stop-color="#e8eef2" stop-opacity=".26" /></linearGradient>
+    <linearGradient id="tr-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef2" stop-opacity=".05" /><stop offset="1" stop-color="#e8eef2" stop-opacity=".16" /></linearGradient>
     <mask id="tr-fog-mask" maskUnits="userSpaceOnUse" x="250" y="90" width="460" height="220"><rect x="250" y="90" width="460" height="220" fill="#fff" /><g id="tr-fog-lines" /></mask>
     <!-- The painting everywhere except the glass -->
     <mask id="tr-room-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540"><rect width="960" height="540" fill="#fff" /><rect x="250" y="100" width="460" height="210" rx="28" fill="#000" /></mask>
@@ -35,14 +43,52 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
     <g clip-path="url(#tr-pane)" pointer-events="none">
       <rect x="250" y="90" width="460" height="220" fill="url(#tr-sky)" />
       <g class="tr-stars"><circle cx="300" cy="128" r="1.2" /><circle cx="372" cy="150" r="0.9" /><circle cx="420" cy="118" r="1.1" /><circle cx="512" cy="160" r="0.8" /><circle cx="560" cy="134" r="1.3" /><circle cx="662" cy="122" r="1" /><circle cx="690" cy="170" r="0.8" /></g>
-      <circle class="tr-moon" cx="612" cy="150" r="14" />
-      <g class="tr-layer far"><path d={hills(480, 246, 46, 4)} transform="translate(250 0)" /></g>
-      <g class="tr-layer mid"><path d={hills(460, 278, 30, 5, 1)} transform="translate(250 0)" /><path class="tr-pines" d={pines(460, 262, 9)} transform="translate(250 0)" />
-        <g class="tr-houses" transform="translate(250 0)">{[60, 300].map((x) => <g><rect x={x} y="250" width="20" height="14" /><path d={`M${x - 3} 251l13-9 13 9z`} /><rect x={x + 6} y="254" width="5" height="5" class="tr-win" /><rect x={x + 460} y="250" width="20" height="14" /><path d={`M${x + 457} 251l13-9 13 9z`} /><rect x={x + 466} y="254" width="5" height="5" class="tr-win" /></g>)}</g>
+      <circle class="tr-moon" cx="612" cy="140" r="15" />
+      <g class="tr-shoot"></g>
+      <g class="tr-land" data-land="moor" transform="translate(250 0)">
+        <g class="far"><path d={hills(246, 34, 4)} /></g>
+        <g class="mid"><path d={hills(276, 20, 5, 1)} />
+          {two.map((o) => <g transform={`translate(${o} 0)`}>
+            <path class="wall" d="M60 280q40-6 90 0M350 282q50-8 110-1" />
+            {[204, 520].map((x) => <g class="tr-out tr-cottage on" data-out="window"><rect x={x - 12} y="222" width="64" height="62" fill="transparent" /><path class="body" d={`M${x} 248h40v30h-40z`} /><path class="roof" d={`M${x - 6} 249l26-20 26 20z`} /><path class="roof" d={`M${x + 27} 226h7v12h-7z`} /><rect class="pane" x={x + 6} y="256" width="10" height="10" /><rect class="pane" x={x + 24} y="256" width="10" height="10" /></g>)}
+            {SHEEP.map(([x, y]) => <g class="tr-out" data-out="sheep"><rect x={x - 16} y={y - 16} width="32" height="34" fill="transparent" /><g class="body"><path class="leg" d={`M${x - 5} ${y + 5}v8M${x + 4} ${y + 5}v8`} /><path class="wool" d={`M${x - 10} ${y + 6}q-5-5 0-10q1-6 8-5q7-4 10 2q6 2 3 8q1 6-6 6h-10q-4 1-5-1z`} /><path class="face" d={`M${x + 8} ${y - 5}q8-2 9 4q-3 5-8 3z`} /></g></g>)}
+          </g>)}
+        </g>
       </g>
-      <g class="tr-layer near"><path d="M250 298h920v22H250z" class="tr-embank" />
-        {[0, 1, 2, 3].map((i) => <g transform={`translate(${250 + i * 230} 0)`}><path class="tr-pole" d="M60 310V196M48 204h24" /><path class="tr-wire" d="M60 206q115 24 230 0" /></g>)}
+      <g class="tr-land" data-land="wood" transform="translate(250 0)">
+        <g class="far"><path d={ridge} /><path class="cap" d={caps} /></g>
+        <g class="mid"><path class="snow" d={hills(284, 14, 4, 2)} />
+          {two.map((o) => <g transform={`translate(${o} 0)`}>
+            {FIRS.map((t) => <g class="tr-out" data-out="fir"><rect x={t.x - 17} y={t.y - t.h} width="34" height={t.h} fill="transparent" /><g class="body"><path class="fir" d={`M${t.x} ${t.y - t.h}l9 ${t.h * 0.36}h-4l8 ${t.h * 0.28}h-5l9 ${t.h * 0.3}h-34l9-${t.h * 0.3}h-5l8-${t.h * 0.28}h-4z`} /><path class="load" d={`M${t.x} ${t.y - t.h}l9 ${t.h * 0.36}q-5-5-9-2t-9 2zM${t.x - 13} ${t.y - t.h * 0.36}l5-8q8 6 16 0l5 8q-7-5-13-1t-13 1z`} /></g></g>)}
+            <g class="tr-out" data-out="deer"><rect x="300" y="234" width="62" height="56" fill="transparent" /><g class="body"><path class="deer" d="M312 262q12-5 28-1l5-13q1-5 7-5l8 4-1 4-7 1-4 17-3 18h-3l0-15-20 0-3 15h-3l0-17q-5-2-4-8z" /><path class="horn" d="M351 244q-3-9-10-10M352 243q3-8 9-10M346 238l-1-6M357 237l0-6" /></g></g>
+          </g>)}
+        </g>
+        <g class="flakes">{[0, 1].map((k) => <path d={Array.from({ length: 26 }, (_, i) => `M${(i * 83) % 460} ${90 + ((i * 131) % 220) - k * 220}l1.5 1.5-1.5 1.5-1.5-1.5z`.replaceAll('1.5', '1.5')).join('')} />)}</g>
       </g>
+      <g class="tr-land" data-land="town" transform="translate(250 0)">
+        <g class="far">{two.map((o) => FAR.map((b, i) => <g><rect x={b.x + o} y={270 - b.h} width={b.w} height={b.h + 40} /><path class="spark" d={`M${b.x + o + 8} ${280 - b.h}h4v5h-4zM${b.x + o + 21} ${290 - b.h + (i % 3) * 7}h4v5h-4z`} /></g>))}</g>
+        <g class="mid">
+          {two.map((o) => <g transform={`translate(${o} 0)`}>
+            <g class="tr-out" data-out="wheel"><circle cx="262" cy="236" r="46" fill="transparent" /><path class="stand" d="M262 236l-20 64M262 236l20 64" /><g class="tr-spin" data-cx="262" data-cy="236"><circle class="rim" cx="262" cy="236" r="40" />{Array.from({ length: 8 }, (_, i) => <g transform={`rotate(${i * 45} 262 236)`}><path class="spoke" d="M262 236V196" /><path class="cab" d="M257 192h10v9h-10z" /></g>)}</g></g>
+            {HOUSES.map((h, i) => <g><path class={`house h${i % 3}`} d={`M${h[0]} ${300 - h[2]}h${h[1]}v${h[2] + 14}h-${h[1]}z`} /><path class="top" d={`M${h[0] - 3} ${300 - h[2]}l${h[1] / 2 + 3}-${10 + (i % 3) * 5} ${h[1] / 2 + 3} ${10 + (i % 3) * 5}z`} />{panes(h).map((q) => <g class={`tr-out tr-lit${q.on ? ' on' : ''}`} data-out="window"><rect x={q.x - 4} y={q.y - 5} width="17" height="21" fill="transparent" /><rect class="pane" x={q.x} y={q.y} width="9" height="12" /></g>)}</g>)}
+            <g class="tr-out" data-out="clock"><rect x="462" y="150" width="52" height="54" fill="transparent" /><path class="house h1" d="M470 160h36v60h-36z" /><path class="top" d="M466 161l22-26 22 26z" /><circle class="dial" cx="488" cy="180" r="13" /><path class="hands" d="M488 180v-9M488 180l6 4" /></g>
+          </g>)}
+        </g>
+      </g>
+      <g class="tr-land" data-land="sea" transform="translate(250 0)">
+        <rect class="water" x="0" y="226" width="460" height="90" />
+        <path class="shine" d="M340 234h44M334 244h56M346 254h30M328 264h66M340 276h42" />
+        <g class="far">{two.map((o) => <g transform={`translate(${o} 0)`}><path class="cliff" d="M430 240q12-28 40-30l40-2q34 6 48 32z" /><g class="tr-out" data-out="lighthouse"><rect x="466" y="136" width="50" height="80" fill="transparent" /><path class="beam" d="M491 157L340 128v46zM491 157l151-29v46z" /><path class="tower" d="M483 166h16l5 46h-26z" /><path class="band" d="M481.5 180h19l1.5 12h-22z" /><path class="lamp" d="M484 150h14v16h-14z" /><path class="top" d="M481 151l10-9 10 9z" /></g></g>)}</g>
+        <g class="tr-fish"></g>
+        <g class="mid">
+          {two.map((o) => <g transform={`translate(${o} 0)`}>
+            {[[90, 256, 1], [300, 272, 1.25], [500, 250, 0.9]].map(([x, y, k]) => <g class="tr-out" data-out="boat" transform={`translate(${x} ${y}) scale(${k})`}><rect x="-32" y="-44" width="64" height="56" fill="transparent" /><g class="body"><path class="hull" d="M-26-4H28L20 9H-18z" /><path class="cabin" d="M-14-16H6V-4H-14z" /><path class="pane" d="M-10-13h6v6h-6z" /><path class="mast" d="M12-4V-38" /><circle class="mastlamp" cx="12" cy="-38" r="3" /><path class="sail" d="M14-34L30-8H14z" /></g></g>)}
+            <path class="wave" d="M20 284q10-5 20 0t20 0M190 292q10-5 20 0t20 0M400 288q10-5 20 0t20 0M560 294q10-5 20 0t20 0M230 250q8-4 16 0t16 0" />
+          </g>)}
+        </g>
+      </g>
+      <g class="tr-near" transform="translate(250 0)"><g class="run"><path class="tr-embank" d="M0 300h920v20H0z" />{[0, 1, 2, 3].map((i) => <g transform={`translate(${i * 230} 0)`}><path class="tr-pole" d="M60 310V196M48 204h24" /><path class="tr-wire" d="M60 206q115 24 230 0" /></g>)}</g></g>
+      <g class="tr-owl"><path d="M-20 0Q-12-13 0-3Q12-13 20 0Q10-3 5 5L0 10-5 5Q-10-3-20 0z" /></g>
       <!-- A small station: slides in as the train slows. Drawn stopped, in the middle of the window. -->
       <g class="tr-station">
         <path class="tr-roof" d="M356 222l20-20h96l20 20z" /><path class="tr-hut" d="M364 222h120v66H364z" /><path class="tr-pane" d="M378 236h22v24h-22zM448 236h22v24h-22z" /><path class="tr-door" d="M412 234h24v54h-24z" />
@@ -50,29 +96,41 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
         <path class="tr-post" d="M526 288V206h16M676 288V206h-16" /><path class="tr-bulb" d="M534 206h16l-3 8h-10zM652 206h16l-3 8h-10z" /><path class="tr-spill" d="M536 214h12l22 74h-56zM654 214h12l22 74h-56z" />
         <path class="tr-post" d="M572 288V254M630 288V254" /><rect class="tr-board" x="562" y="232" width="78" height="24" rx="2" /><text class="tr-sign" x="601" y="248.5" text-anchor="middle"></text>
         <path class="tr-bench" d="M300 270h44M300 278h44M304 278v10M340 278v10" />
+        <g class="tr-out" data-out="cat"><rect x="296" y="240" width="54" height="42" fill="transparent" /><g class="body"><path class="cat" d="M312 270q-3-12 6-15l-1-7 5 3h4l5-3 0 9q9 3 9 13z" /><path class="tailp" d="M339 268q9-2 6-11" /></g></g>
       </g>
-      <!-- A faint reflection of the lit compartment in the glass -->
-      <path class="tr-reflect" d="M250 230h60v80h-60zM330 296h300v6H330z" />
+      <g class="tr-steam"></g>
+      <!-- The tunnel: covers the window while the place outside changes -->
+      <g class="tr-tunnel"><path class="stone" d={`M-34 60h${TUNNEL + 68}v270H-34z`} /><path class="bore" d={`M0 60h${TUNNEL}v270H0z`} /><path class="joint" d="M-34 120h34M-34 170h34M-34 220h34M-34 270h34M-17 120v50M-17 220v50" /><path class="pipe" d={`M0 250h${TUNNEL}M0 258h${TUNNEL}`} />{[90, 230, 370, 510].map((x) => <g><path class="tlamp" d={`M${x} 176h20v9h-20z`} /><path class="tspill" d={`M${x} 185h20l26 66h-72z`} /></g>)}</g>
     </g>
     <g clip-path="url(#tr-pane)">
       <Rain x={250} y={90} w={460} h={220} seed={43} />
-      <!-- Misty glass: drag to draw on it (it mists over again); a tap is rain -->
-      <rect class="tr-fog" x="250" y="90" width="460" height="220" fill="url(#tr-mist)" mask="url(#tr-fog-mask)" data-draw="fog" data-sound="rain" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+      <!-- Misty glass: drag to draw on it (it mists over again); a tap reaches whatever is outside -->
+      <rect class="tr-fog" x="250" y="90" width="460" height="220" fill="url(#tr-mist)" mask="url(#tr-fog-mask)" data-draw="fog" data-train="glass" role="button" tabindex="0" aria-label="Look out of the window" />
     </g>
     <!-- Blind: pull it down by its tassel -->
     <g class="tr-blind" data-train="blind" data-draw role="button" tabindex="0" aria-label="Pull the blind down" clip-path="url(#tr-pane)">
       <rect class="tr-blindcloth" x="250" y="88" width="460" height="14" />
       <g class="tr-blindfoot"><path class="band" d="M250 86h460v6H250z" /><path class="bar" d="M250 97h460v6H250z" /><path class="cord" d="M480 102v10" /><path class="tassel" d="M476 111h8l3 14h-14z" /><rect x="440" y="96" width="80" height="38" fill="transparent" /></g>
     </g>
-    <!-- Lights from a passing station flicker across the glass -->
-    <g class="tr-passing" pointer-events="none" clip-path="url(#tr-pane)"><rect x="250" y="90" width="460" height="220" /></g>
-    <image class="lqip" href={lq(`${base}art/train-room-1920.webp?v=4`)} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
-    <image data-href={`${base}art/train-room-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
+    <image class="lqip" href={lq(`${base}art/train-room-1920.webp?v=5`)} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
+    <image data-href={`${base}art/train-room-1920.webp?v=5`} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
     <!-- Lamp off: the compartment falls dark, lit only from the window -->
     <rect class="tr-dim" width="960" height="540" pointer-events="none" />
     <path class="tr-shade-off" d="M114 214h42l-8 18h-26z" pointer-events="none" />
-    <!-- Route map: tap for the next stop -->
-    <g data-train="map" class="tr-map" role="button" tabindex="0" aria-label="Route map: next stop"><rect x="798" y="188" width="112" height="68" fill="transparent" /><g class="tr-here" style={`transform:translate(${STOPS[2].x}px,${STOPS[2].y}px)`}><circle r="5" /></g></g>
+    <!-- Route map: tap a stop to ride there -->
+    <g class="tr-map"><path class="paper" d="M247 364H393V446H247z" /><path class="fold" d="M295 364v82M344 364v82" /><path class="line" d={`M${LANDS.map((l) => `${l.x} ${l.y}`).join('L')}`} />
+      <g class="tr-here" style={`transform:translate(${LANDS[0].x}px,${LANDS[0].y}px)`}><circle r="7" /></g>
+      {LANDS.map((l, i) => <g class={`tr-stop s${i}`} data-stop={i} role="button" tabindex="0" aria-label={`Ride to ${l.name}`}><rect x={l.x - 18} y="362" width="36" height="86" fill="transparent" /><circle cx={l.x} cy={l.y} r="3.4" /><path transform={`translate(${l.x} ${i % 2 ? l.y + 26 : l.y - 26})`} d={ICON[i]} /></g>)}
+    </g>
+    <!-- Speed lever -->
+    <g class="tr-lever" data-train="lever" data-draw role="slider" tabindex="0" aria-label="Speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Stopped">
+      <rect x="566" y="350" width="150" height="104" fill="transparent" /><path class="plate" d="M586 444a56 56 0 0 1 108 0z" /><path class="arc" d="M597 412A54 54 0 0 1 683 412" /><path class="notch" d="M601 408l-7-6M640 390v-9M679 408l7-6" />
+      <g class="tr-arm"><path class="rod" d="M640 442V384" /><path class="grip" d="M640 388V368" /></g><circle class="boss" cx="640" cy="442" r="9" />
+    </g>
+    <!-- Whistle cord -->
+    <g class="tr-cord" data-train="whistle" data-draw role="button" tabindex="0" aria-label="Pull the whistle"><rect x="730" y="58" width="36" height="150" fill="transparent" /><path class="rope" d="M748 58V152" /><g class="pull"><path class="knob" d="M740 152h16l-2 22q-6 5-12 0z" /></g></g>
+    <!-- Umbrella on the rack: rain -->
+    <g class="tr-umbrella" data-sound="rain" role="button" tabindex="0" aria-label="Rain" aria-pressed="false"><rect x="184" y="120" width="34" height="116" fill="transparent" /><path class="hook" d="M200 146v-14q0-8 7-8t7 7" /><path class="cloth" d="M194 146h12l-3 62-3 8-3-8z" /><path class="rib" d="M200 148v58" /></g>
     <!-- The berth with the pillow: lie down and watch the window -->
     <path class="tr-berth" data-train="berth" d="M0 300H222V462H0z" fill="transparent" role="button" tabindex="0" aria-label="Lie down" />
     <!-- Pack of cards -->
@@ -91,6 +149,8 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
       <circle cx="558" cy="310" r="9" class="tr-cone" /><path class="tr-dial" d="M576 304h20M576 311h20M576 318h12" /><path class="tr-aerial" d="M598 294l10-16" />
       <g class="notes"><path d="M560 280v-14l8-3v12" /><circle cx="558" cy="281" r="3" /><circle cx="566" cy="277" r="3" /></g>
     </g>
+    <!-- An orange, loose on the carpet -->
+    <g class="tr-orange" data-train="orange" data-draw role="button" tabindex="0" aria-label="Roll the orange"><circle r="22" fill="transparent" /><g class="turn"><circle class="peel" r="11" /><path class="leafy" d="M0-10q6-7 11-3-5 5-11 3z" /><path class="stalk" d="M0-11v4" /></g></g>
     <!-- Reading light on the wall: tap it -->
     <path class="tr-lamp-hit" data-action="lamp" d="M104 186h64v56h-64z" fill="transparent" role="button" tabindex="0" aria-label="Reading light" aria-pressed="false" />
   </g>
@@ -100,15 +160,30 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
   .calm .tr-fog { cursor: crosshair; touch-action: none; }
   #tr-fog-lines path { fill: none; stroke: #000; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
   .calm .tr-stars circle { fill: #f3ecd4; opacity: 0.8; } .calm .tr-moon { fill: #efe6c8; }
-  .calm .tr-layer.far path { fill: #2e3456; } .calm .tr-layer.mid > path { fill: #1e2240; } .calm .tr-pines { fill: #161a32; }
-  .calm .tr-houses rect, .calm .tr-houses path { fill: #12142a; } .calm .tr-houses .tr-win { fill: #f2c27a; }
+  /* Outside: four places, then the lineside */
+  .calm .tr-land { display: none; } .calm .tr-land.on { display: inline; } .calm .tr-out { pointer-events: all; }
+  .calm .tr-land .far > path { fill: #2f3a62; } .calm .tr-land .mid > path { fill: #1d2a48; } .calm .tr-land .pane { fill: #14182c; } .calm .tr-land .on .pane, .calm .tr-land .hull ~ .pane { fill: #ffc96e; }
+  .calm .tr-cottage .body { fill: #3e3a56; } .calm .tr-cottage .roof { fill: #17162a; } .calm .tr-land .wall { fill: none !important; stroke: #46506e; stroke-width: 3; }
+  .calm .tr-land .wool { fill: #e6e0d6; } .calm .tr-land .face { fill: #2a2636; } .calm .tr-land .leg { stroke: #2a2636; stroke-width: 2.4; }
+  .calm [data-land='wood'] .far > path { fill: #3a4672; } .calm [data-land='wood'] .far > .cap { fill: #d4dcee; } .calm [data-land='wood'] .mid > .snow { fill: #a9b6d4; } .calm .tr-land .fir { fill: #1c2f46; } .calm .tr-land .load { fill: #e4eaf6; transition: opacity 0.5s; } .calm .tr-land .shed .load { opacity: 0; }
+  .calm .tr-land .deer { fill: #7a4c34; } .calm .tr-land .horn { fill: none; stroke: #d8b890; stroke-width: 2; stroke-linecap: round; } .calm .tr-land .flakes { fill: #eef2fa; animation: tr-snow 14s linear infinite; } @keyframes tr-snow { to { transform: translateY(220px); } }
+  .calm [data-land='town'] .far rect { fill: #2c2f56; } .calm .tr-land .spark { fill: #e8b46a; opacity: 0.75; } .calm .tr-land .h0 { fill: #6a3a44; } .calm .tr-land .h1 { fill: #3c4670; } .calm .tr-land .h2 { fill: #7a5a4a; } .calm .tr-land .top { fill: #17162a; } .calm .tr-land .dial { fill: #f4e6c4; } .calm .tr-land .hands { stroke: #2a2030; stroke-width: 2; fill: none; stroke-linecap: round; }
+  .calm .tr-land .rim, .calm .tr-land .spoke { fill: none; stroke: #c8848a; stroke-width: 2.4; } .calm .tr-land .cab { fill: #f0c46a; } .calm .tr-land .stand { fill: none; stroke: #4a3a52; stroke-width: 4; }
+  .calm .tr-land .water { fill: #1f3a5c; } .calm .tr-land .shine { stroke: #efe6c8; stroke-width: 3; stroke-linecap: round; opacity: 0.55; fill: none; } .calm .tr-land .cliff { fill: #11142a; } .calm .tr-land .tower { fill: #ece4d4; } .calm .tr-land .band { fill: #b04a3c; } .calm .tr-land .lamp { fill: #ffe2a0; } .calm .tr-land .beam { fill: #ffe2a0; opacity: 0.08; transition: opacity 0.9s; } .calm .tr-land .bright .beam { opacity: 0.4; }
+  .calm .tr-land .hull { fill: #9a3e36; } .calm .tr-land .cabin { fill: #e0d6c2; } .calm .tr-land .mast { stroke: #cbbca4; stroke-width: 2.4; } .calm .tr-land .sail { fill: #d9cfbe; } .calm .tr-land .mastlamp { fill: #ffc96e; } .calm .tr-land .mid > g > .wave { fill: none; stroke: #5f83a8; stroke-width: 2; stroke-linecap: round; } .calm .tr-fish path { fill: #35506e; }
+  .calm .tr-owl { visibility: hidden; fill: #e4dccb; } .calm .tr-shoot path { stroke: #fff6da; stroke-width: 2.4; stroke-linecap: round; } .calm .tr-steam { opacity: 0.42; } .calm .tr-steam ellipse { fill: #e6e9f2; }
+  .calm .tr-tunnel { visibility: hidden; } .calm .tr-tunnel .stone { fill: #574c50; } .calm .tr-tunnel .bore { fill: #17131a; } .calm .tr-tunnel .joint { stroke: #3a3236; stroke-width: 2.4; fill: none; } .calm .tr-tunnel .pipe { stroke: #2e2630; stroke-width: 4; } .calm .tr-tunnel .tlamp { fill: #e8b46a; } .calm .tr-tunnel .tspill { fill: #e8b46a; opacity: 0.1; }
+  .calm .tr-bench ~ .tr-out .cat { fill: #d08a4a; } .calm .tailp { fill: none; stroke: #d08a4a; stroke-width: 3.4; stroke-linecap: round; }
   .calm .tr-embank { fill: #0e0e1c; } .calm .tr-pole { fill: none; stroke: #0e0e1c; stroke-width: 4; } .calm .tr-wire { fill: none; stroke: #0e0e1c; stroke-width: 1.4; }
-  .calm .tr-reflect { fill: #f2c27a; opacity: 0.05; }
-  /* Parallax: each layer is exactly two copies wide and moves left by one copy. Slow until the train is running. */
-  .calm .tr-layer { will-change: transform; }
   .calm .tr-station { visibility: hidden; } .calm .tr-roof { fill: #1a1826; } .calm .tr-hut { fill: #3a2c3a; } .calm .tr-pane { fill: #f2c27a; } .calm .tr-door { fill: #241a26; } .calm .tr-slab { fill: #26243a; } .calm .tr-lip { fill: #8a8494; }
   .calm .tr-post { fill: none; stroke: #14121e; stroke-width: 3.4; } .calm .tr-bulb { fill: #f6d79a; } .calm .tr-spill { fill: #f2c27a; opacity: 0.12; } .calm .tr-board { fill: #ece2cc; } .calm .tr-sign { font: 700 13px/1 var(--sans); fill: #2b2030; } .calm .tr-bench { fill: none; stroke: #6a4a3a; stroke-width: 3.4; }
-  .calm .tr-map, .calm .tr-berth, .calm .tr-cards { cursor: pointer; } .calm .tr-here { transition: transform 6s ease-out; } .calm .tr-here circle { fill: #f0c46a; stroke: #2a1810; stroke-width: 1.6; }
+  .calm .tr-stop, .calm .tr-berth, .calm .tr-cards, .calm .tr-umbrella { cursor: pointer; } .calm .tr-here { transition: transform 3s ease-in-out; } .calm .tr-here circle { fill: #e0a03c; stroke: #2a1810; stroke-width: 1.8; }
+  .calm .tr-map .paper { fill: #e2d6bc; } .calm .tr-map .fold { stroke: #c4b596; stroke-width: 1.4; } .calm .tr-map .line { fill: none; stroke: #a8402e; stroke-width: 3.4; stroke-linejoin: round; } .calm .tr-stop circle { fill: #2b2030; } .calm .tr-stop path { fill: #4a5478; } .calm .tr-stop.next path { fill: #a8402e; }
+  .calm .tr-lever, .calm .tr-cord, .calm .tr-orange { cursor: grab; } .calm .tr-lever .plate { fill: #7a5630; } .calm .tr-lever .arc { fill: none; stroke: #2e1c12; stroke-width: 6; stroke-linecap: round; } .calm .tr-lever .notch { stroke: #e2b866; stroke-width: 3; stroke-linecap: round; } .calm .tr-lever .rod { stroke: #d2a656; stroke-width: 6; } .calm .tr-lever .grip { stroke: #a8302e; stroke-width: 14; stroke-linecap: round; } .calm .tr-lever .boss { fill: #d2a656; }
+  .calm .tr-cord .rope { stroke: #c89c62; stroke-width: 3; } .calm .tr-cord .knob { fill: #a8302e; }
+  .calm .tr-umbrella .cloth { fill: #2f5a78; } .calm .tr-umbrella .rib { stroke: #1e3e56; stroke-width: 2; } .calm .tr-umbrella .hook { fill: none; stroke: #b08a4a; stroke-width: 3.4; stroke-linecap: round; } .calm.on-rain .tr-umbrella .cloth { fill: #5a94b4; }
+  .calm .tr-orange .peel { fill: #e0812e; } .calm .tr-orange .leafy { fill: #7a8a4a; } .calm .tr-orange .stalk { stroke: #4a3420; stroke-width: 2.4; }
+  .calm:not(.dimmed) .tr-orange .peel { fill: #9a5a28; }
   .calm .tr-blind { cursor: grab; } .calm .tr-blind:active { cursor: grabbing; } .calm .tr-blindcloth { fill: url(#tr-weave); } .calm .tr-blindfoot .band { fill: #8a5038; } .calm .tr-blindfoot .bar { fill: #3a2016; } .calm .tr-blindfoot .cord { stroke: #c89c62; stroke-width: 2; } .calm .tr-blindfoot .tassel { fill: #c89c62; }
   .calm .tr-cards .side { fill: #c8bca8; } .calm .tr-cards .top { fill: #6e2a3a; } .calm .tr-cards .pat { fill: none; stroke: #c89c62; stroke-width: 1.2; }
   /* Pairs, on the table */
@@ -121,7 +196,7 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
   @media (prefers-reduced-motion: reduce) { .tr-card span, .calm .tr-here { transition: none; } }
   /* Phones: a taller frame, cropped at the sides (the crop itself is set in calm-train.ts). */
   @media (max-width: 600px) and (orientation: portrait) {
-    .calm:has(.scene[data-room='train'].active) .scene:is(:first-of-type, [data-room='train']) { height: calc(100vw * 540 / 810); }
+    .calm:has(.scene[data-room='train'].active) .scene:is(:first-of-type, [data-room='train']) { height: calc(100vw * 540 / 664); }
     .tr-grid { grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
   }
   .calm .tr-dim { fill: #0a0608; opacity: 0; transition: opacity 1.2s; } .calm:not(.dimmed) .tr-dim { opacity: 0.45; }
@@ -136,7 +211,4 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
   @keyframes rock { 0%, 100% { transform: translateY(0); } 15% { transform: translateY(1.5px); } 30% { transform: translateY(0); } 45% { transform: translateY(1px); } }
   .calm.on-train .tr-tea { animation: rattle 1.1s steps(2) infinite; }
   @keyframes rattle { 15% { transform: translateX(0.6px); } 45% { transform: translateX(-0.4px); } }
-  .calm .tr-passing rect { fill: #ffd98a; opacity: 0; }
-  .calm.on-train .tr-passing rect { animation: passing 23s linear infinite; }
-  @keyframes passing { 0%, 90%, 100% { opacity: 0; } 92% { opacity: 0.18; } 94% { opacity: 0; } 95% { opacity: 0.14; } 97% { opacity: 0; } }
 </style>
