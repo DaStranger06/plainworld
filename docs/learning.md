@@ -40,7 +40,10 @@ To reach 9: at 30 days, read the worth-it answers on our own devices, fix whatev
 - News articles have "Ask me later", so any article can become a recall card, not only the one in Today's three.
 - Relatedness without comparison: Night Owl shows tonight's topic (the same guide as Today's three) on its board, and Today's three ends by pointing to it and to the Arcade's shared daily puzzles.
 
-## Not done yet
+## Round 3 (22 Dec)
 
-- A chart of confidence against accuracy over time (today Stash shows the overall match only).
-- Puzzles whose content follows the day's topic (today they are only shared, not on-topic).
+- Stash draws "Felt sure" against "Got right" week by week (last 8 weeks, weeks with 3+ rated checks), one 0-100% axis, direct labels, circle vs square markers, a table view, colours run through the dataviz colour-blind validator on both backgrounds.
+
+## Decided against (for now)
+
+- Arcade puzzles whose content changes with the day's topic. The puzzle pools are not tagged by topic, so it would need new puzzle content written every day. Today's three already links to the shared daily puzzles and Night Owl's board carries the topic, which meets the prompt's "relatedness without comparison" line.

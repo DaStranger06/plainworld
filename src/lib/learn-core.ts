@@ -114,3 +114,18 @@ export function daysThisWeek(days: string[], now: number): number {
 
 /** Plain-words gap: "tomorrow", "in 3 days". */
 export const later = (due: number, now: number) => { const n = Math.round((dayStart(due) - dayStart(now)) / DAY); return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
+
+/** Week by week (Monday start), among checks where the reader said how sure they were:
+ *  share they felt sure, and share they got right. Weeks with fewer than 3 such checks are left out. */
+export function calibrationWeeks(states: Record<string, CardState>, now: number, weeks = 8) {
+  const d = new Date(dayStart(now)); const mon = d.getTime() - ((d.getDay() + 6) % 7) * DAY;
+  const out: { start: number; n: number; sure: number; right: number }[] = [];
+  const tries = allTries(states).filter((t) => t.s);
+  for (let w = weeks - 1; w >= 0; w--) {
+    const start = dayStart(mon - w * 7 * DAY + DAY / 2); const end = dayStart(start + 7 * DAY + DAY / 2);
+    const xs = tries.filter((t) => t.t >= start && t.t < end);
+    if (xs.length < 3) continue;
+    out.push({ start, n: xs.length, sure: xs.filter((t) => t.s === 'sure').length / xs.length, right: xs.filter((t) => t.g === 'got').length / xs.length });
+  }
+  return out;
+}
