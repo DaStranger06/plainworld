@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getNews } from '../lib/content';
 import { SITE, NEWS_CATEGORIES, PAGES } from '../site.config';
-import { QUOTES, FACTS, pick } from '../data/daily';
+import { QUOTES, FACTS, pick, padFor, answersFor, dayNumber } from '../data/daily';
 import { GUESSES } from '../data/guesses';
 import { homeHTML, type Match } from '../lib/scores';
 import scores from '../data/scores.json';
@@ -19,9 +19,9 @@ import { headlineArt } from '../lib/headline-motif';
 // News comes last and stays short: one lead story and three headlines from three outlets.
 const quote = pick(QUOTES);
 const guess = pick(GUESSES);
-// The fact of the day, never the one today's guess will reveal.
-let fi = FACTS.indexOf(pick(FACTS, 3)); if (fi === guess.fact) fi = (fi + 1) % FACTS.length;
-const fact = FACTS[fi];
+// Today's pad of strange facts, each with a word to fill in. Never the one today's guess will reveal.
+const pad = padFor(FACTS, guess.fact); const day = dayNumber();
+const fact = FACTS[pad[0]]; const [gapA, gapB] = fact.text.split(fact.gap!.word); const answers = answersFor(fact, day);
 const matches = (scores.matches ?? []) as Match[];
 const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
 const cat = (c: string) => NEWS_CATEGORIES[c as keyof typeof NEWS_CATEGORIES] ?? c;
@@ -64,17 +64,20 @@ const quoteWords = `“${quote.text}”`.split(' ');
       <div class="hero-over">
         <Chop class="hero-chop" />
         <aside class="fact-card" id="fact-card" aria-labelledby="h-fact">
-          <div class="slip">
+          <div class="slip-toss"><div class="slip">
             <div class="slip-face slip-front">
-              <h2 class="slip-k" id="h-fact">Strange but true</h2>
-              <p class="fact-big" id="ff-text">{fact.text}</p>
-              <button type="button" class="ink-btn slip-turn" aria-controls="fact-card" aria-expanded="false" id="ff-turn">Why?</button>
+              <div class="slip-top"><h2 class="slip-k" id="h-fact">Strange but <span class="slip-stamp">true</span></h2><span class="slip-n" id="ff-n">1 of {pad.length}</span></div>
+              <p class="fact-big" id="ff-text">{gapA}<span class="gap" id="ff-gap">{answers.map((w) => <span class="gap-w" aria-hidden="true">{w}</span>)}<span class="visually-hidden">(missing word)</span></span>{gapB}</p>
+              <div class="slip-play">
+                <div class="gap-opts" id="ff-opts" role="group" aria-label="Fill the gap">{answers.map((w) => <button type="button" disabled>{w}</button>)}</div>
+                <div class="gap-done" id="ff-done"><p id="ff-said" aria-live="polite"></p><p class="fact-foot"><button type="button" class="ink-btn" aria-controls="fact-card" aria-expanded="false" id="ff-turn">Why?</button><button type="button" class="ink-btn" data-next>Next one</button></p></div>
+              </div>
             </div>
             <div class="slip-face slip-back">
               <p class="fact-why" id="ff-why">{fact.why}</p>
-              <p class="fact-foot"><a id="ff-src" href={fact.source.url} rel="noopener">Source</a><button type="button" class="ink-btn" id="ff-again">Another fact</button><button type="button" class="ink-btn" id="ff-back">Turn back</button></p>
+              <p class="fact-foot"><button type="button" class="ink-btn" data-next>Next one</button><button type="button" class="ink-btn" id="ff-back">Turn back</button><a id="ff-src" href={fact.source.url} rel="noopener">Source</a></p>
             </div>
-          </div>
+          </div></div>
         </aside>
       </div>
     </div>
@@ -230,26 +233,51 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .hero-over > * { pointer-events: auto; }
   .hero-chop { position: absolute; right: var(--gut); top: clamp(6.5rem, 15vh, 9rem); width: clamp(2.8rem, 6.4vw, 6rem); height: auto; color: var(--pr-chop); }
   /* The strange fact is a printed slip: turn it over for the why. */
-  .fact-card { position: absolute; right: clamp(1.2rem, 6vw, 7rem); bottom: clamp(1.6rem, 7vh, 4.5rem); width: min(22rem, calc(100% - 2.4rem)); perspective: 1000px; }
+  .fact-card { position: absolute; right: clamp(1.2rem, 6vw, 7rem); bottom: clamp(1.6rem, 7vh, 4.5rem); width: min(22rem, calc(100% - 2.4rem)); isolation: isolate; }
+  .slip-toss { perspective: 1000px; }
+  /* The slips still to come today lie under this one. */
+  .fact-card::before, .fact-card::after { content: ''; position: absolute; z-index: -1; inset: 6px 0 -3px; background: color-mix(in srgb, var(--slip-bg) 86%, #5a4630); clip-path: polygon(0 3%, 12% 0, 30% 2%, 55% 0, 78% 2.5%, 100% 0, 100% 100%, 0 100%); transform: rotate(1.4deg); transition: opacity 200ms; }
+  .fact-card::after { background: color-mix(in srgb, var(--slip-bg) 93%, #5a4630); transform: rotate(-0.4deg); }
+  .fact-card[data-left='0']::before, .fact-card[data-left='0']::after, .fact-card[data-left='1']::before { opacity: 0; }
   .slip { display: grid; transform: rotate(-2.2deg); transform-style: preserve-3d; transition: transform 700ms cubic-bezier(0.3, 1.35, 0.4, 1); }
   .fact-card.turned .slip { transform: rotate(1.2deg) rotateY(180deg); }
   .slip-face { grid-area: 1 / 1; padding: 1.15rem 1.3rem 1rem; background: var(--slip-bg); color: var(--slip-ink); backface-visibility: hidden; box-shadow: var(--slip-shadow);
     clip-path: polygon(0 4%, 4% 0, 9% 3%, 15% 0, 22% 2.5%, 30% 0, 38% 2%, 47% 0, 55% 3%, 63% 0, 72% 2%, 80% 0, 88% 3%, 95% 0, 100% 2.5%, 100% 100%, 0 100%); }
   .slip-back { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; }
-  .slip-k { margin: 0.2rem 0 0.35rem; font: 600 0.9rem/1.2 var(--sans); letter-spacing: 0; color: var(--slip-accent); }
+  .slip-top { display: flex; align-items: center; justify-content: space-between; margin: 0.2rem 0 0.5rem; }
+  .slip-k { margin: 0; font: 600 0.95rem/1.2 var(--sans); letter-spacing: 0; color: var(--slip-accent); }
+  .slip-n { font: 500 0.85rem/1 var(--sans); color: color-mix(in srgb, var(--slip-ink) 72%, transparent); font-variant-numeric: tabular-nums; }
+  /* "true" is only stamped on once the sentence is whole. */
+  .slip-stamp { display: inline-block; margin-left: 0.15rem; padding: 0.22rem 0.45rem; border: 1.5px solid currentColor; border-radius: 3px; }
+  .fact-card.answered .slip-stamp { background: var(--slip-accent); border-color: var(--slip-accent); color: var(--slip-bg); transform: rotate(-5deg); }
+  /* The gap is as wide as the longest answer, so it gives nothing away and nothing moves when it is filled. */
+  .gap { display: inline-grid; justify-items: center; vertical-align: baseline; padding: 0 0.15em; border-bottom: 2px solid var(--slip-accent); }
+  .gap-w { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; }
+  .gap-w.in { visibility: visible; color: var(--slip-accent); }
+  .slip-play { display: grid; margin-top: 0.9rem; }
+  .slip-play > div { grid-area: 1 / 1; }
+  .gap-opts { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.5rem; }
+  .gap-opts button { min-height: 44px; padding: 0.3rem 0.85rem; border: 1.5px solid var(--slip-ink); border-radius: 4px; background: transparent; color: var(--slip-ink); font: 650 1rem/1.1 var(--sans); cursor: pointer; }
+  .gap-opts button:hover:not(:disabled) { background: var(--slip-ink); color: var(--slip-bg); }
+  .gap-opts button:active:not(:disabled) { transform: translateY(1px); }
+  .gap-opts button:disabled { cursor: default; }
+  .gap-opts button:focus-visible, .slip .ink-btn:focus-visible, .slip a:focus-visible { outline: 3px solid var(--slip-accent); outline-offset: 2px; }
+  .gap-done { visibility: hidden; }
+  .gap-done p { margin: 0; }
+  #ff-said { min-height: 1.4em; font: 500 1rem/1.4 var(--sans); }
+  .answered .gap-done { visibility: visible; } .answered .gap-opts { visibility: hidden; }
   .fact-big { margin: 0; font: 400 clamp(1.3rem, 2vw, 1.55rem)/1.18 var(--print); letter-spacing: -0.01em; }
   .fact-why { margin: 0 0 0.8rem; font: 400 1.02rem/1.5 var(--serif); }
   .fact-foot { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; font: 600 0.92rem var(--sans); }
-  .fact-foot .ink-btn, .slip-turn { margin-left: 0; }
+  .fact-foot .ink-btn { margin-left: 0; min-height: 44px; }
   .fact-foot a { color: var(--slip-ink); text-decoration-thickness: 1.5px; text-underline-offset: 0.28em; }
-  .slip-turn { margin-top: 0.5rem; }
   .slip .ink-btn:hover, .slip a:hover { color: var(--slip-accent); }
   .slip a { color: inherit; }
-  .slip { cursor: pointer; }
+  .answered .slip { cursor: pointer; }
   .swapping { opacity: 0; transition: opacity 180ms; }
   .w { display: inline; }
   @media (max-width: 700px) {
-    .print-stage { height: 100svh; min-height: 600px; max-height: 900px; }
+    .print-stage { height: 100svh; min-height: 690px; max-height: 900px; }
     .hero-copy { right: var(--gut); top: 5.4rem; }
     .hero-chop { top: auto; bottom: 46%; width: 2.4rem; }
     .fact-card { left: 1.2rem; right: auto; bottom: 1.4rem; }
@@ -292,9 +320,9 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
 </style>
 
-<script define:vars={{ api: SITE.scoresApi, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), fi }}>
+<script define:vars={{ api: SITE.scoresApi, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), pad, day }}>
   window.__pwScores = { api };
-  window.__pwDaily = { quotes, facts, guesses, qi, gi, fi };
+  window.__pwDaily = { quotes, facts, guesses, qi, gi, pad, day };
 </script>
 <script>
   import { startHomeScores } from '../lib/scores-client';
@@ -302,17 +330,12 @@ const quoteWords = `“${quote.text}”`.split(' ');
   import { startSky } from '../lib/sky-fx';
   import { startPrint, reprint, fitQuote } from '../lib/print';
   import { startSunDrag } from '../lib/sun-drag';
+  import { startSlip } from '../lib/slip';
   import type { Ambient } from '../lib/ambient';
   const $ = (id: string) => document.getElementById(id)!;
   const now = new Date();
   const hero = document.querySelector<HTMLElement>('.scene-hero'); if (hero) startSky(hero);
   const stage = $('print-stage'); startPrint(stage); startSunDrag(stage);
-  // The fact slip turns over for the why, and back.
-  const card = $('fact-card'), turn = $('ff-turn');
-  const setTurned = (on: boolean) => { card.classList.toggle('turned', on); turn.setAttribute('aria-expanded', String(on)); (on ? $('ff-src') : turn).focus({ preventScroll: true }); };
-  turn.addEventListener('click', () => setTurned(true)); $('ff-back').addEventListener('click', () => setTurned(false));
-  // The whole slip turns, not just the word on it.
-  card.addEventListener('click', (e) => { if (!(e.target as Element).closest('a, button') && !getSelection()?.toString()) setTurned(!card.classList.contains('turned')); });
   $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   // The weather in words, beside the date: it is what the scene is showing.
   const WORDS: Record<string, [string, string]> = { clear: ['clear', 'clear night'], cloud: ['overcast', 'cloudy night'], fog: ['fog', 'fog'], drizzle: ['drizzle', 'drizzle'], rain: ['rain', 'rain'], storm: ['thunderstorms', 'thunderstorms'], snow: ['snow', 'snow'] };
@@ -339,13 +362,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
         fitQuote(stage); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) reprint(stage);
       });
     });
-    // Another fact: any fact except the one showing and the one Guess first is hiding.
-    let fi = daily.fi; const hidden = daily.guesses[daily.gi]?.fact;
-    $('ff-again').addEventListener('click', () => {
-      let n = fi; while ((n === fi || n === hidden) && daily.facts.length > 2) n = Math.floor(Math.random() * daily.facts.length); fi = n;
-      const f = daily.facts[fi];
-      swap([$('ff-text'), $('ff-why')], () => { $('ff-text').textContent = f.text; $('ff-why').textContent = f.why; ($('ff-src') as HTMLAnchorElement).href = f.source.url; });
-    });
+    startSlip(daily);
     initGuess(daily);
   }
 

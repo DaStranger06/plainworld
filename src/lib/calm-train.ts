@@ -133,7 +133,7 @@ export function initTrain({ room, engine, chip, press, has, sound, openSheet, cl
     const m = ev instanceof MouseEvent && ev.clientX ? ev : null;
     if (t.tunnel && t.tunnel.x < 200 && t.tunnel.x > -400) { toot(0.25); return; }
     if (!m) { const some = all('.tr-land.on .tr-out').filter((e) => { const q = e.getBoundingClientRect(), g = $('.tr-fog').getBoundingClientRect(); return q.left > g.left && q.right < g.right; }); if (some.length) act(some[Math.floor(Math.random() * some.length)]); else star(520, 140); return; }
-    const hit = document.elementsFromPoint(m.clientX, m.clientY).map((e) => e.closest('.tr-out')).find(Boolean); if (hit) { act(hit); return; }
+    const hit = document.elementsFromPoint(m.clientX, m.clientY).map((e) => e.closest('.tr-out')).find((e) => e && getComputedStyle(e).visibility !== 'hidden'); if (hit) { act(hit); return; }
     const p = toScene(scene, m.clientX, m.clientY); if (t.land === 3 && p.y > 228) splash(p.x, p.y); else if (p.y < 225) star(p.x, p.y);
   });
 

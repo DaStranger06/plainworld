@@ -88,11 +88,11 @@ If an error is reported or found: fix it, add a short italic note at the end of 
 
 ## Daily quote and strange fact
 
-The front page shows one quote and one strange-but-true fact each day (rotating at midnight UTC; see `src/data/daily.ts`).
+The front page shows one quote and a pad of five strange-but-true facts each day, each with a word to fill in (rotating at midnight UTC; see `src/data/daily.ts`).
 
 - Each daily run, add **one new fact** and, when you find a good one, **one new quote** to the end of the lists in `src/data/daily.ts`.
 - Quotes: only with a checkable original source (book, speech, letter, with year). Skip anything that is commonly misattributed (many "Einstein", "Gandhi" and "Twain" quotes are).
-- Facts: well established, surprising, explained in one or two plain sentences in `why`, with a source link you have actually opened.
+- Facts: well established, surprising, explained in one or two plain sentences in `why`, with a source link you have actually opened. Give it a `gap` whenever one fits: the word to leave out, and two playful answers that make the sentence plainly false. The front page only shows facts with a gap, five a day; keep the sentence under about 90 characters, and prefer animals, space, bodies and odd inventions to politics.
 
 ## Latest headlines and scores (automatic)
 
