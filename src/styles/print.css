@@ -25,16 +25,17 @@
   --pr-sky: #eeb187; --pr-sky2: #f6d5a6; --pr-cloud: #f8dcc0; --pr-disc: #fbe2a0; --pr-far: #c78877; --pr-mid: #8c5a62;
   --pr-near: #33233a; --pr-water: #e0a28a; --pr-key: #33233a; --pr-ink: #23141f; --pr-ink-2: #4a3240; --pr-chop: #a8361f; --pr-sail: #f6dcc0;
 }
+/* Night is Wada's Slate (#34454c) let down into black: a real night sky that sits next to the charcoal page. */
 :root[data-light='night'] {
-  --pr-sky: #141b35; --pr-sky2: #232f58; --pr-cloud: #2b3660; --pr-far: #2a3763; --pr-mid: #1c2646; --pr-near: #0b1021;
-  --pr-water: #26325c; --pr-key: #a9b3d6; --pr-crown: #0b1021; --pr-snow: #c9cfe0; --pr-kash: #c9cfe0; --pr-sail: #3a4672;
-  --pr-ink: #f1ebdc; --pr-ink-2: #c5c3d3; --pr-chop: #ef9f4a; --pr-on-near: #f1ebdc;
+  --pr-sky: #17191a; --pr-sky2: #2a3337; --pr-cloud: #323d42; --pr-far: #34454c; --pr-mid: #232d31; --pr-near: #111213;
+  --pr-water: #2c383d; --pr-key: #a9b2b2; --pr-crown: #111213; --pr-snow: #cbcdc9; --pr-kash: #cbcdc9; --pr-sail: #6d7674;
+  --pr-ink: #f3ebdc; --pr-ink-2: #cdc8bd; --pr-chop: #dcb072; --pr-on-near: #f3ebdc;
 }
 :root:not([data-light='night']):is([data-weather='cloud'], [data-weather='drizzle']) { --pr-sky: #aeb8bd; --pr-sky2: #dcdfdc; --pr-cloud: #e9ecea; --pr-water: #a3afb2; }
 :root:not([data-light='night']):is([data-weather='rain'], [data-weather='storm']) { --pr-sky: #8f9ba3; --pr-sky2: #c3c9c9; --pr-cloud: #b8bfc2; --pr-far: #75848c; --pr-water: #7f9097; }
 :root:not([data-light='night'])[data-weather='fog'] { --pr-sky: #dcdedb; --pr-sky2: #ecece7; --pr-far: #c7cbc8; --pr-mid: #9aa3a1; }
 :root[data-weather='snow'] { --pr-near: #e7ebea; --pr-on-near: #15202b; --pr-trunk: #2a3238; }
-:root[data-light='night'][data-weather='snow'] { --pr-near: #aab2c8; --pr-trunk: #151b2c; }
+:root[data-light='night'][data-weather='snow'] { --pr-near: #aeb2b0; --pr-trunk: #17191a; }
 
 /* ---------- What each place, season and weather shows ---------- */
 .pr { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }

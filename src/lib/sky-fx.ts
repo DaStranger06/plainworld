@@ -49,7 +49,7 @@ export function startSky(host: HTMLElement) {
     const t = Math.cos(ph * TAU), side = ph < 0.5 ? 1 : -1; const lim: [number, number][] = [], ter: [number, number][] = [];
     for (let i = 0; i <= 40; i++) { const y = -R + (2 * R * i) / 40, w = Math.sqrt(Math.max(0, R * R - y * y)); lim.push([mx + side * w, my + y]); ter.push([mx + side * t * w, my + y]); }
     ctx.save(); ctx.globalAlpha = veil; ctx.beginPath(); lim.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); for (let i = ter.length - 1; i >= 0; i--) ctx.lineTo(ter[i][0], ter[i][1]); ctx.closePath();
-    ctx.fillStyle = '#f3ead6'; ctx.fill(); ctx.clip();
+    ctx.fillStyle = '#a08a63'; ctx.fill(); ctx.clip();
     ctx.fillStyle = 'rgba(190,176,160,0.35)'; for (const [dx, dy, r] of [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.16], [-0.05, 0.38, 0.12]]) { ctx.beginPath(); ctx.arc(mx + dx * R, my + dy * R, r * R, 0, TAU); ctx.fill(); }
     ctx.restore();
   }

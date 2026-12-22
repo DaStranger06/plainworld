@@ -10,19 +10,22 @@
   No dot patterns, no glossy gradients, no eyebrows above headings.
 */
 :root {
-  /* v10 "prints" (20 Dec 2026): cool bone paper and indigo ink by day, an indigo night, persimmon as the one accent.
-     The home print's own colours live in print.css and follow the visitor's sky. */
-  --paper: #eef0eb; --paper-2: #e2e6e0; --card: #f8f9f5; --ink: #15202b; --ink-2: #2f3c47; --muted: #4f5a65; --line: #cfd6d4; --rule: #15202b;
-  --night: #121a33; --night-2: #19223f; --night-ink: #efe9da; --night-muted: #a9aec4; --night-hi: #fbf7ec;
-  --ruler: #f8f9f5; --verm: #b63f22; --verm-ink: #fbf8f1; --sun: #f2d3b8; --sun-ink: #15202b; --gold: #e0a04e;
-  --moss: #2f3c47; --sage: #e2e6e0; --jade: #b63f22; --kraft: #e7e2d6; --seal: #c4472a; --seal-ink: #fbf8f1; --menu-claret: #6e2230;
-  --hill-1: #8aa3b3; --hill-2: #58788a; --kite-ink: #15202b; --kite: #c4472a;
-  --accent: #b03d21; --accent-2: #8f3019; --stamp: #b03d21; --live: #b3382a; --link: #15202b; --focus: #b03d21; --hl: #f2d3b8;
-  --ok: #2c4f86; --on-accent: #fbf8f1; --img-bg: #f8f9f5; --crest-bg: #e7eae5; --warn: #7d5e14; --warn-bg: #efd9a0;
-  --slip-bg: #f6f1e4; --slip-ink: #1d2228; --slip-accent: #a63a20;
+  /* v11 "lamp and daylight" (22 Dec 2026). One colour family for both modes, from Sanzo Wada's combination 190:
+     Ivory Buff #ebd3a2, English Red #d96629, Black #111314. Light is neutral white paper with black ink, and ivory as the one
+     big colour. Dark is warm charcoal with cream text and muted amber for what you press; no navy, no green.
+     The dark tokens stand twice (phone setting without scripts, and data-theme); tests/theme.test.ts keeps them equal and
+     measures every text pair. The home print's own colours live in print.css and follow the visitor's sky. */
+  --paper: #f6f5f1; --paper-2: #eae7df; --card: #ffffff; --ink: #1a1816; --ink-2: #3b3631; --muted: #625a51; --line: #d8d2c7; --rule: #1a1816;
+  --night: #1f1c19; --night-2: #2a2622; --night-ink: #f0e8da; --night-muted: #b6ab9b; --night-hi: #fbf7ec; --menu-night: #121a33;
+  --ruler: #ffffff; --verm: #b34a1c; --verm-ink: #fffaf2; --sun: #ebd3a2; --sun-ink: #1a1816; --gold: #e0a04e;
+  --moss: #3b3631; --sage: #eae7df; --jade: #b34a1c; --kraft: #efe5cf; --seal: #c4472a; --seal-ink: #fbf8f1; --menu-claret: #6e2230;
+  --hill-1: #b3a896; --hill-2: #857a6b; --kite-ink: #1a1816; --kite: #d96629;
+  --accent: #ad3f10; --accent-2: #86340f; --stamp: #ad3f10; --live: #b3382a; --link: #1a1816; --focus: #ad3f10; --hl: #ebd3a2;
+  --ok: #2c4f86; --on-accent: #fffaf2; --img-bg: #ffffff; --crest-bg: #eae7df; --warn: #7a5a12; --warn-bg: #ebd3a2;
+  --slip-bg: #fdf8ec; --slip-ink: #1d1b19; --slip-accent: #a03c17;
   --slip-shadow: 0 1px 0 rgb(0 0 0 / 0.12), 0 18px 32px -20px rgb(0 0 0 / 0.6); --ruler-shadow: 0 3px 0 rgb(43 37 32 / 0.2);
-  --band: #1f2b4d; --band-ink: #f1ece0; --band-muted: #bcc2d6; --band-ruler: #2c3a66; --band-accent: #f0a04b;
-  --lift: 0 12px 26px -18px rgb(21 32 43 / 0.5);
+  --band: #ebd3a2; --band-ink: #1a1816; --band-muted: #4f4331; --band-ruler: #f8ecd0; --band-accent: #8c3a10;
+  --lift: 0 12px 26px -18px rgb(40 32 22 / 0.45);
   --t0: 1.125rem; --t1: 1.8125rem; --t2: 2.9375rem; --t3: 4.75rem;
   --s1: 0.618rem; --s2: 1rem; --s3: 1.618rem; --s4: 2.618rem; --s5: 4.236rem;
   --radius: 3px; --col-gap: 2.5rem; --wrap: 76rem; --measure: 40rem;
@@ -38,21 +41,21 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0f1429; --paper-2: #161d38; --card: #1a2242; --ink: #efe9da; --ink-2: #d3d0dd; --muted: #a2a6bd; --line: #2a3358; --rule: #efe9da;
-    --ruler: #1a2242; --sage: #161d38; --kraft: #1f2747; --hill-1: #2a3763; --hill-2: #1c2646; --kite-ink: #0b1021; --kite: #f0a04b;
-    --accent: #f0a04b; --accent-2: #f6bb73; --stamp: #f0a04b; --link: #efe9da; --focus: #f0a04b; --hl: #4a3418; --ok: #a7bce4; --live: #ee7f63;
-    --on-accent: #0f1429; --crest-bg: #e6e3da; --sun: #4a3418; --sun-ink: #efe9da;
-    --slip-bg: #e9e2cf; --band: #7d2f22; --band-ink: #f6ece0; --band-muted: #e8c6b8; --band-ruler: #93402f; --band-accent: #ffd08a;
-    --lift: 0 14px 30px -16px rgb(0 0 0 / 0.8); color-scheme: dark;
+    --paper: #1d1b19; --paper-2: #282522; --card: #2a2724; --ink: #f0e8da; --ink-2: #d8cfc0; --muted: #b0a697; --line: #46403a; --rule: #f0e8da;
+    --night: #141210; --night-2: #1d1b19; --ruler: #2a2724; --sage: #282522; --kraft: #302b26; --hill-1: #46403a; --hill-2: #2f2b28; --kite-ink: #141210; --kite: #dcb072;
+    --accent: #dcb072; --accent-2: #ebca99; --stamp: #dcb072; --verm: #c9764c; --verm-ink: #141210; --link: #f0e8da; --focus: #dcb072; --hl: #4d3d26; --ok: #b3c2dc; --live: #ee8a6c;
+    --on-accent: #1d1b19; --crest-bg: #e6e0d5; --sun: #4d3d26; --sun-ink: #f0e8da; --warn: #dcb072; --warn-bg: #6b532c;
+    --slip-bg: #ece4d4; --band: #6b3119; --band-ink: #f6ebda; --band-muted: #e8cdb4; --band-ruler: #7f4227; --band-accent: #f0cd96;
+    --lift: 0 14px 30px -16px rgb(0 0 0 / 0.7); color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --paper: #0f1429; --paper-2: #161d38; --card: #1a2242; --ink: #efe9da; --ink-2: #d3d0dd; --muted: #a2a6bd; --line: #2a3358; --rule: #efe9da;
-  --ruler: #1a2242; --sage: #161d38; --kraft: #1f2747; --hill-1: #2a3763; --hill-2: #1c2646; --kite-ink: #0b1021; --kite: #f0a04b;
-  --accent: #f0a04b; --accent-2: #f6bb73; --stamp: #f0a04b; --link: #efe9da; --focus: #f0a04b; --hl: #4a3418; --ok: #a7bce4; --live: #ee7f63;
-  --on-accent: #0f1429; --crest-bg: #e6e3da; --sun: #4a3418; --sun-ink: #efe9da;
-  --slip-bg: #e9e2cf; --band: #7d2f22; --band-ink: #f6ece0; --band-muted: #e8c6b8; --band-ruler: #93402f; --band-accent: #ffd08a;
-  --lift: 0 14px 30px -16px rgb(0 0 0 / 0.8); color-scheme: dark;
+    --paper: #1d1b19; --paper-2: #282522; --card: #2a2724; --ink: #f0e8da; --ink-2: #d8cfc0; --muted: #b0a697; --line: #46403a; --rule: #f0e8da;
+    --night: #141210; --night-2: #1d1b19; --ruler: #2a2724; --sage: #282522; --kraft: #302b26; --hill-1: #46403a; --hill-2: #2f2b28; --kite-ink: #141210; --kite: #dcb072;
+    --accent: #dcb072; --accent-2: #ebca99; --stamp: #dcb072; --verm: #c9764c; --verm-ink: #141210; --link: #f0e8da; --focus: #dcb072; --hl: #4d3d26; --ok: #b3c2dc; --live: #ee8a6c;
+    --on-accent: #1d1b19; --crest-bg: #e6e0d5; --sun: #4d3d26; --sun-ink: #f0e8da; --warn: #dcb072; --warn-bg: #6b532c;
+    --slip-bg: #ece4d4; --band: #6b3119; --band-ink: #f6ebda; --band-muted: #e8cdb4; --band-ruler: #7f4227; --band-accent: #f0cd96;
+    --lift: 0 14px 30px -16px rgb(0 0 0 / 0.7); color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -98,10 +101,23 @@ p { margin: 0 0 1.1em; }
 .header-tools { display: flex; gap: 0.25rem; align-items: center; margin-left: auto; }
 .icon-btn { display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 50%; transition: background-color 160ms; }
 .icon-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
-.icon-btn .sun { display: none; }
-:root[data-theme='dark'] .icon-btn .sun { display: block; } :root[data-theme='dark'] .icon-btn .moon { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .icon-btn .sun { display: block; } :root:not([data-theme='light']) .icon-btn .moon { display: none; } }
+/* The mode button shows what is on now: a sun in light, a moon in dark. It opens three plain choices. */
+.icon-btn { -webkit-tap-highlight-color: transparent; }
+.icon-btn .moon { display: none; }
+:root[data-theme='dark'] .icon-btn .moon { display: block; } :root[data-theme='dark'] .icon-btn .sun { display: none; }
+.theme-pop { position: absolute; inset: auto; margin: 0; width: 13.5rem; padding: 0.4rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--card-ink, var(--ink)); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5); }
+.theme-pop button { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 46px; padding: 0 0.8rem; border: 0; border-radius: 9px; background: transparent; color: inherit; font: 600 1rem/1 var(--sans); text-align: left; cursor: pointer; }
+.theme-pop button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.theme-pop button[aria-pressed='true'] { background: color-mix(in srgb, currentColor 13%, transparent); }
+.theme-pop .tick { margin-left: auto; visibility: hidden; } .theme-pop [aria-pressed='true'] .tick { visibility: visible; }
+.theme-pop svg { flex: none; }
+/* Night Owl is dark whatever you choose, so the button would do nothing there. */
+body:has(#hang) #theme-btn { display: none; }
+/* Changing mode is one short crossfade of the whole page, not a flash. */
+:root.mode-fade::view-transition-old(root), :root.mode-fade::view-transition-new(root) { animation-duration: 320ms; }
 .menu-btn { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 46px; margin-left: 0.3rem; padding: 0 1.1rem 0 0.95rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 650 0.98rem/1 var(--sans); cursor: pointer; transition: transform 200ms var(--ease-out, ease-out), background-color 200ms; }
+/* On the front page the button lies on the sky, so it takes the sky's colours (a light page can open on a night sky). */
+:root:not(.menu-open) .home .menu-btn { background: var(--pr-ink); color: var(--pr-sky); }
 .menu-btn:hover { transform: scale(1.04); }
 .menu-btn:active { transform: scale(0.97); }
 .menu-btn svg path { transition: transform 260ms var(--ease-out, ease-out); transform-origin: 12px 12px; }
@@ -117,12 +133,12 @@ p { margin: 0 0 1.1em; }
 .menu-open .nav { visibility: visible; transition: visibility 0s; }
 .menu-open { overflow: hidden; }
 .nav-list { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; grid-template-columns: 1.15fr 1fr 1fr; min-height: 100%; }
-.nav-group { --slab: var(--night); --slab-ink: var(--night-ink); --slab-muted: var(--night-muted); --wipe: var(--gold); --wipe-ink: var(--sun-ink);
+.nav-group { --slab: var(--menu-night); --slab-ink: var(--night-ink); --slab-muted: var(--night-muted); --wipe: var(--gold); --wipe-ink: var(--slip-ink);
   position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; padding: 7rem clamp(1.1rem, 3vw, 2.6rem) 3.5rem;
   background: var(--slab) var(--washi); color: var(--slab-ink);
   transform: translateY(-101%); transition: transform 300ms cubic-bezier(.4,0,.2,1) calc(var(--g-out) * 1ms); }
 .nav-group:nth-child(1) { --g-in: 0; --g-out: 60; }
-.nav-group:nth-child(2) { --slab: var(--gold); --slab-ink: var(--sun-ink); --slab-muted: rgb(42 36 20 / 0.72); --wipe: var(--sun-ink); --wipe-ink: var(--gold); --g-in: 55; --g-out: 30; transform: translateY(101%); }
+.nav-group:nth-child(2) { --slab: var(--gold); --slab-ink: var(--slip-ink); --slab-muted: rgb(42 36 20 / 0.82); --wipe: var(--slip-ink); --wipe-ink: var(--gold); --g-in: 55; --g-out: 30; transform: translateY(101%); }
 .nav-group:nth-child(3) { --slab: var(--menu-claret); --slab-ink: var(--seal-ink); --slab-muted: rgb(251 243 230 / 0.72); --wipe: var(--sun); --wipe-ink: var(--menu-claret); --g-in: 120; --g-out: 0; }
 .menu-open .nav-list .nav-group { transform: none; transition: transform 560ms cubic-bezier(.16,1,.3,1) calc(var(--g-in) * 1ms); }
 /* The giant group word, cut out of the slab: it drifts the other way as the slab lands, which gives the title-card snap. */
