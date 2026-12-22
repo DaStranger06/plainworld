@@ -22,13 +22,15 @@ const lab = (c: RGB) => {
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 };
 const apart = (a: RGB, b: RGB) => { const x = lab(a), y = lab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+const chroma = (c: RGB) => Math.hypot(lab(c)[1], lab(c)[2]);
 export const distance = (a: string, b: string) => apart(parse(a)!, parse(b)!);
 
-// Cricket feeds often carry no colours, so the main sides get their usual shirt colour here.
+// Cricket feeds carry no national colours, or raw ones like pure blue, so the main sides get their usual shirt colour here.
 const SHIRTS: Record<string, string> = {
   bangladesh: '00664a', india: '1b56a4', pakistan: '1c5a34', australia: 'f2c230', england: '1e3a6e', 'new zealand': '20242a', 'south africa': '1a6b4a',
   'sri lanka': '1d3f8f', 'west indies': '7a1f3d', afghanistan: '2a63b8', ireland: '2f8a57', zimbabwe: 'b8332c', netherlands: 'e2711d', scotland: '4a2f7a',
 };
+const side = (t: Team) => t.name.toLowerCase().replace(/ (women|w)$/, '');
 const SPARE = ['1f2b4d', '6e2230', 'b63f22', 'e0a04e', '58788a', '4a3a63'];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
@@ -43,20 +45,22 @@ const paint = (c: RGB): Paint => {
 /** Two colours for a match: each team's own, settled a little, and never two that look the same. */
 export function matchColors(home: Team, away: Team): [Paint, Paint] {
   const options = (t: Team, salt: number) => {
-    const own = [t.color, t.alt, SHIRTS[t.name.toLowerCase()]].map(parse).filter((c): c is RGB => !!c);
+    const own = [SHIRTS[side(t)], t.color, t.alt].map(parse).filter((c): c is RGB => !!c);
     // White and near-white shirts read as an empty page, so the second colour goes first.
     own.sort((a, b) => Number(lum(a) > 0.82) - Number(lum(b) > 0.82));
     const at = hash(t.name) + salt;
-    return [...own, ...SPARE.map((_, i) => parse(SPARE[(at + i) % SPARE.length])!)].map((c) => mix(c, INK, 0.2));
+    // Screen-pure blues need more settling than the rest.
+    return [...own, ...SPARE.map((_, i) => parse(SPARE[(at + i) % SPARE.length])!)].map((c) => mix(c, INK, chroma(c) > 0.27 ? 0.4 : 0.2));
   };
   const h = paint(options(home, 0)[0]);
   const all = options(away, 1).map(paint);
-  return [h, all.find((c) => distance(c.bg, h.bg) > 0.17) ?? all[0]];
+  return [h, all.find((c) => distance(c.bg, h.bg) > 0.14) ?? all[0]];
 }
 
 // ---------- Which games ----------
 const LEAGUES = ['Champions League', 'Premier League', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1', 'Europa League', 'FA Cup', 'League Cup', 'Conference League'];
-const rank = (m: Match) => { const i = LEAGUES.indexOf(m.league); return i < 0 ? LEAGUES.length : i; };
+// In cricket, games between the main national sides come before local leagues.
+const rank = (m: Match) => { if (m.sport === 'Cricket') return m.teams.every((t) => SHIRTS[side(t)]) ? 0 : LEAGUES.length; const i = LEAGUES.indexOf(m.league); return i < 0 ? LEAGUES.length : i; };
 const soon = (a: Match, b: Match) => a.date.localeCompare(b.date);
 const late = (a: Match, b: Match) => b.date.localeCompare(a.date);
 
