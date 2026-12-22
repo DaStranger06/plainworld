@@ -143,6 +143,7 @@ export class Engine {
   onThunder?: () => void;
   onError?: () => void;
   timer = 0;
+  trainSpeed = 1; // the Night train's lever sets how fast the wheels clack
 
   constructor(public base: string) {
     const AC = window.AudioContext || (window as any).webkitAudioContext;
@@ -760,8 +761,8 @@ function train(c: Channel) {
   const clack = (t: number, v: number) => { e.burst(t, 0.05, v, 'bandpass', rnd(380, 520), 2.5, c.out, rnd(-0.2, 0.2), 'pink'); e.tone(t, 70, 0.12, v * 0.8, c.out, 'sine', 0.003); };
   let speed = 1;
   c.every((t) => { // a pair of clacks per rail joint: front wheels, then back wheels
-    clack(t, rnd(0.35, 0.5)); clack(t + 0.16 / speed, rnd(0.28, 0.42));
-    return (1.1 + rnd(-0.03, 0.03)) / speed;
+    clack(t, rnd(0.35, 0.5)); const v = speed * e.trainSpeed; clack(t + 0.16 / v, rnd(0.28, 0.42));
+    return (1.1 + rnd(-0.03, 0.03)) / v;
   }, 0.5);
   c.every((t) => { speed = rnd(0.9, 1.08); rum.gain.setTargetAtTime(rnd(0.4, 0.6), t, 3); return rnd(20, 40); }, 20);
   c.every((t) => { // a crossing bell going past, Doppler-bent

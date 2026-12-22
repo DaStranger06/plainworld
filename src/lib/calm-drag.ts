@@ -7,6 +7,7 @@ let swallow = false;
 export function initDrag(room: HTMLElement) {
   room.addEventListener('pointerdown', () => { swallow = false; }, true);
   room.addEventListener('click', (ev) => { if (swallow) { ev.stopPropagation(); ev.preventDefault(); swallow = false; } }, true);
+  room.addEventListener('keydown', () => { swallow = false; }, true); // a drag by finger sends no click, so the next key press must count
   // While you hold something on a touch screen, the page behind it stays put. Browsers ignore touch-action
   // on parts of an SVG, so the room itself listens. data-draw="scroll" (the open water) still scrolls the page.
   let held = false; const opt = { passive: false } as const;

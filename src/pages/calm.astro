@@ -1261,6 +1261,9 @@ const calmLd = [
     chip.hidden = false; chip.textContent = text; clearTimeout(chipT);
     chipT = window.setTimeout(() => { if (fb.getAttribute('aria-pressed') !== 'true') chip.hidden = true; else chip.textContent = ''; }, ms);
   };
+  // A message belongs to the room it was said in: it goes when you do. A running focus timer stays.
+  let chipRoom = room.dataset.room;
+  new MutationObserver(() => { if (chipRoom === room.dataset.room) return; chipRoom = room.dataset.room; if (fb.getAttribute('aria-pressed') !== 'true') { clearTimeout(chipT); chip.hidden = true; } }).observe(room, { attributes: true, attributeFilter: ['data-room'] });
   // Prayer beads: 33 each of SubhanAllah, Alhamdulillah and Allahu Akbar, then the tahlil makes 100
   // (Sahih Muslim 597). The only sound is a wooden bead click: no tones or chimes.
   const DHIKR = ['SubhanAllah', 'Alhamdulillah', 'Allahu Akbar'];
