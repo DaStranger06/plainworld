@@ -26,7 +26,8 @@ export function parseReply(text, noteCount) {
   return {
     short: parts.ANSWER,
     more: none(parts.MORE) ? '' : parts.MORE,
-    recall: none(parts.QUESTION) || none(parts.REPLY) ? null : { q: parts.QUESTION, a: parts.REPLY },
+    // A yes or no question tests nothing, so it is left out.
+    recall: none(parts.QUESTION) || none(parts.REPLY) || /^(yes|no)\b/i.test(parts.REPLY) ? null : { q: parts.QUESTION, a: parts.REPLY },
     used,
   };
 }
