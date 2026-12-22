@@ -2,89 +2,169 @@
 import Base from '../../layouts/Base.astro';
 import { SITE, PAGES } from '../../site.config';
 import { breadcrumbLd } from '../../lib/schema';
-import { pageHTML, sportsIn, SPORTS, type Match } from '../../lib/scores';
+import { SPORTS, type Match } from '../../lib/scores';
+import { captionHTML, fieldHTML, lineup, listsHTML, poolFor, sportsWith, tilesHTML } from '../../lib/matchday';
 import scores from '../../data/scores.json';
 import fixtures from '../../data/fixtures.json';
 const matches = (scores.matches ?? []) as Match[];
 const upcoming = (fixtures.matches ?? []) as Match[];
-const present = SPORTS.filter((s) => [...matches, ...upcoming].some((m) => m.sport === s));
-const first = sportsIn(matches).find((s) => matches.some((m) => m.sport === s && m.state === 'in')) ?? present[0] ?? 'Football';
+const present = sportsWith(matches, upcoming);
 const liveIn = (s: string) => matches.some((m) => m.sport === s && m.state === 'in');
+const first = present.find(liveIn) ?? present[0] ?? 'Football';
+const now = Date.now();
+const pool = poolFor(matches, upcoming, first, now);
+const five = lineup(pool, now);
+const top = five[0];
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Scores', href: '/scores/' }];
 ---
 <Base title="Live scores, results and fixtures" description="Live scores, recent results and the next 7 days of fixtures for football, cricket, basketball, American football and ice hockey." image="/og/section/scores.png" jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
-  <div class="wrap scores-page">
-    <header class="scores-head">
-      <h1>{PAGES.scores.name}<span class="h-plain">Scores and fixtures</span></h1>
-      <p class="updated" id="scores-updated" aria-live="polite">{scores.updated && <time datetime={scores.updated}>{scores.updated.slice(11, 16)} UTC</time>}</p>
+  <div class:list={['matchday', { 'is-empty': !top }]} id="matchday">
+    <header class="wrap md-head">
+      <h1>{PAGES.scores.name}</h1>
+      <ul class="md-sports" aria-label="Sport" id="sport-tabs">
+        {SPORTS.map((s) => (
+          <li><button type="button" data-sport={s} aria-pressed={String(s === first)} hidden={!present.includes(s)}>{s}<span class="tab-live" hidden={!liveIn(s)}>live</span></button></li>
+        ))}
+      </ul>
     </header>
-    <ul class="tabs" aria-label="Sport" id="sport-tabs">
-      {SPORTS.map((s) => (
-        <li><button type="button" data-sport={s} aria-pressed={String(s === first)} hidden={!present.includes(s)}>
-          {s}<span class="tab-live" hidden={!liveIn(s)}><span class="live-dot" aria-hidden="true"></span><span class="visually-hidden">, live now</span></span>
-        </button></li>
-      ))}
-    </ul>
-    <div class="views" role="group" aria-label="Show" id="view-switch">
-      <button type="button" data-view="scores" aria-pressed="true">Live and results</button>
-      <button type="button" data-view="fixtures" aria-pressed="false">Fixtures</button>
+    <div id="md-field" set:html={top ? fieldHTML(top, now) : ''} />
+    <div class="wrap">
+      <div class="md-caption" id="md-caption" tabindex="-1" set:html={top ? captionHTML(top, now, undefined, 'UTC') : ''} />
+      <div class="md-tiles" id="md-tiles" role="group" aria-label="Other games" set:html={top ? tilesHTML(five, top.id, now, 'UTC') : ''} />
+      <p class="md-none">No games right now. Scores come back here as soon as there are some.</p>
+      <div class="md-lists" id="md-lists" set:html={listsHTML(pool)} />
+      <p class="md-guide" data-guide="Football" hidden={first !== 'Football'}>New to football? <a href="/basics/football-rules-explained/">The rules in plain English</a></p>
+      <p class="md-tally" id="pick-tally" hidden></p>
+      <p class="md-foot">Data: ESPN. <span id="scores-updated">{scores.updated && `Updated ${scores.updated.slice(11, 16)} UTC`}</span></p>
     </div>
-    <p class="pick-tally" id="pick-tally" hidden></p>
-    <div class="scores-board" id="scores-board" set:html={pageHTML(matches, first)} />
-    <p class="small muted">Data: ESPN</p>
   </div>
 </Base>
-<script define:vars={{ api: SITE.scoresApi, initial: matches, fixtures: upcoming, first }}>
-  window.__pwScores = { api, initial, fixtures, first };
+<script define:vars={{ api: SITE.scoresApi, initial: matches, fixtures: upcoming, first, updated: scores.updated }}>
+  window.__pwScores = { api, initial, fixtures, first, updated };
 </script>
 <script>
-  import { startScores } from '../../lib/scores-client';
-  import { decoratePicks, bindPicks } from '../../lib/picks';
-  import type { Match } from '../../lib/scores';
-  const el = document.getElementById('scores-board')!;
-  const status = document.getElementById('scores-updated')!;
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#sport-tabs button')];
-  const views = [...document.querySelectorAll<HTMLButtonElement>('#view-switch button')];
-  const cfg = (window as any).__pwScores;
-  const fixtures: Match[] = cfg.fixtures;
-  // Remember the reader's last sport and view.
-  let saved: { sport?: string; view?: string } = {};
-  try { saved = JSON.parse(localStorage.getItem('pw-scores') || '{}'); } catch {}
-  let sport: string = saved.sport || cfg.first;
-  let view: 'scores' | 'fixtures' = saved.view === 'fixtures' ? 'fixtures' : 'scores';
-  let chosen = !!saved.sport;
-  const remember = () => { try { localStorage.setItem('pw-scores', JSON.stringify({ sport, view })); } catch {} };
-  const showTime = (d: Date) => { status.textContent = `Updated ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`; };
-  const syncTabs = (ms: Match[]) => {
-    const has = (s: string) => ms.some((m) => m.sport === s) || fixtures.some((m) => m.sport === s);
-    if (!has(sport)) sport = (!chosen && tabs.map((t) => t.dataset.sport!).find(has)) || tabs.map((t) => t.dataset.sport!).find(has) || sport;
-    tabs.forEach((t) => {
-      const s = t.dataset.sport!;
-      t.hidden = !has(s);
-      t.setAttribute('aria-pressed', String(s === sport));
-      (t.querySelector('.tab-live') as HTMLElement).hidden = !ms.some((m) => m.sport === s && m.state === 'in');
-    });
-    views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.view === view)));
-  };
-  // Pick the winner on upcoming games; finished games show whether your pick was right.
-  let live: Match[] = cfg.initial;
-  const tallyEl = document.getElementById('pick-tally');
-  const pickable = () => { const seen = new Set(live.map((m) => m.id)); return [...live, ...fixtures.filter((m) => !seen.has(m.id))]; };
-  const onRender = (_: HTMLElement, ms: Match[]) => { live = ms; decoratePicks(el, pickable(), tallyEl); };
-  bindPicks(el, pickable, () => decoratePicks(document.createElement('div'), pickable(), tallyEl));
-  const ctl = startScores({ api: cfg.api, mode: 'page', el, initial: cfg.initial, fixtures, sport: () => sport, view: () => view, onBeforeRender: syncTabs, onRender, onUpdate: (d) => showTime(d) });
-  const t = status.querySelector('time');
-  if (t) showTime(new Date(t.dateTime));
-  if (sport !== cfg.first || view !== 'scores') ctl.rerender();
-  // Light the tapped button at once, then rebuild the list on the next frame, so a slow phone never feels the tap was missed.
-  let pending = 0;
-  const choose = () => {
-    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.sport === sport)));
-    views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.view === view)));
-    remember();
-    cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(() => { pending = requestAnimationFrame(() => ctl.rerender()); });
-  };
-  tabs.forEach((b) => b.addEventListener('click', () => { if (sport === b.dataset.sport) return; sport = b.dataset.sport!; chosen = true; choose(); }));
-  views.forEach((b) => b.addEventListener('click', () => { if (view === b.dataset.view) return; view = b.dataset.view as typeof view; choose(); }));
+  import { startMatchday } from '../../lib/matchday-client';
+  startMatchday((window as any).__pwScores);
 </script>
+<style is:global>
+  /* The line between the two colours. Registered so it can slide; everything on the field is placed from it. */
+  @property --split { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  /* The handle and crest plates sit on team colours, so they keep the same light plate in both themes. */
+  .matchday { --grip: #f8f9f5; --grip-ink: #15202b; --grip-lift: 0 6px 18px -8px rgb(0 0 0 / 0.55); }
+  .md-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 2rem; padding-top: 1.2rem; padding-bottom: 1.2rem; }
+  .md-head h1 { margin: 0; font-size: clamp(2.2rem, 4vw, 2.94rem); }
+  .md-sports { display: flex; flex-wrap: wrap; gap: 0 1.5rem; list-style: none; margin: 0; padding: 0; }
+  .md-sports button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 550 1rem/1 var(--sans); cursor: pointer; touch-action: manipulation; text-underline-offset: 0.45em; text-decoration: underline transparent 2px; transition: color var(--t-quick), text-decoration-color var(--t-quick); }
+  .md-sports button:hover { color: var(--ink); }
+  .md-sports button[aria-pressed='true'] { color: var(--ink); text-decoration-color: var(--accent); }
+  .tab-live { display: inline-block; margin-left: 0.35rem; color: var(--live); font-size: 0.85rem; }
+
+  .md-field { --edge: calc(max(0px, (100vw - var(--wrap)) / 2) + clamp(1.1rem, 4vw, 2.5rem)); --slant: 3%; --nudge: 0%; --split: calc(var(--to) + var(--nudge)); position: relative; height: clamp(21rem, 50vh, 28rem); overflow: hidden; isolation: isolate; background: var(--a); font-family: var(--print);
+    transition: --split 620ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .md-field::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--h); clip-path: polygon(0 0, calc(var(--split) + var(--slant)) 0, calc(var(--split) - var(--slant)) 100%, 0 100%); }
+  .md-field.is-dragging { transition: none; cursor: grabbing; }
+  .md-side { position: absolute; top: 0; bottom: 0; display: flex; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--hi); text-align: left; }
+  .md-home { left: 0; width: calc(var(--split) - var(--slant)); }
+  .md-away { right: 0; width: calc(100% - var(--split) - var(--slant)); justify-content: flex-end; color: var(--ai); text-align: right; }
+  .md-in { display: flex; flex-direction: column; justify-content: space-between; align-items: inherit; width: min(27vw, 22rem); height: 100%; padding-block: 1.8rem 1.4rem; }
+  .md-home .md-in { margin-left: var(--edge); align-items: flex-start; }
+  .md-away .md-in { margin-right: var(--edge); align-items: flex-end; }
+  .md-id { display: flex; flex-direction: column; gap: 0.9rem; align-items: inherit; }
+  .md-name { font-size: clamp(1.7rem, 3.3vw, 2.94rem); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+  .md-id .crest { width: 4.6rem; height: 4.6rem; padding: 0.7rem !important; border-radius: 50% !important; background: var(--grip) !important; }
+  .md-id .crest.no-logo { display: none; }
+  .md-score { line-height: 0.86; letter-spacing: 0; font-variant-numeric: lining-nums; }
+  .md-score.is-big { font-size: clamp(7rem, 15vw, 12.4rem); }
+  .md-score.is-mid { font-size: clamp(3.4rem, 7vw, 5.6rem); }
+  .md-score.is-long { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1; }
+  button.md-side { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button.md-side:focus-visible { outline: 3px solid currentColor; outline-offset: -10px; }
+  .md-field [aria-pressed='true'] .md-name { text-decoration: underline 3px; text-underline-offset: 0.16em; }
+  .md-seam { position: absolute; left: var(--split); top: 50%; z-index: 2; display: grid; place-items: center; min-width: 4.4rem; height: 3rem; padding: 0 1rem; border: 0; border-radius: 999px; translate: -50% -50%; background: var(--grip); color: var(--grip-ink); font: 650 1rem/1 var(--sans); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: var(--grip-lift); }
+  .md-seam:active { cursor: grabbing; }
+  .md-seam[aria-pressed='true'] { background: var(--grip-ink); color: var(--grip); }
+  .md-seam:focus-visible { outline: 3px solid var(--grip-ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--grip); }
+  @media (hover: hover) {
+    .md-field:has(button.md-home:hover) { --nudge: 2.5%; }
+    .md-field:has(button.md-away:hover) { --nudge: -2.5%; }
+  }
+  /* On arrival the line slides from level to the score. With nothing played yet it leans once, to show that it moves. */
+  @media (prefers-reduced-motion: no-preference) {
+    .md-field:not(.is-settled) { animation: md-pull 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .md-field.is-open:not(.is-settled):not(:has([aria-pressed='true'])) { animation: md-lean 1300ms 350ms cubic-bezier(0.45, 0, 0.25, 1); }
+    .md-score.is-new { animation: md-score 620ms cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .md-field { transition: none; } }
+  @keyframes md-pull { from { --split: 50%; } }
+  @keyframes md-lean { 40% { --split: 56%; } }
+  @keyframes md-score { from { clip-path: inset(0 0 100% 0); translate: 0 0.35em; } to { clip-path: inset(-20%); translate: 0 0; } }
+
+  .md-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 2rem; align-items: baseline; padding: 1.1rem 0 0; outline: none; }
+  .md-caption p { margin: 0; }
+  .md-status { font: 650 1.3rem/1.3 var(--sans); }
+  .md-status.is-live, .md-when.is-live { color: var(--live); }
+  .md-what { grid-column: 1; color: var(--muted); }
+  .md-yours { grid-column: 2; grid-row: 1; font-weight: 550; text-align: right; }
+  .md-full { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); }
+  .md-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin: 1.8rem 0 2.6rem; }
+  .md-tiles:empty { display: none; }
+  .md-tile { min-width: 0; padding: 0; border: 0; background: none; color: var(--ink-2); font: 550 0.9rem/1.2 var(--sans); text-align: left; cursor: pointer; touch-action: manipulation; }
+  .md-mini { position: relative; display: block; height: 5.2rem; overflow: hidden; border-radius: var(--radius); background: linear-gradient(172deg, var(--h) calc(25% + var(--to) / 2 - 0.4px), var(--a) calc(25% + var(--to) / 2 + 0.4px)); transition: transform 200ms var(--ease-out); }
+  .mh, .ma { position: absolute; display: flex; gap: 0.4rem; font: 650 1.05rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .mh { left: 0.7rem; top: 0.7rem; color: var(--hi); }
+  .ma { right: 0.7rem; bottom: 0.7rem; color: var(--ai); }
+  .mh b, .ma b { font-weight: 750; }
+  .md-when { display: block; margin-top: 0.45rem; padding-bottom: 0.3rem; border-bottom: 2px solid transparent; }
+  .md-tile[aria-pressed='true'] .md-when { border-color: var(--accent); }
+  @media (hover: hover) { .md-tile:hover .md-mini { transform: translateY(-3px); } }
+
+  .md-more { border-top: 1px solid var(--line); }
+  .md-more:last-child { border-bottom: 1px solid var(--line); }
+  .md-more summary { display: flex; align-items: center; min-height: 3.6rem; font: 600 1.15rem/1.2 var(--sans); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .md-more summary::-webkit-details-marker { display: none; }
+  .md-more summary::after { content: ''; width: 0.55rem; height: 0.55rem; margin: -0.25rem 0.3rem 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 200ms var(--ease-out); }
+  .md-more[open] > summary::after, .md-league[open] > summary::after { rotate: 225deg; }
+  .md-more summary:hover { color: var(--accent); }
+  .md-n { margin-left: 0.6rem; color: var(--muted); font-weight: 450; font-size: 0.95rem; }
+  .md-body { max-width: 46rem; padding: 0 0 1.2rem; }
+  .md-league summary { min-height: 3rem; font-size: 1rem; }
+  .md-only { margin: 0 0 0.3rem; font: 550 1rem/1.3 var(--sans); letter-spacing: 0; color: var(--muted); }
+  .md-body .match-link { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+  @media (hover: hover) { .md-body .match-link:hover { background: var(--paper-2); } }
+  .md-guide { margin: 1.8rem 0 0; }
+  .md-tally { margin: 0.8rem 0 0; font-weight: 600; }
+  .md-foot { margin: 0.8rem 0 3rem; color: var(--muted); font-size: 0.9rem; }
+  .md-none { display: none; padding: 2rem 0; color: var(--muted); }
+  .is-empty .md-none { display: block; }
+  .is-empty :is(#md-field, .md-caption, .md-tiles) { display: none; }
+
+  /* Phones: one team above the other, and the line goes up and down. */
+  @media (max-width: 640px) {
+    .md-head { padding-block: 0.4rem 0.8rem; }
+    .md-sports { gap: 0 1.2rem; }
+    .md-field { --slant: 4%; height: 23rem; }
+    .md-field::before { clip-path: polygon(0 0, 100% 0, 100% calc(var(--split) - var(--slant)), 0 calc(var(--split) + var(--slant))); }
+    .md-side, .md-away { left: 0; right: 0; width: auto; text-align: left; }
+    .md-home { bottom: auto; height: calc(var(--split) - var(--slant)); }
+    .md-away { top: auto; height: calc(100% - var(--split) - var(--slant)); align-items: flex-end; }
+    .md-in, .md-home .md-in, .md-away .md-in { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 0.8rem; width: 100%; height: auto; margin: 0; padding: 1.1rem clamp(1.1rem, 4vw, 2.5rem); }
+    .md-away .md-in { align-items: flex-end; }
+    .md-id { flex-direction: row; align-items: center; gap: 0.7rem; min-width: 0; }
+    .md-id .crest { width: 3rem; height: 3rem; padding: 0.45rem !important; }
+    .md-name { font-size: clamp(1.5rem, 7vw, 1.81rem); overflow-wrap: break-word; hyphens: auto; }
+    .md-score.is-big { font-size: 5rem; }
+    .md-score.is-mid { font-size: 2.6rem; }
+    .md-score.is-long { font-size: 1.45rem; flex: none; max-width: 46%; text-align: right; }
+    .md-seam { left: 50%; top: var(--split); }
+    span.md-seam svg { rotate: 90deg; }
+    .md-caption { grid-template-columns: 1fr; gap: 0.2rem; }
+    .md-yours, .md-full { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
+    .md-yours:empty { display: none; }
+    .md-full { display: inline-flex; align-items: center; min-height: 44px; }
+    .md-tiles { gap: 0.5rem; margin: 1.2rem 0 1.8rem; }
+    .md-mini { height: 4.4rem; }
+    .mh, .ma { gap: 0.25rem; font-size: 0.82rem; letter-spacing: -0.01em; }
+    .mh { left: 0.4rem; top: 0.5rem; } .ma { right: 0.4rem; bottom: 0.5rem; }
+    .md-when { font-size: 0.8rem; }
+  }
+</style>

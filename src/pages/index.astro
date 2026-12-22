@@ -285,12 +285,12 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
 </style>
 
-<script define:vars={{ api: SITE.scoresApi, initial: matches, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), fi }}>
-  window.__pwScores = { api, initial };
+<script define:vars={{ api: SITE.scoresApi, quotes: QUOTES, facts: FACTS, guesses: GUESSES, qi: QUOTES.indexOf(quote), gi: GUESSES.indexOf(guess), fi }}>
+  window.__pwScores = { api };
   window.__pwDaily = { quotes, facts, guesses, qi, gi, fi };
 </script>
 <script>
-  import { startScores } from '../lib/scores-client';
+  import { startHomeScores } from '../lib/scores-client';
   import { initGuess } from '../lib/guess';
   import { startSky } from '../lib/sky-fx';
   import { startPrint, reprint, fitQuote } from '../lib/print';
@@ -352,5 +352,5 @@ const quoteWords = `“${quote.text}”`.split(' ');
     $('due-n').textContent = n === 1 ? '1 idea is ready for a quick check.' : `${n} ideas are ready for a quick check.`; $('due-row').hidden = false;
   });
   const el = document.getElementById('home-scores'); const cfg = (window as any).__pwScores;
-  if (el && cfg) startScores({ api: cfg.api, mode: 'home', el, initial: cfg.initial });
+  if (el && cfg) startHomeScores(el, cfg.api);
 </script>
