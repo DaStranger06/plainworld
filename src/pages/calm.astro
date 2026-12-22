@@ -1045,9 +1045,15 @@ const calmLd = [
     veil.style.setProperty('--veil', r.veil); veil.style.setProperty('--veil-ink', isDarkHex(r.veil) ? '#fff8e0' : '#2b2520');
     veilIcon.setAttribute('d', r.icon); veilName.textContent = r.name;
     document.getElementById('slab-icon')!.setAttribute('d', r.icon); document.getElementById('slab-name')!.textContent = r.name;
+    const sc = scenes.find((x) => x.dataset.room === r.id); if (sc) wake(sc); // start loading under the veil
   };
+  // Only the first room's painting loads with the page (phones were fetching all eight before the
+  // first one showed). A room's painting loads when you open it, and the rest once the page is idle.
+  const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', im.dataset.href!); im.removeAttribute('data-href'); });
+  addEventListener('load', () => setTimeout(() => scenes.forEach(wake), 2500), { once: true });
   const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
+    if (on) wake(sc);
     sc.classList.toggle('active', on);
     sc.setAttribute('aria-hidden', String(!on));
     sc.querySelectorAll<HTMLElement>('[tabindex]').forEach((el) => (el.tabIndex = on && el.dataset.tab !== '-1' ? 0 : -1));

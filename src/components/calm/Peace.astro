@@ -5,8 +5,8 @@
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 <svg class="scene" data-room="peace" viewBox="0 0 960 540" role="group" aria-label="A painted tea room open onto an autumn garden with a maple and a stone water basin">
-  <image class="pc-night" href={`${base}art/peace-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
-  <image class="pc-day" href={`${base}art/peace-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="pc-night" data-href={`${base}art/peace-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="pc-day" data-href={`${base}art/peace-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
   <rect class="lk-dusk st-wash" width="960" height="540" pointer-events="none" />
   <!-- Maple: tap for birds -->
   <g class="pc-maple" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">

@@ -30,8 +30,8 @@ const art = (l: string) => `${base}art/prayer-${l}-1920.webp`;
     <!-- The painted lattice and frame, laid back over the live palm, moon and rain -->
     <mask id="pr-latmask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540"><path d={LATTICE} fill="none" stroke="#fff" stroke-width="4.5" /><path d={ARCH} fill="none" stroke="#fff" stroke-width="11" /></mask>
   </defs>
-  <image class="pr-night" href={art('night')} width="960" height="540" preserveAspectRatio="none" />
-  <image class="pr-day" href={art('day')} width="960" height="540" preserveAspectRatio="none" />
+  <image class="pr-night" data-href={art('night')} width="960" height="540" preserveAspectRatio="none" />
+  <image class="pr-day" data-href={art('day')} width="960" height="540" preserveAspectRatio="none" />
   <rect class="lk-dusk st-wash" width="960" height="540" pointer-events="none" />
 
   <!-- Window: rain on the glass, the moon at night and the palm outside, behind the painted lattice -->
@@ -45,8 +45,8 @@ const art = (l: string) => `${base}art/prayer-${l}-1920.webp`;
     <Rain x={390} y={40} w={180} h={270} seed={31} />
   </g>
   <g mask="url(#pr-latmask)" pointer-events="none">
-    <image class="pr-night" href={art('night')} width="960" height="540" preserveAspectRatio="none" />
-    <image class="pr-day" href={art('day')} width="960" height="540" preserveAspectRatio="none" />
+    <image class="pr-night" data-href={art('night')} width="960" height="540" preserveAspectRatio="none" />
+    <image class="pr-day" data-href={art('day')} width="960" height="540" preserveAspectRatio="none" />
   </g>
 
   <!-- Window light on the floor: the arch and its lattice, laid flat. Moved by script with the sun. -->

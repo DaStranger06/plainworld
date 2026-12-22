@@ -48,7 +48,7 @@ const pines = (w: number, base: number, n: number) => Array.from({ length: n * 2
     </g>
     <!-- Lights from a passing station flicker across the glass -->
     <g class="tr-passing" pointer-events="none" clip-path="url(#tr-pane)"><rect x="250" y="90" width="460" height="220" /></g>
-    <image href={`${base}art/train-room-1920.webp`} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
+    <image data-href={`${base}art/train-room-1920.webp`} width="960" height="540" preserveAspectRatio="none" mask="url(#tr-room-mask)" pointer-events="none" />
     <!-- Lamp off: the compartment falls dark, lit only from the window -->
     <rect class="tr-dim" width="960" height="540" pointer-events="none" />
     <path class="tr-shade-off" d="M114 214h42l-8 18h-26z" pointer-events="none" />
