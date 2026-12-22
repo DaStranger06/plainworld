@@ -97,8 +97,8 @@ export const PAGES = {
   ask: { name: 'Rabbit Hole', en: 'Ask' },
   games: { name: 'Arcade', en: 'Games' },
   scores: { name: 'Matchday', en: 'Scores' },
-  nook: { name: 'Hideout', en: 'Nook' },
-  hangout: { name: 'Night Owl', en: 'Hangout' },
+  nook: { name: 'Hideout', en: 'Calm rooms' },
+  hangout: { name: 'Night Owl', en: 'Café' },
   shelf: { name: 'Stash', en: 'Your shelf' },
 } as const;
 export type PageKey = keyof typeof PAGES;

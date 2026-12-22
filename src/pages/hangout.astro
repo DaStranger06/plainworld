@@ -33,13 +33,13 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   { i: HOUSE, name: 'House band', artist: 'Played live on your phone', cover: HOUSE_COVER, n: 3, fresh: false }];
 ---
 
-<Base nativeScroll title="Hangout" description="A late-night jazz café you share with whoever is up. Pick a record, order a coffee, or play along with the band on piano, bass, sax or brushes.">
+<Base nativeScroll title="Night Owl: a late-night jazz café" description="A late-night jazz café you share with whoever is up. Pick a record, order a coffee, or play along with the band on piano, bass, sax or brushes.">
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
   <meta name="pw-art-base" content="/" slot="head" />
   <link rel="preload" as="image" href={`/art/owl-room-1400.webp${ART_V}`} slot="head" />
-  <section class="hang" id="hang" aria-label="The Hangout cafe">
-    <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
+  <section class="hang" id="hang" aria-label="The Night Owl café">
+    <h1 class="sr-only">{PAGES.hangout.name}: a late-night café</h1>
     <canvas id="hang-canvas" role="img" aria-label="A painted jazz café at night: rain over the city through half-closed blinds, a saxophone and an upright bass on a small stage, a piano under the window, a snare drum, a gramophone, a barista at a counter with an espresso machine under two hanging lamps, a cat asleep on the sill, and café tables around a round rug. Each visitor is a small light in their own colour."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
