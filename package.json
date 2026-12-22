@@ -11,7 +11,7 @@
     "validate": "node scripts/validate-content.mjs && node scripts/check-slop.mjs",
     "new:news": "node scripts/new-post.mjs news",
     "new:basics": "node scripts/new-post.mjs basics",
-    "check:site": "node scripts/check-site.mjs",
+    "check:site": "node --experimental-strip-types scripts/check-site.mjs",
     "shoot": "node scripts/shoot.mjs",
     "paint": "node scripts/paint-scenes.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.ts"
@@ -44,5 +44,8 @@
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.15"
   }
 }

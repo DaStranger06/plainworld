@@ -2,7 +2,8 @@
 // Quick read: the guide as one idea per card, with a one-tap question every two cards.
 // For readers who skim: the point of each section first, the rest only on tap, and a question
 // to pull it back out of memory (retrieval practice helps ADHD learners as much as anyone).
-// Cards are built in the browser from the guide's own sections, so every guide gets them.
+// Cards are built in the browser from the guide's own sections (src/lib/quick-cards.ts), so every
+// guide gets them. check:site builds every page's cards too and fails on a broken one.
 interface Q { q: string; options: string[]; answer: number; why: string }
 interface Props { quiz: Q[]; url: string; kind?: 'guide' | 'story' }
 const { quiz, url, kind = 'guide' } = Astro.props;
@@ -25,34 +26,22 @@ const { quiz, url, kind = 'guide' } = Astro.props;
 
 <script>
   import { lend } from '../lib/review';
+  import { ideaCards, type IdeaCard } from '../lib/quick-cards';
   type Q = { q: string; options: string[]; answer: number; why: string };
-  type Card = { kind: 'idea'; title: string; short: string; full: string } | { kind: 'q'; q: Q } | { kind: 'end' };
+  type Card = { kind: 'idea'; c: IdeaCard } | { kind: 'q'; q: Q } | { kind: 'end' };
   const dlg = document.querySelector<HTMLDialogElement>('[data-qc]');
   const open = document.querySelector<HTMLButtonElement>('[data-qc-open]');
   const prose = document.querySelector<HTMLElement>('.prose');
   if (dlg && open && prose) {
     const quiz: Q[] = JSON.parse(dlg.querySelector('[data-qc-quiz]')!.textContent || '[]');
-    // One card per h2 section: its first paragraph or list, cut to a couple of sentences.
-    const cut = (t: string, n = 190) => { if (t.length <= n) return t; const s = t.slice(0, n); const end = Math.max(s.lastIndexOf('. '), s.lastIndexOf('? ')); return (end > 60 ? s.slice(0, end + 1) : s.slice(0, s.lastIndexOf(' ')) + '…'); };
-    const ideas: Card[] = [];
-    const intro = prose.querySelector(':scope > p'); if (intro && intro !== prose.querySelector('h2 ~ p')) ideas.push({ kind: 'idea', title: 'The point', short: cut(intro.textContent!.trim(), 220), full: '' });
-    prose.querySelectorAll('h2').forEach((h) => {
-      const parts: Element[] = []; let n = h.nextElementSibling; while (n && n.tagName !== 'H2') { parts.push(n); n = n.nextElementSibling; }
-      const first = parts.find((p) => /^(P|UL|OL)$/.test(p.tagName)); if (!first) return;
-      let short = '';
-      const bullets = (l: Element) => [...l.querySelectorAll(':scope > li')].slice(0, 4).map((li) => '• ' + (li.querySelector(':scope > strong')?.textContent?.trim() || cut(li.textContent!.trim(), 90))).join('\n');
-      if (first.tagName === 'P') { const t = first.textContent!.trim(); const after = first.nextElementSibling;
-        short = t.endsWith(':') && after && /^(UL|OL)$/.test(after.tagName) ? t + '\n' + bullets(after) : cut(t); }
-      else short = bullets(first);
-      ideas.push({ kind: 'idea', title: h.textContent!.trim(), short, full: parts.map((p) => p.outerHTML).join('') });
-    });
+    const ideas: Card[] = ideaCards(prose).map((c) => ({ kind: 'idea', c }));
     const cards: Card[] = []; let qi = 0;
     ideas.forEach((c, i) => { cards.push(c); if (i % 2 === 1 && qi < quiz.length) cards.push({ kind: 'q', q: quiz[qi++] }); });
     while (qi < quiz.length && qi < 2) cards.push({ kind: 'q', q: quiz[qi++] });
     cards.push({ kind: 'end' });
     if (ideas.length >= 3) {
       open.hidden = false;
-      dlg.querySelector('[data-qc-n]'); open.querySelector('[data-qc-n]')!.textContent = `${cards.length - 1} cards · about ${Math.max(1, Math.round(cards.length * 0.25))} min`;
+      open.querySelector('[data-qc-n]')!.textContent = `${cards.length - 1} cards · about ${Math.max(1, Math.round(cards.length * 0.25))} min`;
     }
     const stage = dlg.querySelector<HTMLElement>('[data-qc-stage]')!, fill = dlg.querySelector<HTMLElement>('[data-qc-fill]')!;
     const next = dlg.querySelector<HTMLButtonElement>('[data-qc-next]')!, back = dlg.querySelector<HTMLButtonElement>('[data-qc-back]')!;
@@ -63,8 +52,17 @@ const { quiz, url, kind = 'guide' } = Astro.props;
       back.disabled = at === 0; next.hidden = c.kind === 'end'; next.textContent = c.kind === 'q' ? 'Skip' : 'Next';
       const el = document.createElement('div'); el.className = 'qc-card'; el.style.setProperty('--dir', String(dir));
       if (c.kind === 'idea') {
-        el.innerHTML = `<p class="qc-k">${at + 1} of ${cards.length - 1}</p><h2>${esc(c.title)}</h2><p class="qc-short">${esc(c.short)}</p>` + (c.full ? `<button type="button" class="qc-more">Show the details</button><div class="qc-full" hidden>${c.full}</div>` : '');
-        el.querySelector('.qc-more')?.addEventListener('click', (e) => { (e.currentTarget as HTMLElement).hidden = true; (el.querySelector('.qc-full') as HTMLElement).hidden = false; });
+        const i = c.c, tag = i.ordered ? 'ol' : 'ul';
+        const lead = i.lead ? i.lead.split('\n').map((t) => `<p>${esc(t)}</p>`).join('') : '';
+        const list = i.items.length ? `<${tag}>${i.items.map((x) => `<li>${x.label ? `<strong>${esc(x.label)}</strong>` : ''}${esc(x.text.slice(x.label.length))}</li>`).join('')}</${tag}>` : '';
+        const more = i.more ? `<p class="qc-left">${i.more} more in the details.</p>` : '';
+        el.innerHTML = `<p class="qc-k">${at + 1} of ${cards.length - 1}</p><h2>${esc(i.title)}</h2><div class="qc-short">${lead}${list}${i.block}${more}</div>` + (i.full ? `<button type="button" class="qc-more">Show the details</button><div class="qc-full" tabindex="-1" hidden>${i.full}</div>` : '');
+        // The details hold the whole section, so they take the summary's place.
+        el.querySelector('.qc-more')?.addEventListener('click', (e) => {
+          const full = el.querySelector<HTMLElement>('.qc-full')!;
+          (e.currentTarget as HTMLElement).hidden = true; el.querySelector<HTMLElement>('.qc-short')!.hidden = true;
+          full.hidden = false; full.focus({ preventScroll: true }); stage.scrollTop = 0;
+        });
       } else if (c.kind === 'q') {
         el.innerHTML = `<p class="qc-k">Quick question</p><h2>${esc(c.q.q)}</h2><div class="qc-opts">${c.q.options.map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="qc-why" hidden></p>`;
         el.querySelectorAll<HTMLButtonElement>('.qc-opts button').forEach((b) => b.addEventListener('click', () => {
@@ -115,9 +113,20 @@ const { quiz, url, kind = 'guide' } = Astro.props;
   @keyframes qc-in { from { opacity: 0; transform: translateX(calc(var(--dir) * 24px)); } }
   .qc-k { margin: 0 0 0.6rem; font: 600 0.9rem var(--sans); color: var(--muted); }
   .qc-card h2 { margin: 0 0 1rem; font: 400 clamp(1.8rem, 6vw, 2.4rem)/1.08 var(--print); letter-spacing: -0.015em; text-wrap: balance; }
-  .qc-short { margin: 0; font: 400 1.3rem/1.45 var(--serif); white-space: pre-line; }
+  .qc-short { margin: 0; font: 400 1.3rem/1.45 var(--serif); }
+  .qc-short > * { margin: 0 0 0.8rem; }
+  .qc-short > :last-child { margin-bottom: 0; }
+  .qc-short :is(ul, ol) { padding-left: 1.4rem; font-size: 1.15rem; }
+  .qc-short li { margin: 0 0 0.6rem; padding-left: 0.2rem; }
+  .qc-short li::marker { color: var(--muted); }
+  .qc-short .qc-left { font: 500 1rem var(--sans); color: var(--muted); }
+  .qc-card table { display: block; overflow-x: auto; border-collapse: collapse; font: 400 1rem/1.45 var(--sans); }
+  .qc-card :is(th, td) { padding: 0.55rem 0.8rem 0.55rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .qc-card pre { overflow-x: auto; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 2px; font: 400 0.9rem/1.55 var(--mono); }
+  .qc-full:focus { outline: none; }
   .qc-more { margin-top: 1.2rem; border: 0; background: none; padding: 0.4rem 0; color: var(--ink); font: 650 1rem var(--sans); text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
   .qc-full { margin-top: 1rem; font: 400 1.05rem/1.6 var(--serif); }
+  .qc-full img { max-width: 100%; height: auto; }
   .qc-full :is(p, ul, ol, table) { margin: 0 0 0.9rem; }
   .qc-opts { display: grid; gap: 0.6rem; }
   .qc-opts button { text-align: left; padding: 0.9rem 1rem; border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: var(--radius); background: none; color: var(--ink); font: 550 1.1rem/1.35 var(--sans); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
