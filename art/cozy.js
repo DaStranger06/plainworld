@@ -108,7 +108,8 @@ for (let k = 0; k < 8; k++) { x.fillStyle = ['#c43c2a', '#2a3b5c', '#e0b45a', '#
 x.fillStyle = '#2b1d16'; x.fillRect(306, 302, 80, 15);
 x.fillStyle = '#121010'; x.beginPath(); x.ellipse(338, 302, 27, 5.5, 0, 0, 7); x.fill();
 x.fillStyle = '#b8402e'; x.beginPath(); x.ellipse(338, 302, 6, 1.4, 0, 0, 7); x.fill();
-P.stroke([[378, 297], [366, 300], [352, 303]], '#cfc6b4', 1.5, 1.1);
+// The tone arm is live in Cozy.astro (it swings onto the record when music plays).
+x.fillStyle = '#3a2a20'; x.beginPath(); x.ellipse(378, 297, 3.2, 1.6, 0, 0, 7); x.fill();
 
 // --- a framed print above the record player: an original little mountain at dusk
 x.fillStyle = '#2a1a12'; x.fillRect(300, 176, 84, 66); x.fillStyle = '#e4d6bb'; x.fillRect(306, 182, 72, 54);

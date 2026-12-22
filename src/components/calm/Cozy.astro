@@ -4,8 +4,9 @@
 // (the top of the window for thunder), the curtains for wind, the record player for music, the stove
 // for fire, the kettle for running water, the cat for purring and the floor lamp to switch it.
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const NIGHT = `${base}art/cozy-night-1920.webp`;
-const DAY = `${base}art/cozy-day-1920.webp`;
+// ?v= changes whenever the painting is redrawn, so a cached old picture never shows under new live parts.
+const NIGHT = `${base}art/cozy-night-1920.webp?v=2`;
+const DAY = `${base}art/cozy-day-1920.webp?v=2`;
 // Rain on the window glass (x 436-684, y 100-300). One tile of streaks repeated down the glass, so
 // moving the layer by one tile loops with no jump (the shared fall-far and fall-near keyframes).
 let seed = 11;
@@ -90,6 +91,9 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
 
   <!-- The record turning: a sheen line spins in a circle squashed to the record's perspective -->
   <g transform="translate(338 302) scale(1 .2)" pointer-events="none"><g class="cz-spin"><path d="M0-24V-8M0 8V24" /></g></g>
+  <!-- The tone arm, drawn from above and squashed like the record: it rests beside the record and
+       swings the needle onto it before the music starts (the cue-lofi class, set in calm.astro). -->
+  <g transform="translate(338 302) scale(1 .2)" pointer-events="none"><g class="cz-arm"><path d="M40-25L18 2" /><path class="cz-head" d="M18 2l-5 6" /></g></g>
 
   <!-- Steam: the mug always, the kettle when running water is on -->
   <g class="cz-steam mug" filter="url(#cz-steam)" pointer-events="none"><path d="M888 468c-6-8 6-14 0-22s6-14 0-22" /><path d="M900 470c-5-7 5-12 0-19s5-12 0-19" /></g>
@@ -155,6 +159,12 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
   .calm .cz-spin path { stroke: #d8cfc0; stroke-width: 2.4; stroke-linecap: round; opacity: 0; transition: opacity 0.6s; }
   .calm.on-lofi .cz-spin path { opacity: 0.45; }
   .calm.on-lofi .cz-spin { animation: spin 1.8s linear infinite; }
+  .calm .cz-arm { transform-origin: 40px -25px; transform: rotate(-38deg); transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1); }
+  .calm .cz-arm path { fill: none; stroke: #cfc6b4; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .calm .cz-arm .cz-head { stroke: #e8e0d0; stroke-width: 2.6; }
+  .calm.cue-lofi .cz-arm, .calm.on-lofi .cz-arm { transform: none; }
+  @media (max-width: 760px) { .calm .cz-arm path { stroke-width: 1; } .calm .cz-arm .cz-head { stroke-width: 1.6; } }
+  @media (prefers-reduced-motion: reduce) { .calm .cz-arm { transition-duration: 0.01s; } }
   /* Steam */
   .calm .cz-steam path { fill: none; stroke: #efe4d4; stroke-width: 3; stroke-linecap: round; opacity: 0; }
   .calm .cz-steam.mug path { animation: cz-rise 5.5s ease-out infinite; }

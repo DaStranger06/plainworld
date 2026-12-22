@@ -28,6 +28,10 @@ export class Jukebox {
     }
   }
   get el() { return this.els[this.cur]; }
+  /** The song is on its way but not sounding yet. */
+  get loading() { return this.on && !!this.playing && (this.el.paused || this.el.readyState < 3); }
+  /** Call inside a tap: iPhones only let an audio element play later if a tap touched it first. */
+  unlock() { for (const el of this.els) if (!el.src) el.load(); }
   now() { return Date.now() + this.skew; }
 
   set(st: JbState, serverNow?: number) {
@@ -36,6 +40,7 @@ export class Jukebox {
     this.playing = null; this.sync(true);
   }
   setOn(on: boolean) {
+    if (on && this.on) return; // already playing: do not load the song twice
     this.on = on;
     if (!on) { for (const el of this.els) this.fade(el, 0, 0.4, true); this.onHouse?.(null); this.playing = null; clearInterval(this.timer); this.timer = 0; return; }
     this.playing = null; this.sync(true);
@@ -62,23 +67,28 @@ export class Jukebox {
       // Drifted (buffering, a slow phone)? Jump back to where the room is.
       const el = this.el;
       if (this.on && !el.paused && Math.abs(el.currentTime - w.off) > 6 && el.seekable.length) el.currentTime = w.off;
-      if (this.on && el.paused && el.readyState >= 2) el.play().catch(() => {});
+      if (this.on && el.paused && !el.ended && el.readyState >= 2) el.play().then(() => { if (this.el === el && this.on) this.fade(el, this.vol, 1.2); }).catch(() => {});
       return;
     }
-    if (same && force && w.left < 2.5) { window.setTimeout(() => this.sync(true), w.left * 1000 + 300); return; }
+    if (same && force && w.left < 6) { window.setTimeout(() => this.sync(true), w.left * 1000 + 300); return; }
     if (same) return;
-    this.playing = { s: w.s, i: w.i, at: this.state.at };
+    const mine = this.playing = { s: w.s, i: w.i, at: this.state.at };
     this.onTrack?.(w.s, w.i, tr);
     if (!this.on) return;
     const prev = this.el; this.cur = 1 - this.cur; const el = this.el;
     this.fade(prev, 0, 1.2, true);
+    clearInterval(this.fades.get(el)); // it may still be fading out, which would end in a pause
     el.src = trackUrl(tr); el.volume = 0;
-    const start = () => {
-      const pos = this.where();
-      if (pos && pos.i === w.i && pos.off > 1 && pos.off < tr.len - 2) { try { el.currentTime = pos.off; } catch {} }
-      el.play().then(() => this.fade(el, this.vol, 1.5)).catch(() => {});
+    // Skipped again while this one was loading? Then it must never start, or two songs overlap.
+    const current = () => this.playing === mine && this.el === el && this.on;
+    const seek = () => {
+      const pos = current() ? this.where() : null;
+      // A few seconds late is fine, and starting at the top is much quicker than jumping ahead.
+      if (pos && pos.i === w.i && pos.off > 5 && pos.off < tr.len - 2) { try { el.currentTime = pos.off; } catch {} }
     };
-    if (el.readyState >= 1) start(); else el.addEventListener('loadedmetadata', start, { once: true });
+    if (el.readyState >= 1) seek(); else el.addEventListener('loadedmetadata', seek, { once: true });
+    // Asked for straight away, while the tap still counts: phones refuse a play() that comes later.
+    el.play().then(() => { if (current()) this.fade(el, this.vol, 1.2); }).catch(() => {});
   }
   /** A track would not load: play the next one here (the rest of the room is unaffected). */
   skipLocal() {

@@ -785,6 +785,11 @@ const calmLd = [
   const set = async (id: SoundId, on: boolean) => {
     if (on && id === 'lofi' && sacred()) { showChip('No music in the prayer room', 3000); return; }
     const e = await engine();
+    // In the Cozy room the needle goes down onto the record first, then the music starts.
+    if (on && id === 'lofi' && !state.has('lofi') && document.querySelector('.scene.active .cz-arm') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      room.classList.add('cue-lofi'); await new Promise((r) => setTimeout(r, 750));
+    }
+    room.classList.remove('cue-lofi');
     e.ch[id].vol = +sliders[id].value;
     e.set(id, on);
     on ? state.add(id) : state.delete(id);
