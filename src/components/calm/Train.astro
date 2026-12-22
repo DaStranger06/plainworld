@@ -163,6 +163,7 @@ const ICON = ['M-9 5Q-4-5 1 2Q5-3 9 5z', 'M0-9L6 1H3L8 7H-8L-3 1H-6z', 'M-6 7V-4
   /* Outside: four places, then the lineside */
   .calm .tr-land { display: none; } .calm .tr-land.on { display: inline; } .calm .tr-out { pointer-events: all; }
   .calm .tr-land .far > path { fill: #2f3a62; } .calm .tr-land .mid > path { fill: #1d2a48; } .calm .tr-land .pane { fill: #14182c; } .calm .tr-land .on .pane, .calm .tr-land .hull ~ .pane { fill: #ffc96e; }
+  .calm .tr-out .body { transform-box: fill-box; transform-origin: 50% 100%; } /* leap and turn on their own feet */
   .calm .tr-cottage .body { fill: #3e3a56; } .calm .tr-cottage .roof { fill: #17162a; } .calm .tr-land .wall { fill: none !important; stroke: #46506e; stroke-width: 3; }
   .calm .tr-land .wool { fill: #e6e0d6; } .calm .tr-land .face { fill: #2a2636; } .calm .tr-land .leg { stroke: #2a2636; stroke-width: 2.4; }
   .calm [data-land='wood'] .far > path { fill: #3a4672; } .calm [data-land='wood'] .far > .cap { fill: #d4dcee; } .calm [data-land='wood'] .mid > .snow { fill: #a9b6d4; } .calm .tr-land .fir { fill: #1c2f46; } .calm .tr-land .load { fill: #e4eaf6; transition: opacity 0.5s; } .calm .tr-land .shed .load { opacity: 0; }
