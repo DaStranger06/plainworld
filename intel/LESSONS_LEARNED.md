@@ -21,3 +21,4 @@ Siam's corrections and the principle behind each. Read before any Sekai task.
 | 2026-12-22 | Hideout rooms opened over a half-loaded painting on slow connections | A room's door stays shut until its painting has decoded; test room switching with the paintings held back |
 | 2026-12-22 | Dragging things in a room scrolled the page on phones | Browsers ignore touch-action on parts of an SVG; block the scroll from the room element (src/lib/calm-drag.ts) |
 | 2026-12-22 | Stretching a copy of the painted curtains to close them also stretched the picture frame, and they never met | When a painted thing has to change shape, draw it live from the same shape the painting uses (src/lib/cozy.ts) |
+| 2026-12-22 | Circling the singing bowl with the arrow keys also walked the visitor out of the room | A thing that uses arrow keys must stop them reaching the page; run every keyboard test to the end and look at the last screenshot |
