@@ -1,0 +1,9 @@
+/* The scale (src/lib/games/scale.ts) */
+.sc { display: block; width: 100%; height: auto; overflow: visible; }
+.sc-post, .sc-beam, .sc-pan, .sc-pin { fill: var(--ink); }
+.sc-pin { stroke: var(--paper); stroke-width: 4; }
+.sc-cord { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.sc-weight, .sc-small { fill: var(--accent); stroke: var(--paper); stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+.sc-label { fill: var(--paper); font-family: var(--sans); font-weight: 700; }
+.sc-small.drop { animation: sc-drop 240ms cubic-bezier(.4, 0, .8, .6); }
+@keyframes sc-drop { from { translate: 0 -120px; } }

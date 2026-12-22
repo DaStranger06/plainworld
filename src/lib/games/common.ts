@@ -1,5 +1,5 @@
 // Shared helpers for the games: a daily seed (same puzzles for everyone on a UTC day),
-// best scores kept in this browser, tiny synthesised sounds and a haptic tick.
+// best rounds kept in this browser, tiny synthesised sounds and a haptic tick.
 
 export const todayKey = () => new Date().toISOString().slice(0, 10);
 
@@ -57,7 +57,7 @@ export function markSeen<T>(game: string, items: T[], id: (t: T) => string) {
 /** Played today's shared set already? Then the game should open on a fresh set instead. */
 export const playedToday = (game: string) => read(game).last === todayKey();
 
-// ---------- streak ----------
+// ---------- days played ----------
 /** Days with at least one game finished. Kept under the `_days` key. We show the total, which never
  *  resets: a streak that breaks punishes a missed day, and guilt is not why anyone should come back. */
 export function markDay() {
@@ -69,11 +69,6 @@ export function markDay() {
 }
 /** All the days you have played, in any order. */
 export const daysPlayed = (): number => read('_days').total ?? read('_days').today ?? 0;
-export function streak(): { now: number; best: number } {
-  const d = read('_days'), t = todayKey(), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  const alive = d.last === t || d.last === y;
-  return { now: alive ? d.today ?? 0 : 0, best: d.best ?? 0 };
-}
 
 // ---------- sharing ----------
 /** Share a plain-text result: the phone's share sheet, or copy to the clipboard. Returns what happened. */
@@ -142,15 +137,35 @@ export function soundToggle() {
 }
 
 /** Show the stored best in GameShell. */
-export function showBest(game: string, fmt: (n: number) => string) {
+export function showBest(game: string, fmt: (n: number) => string, lead = 'Your best: ') {
   const el = document.querySelector<HTMLElement>('[data-best]');
   const r = read(game);
-  if (el && r.best != null) { el.textContent = `Your best: ${fmt(r.best)}`; el.hidden = false; }
+  if (el && r.best != null) { el.textContent = lead + fmt(r.best); el.hidden = false; }
 }
 
-/** Time until the next UTC midnight, e.g. "5 h 12 min". */
-export function untilTomorrow() {
-  const now = new Date(); const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  const m = Math.round((next - now.getTime()) / 60000);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+/** Older versions scored some games by the clock. Forget those times once, so they are not read as the new score. */
+export function dropClockBest(game: string) {
+  const r = read(game);
+  if (r.extra?.noClock) return;
+  write(game, { best: undefined, extra: { ...r.extra, noClock: true } });
+}
+
+/** A round is done: strips of cut paper in the page's own colours drop once and are gone. Always the same, never a prize. */
+export function finale() {
+  sfx.done(); buzz([10, 40, 10]);
+  if (reduced()) return;
+  const css = getComputedStyle(document.body), cols = ['--ink', '--accent', '--card'].map((v) => css.getPropertyValue(v).trim());
+  const c = document.createElement('canvas'), x = c.getContext('2d')!, w = innerWidth, h = innerHeight, k = Math.min(2, devicePixelRatio || 1);
+  c.width = w * k; c.height = h * k; c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
+  document.body.appendChild(c); x.scale(k, k);
+  const bits = Array.from({ length: 54 }, (_, i) => ({ x: Math.random() * w, y: -20 - Math.random() * h * 0.35, v: h * (0.5 + Math.random() * 0.3), a: Math.random() * 6, s: 1 + Math.random() * 2, l: 16 + Math.random() * 22, c: cols[i % 3] }));
+  const t0 = performance.now(), D = 2400;
+  const step = (t: number) => {
+    const s = (t - t0) / 1000;
+    x.clearRect(0, 0, w, h); x.globalAlpha = Math.max(0, Math.min(1, (D / 1000 - s) / 0.6));
+    for (const b of bits) { x.save(); x.translate(b.x + Math.sin(s * b.s + b.a) * 26, b.y + b.v * s); x.rotate(b.a + s * b.s); x.scale(1, Math.cos(s * b.s * 2 + b.a)); x.fillStyle = b.c; x.fillRect(-b.l / 2, -3.5, b.l, 7); x.restore(); }
+    if (t - t0 < D) requestAnimationFrame(step); else c.remove();
+  };
+  requestAnimationFrame(step);
 }

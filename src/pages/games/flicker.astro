@@ -3,12 +3,11 @@ import GameShell from '../../components/games/GameShell.astro';
 ---
 <GameShell slug="flicker" title="Flicker" seoTitle="Flicker: find the change in a flickering picture"
   description="An attention game built on change blindness. A drawing flickers between two versions with a blank in between. Tap the one thing that changes."
-  how="The picture flickers between two versions. One thing is different. Tap it as fast as you can.">
+  how="One thing in the picture keeps changing. Find it and tap it. There is no hurry.">
   <a hidden data-scenes href="/games/flicker-scenes.json">scenes</a>
   <section class="fl" data-fl aria-label="Flicker game">
     <div class="fl-top">
       <ol class="g-steps" data-dots aria-hidden="true"></ol>
-      <span class="fl-clock" data-clock aria-hidden="true">0:00</span>
     </div>
     <div class="fl-stage" data-stage>
       <div class="fl-pic" data-pic></div>
@@ -16,8 +15,8 @@ import GameShell from '../../components/games/GameShell.astro';
       <div class="fl-marks" data-marks aria-hidden="true"></div>
       <div class="fl-card" data-card>
         <h2 data-card-h>Five pictures</h2>
-        <p data-card-p>Your eyes miss a change if it happens while the view is interrupted, even when the change is big. Psychologists call this change blindness.</p>
-        <div class="g-after"><button type="button" class="g-btn" data-go>Start</button><button type="button" class="g-btn ghost" data-share hidden>Share my time</button></div>
+        <p data-card-p>When the view is interrupted, even a big change slips past your eyes. Psychologists call it change blindness.</p>
+        <div class="g-after"><button type="button" class="g-btn" data-go>Start</button><button type="button" class="g-btn ghost" data-share hidden>Share my result</button></div>
       </div>
     </div>
     <div class="fl-tools">
@@ -27,15 +26,15 @@ import GameShell from '../../components/games/GameShell.astro';
   </section>
 
   <script>
-    import { finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey, shuffle, playedToday, shareButton, dayLabel } from '../../lib/games/common';
+    import { finish, finale, dropClockBest, sfx, buzz, reduced, showBest, rng, todayKey, shuffle, playedToday, shareButton, dayLabel } from '../../lib/games/common';
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const pic = $('[data-pic]'), blank = $('[data-blank]'), marks = $('[data-marks]'), card = $('[data-card]'), status = $('[data-status]');
-    const go = $<HTMLButtonElement>('[data-go]'), help = $<HTMLButtonElement>('[data-help]'), clock = $('[data-clock]'), dots = $('[data-dots]');
+    const go = $<HTMLButtonElement>('[data-go]'), help = $<HTMLButtonElement>('[data-help]'), dots = $('[data-dots]');
     const N = 5, shareB = $<HTMLButtonElement>('[data-share]');
     let hits: boolean[] = [];
-    shareButton(shareB, () => `Sekai Flicker, ${dayLabel()}: five changes in ${fmt(total)}\n${hits.map((h) => (h ? '◆' : '◇')).join(' ')}`);
-    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    showBest('flicker', (n) => fmt(n));
+    shareButton(shareB, () => `Sekai Flicker, ${dayLabel()}: ${total} of ${N} found\n${hits.map((h) => (h ? '◆' : '◇')).join(' ')}`);
+    const best = (n: number) => `${n} of ${N}`;
+    dropClockBest('flicker'); showBest('flicker', best);
     dots.innerHTML = Array.from({ length: N }, () => '<li></li>').join('');
 
     type Scene = { id: string; svg: string };
@@ -45,7 +44,7 @@ import GameShell from '../../components/games/GameShell.astro';
     const order = () => { scenes = daily ? shuffle(all, rng(`flicker:${todayKey()}`)) : shuffle(all, Math.random); skip = 0; };
     const ready = fetch($<HTMLAnchorElement>('[data-scenes]').href).then((r) => r.json()).then((s: Scene[]) => { all = s; order(); });
 
-    let idx = 0, total = 0, t0 = 0, loop = 0, tick = 0, helpT = 0, misses = 0, phase: 'idle' | 'play' | 'found' | 'end' = 'idle';
+    let idx = 0, total = 0, loop = 0, helpT = 0, phase: 'idle' | 'play' | 'found' | 'end' = 'idle';
     let target: SVGGraphicsElement | null = null, box: DOMRect | null = null, apply: (on: boolean) => void = () => {};
     const COLORS = ['#e3b04b', '#c8381f', '#34507a', '#7a4e7e', '#2d5d8a', '#ffffff', '#16140f', '#e8833a'];
 
@@ -82,12 +81,13 @@ import GameShell from '../../components/games/GameShell.astro';
 
     function stopLoop() { clearTimeout(loop); blank.classList.remove('on'); }
     function flick(step = 0) {
-      // A (280 ms), blank (110 ms), B (280 ms), blank (110 ms), as in Rensink's flicker experiments.
+      // Picture, blank, changed picture, blank, as in Rensink's flicker experiments, but slower:
+      // just under two blanks a second, well below the three flashes a second that can trigger seizures.
       const st = step % 4;
       if (st === 0) { apply(false); blank.classList.remove('on'); }
       else if (st === 2) { apply(true); blank.classList.remove('on'); }
       else blank.classList.add('on');
-      loop = window.setTimeout(() => flick(step + 1), st % 2 ? 110 : 280);
+      loop = window.setTimeout(() => flick(step + 1), st % 2 ? 130 : 420);
     }
 
     async function startOne() {
@@ -106,10 +106,9 @@ import GameShell from '../../components/games/GameShell.astro';
       target = ch.el; apply = ch.fn; box = null;
       ch.fn(false); box = target.getBBox();
       // Store the box in screen terms after the change too (a moved shape counts in both places).
-      phase = 'play'; misses = 0; card.hidden = true; help.hidden = true;
+      phase = 'play'; card.hidden = true; help.hidden = true;
       [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
       status.textContent = `Picture ${idx + 1} of ${N}. Tap what changes.`;
-      t0 = performance.now();
       clearTimeout(helpT); helpT = window.setTimeout(() => { if (phase === 'play') help.hidden = false; }, 20000);
       if (reduced()) {
         // Without flicker motion: still swap, but slower, with a longer blank.
@@ -118,8 +117,8 @@ import GameShell from '../../components/games/GameShell.astro';
     }
     function foundIt(helped: boolean) {
       stopLoop(); clearTimeout(helpT); phase = 'found'; help.hidden = true;
-      const secs = (performance.now() - t0) / 1000 + misses * 3 + (helped ? 30 : 0);
-      total += secs; hits.push(!helped);
+      if (!helped) total++;
+      hits.push(!helped);
       // Hold the changed version, circle the change.
       apply(true);
       // The ring sits in the changed shape's own coordinate space, so it lines up at any size.
@@ -131,19 +130,18 @@ import GameShell from '../../components/games/GameShell.astro';
       const tf = target!.getAttribute('transform'); if (tf) ring.setAttribute('transform', tf);
       target!.parentNode!.appendChild(ring);
       dots.children[idx].classList.add('done');
-      status.textContent = helped ? `Shown. Plus 30 seconds.` : `Found in ${secs.toFixed(1)} s${misses ? ` (including ${misses * 3} s for wrong taps)` : ''}.`;
+      status.textContent = helped ? 'It was there all along.' : 'Found it.';
       if (!helped) { sfx.good(); buzz([10, 40, 10]); }
       setTimeout(() => { idx++; if (idx < N) startOne(); else end(); }, 1500);
     }
     function end() {
-      phase = 'end'; clearInterval(tick);
-      const best = finish('flicker', Math.round(total), true, daily);
+      phase = 'end'; finish('flicker', total, false, daily);
       const wasDaily = daily; daily = false; shareB.hidden = !wasDaily;
       card.hidden = false;
-      $('[data-card-h]').textContent = `${fmt(total)} for five`;
-      $('[data-card-p]').textContent = `${best ? 'Your fastest yet. ' : ''}${wasDaily ? `Tomorrow’s shared pictures in ${untilTomorrow()}. ` : ''}In tests, people often take many seconds to spot changes this large.`;
+      $('[data-card-h]').textContent = total === N ? 'You found all five' : `You found ${total} of ${N}`;
+      $('[data-card-p]').textContent = `${wasDaily ? 'There are new pictures tomorrow. ' : ''}In tests, people often take many seconds to spot changes this large.`;
       go.textContent = 'Five new pictures'; status.textContent = '';
-      showBest('flicker', (n) => fmt(n)); sfx.done();
+      showBest('flicker', best); finale();
     }
 
     // Tapping: inside the changed shape's box (plus a margin) counts.
@@ -159,18 +157,16 @@ import GameShell from '../../components/games/GameShell.astro';
       const pad = 14;
       const inside = rects.some((r) => e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad);
       if (inside) return foundIt(false);
-      misses++; sfx.bad(); buzz(30);
+      sfx.bad(); buzz(30);
       const r = pic.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       const mk = document.createElement('span'); mk.className = 'fl-miss'; mk.style.left = `${x}px`; mk.style.top = `${y}px`;
       marks.appendChild(mk); setTimeout(() => mk.remove(), 900);
-      status.textContent = `Not there. Plus 3 seconds.`;
+      status.textContent = `Not there. Keep looking.`;
     });
     help.addEventListener('click', () => { if (phase === 'play') foundIt(true); });
     go.addEventListener('click', () => {
       if (!daily) { order(); shareB.hidden = true; }
       idx = 0; total = 0; hits = []; [...dots.children].forEach((d) => (d.className = ''));
-      clearInterval(tick);
-      tick = window.setInterval(() => { if (phase === 'play' || phase === 'found') clock.textContent = fmt(total + (phase === 'play' ? (performance.now() - t0) / 1000 : 0)); }, 250);
       startOne();
     });
     // Stop flickering when the tab is hidden; carry on when it is back.
@@ -179,28 +175,24 @@ import GameShell from '../../components/games/GameShell.astro';
   </script>
 
   <style>
-    .fl { --g-ink: #2b2520; }
-    .fl-top { display: flex; justify-content: space-between; align-items: center; color: #6b4b0e; max-width: 52rem; }
-    .fl-clock { font: 650 1.4rem/1 var(--sans); color: var(--ink); }
-    .fl-stage { position: relative; max-width: 52rem; margin-top: 0.6rem; aspect-ratio: 5 / 3; border: 3px solid #2b2520; border-radius: 16px; overflow: hidden; background: #e9e4da; }
+    .fl-top { display: flex; justify-content: space-between; align-items: center; color: var(--ink); max-width: 52rem; }
+    .fl-stage { position: relative; max-width: 52rem; margin-top: 0.6rem; aspect-ratio: 5 / 3; border-radius: 10px; overflow: hidden; background: #e9e4da; }
     .fl-pic { position: absolute; inset: 0; cursor: crosshair; touch-action: manipulation; }
     .fl-pic :global(svg) { width: 100%; height: 100%; display: block; }
     .fl-blank { position: absolute; inset: 0; background: #e9e4da; opacity: 0; pointer-events: none; }
     .fl-blank:global(.on) { opacity: 1; }
     .fl-marks { position: absolute; inset: 0; pointer-events: none; }
-    .fl-marks :global(.fl-miss) { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #c8381f; animation: fl-miss 0.9s var(--ease-out) forwards; }
+    .fl-marks :global(.fl-miss) { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #7f2c12; animation: fl-miss 0.9s var(--ease-out) forwards; }
     @keyframes fl-miss { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
     .fl-pic :global(.fl-ring) { fill: none; stroke: #c8381f; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fl-ink 0.5s var(--ease-ink) forwards; }
     @keyframes fl-ink { to { stroke-dashoffset: 0; } }
     @media (prefers-reduced-motion: reduce) { .fl-pic :global(.fl-ring) { animation: none; stroke-dashoffset: 0; } }
-    .fl-card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: clamp(1rem, 5vw, 3rem); background: rgb(251 247 238 / 0.9); color: #2b2520; }
+    .fl-card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: clamp(1rem, 5vw, 3rem); background: rgb(251 247 238 / 0.97); color: #2b2520; }
     .fl-card h2 { margin: 0 0 0.4rem; font-size: clamp(1.8rem, 6vw, 3.2rem); letter-spacing: -0.04em; }
     .fl-card p { margin: 0 0 1rem; max-width: 28rem; font: 400 1.02rem/1.5 var(--serif); }
     .fl-card .g-btn { --g-ink: #2b2520; --g-on: #fffaf2; }
     .fl-tools { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 52rem; min-height: 56px; margin-top: 0.6rem; }
     .fl-status { margin: 0; font: 550 1rem/1.35 var(--sans); }
     @media (max-width: 640px) { .fl-stage { margin-inline: -0.4rem; border-radius: 12px; } .fl-card p { font-size: 0.95rem; } }
-    :global(:root[data-theme='dark']) .fl { --g-ink: #f0e8dc; --g-on: #1c1916; }
-    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .fl { --g-ink: #f0e8dc; --g-on: #1c1916; } }
   </style>
 </GameShell>

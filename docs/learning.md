@@ -44,6 +44,11 @@ To reach 9: at 30 days, read the worth-it answers on our own devices, fix whatev
 
 - Stash draws "Felt sure" against "Got right" week by week (last 8 weeks, weeks with 3+ rated checks), one 0-100% axis, direct labels, circle vs square markers, a table view, colours run through the dataviz colour-blind validator on both backgrounds.
 
+## Round 4 (22 Dec): the Arcade against this prompt
+
+- Found and removed: countdowns to the next puzzle, running clocks, time penalties, a five-second limit, a lost round in Quartets, "in a row" counts.
+- First move is easy and on the page itself (guaranteed first success). Misses say "not quite" with the answer and why. Nothing plays by itself.
+
 ## Decided against (for now)
 
 - Arcade puzzles whose content changes with the day's topic. The puzzle pools are not tagged by topic, so it would need new puzzle content written every day. Today's three already links to the shared daily puzzles and Night Owl's board carries the topic, which meets the prompt's "relatedness without comparison" line.

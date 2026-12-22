@@ -3,7 +3,7 @@ import GameShell from '../../components/games/GameShell.astro';
 ---
 <GameShell slug="lighthouse" title="Lighthouse" seoTitle="Lighthouse: learn Morse code from a flashing light"
   description="Learn Morse code the way radio operators do: read a lighthouse's flashes at full speed, starting with two letters and adding one as you improve. Then send your own."
-  how="Read the flashes and tap the letter. You start with two letters and earn a new one each time you get nine of the last ten right.">
+  how="Read the flashes, tap the letter. Nine right out of ten adds a new one.">
   <section class="lh" data-lh aria-label="Lighthouse game">
     <div class="lh-modes" role="tablist" aria-label="Mode">
       <button type="button" role="tab" aria-selected="true" data-mode="read">Read the light</button>
@@ -71,11 +71,10 @@ import GameShell from '../../components/games/GameShell.astro';
 
   <script>
     import { sfx, buzz, reduced, showBest, write, read, tone, hold } from '../../lib/games/common';
+    import { MORSE, pretty, decode, DASH, GAP } from '../../lib/games/morse';
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
-    const MORSE: Record<string, string> = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
     // Koch order (as used by the LCWO course): hard-to-confuse letters first, one new letter at a time.
     const ORDER = 'KMRSUAPTLOWINJEFYVGQZHBCDX'.split('');
-    const pretty = (c: string) => c.replace(/\./g, '·').replace(/-/g, '−');
     const DOT = 85; // ms, about 14 words a minute
     const lamp = $('[data-lamp]') as unknown as SVGElement, stage = $('[data-stage]'), code = $('[data-code]');
     let busy = false;
@@ -160,7 +159,6 @@ import GameShell from '../../components/games/GameShell.astro';
     const sentEl = $('[data-sent]'), curEl = $('[data-cur]');
     function setWord(w: string) { word = w; $('[data-word]').textContent = w; $('[data-wordcode]').textContent = w.split('').map((c) => pretty(MORSE[c])).join('   '); clearSent(); }
     function clearSent() { sym = ''; text = ''; sentEl.textContent = ''; curEl.textContent = ''; sentEl.classList.remove('win'); }
-    const decode = (s: string) => Object.keys(MORSE).find((k) => MORSE[k] === s) ?? '?';
     function endLetter() {
       if (!sym) return;
       text += decode(sym); sym = ''; sentEl.textContent = text; curEl.textContent = '';
@@ -176,8 +174,8 @@ import GameShell from '../../components/games/GameShell.astro';
       if (!downAt) return;
       const ms = performance.now() - downAt; downAt = 0; light(false); stopTone();
       $('[data-key]').classList.remove('down');
-      sym += ms < 220 ? '.' : '-'; curEl.textContent = pretty(sym);
-      gapT = window.setTimeout(endLetter, 650);
+      sym += ms < DASH ? '.' : '-'; curEl.textContent = pretty(sym);
+      gapT = window.setTimeout(endLetter, GAP);
     }
     const key = $<HTMLButtonElement>('[data-key]');
     key.addEventListener('pointerdown', (e) => { key.setPointerCapture(e.pointerId); down(e); });
@@ -200,11 +198,10 @@ import GameShell from '../../components/games/GameShell.astro';
   </script>
 
   <style>
-    .lh { --g-ink: #2b2520; }
     .lh-modes { display: inline-flex; gap: 0.3rem; padding: 0.3rem; border-radius: 14px; background: var(--paper-2); margin-bottom: 0.9rem; }
     .lh-modes button { min-height: 44px; padding: 0 1rem; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 600 0.98rem/1 var(--sans); cursor: pointer; }
     .lh-modes button[aria-selected='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line); }
-    .lh-stage { position: relative; max-width: 52rem; border-radius: 16px; overflow: hidden; border: 3px solid #2b2520; background: #34507a; }
+    .lh-stage { position: relative; max-width: 52rem; border-radius: 10px; overflow: hidden; background: #34507a; }
     .lh-svg { display: block; width: 100%; height: auto; }
     .lh-beam, .lh-halo, .lh-refl { opacity: 0; transition: opacity 40ms linear; }
     .lh-stage:global(.lit) .lh-beam { opacity: 1; } .lh-stage:global(.lit) .lh-halo { opacity: 1; } .lh-stage:global(.lit) .lh-refl { opacity: 0.55; }
@@ -222,7 +219,7 @@ import GameShell from '../../components/games/GameShell.astro';
     .lh-status { margin: 0; font: 600 1.1rem/1.35 var(--sans); }
     .lh-acc { font: 600 0.95rem/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
     .lh-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.45rem; margin-top: 0.9rem; }
-    .lh-keys :global(.lh-k) { display: grid; place-items: center; align-content: center; gap: 0.15rem; min-height: 60px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer; touch-action: manipulation; transition: transform var(--t-quick) var(--ease-out), border-color var(--t-quick); }
+    .lh-keys :global(.lh-k) { color: var(--card-ink) !important; display: grid; place-items: center; align-content: center; gap: 0.15rem; min-height: 60px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer; touch-action: manipulation; transition: transform var(--t-quick) var(--ease-out), border-color var(--t-quick); }
     .lh-keys :global(.lh-k b) { font: 700 1.45rem/1 var(--sans); }
     .lh-keys :global(.lh-k small) { display: none; font: 700 0.95rem/1 var(--sans); letter-spacing: 0.12em; color: var(--muted); }
     .lh-keys:global(.codes) :global(.lh-k small) { display: block; }
@@ -239,12 +236,10 @@ import GameShell from '../../components/games/GameShell.astro';
     .lh-sent { min-height: 3rem; margin: 0.6rem 0; font: 700 2.2rem/1.2 var(--sans); letter-spacing: 0.08em; }
     .lh-sent :global(.win) { color: var(--ok); }
     .lh-cur { color: #e0a52a; margin-left: 0.3rem; }
-    .lh-key { display: inline-flex; align-items: center; gap: 1rem; padding: 0.8rem 1.6rem 0.8rem 1rem; min-height: 88px; border: 3px solid #2b2520; border-radius: 18px; background: #fbf4e6; color: #2b2520; font: 700 1.1rem/1 var(--sans); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .lh-key { display: inline-flex; align-items: center; gap: 1rem; padding: 0.8rem 1.6rem 0.8rem 1rem; min-height: 88px; border: 3px solid #2b2520; border-radius: 18px; background: #fff3dc; color: #2b2520; font: 700 1.1rem/1 var(--sans); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .lh-key svg path { transition: transform 60ms; transform-origin: 20px 40px; }
     .lh-key:global(.down) { background: #ffe9a0; }
     .lh-key:global(.down) svg path { transform: rotate(8deg); }
-    :global(:root[data-theme='dark']) .lh { --g-ink: #f0e8dc; --g-on: #1c1916; }
-    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .lh { --g-ink: #f0e8dc; --g-on: #1c1916; } }
     @media (max-width: 640px) { .lh-stage { margin-inline: -0.4rem; border-radius: 12px; } .lh-keys { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } }
   </style>
 </GameShell>

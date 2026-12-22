@@ -1,121 +1,191 @@
 ---
+// The Arcade: a quilt of colour fields, each one a small game you can touch right here. Nothing moves until you touch it.
+import '../../styles/scale.css';
 import Base from '../../layouts/Base.astro';
 import { breadcrumbLd } from '../../lib/schema';
 import { PAGES } from '../../site.config';
+import { WORLDS, tokens } from '../../data/games/worlds';
+import { CARDS } from '../../data/games/myths';
+import { BALLPARK } from '../../data/games/ballpark';
+import { EVENTS } from '../../data/games/events';
+import { GROUPS, CLASH } from '../../data/games/quartets';
+import { CONSTELLATIONS } from '../../data/games/constellations';
+import { MASSES } from '../../data/games/masses';
+import { pairs } from '../../lib/games/balance';
+import { makePuzzle } from '../../lib/games/quartets';
+import { rng, shuffle } from '../../lib/games/rand';
+import { raw } from '../../lib/games/sky';
+
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Games', href: '/games/' }];
-const O = 'stroke="#2b2520" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
-const GAMES = [
-  { slug: 'quartets', name: 'Quartets', line: 'Sixteen words, four hidden groups. Mind the decoys.', learn: 'Words', fmt: 'slips',
-    art: `<g class="o-q"><rect class="q1" x="34" y="70" width="34" height="34" rx="3" fill="#ead9b0" ${O}/><rect class="q2" x="74" y="70" width="34" height="34" rx="3" fill="#e3b7a2" ${O}/><rect class="q3" x="114" y="70" width="34" height="34" rx="3" fill="#c9c3dc" ${O}/><rect class="q4" x="154" y="70" width="34" height="34" rx="3" fill="#d9a25a" ${O}/>
-      <rect x="34" y="110" width="34" height="34" rx="3" fill="#fbf4e6" ${O}/><rect x="74" y="110" width="34" height="34" rx="3" fill="#2b2520" ${O}/><rect x="114" y="110" width="34" height="34" rx="3" fill="#fbf4e6" ${O}/><rect x="154" y="110" width="34" height="34" rx="3" fill="#fbf4e6" ${O}/></g>` },
-  { slug: 'even-split', name: 'Even split', line: 'A six-by-six logic grid. One answer, no guessing.', learn: 'Logic', fmt: '',
-    art: `<g class="o-es"><rect x="52" y="40" width="116" height="112" rx="6" fill="#e9d9bd" ${O}/>
-      ${[0,1,2,3].map((r) => [0,1,2,3].map((c) => { const v = [[0,1,1,0],[1,0,0,1],[0,0,1,1],[1,1,0,0]][r][c]; return `<rect class="${(r + c) % 3 === 0 ? 'es-f' : ''}" x="${60 + c * 26}" y="${48 + r * 25}" width="22" height="21" rx="2" fill="${v ? '#2b2520' : '#b5432c'}"/><rect x="${v ? 69 + c * 26 : 65 + c * 26}" y="${v ? 52 + r * 25 : 57 + r * 25}" width="${v ? 3 : 11}" height="${v ? 13 : 3}" fill="#fbf3e6"/>`; }).join('')).join('')}</g>` },
-  { slug: 'sooner', name: 'Sooner', line: 'Peg real events onto a timeline, oldest first.', learn: 'History', fmt: 'of 7',
-    art: `<g class="o-so"><path d="M20 58c60 18 120 18 180 0" fill="none" stroke="#2b2520" stroke-width="3" stroke-linecap="round"/>
-      <g class="s1"><rect x="34" y="66" width="40" height="52" rx="3" fill="#fbf4e6" ${O} transform="rotate(-5 54 66)"/><path d="M44 84h20M44 94h14" stroke="#2b2520" stroke-width="3" stroke-linecap="round" transform="rotate(-5 54 66)"/></g>
-      <g class="s2"><rect x="90" y="72" width="40" height="52" rx="3" fill="#ead9b0" ${O}/><path d="M100 90h20M100 100h14" stroke="#2b2520" stroke-width="3" stroke-linecap="round"/></g>
-      <g class="s3"><rect x="146" y="66" width="40" height="52" rx="3" fill="#b5432c" ${O} transform="rotate(6 166 66)"/><path d="M156 84h20M156 94h14" stroke="#fbf3e6" stroke-width="3" stroke-linecap="round" transform="rotate(6 166 66)"/></g>
-      <path d="M50 58v14M110 64v14M168 58v14" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/></g>` },
-  { slug: 'myth-or-fact', name: 'Myth or fact', line: 'Throw cards left or right. Every answer has a source.', learn: 'Myths', fmt: 'of 10',
-    art: `<g class="o-cards"><rect class="c1" x="56" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(-14 89 146)"/><rect class="c2" x="66" y="48" width="66" height="94" rx="8" fill="#fffaf0" ${O}/><rect class="c3" x="76" y="52" width="66" height="94" rx="8" fill="#fbf4e6" ${O} transform="rotate(14 109 146)"/>
-      <path class="c3" d="M104 74l22 22M126 74l-22 22" stroke="#c8381f" stroke-width="6" stroke-linecap="round" transform="rotate(14 109 146)"/><path class="c2" d="M76 110l9 9 16-18" fill="none" stroke="#34507a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>` },
-  { slug: 'ballpark', name: 'Ballpark', line: 'Guess huge and tiny numbers on a tape measure.', learn: 'Numbers', fmt: 'of 500',
-    art: `<g class="o-tape"><path class="strip" d="M108 126h86v18h-86z" fill="#f3c443" ${O}/><path class="strip" d="M122 126v8M136 126v8M150 126v12M164 126v8M178 126v8" ${O} stroke-width="3"/><rect x="40" y="76" width="80" height="76" rx="22" fill="#c8483a" ${O}/><circle cx="80" cy="114" r="18" fill="#fbf4e6" ${O}/><circle cx="80" cy="114" r="5" fill="#2b2520"/><rect x="100" y="140" width="16" height="12" rx="3" fill="#2b2520"/></g>` },
-  { slug: 'night-sky', name: 'Night sky', line: 'Redraw real constellations from memory.', learn: 'Stars', fmt: 'of 500',
-    art: `<g class="o-tele"><path d="M70 150l30-52 30 52M100 98v56" fill="none" ${O}/><g class="tube"><rect x="52" y="58" width="98" height="26" rx="6" transform="rotate(-24 100 71)" fill="#3b4c82" ${O}/><rect x="138" y="44" width="22" height="32" rx="4" transform="rotate(-24 149 60)" fill="#ffd27a" ${O}/><rect x="38" y="76" width="16" height="18" rx="3" transform="rotate(-24 46 85)" fill="#26355f" ${O}/></g><circle cx="100" cy="94" r="6" fill="#2b2520"/></g>
-      <g class="o-stars" fill="#e0a52a"><path d="M170 20l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/><circle cx="150" cy="16" r="3"/><circle cx="188" cy="44" r="2.5"/></g>` },
-  { slug: 'flicker', name: 'Flicker', line: 'Spot the change in a flickering picture.', learn: 'Attention', fmt: '',
-    art: `<rect x="34" y="56" width="110" height="94" rx="6" fill="#fbf4e6" ${O}/><path d="M44 136l26-34 18 20 14-14 32 28z" fill="#c9a46a" ${O}/><circle cx="112" cy="80" r="10" fill="#e3b04b" ${O}/>
-      <g class="o-loupe"><circle cx="138" cy="96" r="30" fill="#cfe3ef" fill-opacity=".55" ${O}/><path d="M160 118l28 28" ${O} stroke-width="12"/><path d="M160 118l28 28" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M122 84a18 18 0 0 1 12-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>` },
-  { slug: 'lighthouse', name: 'Lighthouse', line: 'Learn Morse code from a flashing light.', learn: 'Morse', fmt: 'letters',
-    art: `<path d="M40 152c14-20 40-26 70-26s56 6 70 26z" fill="#6b6a80" ${O}/><path d="M92 128l8-80h24l8 80z" fill="#fbf4e6" ${O}/><path d="M95 104l2-22h30l2 22z" fill="#c8483a"/><path d="M92 128l8-80h24l8 80z" fill="none" ${O}/>
-      <rect x="98" y="30" width="28" height="18" rx="3" fill="#e9eef4" ${O}/><circle class="o-lamp" cx="112" cy="39" r="6" fill="#9aa3ad"/><path d="M94 30l18-14 18 14z" fill="#c8483a" ${O}/>
-      <path class="o-beam" d="M126 39l70-26v52z" fill="#ffe27a" opacity="0"/>` },
-];
+// A fortnight of tasters is built in; the browser picks the day's one, so the page changes daily even between builds.
+const r = rng(`hub:${new Date().toISOString().slice(0, 10)}`), DAYS = 14;
+const wide = (p: { x: number; y: number }[]) => { const span = (v: number[]) => Math.max(...v) - Math.min(...v); return span(p.map((q) => q.x)) > 0.9 * span(p.map((q) => q.y)); };
+const short = CARDS.filter((c) => c.s.length < 85);
+const ev = shuffle(EVENTS.filter((e) => e.e.length < 60), r);
+const DATA = {
+  balance: shuffle(pairs(MASSES).filter((p) => p.n >= 4 && p.n <= 24), r).slice(0, DAYS).map((p) => ({ ...p, big: { one: p.big.one, say: p.big.say }, small: { many: p.small.many, one: p.small.one, say: p.small.say } })),
+  myth: shuffle(short, r).slice(0, DAYS),
+  ballpark: shuffle(BALLPARK.filter((b) => b.a >= 20 && b.a < 5e9 && b.q.length < 75), r).slice(0, DAYS),
+  sooner: Array.from({ length: DAYS }, (_, i) => [ev[i * 2], ev[i * 2 + 1]]).filter(([a, b]) => Math.abs(a.y - b.y) > 20),
+  odd: Array.from({ length: DAYS }, () => { const p = makePuzzle(GROUPS, CLASH, r, 1), [a, b] = [p.groups[0], p.groups[1]]; return { name: a.name, odd: b.words[0], other: b.name, tiles: shuffle([...a.words.slice(0, 3), b.words[0]], r) }; }),
+  sky: CONSTELLATIONS.filter((c) => c.stars.length <= 9 && wide(raw(c.stars))).map((c) => ({ name: c.name, meaning: c.meaning, lines: c.lines, pts: raw(c.stars), mag: c.stars.map((s) => s.mag) })),
+};
+const W = Object.fromEntries(WORLDS.map((w) => [w.slug, w]));
+const css = WORLDS.map((w) => `.t-${w.slug}{${tokens(w.day)}}:root[data-theme='dark'] .t-${w.slug}{${tokens(w.night)}}@media (prefers-color-scheme:dark){:root:not([data-theme='light']) .t-${w.slug}{${tokens(w.night)}}}`).join('');
+const arrow = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [104, 0], [146, 1]];
 ---
-<Base title="Games" description="Eight free daily games: hidden word groups, a logic grid, a history timeline, constellations, big numbers, change spotting, Morse code and myth or fact." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
-  <div class="wrap games">
-    <header class="games-head">
-      <h1>{PAGES.games.name}<span class="h-plain">Games</span></h1>
-      <p>A shared puzzle for everyone each day at midnight UTC. Finished it? Keep playing: fresh rounds never repeat. Scores stay in this browser.</p>
-      <p class="games-streak" data-streak hidden></p>
-    </header>
-    <ul class="shelf">
-      {GAMES.map((g) => (
-        <li class="slot" data-slug={g.slug} data-fmt={g.fmt}>
-          <a href={`/games/${g.slug}/`} class="slot-link">
-            <svg class="slot-art" viewBox="0 0 220 160" aria-hidden="true" set:html={g.art} />
-            <span class="slot-name">{g.name}</span>
-            <span class="slot-line">{g.line}</span>
-            <span class="slot-best" data-best hidden></span>
-          </a>
-        </li>
-      ))}
-    </ul>
+<Base nativeScroll title="Games" description="Nine free games you can start with one touch: weigh a lion in cats, throw out myths, join the stars, order history, read Morse code and more." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+  <style is:inline set:html={css}></style>
+  <header class="wrap arc-head">
+    <h1>{PAGES.games.name}</h1>
+    <p>Every square is a game. Touch one.</p>
+  </header>
+  <div class="arc" data-arc>
+    {Object.values(W).map((w) => (
+      <section class={`toy t-${w.slug}`} data-slug={w.slug} aria-labelledby={`h-${w.slug}`}>
+        <div class="toy-head">
+          <h2 id={`h-${w.slug}`}><a href={`/games/${w.slug}/`}>{w.name}<Fragment set:html={arrow} /></a></h2>
+          <p class="toy-line" data-line>{w.line}</p>
+        </div>
+
+        {w.slug === 'balance' && <div class="toy-body">
+          <svg class="sc" data-scale aria-hidden="true" viewBox="0 0 640 400"></svg>
+          <div class="toy-row"><button type="button" class="tb" data-less aria-label="− Take one off">−</button><output class="ba-count" data-count aria-live="polite">0</output><button type="button" class="tb" data-one aria-label="+1. Hold to pour.">+1</button><button type="button" class="tb full" data-go disabled>Let go</button></div>
+        </div>}
+
+        {w.slug === 'night-sky' && <div class="toy-body"><svg class="ns" data-sky viewBox="0 0 600 400" role="group" aria-label="Stars to join"></svg></div>}
+
+        {w.slug === 'myth-or-fact' && <div class="toy-body mf">
+          <div class="mf-card" data-card><p data-s></p></div>
+          <div class="toy-row"><button type="button" class="tb" data-say="myth">Myth</button><button type="button" class="tb" data-say="fact">Fact</button></div>
+        </div>}
+
+        {w.slug === 'ballpark' && <div class="toy-body bp">
+          <p class="toy-q" data-q id="bp-q"></p>
+          <p class="bp-num" data-num aria-hidden="true"></p>
+          <input class="bp-range" type="range" min="0" max="1000" value="180" data-range aria-labelledby="bp-q" />
+          <div class="toy-row"><button type="button" class="tb full" data-go>That’s my guess</button></div>
+        </div>}
+
+        {w.slug === 'quartets' && <div class="toy-body qt" data-tiles></div>}
+
+        {w.slug === 'even-split' && <div class="toy-body es" data-cells role="group" aria-label="A row of six tiles"></div>}
+
+        {w.slug === 'sooner' && <div class="toy-body so" data-pair></div>}
+
+        {w.slug === 'lighthouse' && <div class="toy-body lh">
+          <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path class="lh-beam" d="M452 74L0-60V230z"/><path class="lh-sea" d="M0 236h600v64H0z"/><path class="lh-rock" d="M360 300c14-44 46-62 92-64s84 18 104 64z"/><path class="lh-tower" d="M426 238l10-138h32l10 138z"/><path class="lh-band" d="M431.500 162h41l3 38h-47z"/><path class="lh-top" d="M432 94h40v8h-40zM434 54l18-18 18 18z"/><path class="lh-lamp" d="M438 56h28v36h-28z"/></svg>
+          <p class="lh-out"><b data-text aria-live="polite">S O S</b><span data-code>··· −−− ···</span></p>
+          <button type="button" class="tb full lh-key" data-key>Hold to shine</button>
+        </div>}
+
+        {w.slug === 'flicker' && <div class="toy-body fl">
+          <svg viewBox="0 0 600 250" data-city role="group" aria-label="Nine buildings">
+            {B.map(([h, c], i) => <rect data-i={i} class={`c${c}`} x={8 + i * 65} y={240 - h} width="61" height={h} />)}
+            <path d="M0 240h600v10H0z" class="fl-ground" />
+          </svg>
+          <div class="toy-row"><button type="button" class="tb full" data-blink>Blink</button></div>
+        </div>}
+
+        <p class="toy-said" data-said aria-live="polite"></p>
+      </section>
+    ))}
   </div>
-  <script>
-    import { readAll, todayKey, streak, daysPlayed } from '../../lib/games/common';
-    const all = readAll();
-    const t = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    document.querySelectorAll<HTMLElement>('.slot').forEach((li) => {
-      const r = all[li.dataset.slug!]; const el = li.querySelector<HTMLElement>('[data-best]')!;
-      if (!r) return;
-      if (r.best == null) { if (r.last === todayKey()) { el.textContent = 'Played today'; el.hidden = false; } return; }
-      const f = li.dataset.fmt;
-      const best = li.dataset.slug === 'flicker' || li.dataset.slug === 'even-split' ? t(r.best) : li.dataset.slug === 'quartets' ? `${r.best} ${r.best === 1 ? 'slip' : 'slips'}` : `${r.best} ${f}`;
-      el.textContent = r.last === todayKey() && li.dataset.slug !== 'lighthouse' ? `Played today. Best ${best}` : `Best ${best}`;
-      el.hidden = false;
-    });
-    const s = streak(), se = document.querySelector<HTMLElement>('[data-streak]')!;
-    const left = [...document.querySelectorAll<HTMLElement>('.slot')].filter((li) => li.dataset.slug !== 'lighthouse' && all[li.dataset.slug!]?.last !== todayKey()).length;
-    const n = daysPlayed(); if (n > 0) { se.textContent = `${n} day${n > 1 ? 's' : ''} played. ${left ? `${left} of today’s puzzles still to play.` : 'Every puzzle played today.'}`; se.hidden = false; }
-  </script>
+  <p class="wrap arc-foot">Each game has one shared round a day, the same for everyone, and as many extra rounds as you like. Your results stay in this browser.</p>
+
+  <script define:vars={{ DATA }}>window.__arc = DATA;</script>
+  <script>import '../../lib/games/hub';</script>
   <style>
-    .games-head { margin: 1.5rem 0 2.2rem; }
-    .games-head h1 { margin: 0; font-size: clamp(3rem, 10vw, 6rem); letter-spacing: -0.055em; }
-    .games-streak { font: 600 1rem/1.3 var(--sans) !important; color: var(--accent) !important; }
-    .games-head p { margin: 0.4rem 0 0; max-width: 32rem; font: 400 1.1rem/1.5 var(--serif); color: var(--ink-2); }
-    /* A shelf: every row of objects stands on a wooden plank. */
-    .shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 1.6rem; }
-    .slot { position: relative; }
-    .slot-link { display: block; text-decoration: none; color: var(--ink); border-radius: 14px; }
-    .slot-art { display: block; width: 100%; height: auto; overflow: visible; padding: 0 6%; box-sizing: border-box;
-      background: linear-gradient(transparent calc(100% - 16px), #b98a55 calc(100% - 16px), #b98a55 calc(100% - 6px), #8c6238 calc(100% - 6px)); border-radius: 4px; }
-    .slot-name { display: block; margin-top: 0.8rem; font: 700 1.5rem/1.1 var(--sans); letter-spacing: -0.025em; }
-    .slot-link:hover .slot-name { color: var(--accent); }
-    .slot-line { display: block; margin: 0.3rem 0 0; font: 400 1rem/1.45 var(--serif); color: var(--ink-2); max-width: 22rem; }
-    .slot-best { display: block; margin: 0.4rem 0 0; font: 600 0.9rem/1.2 var(--sans); color: var(--accent); font-variant-numeric: tabular-nums; }
-    @media (max-width: 900px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    /* Phones: one object per shelf, its name beside it. */
-    @media (max-width: 600px) {
-      .shelf { grid-template-columns: 1fr; gap: 1.6rem; }
-      .slot-link { display: grid; grid-template-columns: 44% 1fr; column-gap: 1rem; align-items: end; }
-      .slot-art { grid-row: 1 / span 3; }
-      .slot-name { margin: 0; font-size: 1.35rem; align-self: end; }
-      .slot-line { font-size: 0.95rem; }
-      .slot-best { align-self: start; }
+    .arc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 2rem; margin-block: 0.6rem 1.6rem; }
+    .arc-head h1 { margin: 0; font-size: clamp(3.2rem, 9vw, 6rem); letter-spacing: -0.04em; line-height: 0.95; }
+    .arc-head p { margin: 0; font: 400 1.15rem/1.4 var(--serif); color: var(--ink-2); }
+    .arc-foot { margin-block: 2rem 3rem; font: 400 1rem/1.5 var(--serif); color: var(--ink-2); }
+    .arc { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .toy { grid-column: span 4; display: flex; flex-direction: column; min-width: 0; min-height: 27rem; padding: clamp(1.3rem, 2.4vw, 2.2rem); background: var(--paper); color: var(--ink); overflow: hidden; position: relative; }
+    .t-balance { grid-column: span 7; } .t-night-sky { grid-column: span 5; }
+    .t-myth-or-fact { grid-column: span 6; } .t-ballpark { grid-column: span 6; }
+    .t-lighthouse { grid-column: span 7; } .t-flicker { grid-column: span 5; }
+    .toy-head { position: relative; z-index: 2; }
+    .toy h2 { margin: 0; font-size: clamp(1.8rem, 2.8vw, 2.6rem); line-height: 1; letter-spacing: -0.02em; }
+    .toy h2 a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: var(--ink); text-decoration: none; }
+    .toy h2 a svg { flex: none; transition: transform 240ms var(--ease-out); }
+    .toy h2 a:hover svg { transform: translateX(6px); }
+    .toy-line { margin: 0.2rem 0 0; font: 400 1.08rem/1.4 var(--serif); color: var(--ink-2); text-wrap: balance; }
+    .toy-body { flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 1rem 0 0.8rem; }
+    .toy-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
+    .toy-said { min-height: 3em; margin: 0; font: 500 1.05rem/1.45 var(--serif); }
+    .toy-said :global(a) { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 650 1rem/1.4 var(--sans); white-space: nowrap; }
+    .toy :global(.tb) { min-width: 56px; min-height: 48px; padding: 0 1.2rem; border: 2px solid var(--ink); border-radius: 12px; background: transparent; color: var(--ink); font: 650 1.02rem/1 var(--sans); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 140ms var(--ease-out), background 140ms; }
+    .toy :global(.tb:hover:not(:disabled)) { background: var(--hl); } .toy :global(.tb:active) { transform: scale(0.96); }
+    .toy :global(.tb.full) { background: var(--ink); color: var(--paper); } .toy :global(.tb.full:hover:not(:disabled)) { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); }
+    .toy :global(.tb:disabled) { opacity: 0.45; cursor: default; }
+    .toy :global(button:focus-visible), .toy :global(a:focus-visible) { outline-color: var(--ink); }
+
+    .t-balance .sc { width: min(100%, 40rem); margin: 0 auto; cursor: pointer; }
+    .ba-count { min-width: 2.2ch; text-align: center; font: 500 2.2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+
+    .ns { width: 100%; height: 100%; min-height: 15rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .ns :global(circle.core) { fill: var(--ink); transition: fill 160ms; } .ns :global(circle.hit) { fill: transparent; }
+    .ns :global(g.st) { cursor: pointer; outline: none; } .ns :global(g.st:focus-visible .hit) { stroke: var(--ink); stroke-width: 2.5; }
+    .ns :global(g.lit .core) { fill: var(--accent); }
+    .ns :global(line) { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 420ms var(--ease-out); }
+    .ns :global(line.on) { stroke-dashoffset: 0; }
+
+    .mf-card { align-self: center; width: min(100%, 25rem); min-height: 11rem; display: grid; align-content: center; padding: 1.4rem 1.6rem; border-radius: 10px; background: var(--card); color: var(--card-ink); box-shadow: 0 16px 30px -22px rgb(0 0 0 / 0.7); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; rotate: -2deg; }
+    .mf-card:global(.done) { cursor: default; rotate: 0deg; }
+    .mf-card p { margin: 0; font: 500 clamp(1.2rem, 1.9vw, 1.5rem)/1.3 var(--serif); text-wrap: pretty; }
+
+    .toy-q { margin: 0; font: 500 1.15rem/1.35 var(--serif); min-height: 2.7em; }
+    .bp-num { margin: 0.6rem 0 0.8rem; font: 500 clamp(2.2rem, 4.2vw, 3.6rem)/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bp-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 64px; margin: 0; border-radius: 4px; cursor: grab; touch-action: pan-y;
+      background: repeating-linear-gradient(90deg, #111314 0 2px, transparent 2px 10%) 0 0 / 100% 26px no-repeat, repeating-linear-gradient(90deg, #111314 0 1px, transparent 1px 2%) 0 0 / 100% 14px no-repeat, var(--accent); }
+    .bp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 84px; border: 0; border-radius: 4px; background: var(--ink); box-shadow: 0 0 0 4px var(--paper); }
+    .bp-range::-moz-range-thumb { width: 14px; height: 84px; border: 0; border-radius: 4px; background: var(--ink); box-shadow: 0 0 0 4px var(--paper); }
+    .bp .toy-row { margin-top: 1.6rem; justify-content: flex-start; }
+
+    .qt { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0.7rem; }
+    .qt :global(button) { min-height: 5.6rem; padding: 0.4rem; border: 0; border-radius: 6px; background: var(--card); color: var(--card-ink); font: 650 clamp(1rem, 1.5vw, 1.2rem)/1.15 var(--sans); cursor: pointer; overflow-wrap: anywhere; transition: transform 360ms var(--ease-out), opacity 360ms; }
+    .qt :global(button:hover:not(:disabled)) { transform: translateY(-4px); } .qt :global(button:disabled) { cursor: default; }
+    .qt :global(button.odd) { transform: translateY(14px) rotate(6deg); opacity: 0.62; }
+
+    .es { flex-direction: row; align-items: center; gap: 0.4rem; }
+    .es :global(button) { position: relative; flex: 1; aspect-ratio: 1 / 1.5; border: 0; border-radius: 5px; background: var(--card); cursor: pointer; padding: 0; transition: transform 260ms var(--ease-out), background 160ms; }
+    .es :global(button::after) { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 1px; }
+    .es :global(button[data-v='0']) { background: #82241f; } .es :global(button[data-v='0']::after) { width: 46%; height: 5px; background: #fff6ee; }
+    .es :global(button[data-v='1']) { background: #12100f; } .es :global(button[data-v='1']::after) { width: 5px; height: 46%; background: #fff6ee; }
+    .es :global(button.fixed) { cursor: default; }
+    .es :global(button:not(.fixed):active) { transform: scale(0.93); }
+
+    .so { gap: 0.8rem; }
+    .so :global(button) { display: grid; gap: 0.3rem; padding: 1.1rem 1.2rem; min-height: 5.4rem; border: 0; border-radius: 4px; background: var(--card); color: var(--card-ink); font: 500 1.15rem/1.3 var(--serif); text-align: left; cursor: pointer; box-shadow: 0 14px 26px -22px rgb(0 0 0 / 0.8); transition: transform 260ms var(--ease-out); }
+    .so :global(button:nth-child(1)) { rotate: -1deg; } .so :global(button:nth-child(2)) { rotate: 1deg; }
+    .so :global(button:hover:not(:disabled)) { transform: translateX(6px); } .so :global(button:disabled) { cursor: default; }
+    .so :global(b) { font: 700 1.3rem/1 var(--sans); color: var(--card-accent); }
+
+    .lh { justify-content: flex-end; margin-top: -3rem; }
+    .lh svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 86%; z-index: 0; }
+    .lh-beam { fill: var(--accent); opacity: 0; transition: opacity 50ms; } .lh-lamp { fill: color-mix(in srgb, var(--ink) 35%, var(--paper)); }
+    .lh:global(.lit) .lh-beam { opacity: 0.85; } .lh:global(.lit) .lh-lamp { fill: #fff4cf; }
+    .lh-sea { fill: color-mix(in srgb, var(--paper) 70%, #051230); } .lh-rock { fill: color-mix(in srgb, var(--paper) 45%, #051230); }
+    .lh-tower, .lh-top { fill: var(--ink); } .lh-band { fill: var(--accent); }
+    .lh-out { position: relative; z-index: 1; display: grid; gap: 0.3rem; margin: 0 0 1rem; align-self: flex-start; padding: 0.6rem 0.9rem; background: var(--paper); }
+    .lh-out b { font: 500 2.4rem/1 var(--display); letter-spacing: 0.06em; min-height: 1em; } .lh-out span { font: 700 1.1rem/1 var(--sans); letter-spacing: 0.12em; min-height: 1em; }
+    .lh-key { position: relative; z-index: 1; align-self: flex-start; min-height: 64px !important; touch-action: none !important; }
+    .t-lighthouse .toy-said { position: relative; z-index: 1; min-height: 1.5em; }
+
+    .fl svg { width: 100%; height: auto; }
+    .fl rect { cursor: pointer; } .fl .c0 { fill: var(--accent); } .fl .c1 { fill: color-mix(in srgb, var(--accent) 55%, var(--paper)); } .fl .c2 { fill: var(--ink); } .fl-ground { fill: var(--ink); }
+    .fl svg:global(.shut) { opacity: 0; } .fl svg :global(rect:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) { .arc :global(*) { transition: none !important; } }
+    @media (max-width: 1000px) { .toy, .t-balance, .t-night-sky, .t-lighthouse, .t-flicker { grid-column: span 6; } .t-balance, .t-lighthouse { grid-column: span 12; } .t-night-sky { grid-column: span 12; } .t-sooner { grid-column: span 12; } .t-flicker { grid-column: span 12; } }
+    @media (max-width: 640px) {
+      .arc { grid-template-columns: minmax(0, 1fr); } .toy.toy { grid-column: 1; min-height: 0; padding: 1.3rem 1.2rem 1.1rem; }
+      .arc-head { margin-bottom: 1.1rem; }
+      .qt :global(button) { min-height: 4.6rem; } .es :global(button) { aspect-ratio: 1 / 1.3; }
+      .lh { min-height: 20rem; } .toy-said { min-height: 1.5em; }
+      .t-balance .sc { width: calc(100% + 1.6rem); max-width: none; margin-inline: -0.8rem; }
     }
-    /* Each object answers a hover or a tap. */
-    @media (prefers-reduced-motion: no-preference) {
-      .slot-art :global(*) { transition: transform 380ms var(--ease-out), opacity 200ms; }
-      .slot-art :global(.tube) { transform-origin: 100px 94px; }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.tube) { transform: rotate(-8deg); }
-      .slot-art :global(.o-stars) { opacity: 0.35; }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-stars) { opacity: 1; }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.strip) { transform: translateX(14px); }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-loupe) { transform: translate(-30px, 6px); }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-beam) { opacity: 0.8; }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-lamp) { fill: #fff6c8; }
-      .slot-art :global(.c1), .slot-art :global(.c3) { transform-box: view-box; }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.o-cards) { transform: translateY(-6px); }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.q1) { transform: translateY(-8px); }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.q3) { transform: translateY(-5px); }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.es-f) { opacity: 0.25; }
-      .slot-art :global(.s1), .slot-art :global(.s3) { transform-box: fill-box; transform-origin: 50% 0; }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.s1) { transform: rotate(6deg); }
-      .slot-link:is(:hover, :focus-visible, :active) .slot-art :global(.s3) { transform: rotate(-6deg); }
-    }
-    :global(:root[data-theme='dark']) .slot-art { background: linear-gradient(transparent calc(100% - 16px), #8c6238 calc(100% - 16px), #8c6238 calc(100% - 6px), #6a4a2b calc(100% - 6px)); }
   </style>
 </Base>
