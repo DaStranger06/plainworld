@@ -28,6 +28,13 @@ sources:
     date: 2026-11-19
 related: ["read-food-labels", "how-vaccines-work", "carbon-cycle-and-carbon-sinks"]
 safetyNote: "This guide is general education. If your water supplier issues a 'boil water' or 'do not drink' notice, follow it exactly. If you use a private well or untreated source, ask your local health authority how to test and treat it."
+recall:
+  - q: "What does coagulation do in water treatment?"
+    a: "Chemicals make tiny dirt particles clump together so they can be removed."
+  - q: "Why is some chlorine left in tap water?"
+    a: "It keeps the water safe on its way through the pipes."
+  - q: "What is an aquifer?"
+    a: "An underground layer of rock or sediment that holds water."
 ---
 
 You turn a tap and clean water comes out. Behind that ordinary moment is one of the most important public health inventions in history: the water treatment plant. This guide follows a drop of water from a river or underground source to your glass, and explains what happens at each step.

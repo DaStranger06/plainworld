@@ -29,6 +29,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation"
 related: ["money-basics-budget-save-grow", "how-stock-markets-work"]
+recall:
+  - q: "A rate rises from 2% to 3%. Is that 1 percent or 1 percentage point?"
+    a: "One percentage point, which is a 50 percent rise."
+  - q: "What is the difference between the mean and the median?"
+    a: "The mean adds everything and divides; the median is the middle value. A few huge numbers pull the mean up."
+  - q: "Why can a 'record' budget mean nothing special?"
+    a: "Money values rise with inflation, so a nominal record may not be bigger in real terms."
 ---
 
 News is full of numbers: budgets, death tolls, growth rates, risks. Numbers feel objective, but the way they are presented can make the same fact sound tiny or terrifying. These eight checks will help you read them like an expert.

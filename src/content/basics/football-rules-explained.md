@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Laws_of_the_Game_(association_football)"
 related: ["chess-rules-basics", "start-running-for-beginners"]
+recall:
+  - q: "When is a player offside?"
+    a: "When the ball is passed to them they are in the opponent's half and nearer the goal line than both the ball and the second-last defender."
+  - q: "What happens after two yellow cards?"
+    a: "They make a red card: the player is sent off and the team plays with one fewer."
+  - q: "Which four kinds of decision can VAR advise on?"
+    a: "Goals, penalties, direct red cards and mistaken identity."
 ---
 
 Football, called soccer in some countries, is the world's most popular sport. Its basic idea is simple, but a few rules confuse newcomers. Here is what you need to follow any match.

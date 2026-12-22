@@ -29,6 +29,13 @@ sources:
     url: "https://www.redcross.org/about-us/news-and-events/news/2026/20-ways-to-prevent-a-home-fire.html"
 related: ["first-aid-basics", "cook-eggs-four-ways"]
 safetyNote: "In a fire, get out, stay out and call the emergency number from outside. Never go back in for belongings or pets. Only tackle a very small fire if you have a clear way out and the right equipment."
+recall:
+  - q: "How often should you test smoke alarms?"
+    a: "Once a month."
+  - q: "How many ways out of each room should your escape plan have?"
+    a: "Two, usually a door and a window."
+  - q: "Why stay low when escaping smoke?"
+    a: "The cleaner air is near the floor."
 ---
 
 A home fire can become life-threatening very quickly. Fire safety agencies warn that you may have as little as **two minutes** to get out after a smoke alarm sounds. Most fire deaths are caused by smoke rather than flames, and many happen at night while people are asleep. Two things save the most lives: working smoke alarms and a plan everyone knows.

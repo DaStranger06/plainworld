@@ -29,6 +29,13 @@ sources:
     publisher: "US Cybersecurity and Infrastructure Security Agency (CISA)"
     url: "https://www.cisa.gov/MFA"
 related: ["spot-phishing-scams", "how-encryption-works", "how-the-internet-works"]
+recall:
+  - q: "How does the UK's cyber security centre suggest making a strong password?"
+    a: "Join three random words."
+  - q: "Why is reusing passwords the biggest risk?"
+    a: "One leak then unlocks every account that shares it."
+  - q: "What does two-factor authentication add?"
+    a: "A second check after your password, so a stolen password alone isn't enough."
 ---
 
 Most people imagine hackers cracking passwords with clever tricks. In reality, most account break-ins are boring: a password was guessed because it was common, or it leaked from one website and was then tried on others. A few habits block the great majority of these attacks.

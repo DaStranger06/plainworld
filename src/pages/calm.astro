@@ -46,12 +46,12 @@ const RECORDS = [
   { id: 'lullaby', name: 'Lullaby' },
 ];
 const MIXES = [
+  { name: 'Seaside', mix: { waves: 0.8, birds: 0.4, wind: 0.25 } },
+  { name: 'River walk', mix: { stream: 0.7, birds: 0.5, wind: 0.2 }, variants: { stream: 'river', birds: 'morning', wind: 'trees' } },
   { name: 'Rainy desk', mix: { rain: 0.7, lofi: 0.5 }, record: 'lofi' },
   { name: 'Thunderstorm', mix: { rain: 0.85, thunder: 0.6, purr: 0.4 }, variants: { rain: 'heavy', thunder: 'storm' } },
   { name: 'Late piano', mix: { rain: 0.35, lofi: 0.6 }, record: 'piano' },
   { name: 'Campfire', mix: { fire: 0.8, night: 0.4, lofi: 0.45 }, record: 'guitar', variants: { fire: 'camp', night: 'crickets' } },
-  { name: 'Seaside', mix: { waves: 0.8, birds: 0.4, wind: 0.25 } },
-  { name: 'River walk', mix: { stream: 0.7, birds: 0.5, wind: 0.2 }, variants: { stream: 'river', birds: 'morning', wind: 'trees' } },
   { name: 'Tent in the rain', mix: { rain: 0.8, night: 0.3, lofi: 0.4 }, record: 'rainy', variants: { rain: 'tent', night: 'frogs' } },
   { name: 'Café on the coast', mix: { waves: 0.5, birds: 0.3, lofi: 0.55 }, record: 'bossa', variants: { waves: 'gentle', birds: 'gulls' } },
   { name: 'Deep focus', mix: { stream: 0.5, rain: 0.4, lofi: 0.45 }, record: 'chillhop', variants: { stream: 'drops', rain: 'light' } },
@@ -78,6 +78,7 @@ const calmLd = [
     <div class="calm-head">
       <h1><svg class="nook-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={NOOK_ICON} /></svg>{PAGES.nook.name}</h1>
       <p class="calm-hint">Tap anything in the room.</p>
+      <button type="button" class="calm-now" id="calm-now" aria-pressed="false">Calm down now <span>5 min of slow breathing</span></button>
     </div>
     <nav class="room-nav" aria-label="Rooms">
       {ROOMS.map((r, i) => <button type="button" data-go={r.id} aria-pressed={i === 0 ? 'true' : 'false'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={r.icon} /></svg>{r.name}</button>)}
@@ -88,7 +89,7 @@ const calmLd = [
         <Cozy />
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
-        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" id="room-play">Play this room</button></div>
+        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div></div>
         <button type="button" class="room-arrow prev" id="room-prev" aria-label="Previous room">‹</button>
         <button type="button" class="room-arrow next" id="room-next" aria-label="Next room">›</button>
 
@@ -96,6 +97,7 @@ const calmLd = [
           <div class="breathe-ring"></div>
           <p id="breathe-word">Breathe in</p>
           <p class="breathe-left" id="breathe-left"></p>
+          <button type="button" class="breathe-stop" id="breathe-stop">Stop</button>
         </div>
         <p class="focus-chip" id="focus-chip" hidden></p>
         <div class="ground" id="ground" hidden>
@@ -156,41 +158,6 @@ const calmLd = [
       <p class="tool-note" id="q-state"></p>
     </section>
     <div class="calm-panel">
-      <section aria-labelledby="h-sounds">
-        <h2 id="h-sounds">Sounds</h2>
-        <ul class="mixer">
-          {SOUNDS.map((s) => (
-            <li class={s.id === 'lofi' ? 'music-only' : undefined}>
-              <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where} data-where={s.where}><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{s.name}</button>
-              {s.id === 'lofi'
-                ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
-                : s.id === 'train' ? <span></span> : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} data-sound-name={s.name} aria-label={`${VARIANTS[s.id as keyof typeof VARIANTS][0].name}: next ${s.name.toLowerCase()} version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
-              <input type="range" min="0" max="1" step="0.01" value="0.7" data-vol={s.id} aria-label={`${s.name} volume`} />
-            </li>
-          ))}
-        </ul>
-        <button type="button" class="again" id="stop-all">Stop all sounds</button>
-
-        <h2 id="h-record" class="music-only">On the record player</h2>
-        <div class="views wrapv music-only" role="group" aria-labelledby="h-record" id="records">
-          {RECORDS.map((r, i) => <button type="button" data-record={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
-        </div>
-
-        <h2 id="h-mixes" class="music-only">Mixes</h2>
-        <ul class="mixes music-only">
-          {MIXES.map((m) => <li><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
-        </ul>
-
-        <h2 id="h-timer">Fade out after</h2>
-        <div class="views" role="group" aria-labelledby="h-timer" id="timer">
-          <button type="button" data-min="0" aria-pressed="true">Never</button>
-          <button type="button" data-min="15" aria-pressed="false">15 min</button>
-          <button type="button" data-min="30" aria-pressed="false">30 min</button>
-          <button type="button" data-min="60" aria-pressed="false">1 hour</button>
-        </div>
-        <p class="timer-left" id="timer-left" hidden></p>
-      </section>
-
       <section aria-labelledby="h-breathe" class="calm-tools">
         <h2 id="h-breathe">Breathe</h2>
         <div class="views wrapv" role="group" aria-labelledby="h-breathe" id="breaths">
@@ -202,11 +169,14 @@ const calmLd = [
           <label class="bell music-only"><input type="checkbox" id="bell" checked /> Soft bell</label>
         </div>
 
-        <h2 id="h-focus">Focus</h2>
+        <h2 id="h-focus">Focus <span class="h-unit">minutes</span></h2>
         <div class="tool-row">
           <div class="views" role="group" aria-labelledby="h-focus" id="focus-len">
-            <button type="button" data-focus="25" aria-pressed="true">25 min</button>
-            <button type="button" data-focus="50" aria-pressed="false">50 min</button>
+            <button type="button" data-focus="5" aria-pressed="false">5</button>
+            <button type="button" data-focus="10" aria-pressed="false">10</button>
+            <button type="button" data-focus="15" aria-pressed="true">15</button>
+            <button type="button" data-focus="25" aria-pressed="false">25</button>
+            <button type="button" data-focus="0" aria-pressed="false" title="No timer: stop when you're ready">Open</button>
           </div>
           <button type="button" class="share-fact" id="focus-btn" aria-pressed="false">Start</button>
         </div>
@@ -221,6 +191,44 @@ const calmLd = [
           <button type="submit" class="share-fact" id="letgo-btn">Into the stove</button>
         </form>
         <p class="tool-note">Nothing is saved or sent.</p>
+      </section>
+      <section aria-labelledby="h-sounds" class="calm-sounds">
+        <h2 id="h-sounds">Sounds</h2>
+        <ul class="mixes">
+          {MIXES.slice(0, 3).map((m) => <li class={'lofi' in m.mix ? 'music-only' : undefined}><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
+        </ul>
+        <button type="button" class="again" id="stop-all">Stop all sounds</button>
+        <details class="more-sounds">
+          <summary>More sounds</summary>
+        <ul class="mixer">
+          {SOUNDS.map((s) => (
+            <li class={s.id === 'lofi' ? 'music-only' : undefined}>
+              <button type="button" class="mix-toggle" data-sound={s.id} aria-pressed="false" title={s.where} data-where={s.where}><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{s.name}</button>
+              {s.id === 'lofi'
+                ? <button type="button" class="variant" id="next-track" title="A new track on this record">New track</button>
+                : s.id === 'train' ? <span></span> : <button type="button" class="variant" data-variant-for={s.id} data-variants={JSON.stringify(VARIANTS[s.id as keyof typeof VARIANTS])} data-sound-name={s.name} aria-label={`${VARIANTS[s.id as keyof typeof VARIANTS][0].name}: next ${s.name.toLowerCase()} version`}>{VARIANTS[s.id as keyof typeof VARIANTS][0].name}</button>}
+              <input type="range" min="0" max="1" step="0.01" value="0.7" data-vol={s.id} aria-label={`${s.name} volume`} />
+            </li>
+          ))}
+        </ul>
+        <h2 id="h-record" class="music-only">On the record player</h2>
+        <div class="views wrapv music-only" role="group" aria-labelledby="h-record" id="records">
+          {RECORDS.map((r, i) => <button type="button" data-record={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
+        </div>
+
+        <h2 id="h-mixes">More mixes</h2>
+        <ul class="mixes">
+          {MIXES.slice(3).map((m) => <li class={'lofi' in m.mix ? 'music-only' : undefined}><button type="button" data-mix={JSON.stringify(m.mix)} data-mix-record={m.record} data-mix-variants={m.variants ? JSON.stringify(m.variants) : undefined}>{m.name}</button></li>)}
+        </ul>
+        <h2 id="h-timer">Fade out after</h2>
+        <div class="views" role="group" aria-labelledby="h-timer" id="timer">
+          <button type="button" data-min="0" aria-pressed="true">Never</button>
+          <button type="button" data-min="15" aria-pressed="false">15 min</button>
+          <button type="button" data-min="30" aria-pressed="false">30 min</button>
+          <button type="button" data-min="60" aria-pressed="false">1 hour</button>
+        </div>
+        <p class="timer-left" id="timer-left" hidden></p>
+        </details>
       </section>
     </div>
 
@@ -248,6 +256,32 @@ const calmLd = [
   .calm-head { display: flex; align-items: baseline; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; text-align: center; }
   .calm-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
   .calm-hint { margin: 0; color: var(--muted); font: 500 1rem/1.4 var(--sans); }
+  .calm-now { order: 3; flex-basis: 100%; max-width: 22rem; margin: 0.4rem auto 0.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-height: 64px; padding: 0.8rem 1.4rem; border: 0; border-radius: 16px; background: #d8b27a; color: #231d17; font: 700 1.3rem/1.1 var(--sans); cursor: pointer; }
+  .calm-now span { font: 500 0.9rem/1.2 var(--sans); opacity: 0.85; }
+  .calm-now:hover { background: #e2c08c; }
+  .calm-now[aria-pressed='true']::after { content: 'Tap to stop'; font: 500 0.85rem/1 var(--sans); }
+  .calm-now[aria-pressed='true'] span { display: none; }
+  /* While breathing, the guide circle is the only thing that moves: the room is dimmed and still. */
+  .calm.breathing .room-cap, .calm.breathing .room-arrow, .calm.breathing .focus-chip { visibility: hidden; }
+  .calm.breathing * { animation-play-state: paused !important; }
+  .calm.breathing .breathe { background: rgb(24 20 17 / 0.72); }
+  .breathe-stop { position: absolute; top: 4%; right: 3%; pointer-events: auto; min-height: 44px; min-width: 64px; padding: 0 1rem; border: 1px solid rgb(255 248 224 / 0.6); border-radius: 999px; background: rgb(24 20 17 / 0.6); color: #fff8e0; font: 600 0.95rem/1 var(--sans); cursor: pointer; }
+  .h-unit { font-weight: 500; color: var(--muted); font-size: 0.85em; }
+  /* Room tabs wrap on phones so all eight rooms are in view. */
+  @media (max-width: 760px) { .room-nav { flex-wrap: wrap; justify-content: center; overflow: visible; } .room-nav button { min-height: 44px; padding: 0.55rem 0.8rem; } }
+  /* Calm pages are quieter than the news: warm charcoal instead of navy, muted amber for what you press, no red. */
+  :root[data-theme='dark'] .calm-page { --card: #2f2a26; --paper-2: #262220; --line: rgb(255 240 220 / 0.16); --accent: #d8b27a; --seal: #d8b27a; }
+  .calm-page .share-fact, .calm-page .views button { min-height: 44px; }
+  @media (max-width: 760px) { .calm-page .room-nav { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; } .calm-page .room-nav button { justify-content: flex-start; width: 100%; margin: 0; transform: none; } }
+  .calm-page { --accent: #8a5a1f; --seal: #d8b27a; }
+  .more-sounds > summary { list-style: none; gap: 0.5rem; }
+  .more-sounds > summary::-webkit-details-marker { display: none; }
+  .more-sounds > summary::after { content: '+'; font: 500 1.3rem/1 var(--sans); }
+  .more-sounds[open] > summary::after { content: '\2212'; }
+  .more-sounds { margin-top: 1.4rem; }
+  .more-sounds > summary { display: inline-flex; align-items: center; min-height: 44px; font: 600 1rem/1 var(--sans); cursor: pointer; color: var(--ink-2); }
+  .more-sounds[open] > summary { margin-bottom: 0.8rem; }
+  @media (min-width: 900px) { .calm-tools { position: sticky; top: 1.5rem; align-self: start; } }
   /* The room is a painting on a torn sheet: edge to edge, as big as the screen allows, with paper grain over it. */
   .calm-stage { position: relative; width: min(100vw - 1.2rem, (100svh - 11rem) * 1.7778, 112rem); margin-left: 50%; transform: translateX(-50%); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 562' preserveAspectRatio='none'%3E%3Cpath d='M0.0 2.6 L14.3 6.1 L28.6 3.5 L42.9 0.6 L57.1 4.3 L71.4 2.7 L85.7 3.2 L100.0 1.1 L114.3 0.8 L128.6 6.5 L142.9 5.4 L157.1 5.2 L171.4 2.0 L185.7 5.1 L200.0 0.6 L214.3 1.5 L228.6 5.7 L242.9 6.2 L257.1 0.4 L271.4 3.4 L285.7 3.0 L300.0 0.8 L314.3 0.8 L328.6 6.3 L342.9 0.1 L357.1 3.8 L371.4 0.6 L385.7 6.4 L400.0 2.8 L414.3 0.7 L428.6 1.2 L442.9 6.7 L457.1 3.9 L471.4 1.0 L485.7 7.0 L500.0 0.8 L514.3 6.7 L528.6 4.3 L542.9 2.6 L557.1 4.1 L571.4 0.6 L585.7 6.0 L600.0 3.2 L614.3 6.9 L628.6 0.1 L642.9 2.3 L657.1 1.5 L671.4 2.3 L685.7 4.4 L700.0 5.5 L714.3 5.5 L728.6 3.5 L742.9 1.7 L757.1 3.0 L771.4 6.7 L785.7 2.6 L800.0 2.6 L814.3 1.2 L828.6 1.8 L842.9 6.8 L857.1 6.6 L871.4 4.2 L885.7 0.4 L900.0 2.7 L914.3 6.8 L928.6 1.0 L942.9 1.0 L957.1 3.9 L971.4 0.5 L985.7 4.9 L1000.0 2.7 L998.8 0.0 L994.6 14.1 L996.5 28.1 L999.7 42.1 L998.8 56.2 L999.4 70.2 L998.4 84.3 L998.8 98.3 L996.1 112.4 L998.8 126.5 L993.4 140.5 L993.4 154.6 L993.0 168.6 L996.2 182.7 L996.2 196.7 L999.5 210.8 L996.2 224.8 L994.9 238.8 L999.3 252.9 L996.8 266.9 L995.5 281.0 L995.8 295.1 L993.8 309.1 L994.2 323.1 L995.6 337.2 L999.7 351.2 L995.7 365.3 L997.2 379.4 L998.7 393.4 L998.7 407.4 L997.5 421.5 L996.3 435.6 L994.6 449.6 L994.5 463.6 L993.3 477.7 L993.2 491.8 L994.2 505.8 L997.6 519.9 L994.5 533.9 L998.5 548.0 L999.2 562.0 L1000.0 555.2 L985.7 556.8 L971.4 558.3 L957.1 557.6 L942.9 560.2 L928.6 560.6 L914.3 555.4 L900.0 561.3 L885.7 561.6 L871.4 556.0 L857.1 560.5 L842.9 560.1 L828.6 556.4 L814.3 556.5 L800.0 555.5 L785.7 555.6 L771.4 561.3 L757.1 560.3 L742.9 558.6 L728.6 556.1 L714.3 560.5 L700.0 558.8 L685.7 558.0 L671.4 560.7 L657.1 559.7 L642.9 558.2 L628.6 557.0 L614.3 561.0 L600.0 559.6 L585.7 557.8 L571.4 555.8 L557.1 560.5 L542.9 559.7 L528.6 558.1 L514.3 555.9 L500.0 556.2 L485.7 561.3 L471.4 560.0 L457.1 561.5 L442.9 555.6 L428.6 561.0 L414.3 561.3 L400.0 555.0 L385.7 559.2 L371.4 558.5 L357.1 557.2 L342.9 560.1 L328.6 559.3 L314.3 557.7 L300.0 558.0 L285.7 557.2 L271.4 558.6 L257.1 557.3 L242.9 556.7 L228.6 561.0 L214.3 557.2 L200.0 559.7 L185.7 559.6 L171.4 558.2 L157.1 561.8 L142.9 556.6 L128.6 561.3 L114.3 560.5 L100.0 555.7 L85.7 560.6 L71.4 559.0 L57.1 555.0 L42.9 557.0 L28.6 561.6 L14.3 559.2 L0.0 557.6 L3.9 562.0 L6.7 548.0 L2.5 533.9 L5.4 519.9 L1.3 505.8 L6.5 491.8 L4.7 477.7 L1.2 463.6 L6.0 449.6 L1.4 435.6 L2.0 421.5 L2.1 407.4 L2.8 393.4 L3.2 379.4 L0.3 365.3 L1.0 351.2 L1.4 337.2 L3.7 323.1 L5.9 309.1 L6.5 295.1 L2.7 281.0 L2.8 266.9 L3.4 252.9 L5.9 238.9 L0.7 224.8 L3.6 210.8 L4.3 196.7 L2.4 182.6 L1.4 168.6 L3.7 154.6 L6.0 140.5 L0.1 126.4 L0.9 112.4 L1.6 98.4 L4.5 84.3 L2.6 70.2 L2.3 56.2 L3.9 42.1 L5.2 28.1 L0.3 14.0 L5.9 0.0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 562' preserveAspectRatio='none'%3E%3Cpath d='M0.0 2.6 L14.3 6.1 L28.6 3.5 L42.9 0.6 L57.1 4.3 L71.4 2.7 L85.7 3.2 L100.0 1.1 L114.3 0.8 L128.6 6.5 L142.9 5.4 L157.1 5.2 L171.4 2.0 L185.7 5.1 L200.0 0.6 L214.3 1.5 L228.6 5.7 L242.9 6.2 L257.1 0.4 L271.4 3.4 L285.7 3.0 L300.0 0.8 L314.3 0.8 L328.6 6.3 L342.9 0.1 L357.1 3.8 L371.4 0.6 L385.7 6.4 L400.0 2.8 L414.3 0.7 L428.6 1.2 L442.9 6.7 L457.1 3.9 L471.4 1.0 L485.7 7.0 L500.0 0.8 L514.3 6.7 L528.6 4.3 L542.9 2.6 L557.1 4.1 L571.4 0.6 L585.7 6.0 L600.0 3.2 L614.3 6.9 L628.6 0.1 L642.9 2.3 L657.1 1.5 L671.4 2.3 L685.7 4.4 L700.0 5.5 L714.3 5.5 L728.6 3.5 L742.9 1.7 L757.1 3.0 L771.4 6.7 L785.7 2.6 L800.0 2.6 L814.3 1.2 L828.6 1.8 L842.9 6.8 L857.1 6.6 L871.4 4.2 L885.7 0.4 L900.0 2.7 L914.3 6.8 L928.6 1.0 L942.9 1.0 L957.1 3.9 L971.4 0.5 L985.7 4.9 L1000.0 2.7 L998.8 0.0 L994.6 14.1 L996.5 28.1 L999.7 42.1 L998.8 56.2 L999.4 70.2 L998.4 84.3 L998.8 98.3 L996.1 112.4 L998.8 126.5 L993.4 140.5 L993.4 154.6 L993.0 168.6 L996.2 182.7 L996.2 196.7 L999.5 210.8 L996.2 224.8 L994.9 238.8 L999.3 252.9 L996.8 266.9 L995.5 281.0 L995.8 295.1 L993.8 309.1 L994.2 323.1 L995.6 337.2 L999.7 351.2 L995.7 365.3 L997.2 379.4 L998.7 393.4 L998.7 407.4 L997.5 421.5 L996.3 435.6 L994.6 449.6 L994.5 463.6 L993.3 477.7 L993.2 491.8 L994.2 505.8 L997.6 519.9 L994.5 533.9 L998.5 548.0 L999.2 562.0 L1000.0 555.2 L985.7 556.8 L971.4 558.3 L957.1 557.6 L942.9 560.2 L928.6 560.6 L914.3 555.4 L900.0 561.3 L885.7 561.6 L871.4 556.0 L857.1 560.5 L842.9 560.1 L828.6 556.4 L814.3 556.5 L800.0 555.5 L785.7 555.6 L771.4 561.3 L757.1 560.3 L742.9 558.6 L728.6 556.1 L714.3 560.5 L700.0 558.8 L685.7 558.0 L671.4 560.7 L657.1 559.7 L642.9 558.2 L628.6 557.0 L614.3 561.0 L600.0 559.6 L585.7 557.8 L571.4 555.8 L557.1 560.5 L542.9 559.7 L528.6 558.1 L514.3 555.9 L500.0 556.2 L485.7 561.3 L471.4 560.0 L457.1 561.5 L442.9 555.6 L428.6 561.0 L414.3 561.3 L400.0 555.0 L385.7 559.2 L371.4 558.5 L357.1 557.2 L342.9 560.1 L328.6 559.3 L314.3 557.7 L300.0 558.0 L285.7 557.2 L271.4 558.6 L257.1 557.3 L242.9 556.7 L228.6 561.0 L214.3 557.2 L200.0 559.7 L185.7 559.6 L171.4 558.2 L157.1 561.8 L142.9 556.6 L128.6 561.3 L114.3 560.5 L100.0 555.7 L85.7 560.6 L71.4 559.0 L57.1 555.0 L42.9 557.0 L28.6 561.6 L14.3 559.2 L0.0 557.6 L3.9 562.0 L6.7 548.0 L2.5 533.9 L5.4 519.9 L1.3 505.8 L6.5 491.8 L4.7 477.7 L1.2 463.6 L6.0 449.6 L1.4 435.6 L2.0 421.5 L2.1 407.4 L2.8 393.4 L3.2 379.4 L0.3 365.3 L1.0 351.2 L1.4 337.2 L3.7 323.1 L5.9 309.1 L6.5 295.1 L2.7 281.0 L2.8 266.9 L3.4 252.9 L5.9 238.9 L0.7 224.8 L3.6 210.8 L4.3 196.7 L2.4 182.6 L1.4 168.6 L3.7 154.6 L6.0 140.5 L0.1 126.4 L0.9 112.4 L1.6 98.4 L4.5 84.3 L2.6 70.2 L2.3 56.2 L3.9 42.1 L5.2 28.1 L0.3 14.0 L5.9 0.0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 18px 30px rgb(40 24 14 / 0.25)); }
   .calm-stage::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: var(--washi), radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(40 22 12 / 0.28)); mix-blend-mode: multiply; opacity: 0.9; }
@@ -412,7 +446,7 @@ const calmLd = [
   .calm[data-record='piano'].on-lofi .label-spin { animation-duration: 2.6s; }
 
   .breathe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle, rgb(30 19 12 / 0.42) 0, rgb(30 19 12 / 0.22) 45%, rgb(30 19 12 / 0.1) 75%); }
-  .breathe-ring { width: 26%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff8e0; background: rgb(255 248 224 / 0.16); transform: scale(0.55); transition: transform 4s ease-in-out; grid-area: 1 / 1; }
+  .breathe-ring { width: clamp(110px, 30%, 300px); aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff8e0; background: rgb(255 248 224 / 0.16); transform: scale(0.55); transition: transform 4s ease-in-out; grid-area: 1 / 1; }
   .breathe.big .breathe-ring { transform: scale(1); }
   .breathe.mid .breathe-ring { transform: scale(0.88); }
   .breathe-left { position: absolute; bottom: 6%; left: 0; right: 0; text-align: center; font: 500 0.95rem/1 var(--sans) !important; opacity: 0.8; }
@@ -452,7 +486,7 @@ const calmLd = [
   .nook-mark { width: 0.9em; height: 0.9em; stroke-width: 1.5; color: var(--accent); }
   .room-nav button { border: 0; border-radius: 3px; background: var(--card) var(--washi); box-shadow: 0 6px 14px -10px rgb(60 40 20 / 0.6); transform: rotate(var(--tilt, 0deg)); }
   .room-nav button:nth-child(odd) { --tilt: -0.8deg; } .room-nav button:nth-child(even) { --tilt: 0.7deg; }
-  .room-nav button[aria-pressed='true'] { background: var(--seal); color: var(--seal-ink); --tilt: 0deg; transform: translateY(-2px); }
+  .room-nav button[aria-pressed='true'] { background: #d8b27a; color: #231d17; --tilt: 0deg; transform: translateY(-2px); }
   /* Centred when it fits; when it overflows on a phone it starts at the first room. Plain
      justify-content: center would push the first rooms off the left edge where no scroll reaches. */
   .room-nav { justify-content: flex-start; padding: 0.6rem 0.4rem 1rem; scroll-padding-inline: 0.4rem; }
@@ -477,7 +511,7 @@ const calmLd = [
   .q-row .share-fact { margin: 0; } .q-vol input { accent-color: var(--accent); width: 8rem; }
   #q-play[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-  .calm-panel { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
+  .calm-panel { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
   .calm-panel h2 { font: 700 1.05rem/1.2 var(--sans); margin: 0 0 0.8rem; }
   .calm-panel h2:not(:first-child) { margin-top: 1.8rem; }
   /* Sounds are paper tiles: tap the name to switch one on, the tile warms, the slider sets how loud. */
@@ -512,7 +546,7 @@ const calmLd = [
   .variant:hover { color: var(--accent); }
   #next-track::after { content: '↻'; font-size: 0.9rem; }
   .mixes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .mixes button { font: 600 0.92rem/1 var(--sans); padding: 0.6rem 0.9rem; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; }
+  .mixes button { font: 600 0.92rem/1 var(--sans); padding: 0.6rem 0.9rem; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; }
   .mixes button:hover { border-color: var(--accent); color: var(--accent); }
   .timer-left { margin: -0.8rem 0 0; color: var(--muted); font-size: 0.9rem; }
   #breathe-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -887,29 +921,42 @@ const calmLd = [
     if (txt !== 'Hold') cue(cls);
     bt = window.setTimeout(() => cycle(i + 1), secs * 1000);
   };
-  const startBreath = async () => {
+  const startBreath = async (auto = false) => {
     bb.setAttribute('aria-pressed', 'true'); bb.textContent = 'Stop'; br.hidden = false; bEnd = Date.now() + 5 * 60000;
-    if (bell.checked) await engine();
-    br.className = 'breathe'; requestAnimationFrame(() => cycle()); room.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Opened from a link (?breathe=sigh): sound can't start before a tap, so the bell joins on the first tap.
+    if (bell.checked) { if (auto) addEventListener('pointerdown', () => { engine(); }, { once: true }); else await engine(); }
+    br.className = 'breathe'; room.classList.add('breathing'); requestAnimationFrame(() => cycle()); room.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   };
-  const stopBreath = () => { clearTimeout(bt); br.hidden = true; bb.setAttribute('aria-pressed', 'false'); bb.textContent = 'Breathe with me'; };
+  const now = document.getElementById('calm-now')!;
+  const stopBreath = () => { clearTimeout(bt); br.hidden = true; bb.setAttribute('aria-pressed', 'false'); bb.textContent = 'Breathe with me'; room.classList.remove('breathing'); now.setAttribute('aria-pressed', 'false'); };
   bb.addEventListener('click', () => (bb.getAttribute('aria-pressed') === 'true' ? stopBreath() : startBreath()));
+  // Calm down now: one tap starts five minutes of the Sigh pattern, the calmest one to follow.
+  now.addEventListener('click', () => {
+    if (bb.getAttribute('aria-pressed') === 'true') return stopBreath();
+    pickBreath('sigh'); startBreath(); now.setAttribute('aria-pressed', 'true');
+  });
+  if (location.hash === '#calm-now') { pickBreath('sigh'); startBreath(true); now.setAttribute('aria-pressed', 'true'); }
+  document.getElementById('breathe-stop')!.addEventListener('click', stopBreath);
 
   // Focus timer: a quiet countdown in the corner of the room, and a bell at the end.
   const chip = document.getElementById('focus-chip')!; const fb = document.getElementById('focus-btn')!;
   const fBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-focus]')];
-  let focusMin = 25, fEnd = 0, ft = 0;
+  // Short blocks and an open block: breaks you choose yourself may tire you less than fixed ones.
+  let focusMin = 15, fEnd = 0, ft = 0, fStart = 0;
   fBtns.forEach((b) => b.addEventListener('click', () => { focusMin = +b.dataset.focus!; fBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   const stopFocus = (msg = '') => {
     clearInterval(ft); fb.setAttribute('aria-pressed', 'false'); fb.textContent = 'Start';
+    if (!msg && focusMin === 0 && fStart) { const m = Math.round((Date.now() - fStart) / 60000); msg = m ? `${m} min of focus. Nice.` : 'Done. Every start counts.'; }
+    fStart = 0;
     if (msg) { chip.textContent = msg; setTimeout(() => { if (fb.getAttribute('aria-pressed') === 'false') chip.hidden = true; }, 60000); } else chip.hidden = true;
     document.title = document.title.replace(/^\d+:\d\d · /, '');
   };
   fb.addEventListener('click', async () => {
     if (fb.getAttribute('aria-pressed') === 'true') return stopFocus();
     await engine();
-    fEnd = Date.now() + focusMin * 60000; fb.setAttribute('aria-pressed', 'true'); fb.textContent = 'Stop'; chip.hidden = false;
+    fStart = Date.now(); fEnd = fStart + focusMin * 60000; fb.setAttribute('aria-pressed', 'true'); fb.textContent = focusMin ? 'Stop' : "I'm done"; chip.hidden = false;
     const upd = () => {
+      if (!focusMin) { const up = Math.round((Date.now() - fStart) / 1000); chip.textContent = `Focus ${clock(up)}`; return; }
       const s = Math.max(0, Math.round((fEnd - Date.now()) / 1000));
       chip.textContent = `Focus ${clock(s)}`; document.title = `${clock(s)} · ${document.title.replace(/^\d+:\d\d · /, '')}`;
       if (!s) { [0, 1.2, 2.4].forEach((d) => setTimeout(() => eng?.chime(528, 0.12), d * 1000)); stopFocus('Done. Take five.'); }
@@ -1052,7 +1099,6 @@ const calmLd = [
   }));
   document.getElementById('room-prev')!.addEventListener('click', () => goRoom(current - 1, { at: [0, 50] }));
   document.getElementById('room-next')!.addEventListener('click', () => goRoom(current + 1, { at: [100, 50] }));
-  document.getElementById('room-play')!.addEventListener('click', () => applyMix(ROOMS[current]));
   document.addEventListener('keydown', (ev) => {
     if ((ev.target as HTMLElement).closest('input, select, textarea, .sheet')) return;
     if (ev.key === 'ArrowRight') goRoom(current + 1, { at: [100, 50] }); else if (ev.key === 'ArrowLeft') goRoom(current - 1, { at: [0, 50] });

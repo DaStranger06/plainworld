@@ -71,3 +71,11 @@
 | 2026-12-20 | arcade | myths/ballpark/events | +5 myths, +3 ballpark, +3 events (Quartets skipped) |
 | 2026-12-20 | daily | US impeachment removals fact | 1 source (USA.gov) |
 | 2026-12-20 | note | daily cap | 20 December is now full: 5 news posts and 2 basics guides. A TikTok duplicate and a pristine-galaxy (UMP-DLA-1, Nature 16 Dec) draft from the same catch-up run were not published. |
+| 2026-12-21 | news | ebola-congo-truce-bundibugyo | 4 sources (UN News, AP via PBS NewsHour, Al Jazeera, WHO fact sheet) |
+| 2026-12-21 | news | 1password-breach-fake-job-interview | 3 sources (BleepingComputer, SecurityWeek, Crypto Briefing) |
+| 2026-12-21 | news | army-ants-wound-care-raids | 2 sources (University of Würzburg release via BrightSurf, Popular Science) + PNAS DOI |
+| 2026-12-21 | news | saqqara-khaemwaset-sarcophagus-find | 2 sources (Reuters via Al-Monitor, AP via CBS News) |
+| 2026-12-21 | basics | how-outbreaks-are-stopped | 5 sources (CDC, WHO x2, Plus Magazine/Cambridge, US HHS) + quiz |
+| 2026-12-21 | arcade | myths/ballpark/events | +5 myths, +3 ballpark, +3 events (Quartets skipped) |
+| 2026-12-21 | daily | army ant wound-care fact | 1 source (Popular Science) |
+| 2026-12-21 | note | daily cap | 4 news posts for 21 December (world, technology, research, curious): at most 1 more (gadgets). No gadgets post or old-guide quiz this run (run resumed late after a usage-limit stop). |

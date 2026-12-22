@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Rule_of_thirds"
 related: ["drawing-basics", "how-copyright-works"]
+recall:
+  - q: "What matters more than a good camera?"
+    a: "Good light."
+  - q: "What is the rule of thirds?"
+    a: "Put the subject on one of the lines of a 3 by 3 grid, or where two lines cross, not dead centre."
+  - q: "What is the most common cause of blurry phone photos?"
+    a: "A smudged lens. Clean it."
 ---
 
 The best camera is the one you have with you, and for most people that is a phone. Great photos come less from expensive gear than from three things: seeing the light, arranging the scene, and holding still.

@@ -9,6 +9,7 @@ const { kind, title, description, category } = Astro.props;
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
     <span data-label>Listen</span>
   </button>
+  <button type="button" class="tool tool-rate" data-rate hidden aria-label="Reading speed">1×</button>
   <button type="button" class="tool" data-save aria-pressed="false">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg>
     <span data-label>Save</span>
@@ -21,6 +22,12 @@ const { kind, title, description, category } = Astro.props;
     <button type="button" class="tool" data-learned aria-pressed="false">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"></circle><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       <span data-label>Mark as learned</span>
+    </button>
+  )}
+  {kind === 'news' && (
+    <button type="button" class="tool" data-recall aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      <span data-label>Ask me later</span>
     </button>
   )}
   <span class="tools-status" role="status" aria-live="polite"></span>
@@ -69,6 +76,14 @@ const { kind, title, description, category } = Astro.props;
     learned?.addEventListener('click', toggleLearned);
     finish?.addEventListener('click', toggleLearned);
 
+    // Ask me later (news): the story's main point comes back in Due back for a quick check.
+    const recall = box.querySelector<HTMLButtonElement>('[data-recall]');
+    if (recall) {
+      const paintRecall = () => { const on = !!loan(norm(path)); recall.setAttribute('aria-pressed', String(on)); recall.querySelector('[data-label]')!.textContent = on ? 'Coming back' : 'Ask me later'; };
+      paintRecall();
+      recall.addEventListener('click', () => { const on = !loan(norm(path)); if (on) lend(norm(path)); else unlend(norm(path)); paintRecall(); mark(recall, on); say(on ? 'Its main point comes back tomorrow for a quick check.' : 'Removed.'); });
+    }
+
     // Share: native share sheet on phones, copy link elsewhere
     box.querySelector('[data-share]')!.addEventListener('click', async () => {
       const data = { title: item.title, text: item.desc, url: location.href };
@@ -85,6 +100,17 @@ const { kind, title, description, category } = Astro.props;
       listen.hidden = false;
       let speaking = false;
       const label = listen.querySelector('[data-label]')!;
+      // Reading speed, remembered on this device. Changing it mid-read restarts from the top at the new speed.
+      const RATES = [0.8, 1, 1.25, 1.5];
+      const rateBtn = box.querySelector<HTMLButtonElement>('[data-rate]')!;
+      let rate = 1; try { const r = Number(localStorage.getItem('pw-listen-rate')); if (RATES.includes(r)) rate = r; } catch {}
+      const paintRate = () => { rateBtn.textContent = `${rate}×`; rateBtn.setAttribute('aria-label', `Reading speed ${rate} times. Change speed`); };
+      rateBtn.hidden = false; paintRate();
+      rateBtn.addEventListener('click', () => {
+        rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; paintRate();
+        try { localStorage.setItem('pw-listen-rate', String(rate)); } catch {}
+        if (speaking) { stop(); listen.click(); }
+      });
       const stop = () => { synth.cancel(); speaking = false; listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; };
       listen.addEventListener('click', () => {
         if (speaking) { stop(); return; }
@@ -102,7 +128,7 @@ const { kind, title, description, category } = Astro.props;
           const u = new SpeechSynthesisUtterance(text);
           if (voice) u.voice = voice;
           u.lang = voice?.lang ?? 'en-GB';
-          u.rate = 1;
+          u.rate = rate;
           if (i === chunks.length - 1) u.onend = stop;
           synth.speak(u);
         });

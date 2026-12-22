@@ -29,6 +29,13 @@ sources:
     publisher: "US Securities and Exchange Commission (Investor.gov)"
     url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest-calculator"
 related: ["credit-scores-explained", "money-basics-budget-save-grow", "inflation-and-interest-rates"]
+recall:
+  - q: "When comparing two loans, what number should you compare?"
+    a: "The APR (the yearly cost including fees), not the monthly payment."
+  - q: "What is compound interest?"
+    a: "Interest charged on the original amount plus the interest already added."
+  - q: "Why does paying only the minimum on a credit card keep you in debt so long?"
+    a: "Most of the payment goes on interest, so the balance falls very slowly."
 ---
 
 A loan is simple at heart: someone gives you money now, and you pay it back later with extra on top. That extra is **interest**, the price of borrowing. Understanding how it is calculated is one of the most valuable money skills there is, because the same maths makes savings grow and debts snowball.

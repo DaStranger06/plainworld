@@ -29,6 +29,13 @@ sources:
     publisher: "Harvard Medical School"
     url: "https://learn.hms.harvard.edu/insights/all-insights/blueprint-writing-effective-emails"
 related: ["write-a-cv", "time-management-basics", "spot-phishing-scams"]
+recall:
+  - q: "Where should the main point of an email go?"
+    a: "First, in the opening one or two sentences."
+  - q: "What makes a good subject line?"
+    a: "Specific, with the action and any deadline."
+  - q: "How should an email end?"
+    a: "With one clear ask: what you need, from whom and by when."
 ---
 
 People get dozens or hundreds of emails a day and skim most of them. A clear email gets read, understood and answered. A rambling one gets left for later, which often means never. The good news: clear emails follow a simple pattern you can learn in minutes.

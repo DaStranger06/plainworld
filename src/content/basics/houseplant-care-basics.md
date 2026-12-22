@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Houseplant"
 related: ["how-weather-forecasts-work", "carbon-cycle-and-carbon-sinks"]
+recall:
+  - q: "What kills more houseplants than anything else?"
+    a: "Overwatering: soil that is always wet suffocates roots and causes root rot."
+  - q: "When should you water a houseplant?"
+    a: "Deeply, then only again once the soil has dried out. Check by pushing a finger in."
+  - q: "When should you feed houseplants?"
+    a: "In spring and summer, every two to four weeks. Not in winter."
 ---
 
 Houseplants brighten a room and give you something living to care for. Yet many people believe they have a "black thumb". In truth, most houseplant deaths come down to two things: the wrong light and the wrong watering. Get those right and most plants will thrive.

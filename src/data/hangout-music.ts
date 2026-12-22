@@ -13,8 +13,10 @@
 export type Lic = 'pd' | 'musopen' | 'ccby' | 'ccbync';
 export type Track = { t: string; by: string; len: number; src: string; lic: Lic; year?: number };
 /** A record in the crate. `cover` drives the sleeve art drawn in hangout-covers.ts. */
-export type Cover = { bg: string; ink: string; a: string; b: string; motif: 'moon' | 'bars' | 'dots' | 'mesa' | 'keys' | 'rings' | 'wave' | 'stripes' | 'grid' | 'palm' | 'stars' };
-export type Station = { id: string; name: string; artist: string; tracks: Track[]; cover: Cover };
+export type Cover = { bg: string; ink: string; a: string; b: string; motif: 'moon' | 'bars' | 'dots' | 'mesa' | 'keys' | 'rings' | 'wave' | 'stripes' | 'grid' | 'palm' | 'stars' | 'glass' | 'three' | 'cat' | 'steps' | 'awning' | 'crown' };
+export type Station = { id: string; name: string; artist: string; tracks: Track[]; cover: Cover;
+  /** Newly added: shown first in the crate with a "New" corner. Clear it when the next batch arrives. */
+  fresh?: boolean };
 
 const KM = 'Kevin MacLeod';
 const BD = 'Blue Dot Sessions';
@@ -140,6 +142,63 @@ export const STATIONS: Station[] = [
       { t: "Somebody's Wrong", by: 'New Synco Jazz Band', year: 1923, len: 200, src: "78_somebodys-wrong_new-synco-jazz-band-marshall-egan-whiting_gbia0027934b/Somebody's Wrong - New Synco Jazz Band - Marshall.mp3" },
     ].map((x) => ({ ...x, lic: 'pd' as const })),
   },
+  {
+    id: 'vermouth', name: 'Vermouth', artist: BD, fresh: true,
+    cover: { bg: '#4a1c22', ink: '#f4d9a8', a: '#d9672f', b: '#f4d9a8', motif: 'glass' },
+    tracks: bd('blue-dot-sessions-vermouth', [
+      [10, 'Lowball', 167.55], [2, 'Chai Belltini', 211.64], [5, 'Gin Boheme', 157.41], [8, 'Ice Tumbler', 163.29], [3, 'Chaunce Libertine', 213.6], [6, 'Glass Stopper', 143.62],
+      [1, 'Calgary Sweeps', 129.15], [4, 'Cran Ras', 113.01], [7, 'Hardtop Rocks', 214.75], [9, 'Laisse Valse', 138.58], [11, 'Luka 75', 139.42], [12, 'Single Still', 166.66],
+    ]),
+  },
+  {
+    id: 'tinytiny-trio', name: 'TinyTiny Trio', artist: BD, fresh: true,
+    cover: { bg: '#f1e8d4', ink: '#1d1a22', a: '#2c4fc2', b: '#c8402e', motif: 'three' },
+    tracks: bd('blue-dot-sessions-tinytiny-trio', [
+      [3, 'Lacquer Groove', 256.03], [1, 'Grey Grey Joe', 311.8], [12, 'Velvet Ladder', 227.5], [2, 'Intermezzo', 129.88], [4, 'Lacrimose', 212.27], [5, 'Laser Focus', 113.55],
+      [6, 'Pacing', 221.68], [7, 'Peacetime', 159.32], [8, 'Spins and Never Falls', 225.52], [9, 'The Caspian Sea', 210.52], [10, 'This Our Home', 224.16], [11, 'Tower of Mirrors', 229.83],
+    ]),
+  },
+  {
+    id: 'orange-cat', name: 'Orange Cat', artist: BD, fresh: true,
+    cover: { bg: '#d9672f', ink: '#1d1a22', a: '#1d1a22', b: '#f4d9a8', motif: 'cat' },
+    tracks: bd('blue-dot-sessions-orange-cat', [
+      [1, 'Alley Crawler', 251.45], [4, 'Gatinha Rosa', 229.56], [8, 'Pastel de Nata', 295.37], [2, 'Daymaze', 237.9], [3, 'Deixa', 237.79], [5, 'JoDon', 372.48],
+      [6, 'Junca', 272.95], [7, 'Lupi', 237.84], [9, 'Stucco Blue', 185.68], [10, 'Stucco Grey', 154.75], [11, 'Tartaruga', 316.42], [12, 'Um Pepino', 282.91],
+    ]),
+  },
+  {
+    id: 'skittle', name: 'Skittle', artist: BD, fresh: true,
+    cover: { bg: '#7a3a5a', ink: '#f1e8d4', a: '#e9b334', b: '#2a1840', motif: 'steps' },
+    tracks: bd('blue-dot-sessions-skittle', [
+      [1, 'Allston Night Owl', 177.63], [12, 'Walking Shoes', 185.36], [2, 'Boston Landing', 179.38], [3, 'Copley Beat', 166.03], [4, 'Elmore Heights', 138.79], [5, 'Greylock', 146.68],
+      [6, 'Kid Kodi', 159.03], [7, 'OneEightFour', 170.45], [8, 'Pedalrider', 184.71], [9, 'Rodney Skopes', 134.03], [10, 'The Yards', 158.69], [11, 'Three Stories', 133.38],
+    ]),
+  },
+  {
+    id: 'sweet-hots', name: 'The Sweet Hots', artist: BD, fresh: true,
+    cover: { bg: '#2c4fc2', ink: '#f1e8d4', a: '#c8402e', b: '#f4d9a8', motif: 'awning' },
+    tracks: bd('blue-dot-sessions-the-sweet-hots', [
+      [2, 'Jat Poure', 179.28], [3, 'Le Marais', 150.99], [4, 'Rue Severine', 158.56], [1, 'Bangolet', 109.61], [5, 'Spot Peter', 188.58], [7, 'Vernouillet', 122.41], [8, 'Via Verre', 154.44],
+    ]),
+  },
+  {
+    id: 'blues-queens', name: 'Blues Queens 1922–24', artist: 'Ma Rainey, Ethel Waters, Ida Cox and friends', fresh: true,
+    cover: { bg: '#e9b334', ink: '#1d1a22', a: '#7a2a2a', b: '#1d2a44', motif: 'crown' },
+    tracks: [
+      { t: 'Kind Lovin’ Blues', by: 'Ethel Waters and Joe Smith’s Jazz Masters', year: 1922, len: 186.36, src: "78_kind-lovin-blues_ethel-waters-and-joe-smiths-jazz-masters-waters-mitchell-henders_gbia0363130b/KIND LOVIN' BLUES - ETHEL WATERS And Joe Smith's Jazz Masters.mp3" },
+      { t: 'Lucky Rock Blues', by: 'Ma Rainey, with Lovie Austin’s Blues Serenaders', year: 1924, len: 193.08, src: '78_lucky-rock-blues_ma-rainey-lovie-austin-and-her-blues-serenaders-lillie-taylor-ka_gbia0377247b/Lucky Rock Blues - "Ma" Rainey - Lovie Austin and Her Blues Serenaders.mp3' },
+      { t: 'Graveyard Dream Blues', by: 'Ida Cox, with Lovie Austin’s Blues Serenaders', year: 1923, len: 183.24, src: '78_graveyard-dream-blues_ida-cox-lovie-austin-and-her-blues-serenaders-tommy-ladnier-j_gbia0385232a/GRAVEYARD DREAM BLUES - Ida Cox - Lovie Austin and her Blues Serenaders.mp3' },
+      { t: 'Chirping the Blues', by: 'Alberta Hunter, with Fletcher Henderson', year: 1923, len: 187.32, src: '78_chirping-the-blues_alberta-hunter-fletcher-henderson_gbia0418706a/Chirping The Blues - Alberta Hunter - Fletcher Henderson.mp3' },
+      { t: 'Muscle Shoals Blues', by: 'Fats Waller, his first record', year: 1922, len: 201.5, src: '78_muscle-shoals-blues_fats-waller_gbia0388856a/MUSCLE SHOALS BLUES - FATS WALLER.mp3' },
+      { t: 'Down South Blues', by: 'Rosa Henderson, with Fletcher Henderson', year: 1923, len: 193, src: '78_down-south-blues_rosa-henderson-waters-henderson-fletcher-henderson_gbia0094501a/Down South Blues - Rosa Henderson - Waters.mp3' },
+      { t: 'Four O’Clock Blues', by: 'Lizzie Miles and Her Creole Jazz Hounds', year: 1923, len: 199.1, src: "78_four-oclock-blues_lizzie-miles-and-her-creole-jazz-hounds-dunn-horsley_gbia0253256a/FOUR O'CLOCK BLUES - LIZZIE MILES And Her Creole Jazz Hounds.mp3" },
+      { t: 'Working Man Blues', by: 'King Oliver’s Creole Jazz Band', year: 1923, len: 136.63, src: "78_working-man-blues_king-olivers-creole-jazz-band_gbia0366412b/WORKING MAN BLUES - KING OLIVER'S CREOLE JAZZ BAND.mp3" },
+      { t: 'Those Dogs of Mine', by: 'Ma Rainey, with Lovie Austin’s Blues Serenaders', year: 1924, len: 196.73, src: '78_those-dogs-of-mine-famous-cornfield-blues_ma-rainey-lovie-austin-and-her-blues_gbia0377247a/Those Dogs Of Mine (Famous Cornfield Blues) - "Ma" Rainey.mp3' },
+      { t: 'Give Me That Old Slow Drag', by: 'Trixie Smith and the Jazz Masters', year: 1924, len: 182.54, src: '78_give-me-that-old-slow-drag_trixie-smith-and-the-jazz-masters-tom-delaney_gbia0243365a/Give Me That Old Slow Drag - Trixie Smith and The Jazz Masters.mp3' },
+      { t: 'Jazzin’ Babies Blues', by: 'Ethel Waters and Joe Smith’s Jazz Masters', year: 1922, len: 186.82, src: "78_jazzin-babies-blues_ethel-waters-and-joe-smiths-jazz-masters-richard-jones_gbia0363130a/JAZZIN' BABIES BLUES - ETHEL WATERS And Joe Smith's Jazz Masters.mp3" },
+      { t: 'Weary Way Blues', by: 'Ida Cox, with Lovie Austin’s Blues Serenaders', year: 1923, len: 173.86, src: '78_weary-way-blues_ida-cox-lovie-austin-and-her-blues-serenaders-tommy-ladnier-jimmy-o_gbia0385232b/WEARY WAY BLUES - Ida Cox - Lovie Austin and her Blues Serenaders.mp3' },
+    ].map((x) => ({ ...x, lic: 'pd' as const })),
+  },
 ];
 
 /** The house band plays generated music on each visitor's own device (not streamed, not synced). */
@@ -167,29 +226,36 @@ export function scheduleAt(s: number, k: number, at: number, now: number) {
 export const PICK_LIFE = 90 * 60 * 1000;
 const DAY = 86400000;
 
-/** The day's running order of stations: a shuffle seeded by the UTC date, so it changes every day. */
+/**
+ * The day's running order: every song in the crate, shuffled by the UTC date, with no two in a row
+ * from the same record. Playing whole records in turn meant a visitor heard one album for forty minutes.
+ */
 export function programmeOrder(day: number) {
-  const ids = STATIONS.map((_, i) => i);
-  let h = (day * 2654435761) >>> 0;
+  let h = (day * 2654435761) >>> 0 || 1;
   const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
-  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  return ids;
+  // Deal each record's songs evenly through the order, each record starting at its own random point.
+  const deck = STATIONS.flatMap((st, s) => {
+    const ks = st.tracks.map((_, k) => k);
+    for (let i = ks.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
+    const from = rnd();
+    return ks.map((k, i) => ({ s, k, at: (i + from) / ks.length }));
+  }).sort((x, y) => x.at - y.at).map(({ s, k }) => ({ s, k }));
+  // Any two neighbours from one record: bring forward the next song from a different one.
+  for (let i = 1; i < deck.length; i++) {
+    if (deck[i].s !== deck[i - 1].s) continue;
+    const j = deck.findIndex((x, n) => n > i && x.s !== deck[i].s);
+    if (j > 0) deck.splice(i, 0, ...deck.splice(j, 1));
+  }
+  return deck;
 }
 
-/**
- * The house programme: when nobody has picked a record, the room plays the whole crate, station by
- * station, in an order that changes each UTC day and opens each station on a different song.
- */
+/** The house programme: what the room plays when nobody has picked a record. */
 export function programmeAt(now: number) {
-  const day = Math.floor(now / DAY); const order = programmeOrder(day);
-  const total = order.reduce((a, s) => a + STATIONS[s].tracks.reduce((b, t) => b + t.len, 0), 0);
-  let e = ((now - day * DAY) / 1000) % total;
-  for (const s of order) {
-    const tr = STATIONS[s].tracks; const len = tr.reduce((b, t) => b + t.len, 0);
-    if (e >= len) { e -= len; continue; }
-    let i = day % tr.length;
-    while (e >= tr[i].len) { e -= tr[i].len; i = (i + 1) % tr.length; }
-    return { s, i, off: e, left: tr[i].len - e };
-  }
-  return { s: order[0], i: 0, off: 0, left: STATIONS[order[0]].tracks[0].len };
+  const day = Math.floor(now / DAY);
+  if (cached?.day !== day) { const order = programmeOrder(day); cached = { day, order, total: order.reduce((a, x) => a + STATIONS[x.s].tracks[x.k].len, 0) }; }
+  let e = ((now - day * DAY) / 1000) % cached.total;
+  for (const { s, k } of cached.order) { const { len } = STATIONS[s].tracks[k]; if (e < len) return { s, i: k, off: e, left: len - e }; e -= len; }
+  const { s, k } = cached.order[0];
+  return { s, i: k, off: 0, left: STATIONS[s].tracks[k].len };
 }
+let cached: { day: number; order: { s: number; k: number }[]; total: number } | undefined;

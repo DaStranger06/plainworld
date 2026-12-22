@@ -29,6 +29,13 @@ sources:
     publisher: "NBC News"
     url: "https://www.nbcnews.com/better/health/9-ways-anyone-can-be-better-public-speaker-ncna779896"
 related: ["job-interview-basics", "write-clear-emails", "time-management-basics"]
+recall:
+  - q: "What should you know before writing a talk?"
+    a: "Who is listening and the one main message they should leave with."
+  - q: "Why practise out loud and not in your head?"
+    a: "Silent reading isn't practice; saying it aloud (and recording it) shows filler words and gaps."
+  - q: "Why should you never read your slides aloud?"
+    a: "The audience reads faster than you talk. Slides should support you, not be you."
 ---
 
 Feeling nervous before speaking in public is completely normal. Even experienced speakers feel it. The aim is not to remove the nerves but to prepare well enough that they do not take over. The good news: public speaking is a skill, and like any skill it improves with practice.

@@ -26,6 +26,13 @@ sources:
     publisher: "NHS"
     url: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/"
 related: ["cook-perfect-rice", "sleep-better-basics", "cook-eggs-four-ways"]
+recall:
+  - q: "What does % Daily Value tell you, and what counts as low or high?"
+    a: "How much one serving gives of a day's amount: 5% or less is low, 20% or more is high."
+  - q: "What does the order of ingredients tell you?"
+    a: "They are listed by weight, largest first, so something near the top makes up a lot of it."
+  - q: "Why check the serving size first?"
+    a: "Every number on the label refers to one serving, which may not be what you eat."
 ---
 
 Food packaging is designed to sell. The nutrition label is where the facts live. Once you know where to look, you can compare two products in seconds. Label formats differ between countries, but almost all show the same core information.

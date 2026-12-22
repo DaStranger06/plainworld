@@ -27,6 +27,13 @@ sources:
     url: "https://en.wikipedia.org/wiki/Car_maintenance"
 related: ["change-a-flat-tyre", "home-fire-safety"]
 safetyNote: "Do checks with the engine off, the handbrake on and the car on level ground. Never open the coolant cap on a hot engine; pressurised hot liquid can cause serious burns."
+recall:
+  - q: "Should you check oil and coolant with the engine hot or cold?"
+    a: "Cold (or cooled for a few minutes), on level ground."
+  - q: "The brake fluid is low. Why shouldn't you just top it up?"
+    a: "Low brake fluid can mean worn pads or a leak, so get the brakes checked."
+  - q: "Where do you find your car's correct tyre pressures?"
+    a: "In the manual, on a sticker inside the driver's door frame, or inside the fuel flap."
 ---
 
 Most breakdowns and many accidents come from things a driver could have spotted in a few minutes. You do not need to be a mechanic; you just need to know where to look. Your car's **owner's manual** shows exactly where everything is on your model, so keep it handy.

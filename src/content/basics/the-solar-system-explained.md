@@ -25,6 +25,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Solar_System"
 related: ["stargazing-basics", "how-weather-forecasts-work"]
+recall:
+  - q: "How many planets orbit the Sun, and how are they split?"
+    a: "Eight: four small rocky ones near the Sun, then four giants."
+  - q: "Roughly how much of the solar system's mass is in the Sun?"
+    a: "About 99.8%."
+  - q: "Where is the asteroid belt?"
+    a: "Between Mars and Jupiter."
 ---
 
 The solar system is our neighbourhood in space: the Sun and everything bound to it by gravity. That includes eight planets, hundreds of moons, millions of asteroids and countless comets.

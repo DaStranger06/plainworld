@@ -29,6 +29,13 @@ sources:
     publisher: "Met Office"
     url: "https://weather.metoffice.gov.uk/learn-about/how-forecasts-are-made/history-of-numerical-weather-prediction"
 related: ["carbon-cycle-and-carbon-sinks", "how-electricity-works", "read-a-map-and-compass"]
+recall:
+  - q: "What does a 40% chance of rain mean?"
+    a: "A 4 in 10 chance of rain at your location in that time period."
+  - q: "Why do forecasts get less certain further ahead?"
+    a: "The atmosphere is chaotic: tiny errors in the starting conditions grow over days."
+  - q: "What is an ensemble forecast?"
+    a: "The same model run many times from slightly different starts; if most runs agree, confidence is high."
 ---
 
 A weather forecast feels like a simple prediction, but behind it sits one of the biggest scientific operations on Earth: a global network of instruments, some of the world's most powerful computers, and teams of meteorologists working around the clock.

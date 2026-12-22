@@ -983,6 +983,59 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     ${[0, 1, 2, 3].map((i) => `<text x="128" y="${84 + i * 26}" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${INK}">${['I', 'II', 'III', 'IV'][i]}</text><path d="M162 ${78 + i * 26}h92" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`).join('')}
     <circle cx="276" cy="168" r="22" fill="${p.d}" ${o}/><path d="M266 168l7 7 13-14" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M300 90h40v24h-40zM300 126h40v24h-40z" fill="${SUN}" ${thin}/><path d="M310 102h20M310 138h20" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+  // An insulated vaccine cooler on a dirt road, a white truce flag and a health worker's red-cross bag: Ebola response held back by fighting.
+  'ebola-truce': (p) => `${shadow(200, 150)}
+    <path d="M0 200c80-14 320-14 400 0v40H0z" fill="#c9a77a" ${o}/>
+    <path d="M60 222c40-6 80-6 120 0M220 224c40-6 80-6 120 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+    <path d="M90 60v148" ${o}/><path d="M90 62c30-10 50 10 84 0v50c-34 10-54-10-84 0z" fill="${W}" ${o}/>
+    <rect x="160" y="124" width="104" height="78" rx="10" fill="${p.m}" ${o}/><rect x="152" y="110" width="120" height="22" rx="8" fill="${p.d}" ${o}/>
+    <path d="M196 98h32" ${o}/><path d="M200 98v12M224 98v12" ${thin}/>
+    <rect x="186" y="146" width="52" height="34" rx="4" fill="${W}" ${thin}/><path d="M212 152v22M201 163h22" stroke="#c8402e" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(300 150)"><path d="M-30 52V8c0-10 8-18 18-18h24c10 0 18 8 18 18v44z" fill="${CREAM}" ${o}/><path d="M-12-10v-10h24v10" fill="none" ${thin}/><path d="M0 8v26M-13 21h26" stroke="#c8402e" stroke-width="6" stroke-linecap="round"/></g>`,
+
+  // A briefcase holding a "coding test" with a bug crawling out towards a vault door: a fake job interview that led to a breach.
+  'job-offer-bug': (p) => `${shadow(200, 150)}
+    <rect x="60" y="100" width="150" height="104" rx="12" fill="#8a6a44" ${o}/><path d="M110 100V84c0-6 4-10 10-10h30c6 0 10 4 10 10v16" fill="none" ${o}/>
+    <path d="M60 140h150" ${thin}/><rect x="124" y="132" width="22" height="16" rx="3" fill="${SUN}" ${thin}/>
+    <rect x="84" y="40" width="96" height="70" rx="4" fill="${W}" ${o}/>
+    <text x="96" y="64" font-family="ui-monospace,monospace" font-size="13" font-weight="700" fill="${INK}">test.js</text>
+    <path d="M96 78h60M96 90h44" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <g transform="translate(232 150)"><ellipse cx="0" cy="0" rx="16" ry="11" fill="#c8402e" ${thin}/><circle cx="18" cy="-2" r="7" fill="#c8402e" ${thin}/><path d="M-6-10l-6-10M6-10l6-10M-8 10l-8 10M8 10l8 10M22-8l6-8M22 4l8 2" fill="none" ${thin}/></g>
+    <circle cx="320" cy="132" r="62" fill="${p.d}" ${o}/><circle cx="320" cy="132" r="42" fill="${p.m}" ${o}/>
+    <circle cx="320" cy="132" r="12" fill="${GREY}" ${thin}/><path d="M320 96v24M320 144v24M284 132h24M332 132h24" ${thin}/>`,
+
+  // One army ant licking the wounded leg of another on a leafy forest floor: field first aid during a raid.
+  'ant-medic': (p) => `${shadow(200, 160)}
+    <path d="M0 196c70-12 330-12 400 0v44H0z" fill="#8a6a44" ${o}/>
+    <path d="M30 196c20-30 60-34 80-24-20 6-46 18-80 24zM300 194c24-26 62-28 80-16-22 4-48 14-80 16z" fill="${LEAF}" ${thin}/>
+    <g transform="translate(110 150)">
+      <ellipse cx="-44" cy="0" rx="34" ry="24" fill="${p.d}" ${o}/><ellipse cx="0" cy="-4" rx="16" ry="12" fill="${p.d}" ${o}/><ellipse cx="30" cy="-10" rx="18" ry="16" fill="${p.d}" ${o}/>
+      <path d="M-10 6l-14 40M0 8l0 42M8 6l18 38M-12-14l-18-26M4-14l6-30" fill="none" ${thin}/>
+      <path d="M42-22c12-12 20-26 18-40M38-24c4-14 2-28-6-38" fill="none" ${thin}/><circle cx="38" cy="-14" r="3" fill="${W}"/></g>
+    <g transform="translate(290 150) scale(-1 1)">
+      <ellipse cx="-30" cy="0" rx="24" ry="17" fill="${p.m}" ${o}/><ellipse cx="0" cy="-2" rx="12" ry="9" fill="${p.m}" ${o}/><ellipse cx="22" cy="-6" rx="13" ry="12" fill="${p.m}" ${o}/>
+      <path d="M-6 6l-10 32M2 6l2 34M8 4l12 30" fill="none" ${thin}/>
+      <path d="M32-6c14 2 30 4 44 10M30-12c14-4 30-4 44 0" fill="none" ${thin}/><circle cx="28" cy="-10" r="2.5" fill="${W}"/></g>
+    <path d="M162 196l40-4" stroke="#c8402e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M196 86c-6-8-20-4-16 6 3 7 16 14 16 14s13-7 16-14c4-10-10-14-16-6z" fill="#c8402e" ${thin}/>`,
+
+  // Two pink granite sarcophagi side by side in a sealed rock-cut chamber, with an alabaster jar: a prince's burial at Saqqara.
+  'pink-sarcophagus': (p) => `<path d="M0 0h400v240H0z" fill="#d9c49a"/>
+    <path d="M40 30h320v180H40z" fill="#b8996a" ${o}/>
+    <path d="M60 52h280M60 70h280" stroke="${INK}" stroke-width="2" opacity=".25"/>
+    ${[[80, 0], [210, 1]].map(([x, k]) => `<g transform="translate(${x} 104)"><path d="M0 100V20C0 8 8 0 20 0h70c12 0 20 8 20 20v80z" fill="${k ? '#c98a8a' : '#d79c96'}" ${o}/>
+      <path d="M18 24h74M18 40h74" stroke="${INK}" stroke-width="3" opacity=".5"/>
+      <rect x="34" y="52" width="42" height="34" rx="6" fill="${CREAM}" ${thin}/><path d="M42 62h26M42 72h20" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`).join('')}
+    <g transform="translate(334 168)"><path d="M-12 36c-6-20-4-40 4-50h16c8 10 10 30 4 50z" fill="${CREAM}" ${o}/><ellipse cx="0" cy="-16" rx="12" ry="8" fill="${SUN}" ${thin}/></g>
+    <path d="M40 210h320" ${o}/>`,
+
+  // A sick person at the centre, linked to a ring of contacts, and a calendar page reading 21: contact tracing stops an outbreak.
+  'contact-rings': (p) => `${shadow(200, 150)}
+    <circle cx="170" cy="124" r="86" fill="none" stroke="${p.d}" stroke-width="3" stroke-dasharray="8 10"/>
+    ${[0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3 - Math.PI / 2; const x = 170 + 86 * Math.cos(a); const y = 124 + 86 * Math.sin(a); return `<path d="M170 124L${x.toFixed(0)} ${y.toFixed(0)}" stroke="${INK}" stroke-width="2.5" opacity=".5"/><g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><circle cy="-8" r="9" fill="${p.m}" ${thin}/><path d="M-12 14c0-10 6-14 12-14s12 4 12 14z" fill="${p.m}" ${thin}/></g>`; }).join('')}
+    <g transform="translate(170 124)"><circle cy="-12" r="14" fill="#c8402e" ${o}/><path d="M-20 20c0-16 9-22 20-22s20 6 20 22z" fill="#c8402e" ${o}/></g>
+    <g transform="translate(300 70)"><rect x="0" y="0" width="76" height="84" rx="6" fill="${W}" ${o}/><path d="M0 22h76" ${thin}/><rect x="0" y="0" width="76" height="22" rx="6" fill="${p.d}" ${thin}/>
+      <text x="38" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="${INK}">21</text></g>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {

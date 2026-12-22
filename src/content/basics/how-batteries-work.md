@@ -27,6 +27,13 @@ sources:
     url: "https://en.wikipedia.org/wiki/Electric_battery"
 related: ["how-electricity-works", "save-energy-at-home", "home-fire-safety"]
 safetyNote: "Never puncture, crush or overheat lithium-ion batteries. Stop using any battery that is swollen, hot or smells odd, and recycle batteries rather than putting them in household rubbish."
+recall:
+  - q: "What does a battery do?"
+    a: "It turns chemical energy into electricity."
+  - q: "What does the mAh number tell you?"
+    a: "How much charge the battery holds."
+  - q: "What wears lithium-ion batteries out faster?"
+    a: "Heat, and draining them fully."
 ---
 
 Batteries power almost everything you carry: phones, earbuds, laptops, watches and increasingly cars. They all work on the same basic idea: storing energy as chemistry and releasing it as electricity when you need it.

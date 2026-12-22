@@ -1,15 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE, PAGES } from '../site.config';
+import { todaysStory } from '../lib/content';
 import { COLOURS, DRINKS } from '../lib/hangout-art';
 import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
+import Jam from '../components/hangout/Jam.astro';
 import '@fontsource/big-shoulders-display/800';
 
 // Night Owl: a shared late-night jazz café, painted like the rest of the site. Everyone on the
 // page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
-// pick a record on the gramophone, pluck the bass, swing the lamps, call lightning over the city, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
+// pick a record on the gramophone, sit in with the band, swing the lamps, call lightning over the city, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
 // There is no chat, so there is nothing to moderate.
+// The day's topic from Today's three, chalked on the board: the same for everyone in the room.
+const { story: tStory, guide: tGuide } = await todaysStory();
+const topic = (tGuide?.data.title ?? tStory.data.title).split(':')[0];
 const wss = SITE.askApi.replace(/^http/, 'ws') + '/hangout';
 const cup = (fill: string, tall = false) => tall
   ? `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5h8l-1 15H9z" fill="rgba(200,220,255,0.25)" stroke="currentColor" stroke-width="1.4"/><path d="M8.6 9h6.8l-.8 10.4H9.3z" fill="${fill}"/></svg>`
@@ -22,22 +27,24 @@ const REACTS = [
   { id: 'dance', label: 'Dance', svg: '<circle cx="12" cy="5" r="2" fill="currentColor"/><path d="M12 8l-1 6 3 6M11 14l-4 4M8 10l4-1 4 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' },
   { id: 'wave', label: 'Wave', svg: '<circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' },
 ];
-const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist, cover: st.cover, n: st.tracks.length })),
-  { i: HOUSE, name: 'House band', artist: 'Played live on your phone', cover: HOUSE_COVER, n: 3 }];
+// New records stand at the front of the crate; the numbers stay as the worker knows them.
+const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist, cover: st.cover, n: st.tracks.length, fresh: !!st.fresh })).sort((a, b) => Number(b.fresh) - Number(a.fresh)),
+  { i: HOUSE, name: 'House band', artist: 'Played live on your phone', cover: HOUSE_COVER, n: 3, fresh: false }];
 ---
 
-<Base nativeScroll title="Hangout" description="A painted late-night jazz café you share with whoever else is up. Order a coffee, send someone a cup, pick a record from the crate, pluck the bass, pet the cat.">
+<Base nativeScroll title="Hangout" description="A late-night jazz café you share with whoever is up. Pick a record, order a coffee, or play along with the band on piano, bass, sax or brushes.">
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
   <meta name="pw-art-base" content="/" slot="head" />
   <link rel="preload" as="image" href="/art/owl-room-1400.webp" slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
     <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
-    <canvas id="hang-canvas" role="img" aria-label="A painted jazz café at night: rain over the city through half-closed blinds, an upright bass and a saxophone on a small stage, a gramophone, a barista at a counter with an espresso machine under two hanging lamps, a cat asleep on the sill, and café tables around a round rug. Each visitor is a small figure in a coloured scarf."></canvas>
+    <canvas id="hang-canvas" role="img" aria-label="A painted jazz café at night: rain over the city through half-closed blinds, a saxophone and an upright bass on a small stage, a piano under the window, a snare drum, a gramophone, a barista at a counter with an espresso machine under two hanging lamps, a cat asleep on the sill, and café tables around a round rug. Each visitor is a small light in their own colour."></canvas>
     <div class="hang-vig" aria-hidden="true"></div>
     <button type="button" class="hang-np" id="hang-np" aria-label="Jukebox: now playing" hidden><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-t" id="np-t"></span></button>
     <p class="hang-count" id="hang-count" aria-live="polite" title="People here now"><span class="hang-pip"></span><span id="hang-n">1</span></p>
-    <p class="hang-hint" id="hang-hint">Tap around. Everything does something.</p>
+    <p class="hang-board"><span>Tonight’s topic</span>{topic}</p>
+    <p class="hang-hint" id="hang-hint">The band has an empty chair. Tap an instrument.</p>
 
     <div class="hang-pop hang-drinks" id="pop-drinks" hidden role="menu" aria-label="Drinks">
       {DRINKS.map((d, i) => <button type="button" role="menuitem" data-k={i}><Fragment set:html={cup(d.fill, d.id === 'soda')} /><span>{d.name}</span></button>)}
@@ -73,8 +80,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       <ol class="tracks" id="jk-tracks" hidden></ol>
       <div class="bin" id="jk-bin" role="group" aria-label="Records in the crate">
         {CRATE.map((r) => (
-          <button type="button" class="slv" data-s={r.i} aria-pressed="false" aria-label={`${r.name}, ${r.artist}`} style={`--bg:${r.cover.bg}`}>
-            <Fragment set:html={sleeve(r.cover, r.name)} />
+          <button type="button" class="slv" data-s={r.i} aria-pressed="false" aria-label={`${r.name}, ${r.artist}${r.fresh ? ', new' : ''}`} style={`--bg:${r.cover.bg}`}>
+            <Fragment set:html={sleeve(r.cover, r.name)} />{r.fresh && <span class="slv-new">New</span>}
           </button>
         ))}
       </div>
@@ -89,7 +96,9 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       </div>
     </div>
 
+    <Jam />
     <div class="hang-bar" role="toolbar" aria-label="What to do">
+      <button type="button" class="hb jam-in" id="hb-jam">Play along</button>
       <button type="button" class="hb hb-help" id="hb-help" aria-label="Show what you can tap" title="What can I tap?">?</button>
       <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span></button>
       <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /></button>
@@ -104,7 +113,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 <style is:global>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hang { position: relative; height: calc(100svh - 4.5rem); min-height: 340px; background: #1a0e09; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; color: #efe4cf; }
-  .hang canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  .hang > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
   .hang-vig { position: absolute; inset: 0; pointer-events: none; background: var(--washi), radial-gradient(ellipse 75% 70% at 50% 52%, rgba(5,3,10,0) 45%, rgba(5,3,10,0.32) 100%); background-blend-mode: soft-light, normal; }
   /* The whole page goes dark around the bar; the header and the hills at the foot follow. */
   body:has(#hang) { color-scheme: dark; --paper: #0d0a0b; --paper-2: #1a1416; --card: #1d1719; --ink: #efe4cf; --ink-2: #d6c9b3; --muted: #ab9f8c; --line: #3a2f2b; --accent: #e6ab5e; --link: #efe4cf; --focus: #e6ab5e; --hill-1: #2a1d18; --hill-2: #1d1512; --kite-ink: #000; --kite: #e6ab5e; --washi: none; background-color: var(--paper); }
@@ -112,6 +121,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
   .hang-pip { width: 8px; height: 8px; border-radius: 50%; background: #ffb44d; box-shadow: 0 0 10px 2px #ffb44d88; }
   .hang-count.offline .hang-pip { background: #7d7466; box-shadow: none; }
+  .hang-board { position: absolute; top: 3.4rem; left: 1rem; color: #f3e6cc; margin: 0; max-width: min(19rem, 58vw); display: grid; gap: 0.2rem; font: 500 0.95rem/1.3 var(--sans); padding: 0.55rem 0.7rem 0.6rem; border-radius: 10px; background: rgba(14, 9, 14, 0.8); pointer-events: none; }
+  .hang-board span { font: 600 0.7rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
   .hang-hint { position: absolute; left: 50%; bottom: 5.4rem; transform: translateX(-50%); margin: 0; font: 500 0.95rem/1.3 var(--sans); opacity: 0.85; transition: opacity 1.2s ease; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 8px #000; }
   .hang-hint.gone { opacity: 0; }
   .hang-bar { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.4rem; border-radius: 30px; background: rgba(14, 9, 14, 0.92); border: 1px solid rgba(230, 171, 94, 0.18); box-shadow: 0 0 24px rgba(255, 79, 163, 0.08); }
@@ -123,7 +134,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hb.has-cup { color: #ffd38a; }
   .hb-swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--me, #ffb44d); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--me, #ffb44d) 55%, transparent); }
   .hang-pop { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 0.3rem; padding: 0.4rem; border-radius: 22px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(230, 171, 94, 0.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: pop-in 0.18s ease-out; }
-  .hang-pop[hidden], .hang-keys[hidden] { display: none; }
+  .hang-pop[hidden] { display: none; }
   @keyframes pop-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .hang-pop button { border: 0; background: transparent; color: #efe4cf; cursor: pointer; border-radius: 16px; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; }
   .hang-pop button:hover { background: rgba(239, 228, 207, 0.1); }
@@ -132,9 +143,6 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hang-colours button { width: 2.3rem; height: 2.3rem; min-width: 0; min-height: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.25); }
   .hang-colours button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.7); }
   .hang-person { bottom: auto; animation: none; }
-  .hang-keys { position: absolute; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.4rem); transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 12px; background: rgba(14, 9, 14, 0.9); border: 1px solid rgba(255, 211, 138, 0.25); }
-  .hang-keys button { width: 2.4rem; height: 6rem; border: 0; border-radius: 0 0 6px 6px; background: linear-gradient(#f4ede0, #ddd3c0); color: #6a5a48; font: 600 0.7rem/1 var(--sans); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.4rem; cursor: pointer; touch-action: none; }
-  .hang-keys button.on, .hang-keys button:active { background: linear-gradient(#ffd38a, #f2b85a); }
   .hang-np { position: absolute; top: 0.7rem; left: 0.8rem; max-width: min(62vw, 22rem); display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem 0.35rem 0.6rem; border: 1px solid rgba(230, 171, 94, 0.2); border-radius: 18px; background: rgba(14, 9, 14, 0.8); color: #efe4cf; font: 500 0.85rem/1.2 var(--sans); cursor: pointer; }
   .hang-np[hidden] { display: none; }
   .np-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -178,9 +186,11 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .bin { display: flex; gap: 0.55rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0.7rem 0.9rem 0.9rem; scrollbar-width: thin; scrollbar-color: #6a4c36 transparent; background: linear-gradient(transparent 70%, rgba(0,0,0,0.25)); }
   .hang-pop .slv { flex: none; width: 6.6rem; height: 6.6rem; min-width: 0; min-height: 0; padding: 0; border-radius: 2px; scroll-snap-align: start; background: var(--bg); box-shadow: 0 3px 0 rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.08); transform: rotate(var(--r, 0deg)); transition: transform 0.24s cubic-bezier(.2,.75,.25,1); overflow: hidden; }
   .hang-pop .slv:nth-child(3n+1) { --r: -1.6deg; } .hang-pop .slv:nth-child(3n+2) { --r: 1.1deg; }
-  .hang-pop .slv:hover { background: var(--bg); transform: translateY(-4px) rotate(var(--r, 0deg)); }
+  .hang-pop .slv:hover { background: var(--bg); box-shadow: 0 0 0 2px var(--bone), 0 3px 0 rgba(0,0,0,0.45); }
   .hang-pop .slv svg { display: block; width: 100%; height: 100%; }
   .hang-pop .slv[aria-pressed='true'] { transform: translateY(-9px) rotate(0deg); box-shadow: 0 0 0 2px var(--mustard), 0 9px 0 rgba(0,0,0,0.45); }
+  .hang-pop .slv { position: relative; }
+  .slv-new { position: absolute; top: 0; right: 0; padding: 0.25rem 0.4rem; background: var(--bone); color: #241811; font: 700 0.75rem/1 var(--sans); }
   .tracks { list-style: none; margin: 0; padding: 0 0.9rem; display: flex; flex-direction: column; counter-reset: tr; }
   .tracks[hidden] { display: none; }
   .tracks li { counter-increment: tr; }
@@ -217,11 +227,10 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   @media (max-width: 420px) {
     .hb { width: 2.75rem; height: 2.75rem; }
     .hang-colours { flex-wrap: wrap; width: 12.5rem; justify-content: center; }
-    .hang-keys button { width: 1.95rem; height: 5rem; }
-    .platter { width: 6.2rem; height: 6.2rem; } .deck { gap: 0.8rem; } .dk-t { font-size: 1.45rem; }
+      .platter { width: 6.2rem; height: 6.2rem; } .deck { gap: 0.8rem; } .dk-t { font-size: 1.45rem; }
     .hang-pop .slv { width: 5.8rem; height: 5.8rem; } .hang-pop .dk-btns button { padding: 0 0.65rem; font-size: 0.82rem; }
   }
-  @media (max-height: 460px) { .hang-hint { bottom: 4.6rem; } .hang-bar { bottom: 0.6rem; } .hang-pop, .hang-keys { bottom: 4rem; } .hang-keys button { height: 4rem; } .hang-drinks { flex-direction: row; flex-wrap: wrap; max-width: 30rem; }
+  @media (max-height: 460px) { .hang-hint { bottom: 4.6rem; } .hang-bar { bottom: 0.6rem; } .hang-pop { bottom: 4rem; } .hang-drinks { flex-direction: row; flex-wrap: wrap; max-width: 30rem; }
     .crate { width: min(44rem, calc(100vw - 1rem)); max-height: calc(100% - 4.6rem); padding-top: 0.6rem; gap: 0.4rem; } .platter { width: 5rem; height: 5rem; } .dk-t { font-size: 1.3rem; } .hang-pop .slv { width: 4.6rem; height: 4.6rem; } .bin { padding-top: 0.5rem; padding-bottom: 0.5rem; } }
 </style>
 
@@ -230,7 +239,10 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   import { COLOURS, SEATS, DRINKS, KETTLE } from '../lib/hangout-art';
   import { Engine, type RecordId } from '../lib/calm-audio';
   import { Jukebox } from '../lib/hangout-jukebox';
-  import { STATIONS, HOUSE, credit, trackUrl } from '../data/hangout-music';
+  import { Jam } from '../lib/jam-ui';
+  import { BAND } from '../lib/hangout-art';
+  import { INSTRUMENTS } from '../data/jam';
+  import { STATIONS, HOUSE, credit, trackUrl, programmeAt } from '../data/hangout-music';
 
   const $ = (id: string) => document.getElementById(id)!;
   const stage = $('hang'); const canvas = $('hang-canvas') as HTMLCanvasElement;
@@ -257,7 +269,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     'Somebody left a record on. Let it play.',
     'The cat has the best seat again.',
     'Wet shoes by the door, warm cups on the counter.',
-    'The bass is waiting for someone to pluck it.',
+    'The band has an empty chair tonight.',
     'Nobody here is in a hurry.',
     'Tap the window if you like thunder.',
   ];
@@ -310,9 +322,6 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   };
   const live = () => (eng && eng.ctx.state === 'running' ? eng : null);
   const out = (e: Engine, v: number) => { const g = e.gain(v); g.connect(e.master); g.connect(e.verbIn); return g; };
-  // Tapping the bass walks up a D dorian line, one note a tap, shared by everyone in the room.
-  const BASS_LINE = [73.42, 82.41, 87.31, 98, 110, 123.47, 130.81, 146.83];
-  let bassN = 0;
   const sfx = {
     chime(ok: boolean) {
       const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const g = out(e, 0.25);
@@ -332,13 +341,6 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       const lp = e.filter('lowpass', 380); const am = e.gain(0); const lfo = e.ctx.createOscillator(); lfo.frequency.value = 24; const depth = e.gain(0.5);
       lfo.connect(depth).connect(am.gain); const env = e.gain(0); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.7, t + 0.5); env.gain.setTargetAtTime(0, t + 3, 0.4);
       s.connect(lp).connect(am).connect(env).connect(e.master); s.start(t); lfo.start(t); s.stop(t + 4.5); lfo.stop(t + 4.5);
-    },
-    /** A plucked upright-bass note: a low sine and triangle with a quick thump and a long, soft decay. */
-    bass(n: number) {
-      const e = live(); if (!e) return; const t = e.ctx.currentTime + 0.01; const f = BASS_LINE[n % BASS_LINE.length];
-      const g = out(e, 0.5); const lp = e.filter('lowpass', 700); lp.connect(g);
-      e.tone(t, f, 1.6, 0.5, lp, 'sine', 0.004); e.tone(t, f * 2, 0.9, 0.16, lp, 'triangle', 0.004);
-      e.burst(t, 0.03, 0.12, 'bandpass', 220, 2, g);
     },
     switch_() {
       const e = live(); if (!e) return; e.burst(e.ctx.currentTime, 0.02, 0.08, 'bandpass', 2600, 3, e.master);
@@ -420,11 +422,14 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     room.bubble(me, 'note');
     if (!room.music) setSound(true);
   };
+  let chosen = -1; // the record picked by hand, if any
   const nextSong = () => {
-    const { s, k } = juke.state;
-    if (s >= HOUSE) { pickStation(s, (k + 1) % HOUSE_RECORDS.length); return; }
-    const w = juke.where(); if (!w) return;
-    pickStation(s, (w.i + 1) % STATIONS[s].tracks.length);
+    const w = juke.where();
+    if (!w) { pickStation(HOUSE, (juke.state.k + 1) % HOUSE_RECORDS.length); return; }
+    // On a record someone chose, the next song on it. Otherwise anything, from a different record.
+    if (chosen === w.s) { pickStation(w.s, (w.i + 1) % STATIONS[w.s].tracks.length); return; }
+    let n = w; for (let i = 0; i < 40 && n.s === w.s; i++) n = programmeAt(Math.random() * 6e12);
+    chosen = -1; pickStation(n.s, n.i);
   };
   const showList = (on: boolean) => {
     jkTracks.hidden = !on; jkBin.hidden = on;
@@ -438,8 +443,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   np.addEventListener('click', (ev) => { ev.stopPropagation(); openJuke(); });
   pops.juke.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;
-    if (b.dataset.s) { const s = Number(b.dataset.s); if (s === juke.state.s) showList(true); else pickStation(s); }
-    else if (b.dataset.k) { pickStation(shownS, Number(b.dataset.k)); }
+    if (b.dataset.s) { const s = Number(b.dataset.s); if (s === shownS) showList(true); else { chosen = s; pickStation(s); } }
+    else if (b.dataset.k) { chosen = shownS; pickStation(shownS, Number(b.dataset.k)); }
     else if (b.id === 'jk-next') nextSong();
     else if (b.id === 'jk-list') showList(jkTracks.hidden);
     else if (b.id === 'jk-sound') setSound(!room.music);
@@ -449,8 +454,12 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   // Music starts with your first tap (browsers only allow sound after one), unless you turned it off before.
   let woke = false;
   stage.addEventListener('pointerdown', (ev) => {
-    if (woke) return; woke = true;
-    if ((ev.target as HTMLElement).closest('#jk-sound')) { engine(); return; }
+    if (woke) return;
+    const el = ev.target as HTMLElement; const r = canvas.getBoundingClientRect(); const p = room.toRoom(ev.clientX - r.left, ev.clientY - r.top);
+    // Going straight to an instrument: the band starts, not the record.
+    if (el.closest('#hb-jam') || (el === canvas && room.hit(p.x, p.y).kind === 'band')) { engine(); return; }
+    woke = true;
+    if (el.closest('#jk-sound')) { engine(); return; }
     if (saved.music !== false) setSound(true); else engine();
   }, { capture: true });
 
@@ -577,9 +586,30 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   function playFx(d: Dot | null, f: string, n: number, mine: boolean) {
     if (f === 'steam') { room.puff(10); sfx.hiss(); }
     if (f === 'lamp') { room.swingLamp(n); sfx.switch_(); }
-    if (f === 'bass') { room.pluck(); sfx.bass(n); bassN = n + 1; }
+    if (f === 'jam' && d) { jam.remote(n); room.bubble(d, 'note'); }
     if (mine) send({ t: 'fx', f, n });
   }
+  // ---------- Sit in with the band ----------
+  // The record stops while you play and comes back when you leave. Other people's notes reach you only
+  // if they are on the same tune; everyone else just sees a note rise from their light.
+  let recordWas = false;
+  const jam = new Jam({
+    engine, now: () => juke.now(), reduced: room.reduced,
+    send: (v) => { if (room.dots.size > 1) send({ t: 'fx', f: 'jam', n: v }); },
+    sounded: (inst, mine) => { room.sounded(inst); if (mine) room.keepLooking(); },
+    moved: (inst) => {
+      if (!inst) { stage.classList.remove('jamming'); room.look = null; room.raise(null); if (recordWas) setSound(true); bJam.focus({ preventScroll: true }); return; }
+      if (!stage.classList.contains('jamming')) { recordWas = woke ? room.music : saved.music !== false; woke = true; if (juke.on) { juke.setOn(false); stage.classList.remove('playing'); room.music = false; } }
+      stage.classList.add('jamming');
+      const q = room.walk(me, BAND[inst].x + (inst === 'piano' ? 60 : 14), 466); sendGo(q.x, q.y); room.lookAt(BAND[inst].x);
+      // Where the panel covers the floor, lift the view so the instruments stand just above it.
+      const box = document.getElementById('jam')!.getBoundingClientRect(); const top = box.top - stage.getBoundingClientRect().top; const beside = box.left > stage.clientWidth * 0.4;
+      room.raise(beside ? null : 462 - top / room.scale);
+    },
+  });
+  const bJam = $('hb-jam');
+  const sitIn = (inst?: (typeof INSTRUMENTS)[number]) => { closePops(); walked(); jam.open(inst); };
+  bJam.addEventListener('click', () => sitIn());
   const order = (k: number) => {
     saved.drink = k; remember(); closePops();
     const p = room.barSpot(me.x);
@@ -630,6 +660,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 
 
   const tap = (px: number, py: number) => {
+    if (jam.isOpen) { const at = room.toRoom(px, py); const h = room.hit(at.x, at.y); if (h.kind === 'band') sitIn(h.inst); return; }
     room.look = null;
     const p = room.toRoom(px, py);
     const hit = room.hit(p.x, p.y);
@@ -648,8 +679,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     } else if (hit.kind === 'cat') actOn(me, 'pet', true);
     else if (hit.kind === 'window') { room.lightning(); sfx.thunder(); }
     else if (hit.kind === 'lamp') playFx(me, 'lamp', hit.n, true);
-    else if (hit.kind === 'bass') playFx(me, 'bass', bassN % 8, true);
-    else if (hit.kind === 'stage') openJuke();
+    else if (hit.kind === 'band') sitIn(hit.inst);
     else { const q = room.walk(me, p.x, p.y); sendGo(q.x, q.y); }
   };
 
@@ -684,6 +714,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     const tag = (e.target as HTMLElement)?.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Escape') { closePops(); return; }
+    if (jam.isOpen) return;
     if (DIRS[k]) { keys.add(k); e.preventDefault(); walked(); }
     else if (k === ' ' && document.activeElement === document.body) { e.preventDefault(); me.cup >= 0 ? sip() : order(saved.drink ?? 1); }
     else if (k === 'h') actOn(me, 'wave', true);

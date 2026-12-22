@@ -17,3 +17,4 @@ Siam's corrections and the principle behind each. Read before any Sekai task.
 | 2026-12-20 | Hideout rooms called "the same old design" (thick-outline cartoon SVG) | Paint the room as one picture (art/cozy.js, day and night) and lay only the moving parts over it as flat, outline-free shapes; tap targets are transparent shapes on top |
 | 2026-12-20 | A tap test aimed at a group's centre landed between the two curtains | Aim each tap at a real shape inside the button, not the group's bounding box |
 | 2026-12-20 | Study tap test: after the to-do note scrolled the page, later taps in the same run missed | Test each object in a fresh page, or re-measure after any tap that scrolls |
+| 2026-12-22 | Rabbit Hole answered "How do I stop procrastinating?" with an app called Stop Procrastinating, and "Thinking…" hid an unticked human check | Match meaning, not words, before showing a source; every waiting state must say what it is waiting for |

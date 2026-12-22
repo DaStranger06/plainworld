@@ -29,6 +29,13 @@ sources:
     publisher: "Food Standards Scotland"
     url: "https://www.foodstandards.gov.scot/consumers/food-safety/at-home/rice"
 related: ["essential-knots"]
+recall:
+  - q: "Why rinse rice before cooking it?"
+    a: "It removes loose surface starch that makes rice gummy and sticky."
+  - q: "What do you do when the rice has finished cooking?"
+    a: "Turn off the heat, leave it covered for about 10 minutes, then fluff with a fork."
+  - q: "The water is gone but the rice is still hard. What do you do?"
+    a: "Add 2 to 3 tablespoons of hot water, lid on, lowest heat for about 5 minutes."
 ---
 
 Rice feeds more than half the people on Earth, and every culture has its own way of cooking it. This guide teaches one reliable, all-purpose method, the **absorption method**, which works on any stove with an ordinary pot and lid. Once you have it, you can adapt it to any rice and any cuisine.

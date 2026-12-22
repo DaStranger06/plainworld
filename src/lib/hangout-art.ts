@@ -17,8 +17,15 @@ export const BAR = { x0: 600, x1: 976, top: 392, front: 482 };
 export const GRAMO = { x0: 456, x1: 612, y0: 258, y1: 446, horn: { x: 596, y: 276 }, plate: { x: 500, y: 350 } };
 /** The window: rain over the city, blinds half down. x/y is its centre (for hints). */
 export const WINDOW = { x: 250, y: 205, x0: 124, y0: 72, x1: 376, y1: 330 };
-/** The stage corner: the bass, the microphone and the saxophone. Tap it for the record crate. */
-export const STAGE = { x0: -200, x1: 110, y0: 150, y1: 452 };
+/** The house band's instruments, left to right along the wall. Tap one to sit in and play it. x/y is where its notes rise from. */
+export const BAND = {
+  sax: { x: -14, y: 312, x0: -60, x1: 26, y0: 290, y1: 446 },
+  bass: { x: 66, y: 300, x0: 26, x1: 122, y0: 160, y1: 446 },
+  piano: { x: 324, y: 356, x0: 254, x1: 392, y0: 344, y1: 456 },
+  brushes: { x: 422, y: 384, x0: 392, x1: 452, y0: 352, y1: 456 },
+} as const;
+/** The foot of the upright bass; it leans 0.16 rad to the left (art/owl.js). */
+export const BASS_FOOT = { x: 76, y: 416 };
 /** Pendant lamps over the counter (they swing and dim when tapped). */
 export const PENDANTS = [{ x: 700, y: 168 }, { x: 880, y: 168 }];
 export const KETTLE = { x: 700, y: 356, spout: { x: 735, y: 340 } };
@@ -48,4 +55,5 @@ export const SEATS: Seat[] = [
 export const OBSTACLES = [
   ...TABLES.map((t) => ({ x: t.x, y: t.y - 8, rx: 46, ry: 14 })),
   { x: 511, y: 446, rx: 60, ry: 8 },
+  { x: 324, y: 450, rx: 74, ry: 16 },
 ];

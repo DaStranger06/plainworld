@@ -29,6 +29,13 @@ sources:
     publisher: "Encyclopaedia Britannica"
     url: "https://www.britannica.com/science/taxonomy/Nomenclature"
 related: ["read-a-scientific-study", "how-vaccines-work", "the-solar-system-explained"]
+recall:
+  - q: "What does every species' scientific name have?"
+    a: "Two parts (binomial nomenclature), a system founded by Linnaeus."
+  - q: "What is a type specimen for?"
+    a: "It anchors the name to one real example kept in a collection."
+  - q: "Why does a species need a name before it can be protected?"
+    a: "Without one it can't be listed as endangered, counted or protected by law."
 ---
 
 Every few days, a headline announces a "new species": a frog, a beetle, a fungus, sometimes even a dinosaur. But what makes something a species, and who decides what it is called? This guide explains the basics, using two real stories from this week: a [snake that sat in a museum jar since 1965](/news/garter-snake-1965-specimen-new-species/) and [Velociraptor being split into four species](/news/velociraptor-four-species-study/).
