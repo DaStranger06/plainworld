@@ -1,7 +1,8 @@
-// Things to play with in the Nook's rooms (/calm/): skip stones on the lake, rake a sand garden,
+// Things to play with in the Nook's rooms (/calm/): rake a sand garden,
 // draw on the train's misty window, count sheep, a to-do note, a three-good-things journal, a phone
-// to turn face down and a shelf to pull a guide from. Everything stays in this browser.
+// to turn face down and a shelf to pull a guide from (the lake has its own file, calm-lake.ts). Everything stays in this browser.
 import type { Engine } from './calm-audio';
+import { onDrag, toScene as toSvg } from './calm-drag';
 
 type Ctx = {
   room: HTMLElement;
@@ -16,12 +17,6 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
   return e;
-};
-// Screen point to the scene's own 960 x 540 drawing units.
-const toSvg = (svg: SVGSVGElement, x: number, y: number) => {
-  const m = svg.getScreenCTM(); if (!m) return { x: 480, y: 400 };
-  const p = new DOMPoint(x, y).matrixTransform(m.inverse());
-  return { x: p.x, y: p.y };
 };
 const store = {
   get<T>(k: string, d: T): T { try { return JSON.parse(localStorage.getItem(k) || '') ?? d; } catch { return d; } },
@@ -49,66 +44,6 @@ export function initToys(ctx: Ctx) {
   // Changing rooms closes the card.
   new MutationObserver(closeSheet).observe(room, { attributes: true, attributeFilter: ['data-room'] });
   const btn = (label: string, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; return b; };
-
-  // A drag that started on a drawable thing must not also count as a tap.
-  let swallow = false;
-  room.addEventListener('click', (ev) => { if (swallow) { ev.stopPropagation(); ev.preventDefault(); swallow = false; } }, true);
-
-  // ---- Lakeside: skip a stone from the deck to where you tapped ----
-  const splash = document.getElementById('lk-splash') as SVGGElement | null;
-  const lake = document.querySelector<SVGGElement>('[data-toy="skip"]');
-  let best = store.get<number>('pw-skips', 0);
-  if (lake && splash) {
-    const svg = lake.ownerSVGElement!;
-    press(lake, async (ev) => {
-      const me = ev as MouseEvent | undefined;
-      let target = me && me.clientX ? toSvg(svg, me.clientX, me.clientY) : { x: 480 + (Math.random() - 0.5) * 300, y: 380 };
-      target = { x: Math.max(40, Math.min(920, target.x)), y: Math.max(330, Math.min(500, target.y)) };
-      const e = await engine();
-      // Most throws skip 2 to 5 times; now and then a great one.
-      const r = Math.random(); const skips = r < 0.08 ? 1 : r < 0.75 ? 2 + Math.floor(Math.random() * 4) : 6 + Math.floor(Math.random() * 5);
-      const start = { x: 480, y: 540 };
-      const dir = { x: target.x - start.x, y: target.y - start.y }; const len = Math.hypot(dir.x, dir.y) || 1;
-      const ux = dir.x / len, uy = dir.y / len;
-      let p = { ...target }; let step = Math.min(120, len * 0.55); let t = 0;
-      const stone = svgEl('ellipse', { class: 'stone', rx: 5, ry: 3, cx: 0, cy: 0 }); splash.append(stone);
-      const frames: Keyframe[] = []; const times: number[] = []; let prev = start; let at = 0;
-      const pts: { x: number; y: number; t: number; s: number }[] = [];
-      for (let i = 0; i < skips; i++) {
-        const s = Math.max(0.35, (p.y - 300) / 220); // further away = smaller
-        const dur = i === 0 ? 420 : Math.max(120, 300 * Math.pow(0.82, i));
-        at += dur; pts.push({ ...p, t: at, s });
-        prev = p; p = { x: p.x + ux * step, y: Math.max(305, p.y + uy * step) }; step *= 0.72;
-        if (p.y <= 306) break;
-      }
-      // The stone's flight: little arcs between bounces.
-      prev = start; let last = 0;
-      for (const q of [{ ...start, t: 0, s: 1.4 }, ...pts]) {
-        if (q.t === 0) { frames.push({ transform: `translate(${start.x}px,${start.y}px) scale(1.4)`, offset: 0 }); continue; }
-        const mid = { x: (prev.x + q.x) / 2, y: (prev.y + q.y) / 2 - (q.t - last) * 0.12 };
-        frames.push({ transform: `translate(${mid.x}px,${mid.y}px) scale(${q.s})`, offset: (last + (q.t - last) / 2) / at });
-        frames.push({ transform: `translate(${q.x}px,${q.y}px) scale(${q.s})`, offset: q.t / at });
-        prev = q; last = q.t;
-      }
-      stone.animate(frames, { duration: at, easing: 'linear', fill: 'forwards' }).finished.then(() => stone.remove());
-      const t0 = e.ctx.currentTime;
-      pts.forEach((q, i) => {
-        setTimeout(() => {
-          const ring = svgEl('ellipse', { cx: q.x, cy: q.y, rx: 16 * q.s, ry: 4 * q.s }); splash.append(ring);
-          ring.style.transformBox = 'fill-box'; ring.style.transformOrigin = '50% 50%';
-          ring.animate([{ transform: 'scale(.3)', opacity: 0.9 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 1800, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.then(() => ring.remove());
-        }, q.t);
-        const tt = t0 + q.t / 1000; const last = i === pts.length - 1;
-        e.tone(tt, last ? 320 : 700 + i * 60, last ? 0.25 : 0.08, last ? 0.05 : 0.025 * q.s, e.master, 'sine', 0.002);
-        e.burst(tt, last ? 0.35 : 0.08, last ? 0.05 : 0.025, 'bandpass', last ? 900 : 2400, 1.2, e.master, (q.x - 480) / 600, 'pink');
-      });
-      setTimeout(() => {
-        const n = pts.length; const rec = n > best; if (rec) { best = n; store.set('pw-skips', best); }
-        chip(n === 1 ? 'Plop. 1 skip' : `${n} skips${rec && n > 2 ? ' · your best' : best > n ? ` · best ${best}` : ''}`, 3500);
-      }, at + 150);
-      t = at; void t;
-    });
-  }
 
   // ---- Peace: rake a sand garden ----
   const sandTray = document.querySelector('[data-toy="sand"]');
@@ -174,25 +109,13 @@ export function initToys(ctx: Ctx) {
   const fog = document.querySelector<SVGRectElement>('[data-draw="fog"]');
   const fogLines = document.getElementById('tr-fog-lines');
   if (fog && fogLines) {
-    const svg = fog.ownerSVGElement!;
-    let path: SVGPathElement | null = null; let d = ''; let start = { x: 0, y: 0 }; let moved = false;
-    fog.addEventListener('pointerdown', (ev) => {
-      fog.setPointerCapture(ev.pointerId); start = toSvg(svg, ev.clientX, ev.clientY); moved = false; d = `M${start.x.toFixed(1)} ${start.y.toFixed(1)}`; path = null;
-    });
-    fog.addEventListener('pointermove', (ev) => {
-      if (!fog.hasPointerCapture(ev.pointerId)) return;
-      const q = toSvg(svg, ev.clientX, ev.clientY);
-      if (!moved && Math.hypot(q.x - start.x, q.y - start.y) < 6) return;
-      if (!path) { moved = true; path = fogLines.appendChild(svgEl('path')) as SVGPathElement; }
-      d += `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`; path.setAttribute('d', d);
-    });
-    const end = () => {
-      if (moved) swallow = true;
-      const p = path; path = null;
+    let path: SVGPathElement | null = null; let d = '';
+    onDrag(fog, {
+      start: (p) => { d = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; path = fogLines.appendChild(svgEl('path')) as SVGPathElement; },
+      move: (p) => { d += `L${p.x.toFixed(1)} ${p.y.toFixed(1)}`; path?.setAttribute('d', d); },
       // The glass mists over again, slowly.
-      if (p) p.animate([{ strokeOpacity: 1 }, { strokeOpacity: 1, offset: 0.25 }, { strokeOpacity: 0 }], { duration: 40000, fill: 'forwards' }).finished.then(() => p.remove());
-    };
-    fog.addEventListener('pointerup', end); fog.addEventListener('pointercancel', end);
+      end: () => { const p = path; path = null; p?.animate([{ strokeOpacity: 1 }, { strokeOpacity: 1, offset: 0.25 }, { strokeOpacity: 0 }], { duration: 40000, fill: 'forwards' }).finished.then(() => p.remove()); },
+    });
   }
 
   // ---- Sleep: count sheep ----

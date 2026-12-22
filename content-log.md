@@ -79,3 +79,13 @@
 | 2026-12-21 | arcade | myths/ballpark/events | +5 myths, +3 ballpark, +3 events (Quartets skipped) |
 | 2026-12-21 | daily | army ant wound-care fact | 1 source (Popular Science) |
 | 2026-12-21 | note | daily cap | 4 news posts for 21 December (world, technology, research, curious): at most 1 more (gadgets). No gadgets post or old-guide quiz this run (run resumed late after a usage-limit stop). |
+| 2026-12-22 | news | openai-eim1-agents-wedding-halted | 4 sources (OpenAI report, Reuters via Euronext, ABC News, Notebookcheck) |
+| 2026-12-22 | news | snow-crystals-hidden-patterns-microscope | 5 sources (Scienmag, BigGo Finance, The Good News Brief, Wikipedia x2) + Communications Engineering DOI (paper page would not open in the run) |
+| 2026-12-22 | news | stone-age-pottery-eye-tracking-study | 4 sources (Cambridge Archaeological Journal, Pupil Labs, Newsy Today, Wikipedia) |
+| 2026-12-22 | news (gadgets) | lg-gram-pro-2027-990g-laptop | 5 sources (Notebookcheck x2, Digital Trends, ZDNet Korea, TechRadar) |
+| 2026-12-22 | news | south-sudan-famine-projected-jonglei | 7 sources (UN News x2, FAO/UNICEF/WFP via allAfrica, ABC News, Radio Tamazuj, Reuters via Spokesman-Review, IPC factsheet) |
+| 2026-12-22 | basics | how-bonds-work | 6 sources (SEC x2, House of Commons Library, Institute for Government, St. Louis Fed, Quartz) + quiz + recall |
+| 2026-12-22 | quiz | how-stock-markets-work | added "Check yourself" quiz |
+| 2026-12-22 | arcade | myths/ballpark/events/quartets | +5 myths, +3 ballpark, +3 events, +1 quartet |
+| 2026-12-22 | daily | first artificial snow crystal fact | 1 source (Wikipedia, Ukichiro Nakaya) |
+| 2026-12-22 | note | daily cap | 22 December is full: 5 news posts and 1 guide. OpenAI promised a full EIM1 report within days: update that article when it is out. |

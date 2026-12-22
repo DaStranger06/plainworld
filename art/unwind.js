@@ -1,7 +1,7 @@
 // Hideout, Unwind: a living room in the last light of the day. A whitewashed stone fireplace on the
-// left, a window holding a peach-and-violet sky over a line of trees, a deep rose sofa with a knitted
-// blanket and a round cushion, a side table and a reading lamp. Flat gouache shapes with no outlines.
-// The flames, the rain, the cat, the tea, the speaker, the journal and the phone are live on top.
+// left, a window holding a peach-and-violet sky over a line of trees, a deep rose sofa with a
+// round cushion, a side table and a reading lamp. Flat gouache shapes with no outlines.
+// The flames, the rain, the cat, the blanket, the candles, the marshmallow, the jigsaw, the tea, the speaker, the journal and the phone are live on top.
 // Always early evening. Units 960 x 540 (canvas 2x). Original art.
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 9091);
 const soft = (cx, cy, rx, ry, col, a, layers = 4) => P.wash(P.blob(cx, cy, rx, ry, 14), col, { layers, alpha: a, spread: .5 });
@@ -48,7 +48,7 @@ poly([[30, 452], [270, 452], [284, 468], [16, 468]], '#b8aa96');
 // basket of logs by the fire
 poly([[270, 410], [320, 410], [314, 452], [276, 452]], '#7a5a3a'); for (const [lx, ly] of [[284, 404], [304, 404], [294, 396]]) { x.fillStyle = '#5a3a22'; x.beginPath(); x.ellipse(lx, ly, 10, 6, 0, 0, 7); x.fill(); x.fillStyle = '#c09a6a'; x.beginPath(); x.ellipse(lx + 7, ly, 3, 5, 0, 0, 7); x.fill(); }
 
-// --- sofa: deep rose velvet, rolled arms, a knitted blanket and a round cushion
+// --- sofa: deep rose velvet, rolled arms, and a round cushion
 const rose = '#8a4a52', roseD = '#6a343c', roseL = '#a45e64';
 rr(330, 266, 440, 104, 26, rose); texture([[330, 266], [770, 266], [770, 370], [330, 370]], [roseL, roseD], 10, .12);
 x.fillStyle = roseD; x.fillRect(548, 274, 3, 90);
@@ -59,11 +59,7 @@ x.fillStyle = '#2a1812'; x.fillRect(320, 430, 10, 20); x.fillRect(772, 430, 10, 
 blurred(5, () => { x.fillStyle = 'rgba(20,8,6,.4)'; x.fillRect(296, 446, 512, 8); });
 // round cushion where the cat sleeps
 x.fillStyle = '#d8b880'; x.beginPath(); x.ellipse(435, 340, 64, 22, 0, 0, 7); x.fill(); x.fillStyle = '#c4a46c'; x.beginPath(); x.ellipse(435, 346, 54, 12, 0, 0, 7); x.fill();
-// knitted blanket over the right side, in cream with ochre bands
-poly([[560, 290], [700, 296], [720, 408], [550, 410]], '#e6dac6');
-for (const [y0, y1] of [[318, 330], [376, 388]]) poly([[556, y0], [708, y0 + 4], [710, y1 + 4], [555, y1]], '#c8944a');
-for (let k = 0; k < 16; k++) P.stroke([[564 + k * 9, 294], [558 + k * 10, 408]], 'rgba(120,90,60,.14)', 1, 1);
-for (let k = 0; k < 8; k++) P.stroke([[552 + k * 22, 410], [552 + k * 22, 420]], '#e6dac6', 2, 1.6);
+// The knitted blanket is live in Unwind.astro (you can pull it over the cat).
 
 // --- side table and a reading lamp on the right
 x.fillStyle = '#4a2e1e'; x.fillRect(770, 360, 60, 6); x.fillRect(796, 366, 6, 86); x.fillRect(780, 446, 40, 6);

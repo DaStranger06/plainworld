@@ -1,15 +1,27 @@
 ---
 // Peace: a painted tea room open onto an autumn garden (art/peace.js, `npm run paint peace`, day and
 // night). Live on top: maple = birds (its leaves drift down), stone basin = water, chime under the eave =
-// chimes, singing bowl = one long ring, sand tray = rake a sand garden, tea table = five senses.
+// chimes, singing bowl = one long ring, sand tray = rake a sand garden.
+// Things to play with (data-peace, and data-draw where you can drag) are run by src/lib/calm-peace.ts:
+// raking the gravel, circling the bowl, pouring the tea, stacking the stones, shaking the maple.
+import { BOARD, STONES } from '../../lib/peace';
+// River stones: a rounded outline around each one's own size, and a paler vein.
+const TONE = ['#5f5b66', '#8a8378', '#6f5f58', '#a39a8c', '#4c4a56'];
+const stone = ({ w, h }: { w: number; h: number }, i: number) => { const k = i % 2 ? 1 : -1; return { body: `M${-w} ${-h * 0.42}C${-w} ${-h * 0.95} ${-w * 0.5 + k * 3} ${-h} ${k * 2} ${-h}C${w * 0.6} ${-h} ${w} ${-h * 0.85} ${w} ${-h * 0.45}C${w} ${-h * 0.08} ${w * 0.6} 0 0 0C${-w * 0.65} 0 ${-w} ${-h * 0.05} ${-w} ${-h * 0.42}z`, lit: `M${-w * 0.7} ${-h * 0.72}Q${-w * 0.2} ${-h * 1.02} ${w * 0.45} ${-h * 0.84}`, tone: TONE[i] }; };
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 <svg class="scene" data-room="peace" viewBox="0 0 960 540" role="group" aria-label="A painted tea room open onto an autumn garden with a maple and a stone water basin">
   <image class="pc-night" href={`${base}art/peace-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
   <image class="pc-day" href={`${base}art/peace-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
   <rect class="lk-dusk st-wash" width="960" height="540" pointer-events="none" />
-  <!-- Maple: tap for birds -->
-  <g class="pc-maple" data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
+  <!-- The gravel: drag to rake it. Lines stay off the basin, the stones and the tree. -->
+  <clipPath id="pc-bed"><path clip-rule="evenodd" d="M202 307H758V393H202zM633 393L640 330L650 307H666L653 340L647 393zM290 300H362V310H306V338Q360 330 406 350Q404 386 360 386Q316 386 315 372H298V310H290zM436 342Q438 325 470 325T504 342zM500 354Q502 343 520 343T540 354zM614 336Q616 323 640 323T666 336z" /></clipPath>
+  <g clip-path="url(#pc-bed)" pointer-events="none"><g class="pc-lines"></g></g>
+  <rect class="uw-hit" data-peace="gravel" data-draw x="202" y="306" width="556" height="86" role="button" tabindex="0" aria-label="Rake the gravel" />
+  <g class="pc-fallen" pointer-events="none"></g>
+  <g class="pc-hand-rake" pointer-events="none"><path class="shaft" d="M4-3L56-104" /><path class="head" d="M-19-2H19" /><path class="teeth" d="M-17-2v7M-8.5-2v7M0-2v7M8.5-2v7M17-2v7" /></g>
+  <!-- Maple: tap for birds, shake it for leaves -->
+  <g class="pc-maple" data-draw data-sound="birds" role="button" tabindex="0" aria-label="Birds" aria-pressed="false">
     <ellipse cx="660" cy="204" rx="106" ry="58" fill="transparent" /><path d="M630 260h40v136h-40z" fill="transparent" />
   </g>
   <!-- Leaves drifting down from the maple -->
@@ -22,7 +34,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   </g>
   <!-- Wind chime under the eave: tap for chimes -->
   <g class="pc-chime" data-sound="wind" data-variant="chimes" role="button" tabindex="0" aria-label="Wind chimes" aria-pressed="false">
-    <rect x="240" y="64" width="40" height="84" fill="transparent" />
+    <rect x="234" y="66" width="50" height="86" fill="transparent" />
     <path class="pc-string" d="M260 64v16M260 104v14" /><path class="pc-bell" d="M249 104c0-16 5-24 11-24s11 8 11 24z" /><rect x="253" y="118" width="14" height="22" rx="1" class="pc-tag" />
   </g>
   <!-- Raked sand tray: tap to rake a sand garden -->
@@ -30,19 +42,33 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     <rect x="150" y="440" width="150" height="60" rx="3" class="pc-tray" /><rect x="157" y="446" width="136" height="48" rx="2" class="pc-sandf" />
     <path class="pc-rake" d="M160 458c40-6 90-6 130 0M160 470c40-6 90-6 130 0M160 482c40-6 90-6 130 0" /><ellipse cx="250" cy="468" rx="11" ry="7" class="pc-rock" />
   </g>
-  <!-- Tea table: tap for five senses (smell the tea, taste it) -->
-  <g class="pc-tea" data-action="ground" role="button" tabindex="0" aria-label="Five senses">
-    <rect x="396" y="396" width="208" height="92" fill="transparent" />
-    <path class="pc-table" d="M396 438h208v12H396z" /><path class="pc-tleg" d="M412 450h10v34h-10zM578 450h10v34h-10z" />
-    <path class="pc-teapot" d="M448 438c-2-24 50-24 48 0z" /><path class="pc-spout" d="M494 428l16-8 2 3-15 9z" /><path class="pc-lid" d="M462 418h20v4h-20z" />
-    <path class="pc-cupj" d="M530 438l3-13h20l3 13z" />
-    <path class="steam" d="M538 418c-5-7 5-10 0-17M548 418c-5-7 5-10 0-17" />
+  <!-- Tea table: lift the pot and pour, then drink -->
+  <g class="pc-low" pointer-events="none"><path class="pc-table" d="M340 438h208v12H340z" /><path class="pc-tleg" d="M356 450h10v34h-10zM522 450h10v34h-10z" /></g>
+  <path class="pc-stream" pointer-events="none" />
+  <g class="pc-cup" data-peace="cup" role="button" tabindex="0" aria-label="Empty cup: pour some tea">
+    <rect x="452" y="394" width="66" height="60" fill="transparent" />
+    <g class="pc-cup-b"><path class="pc-cupj" d="M470 420h28l-4 18h-20z" /><path class="pc-cupd" d="M488 420h10l-4 18h-9z" /><ellipse class="pc-cupin" cx="484" cy="420" rx="14" ry="3.5" /><ellipse class="pc-teaf" cx="484" cy="421" rx="12" ry="2.6" /><g class="pc-hot"><path class="steam" d="M480 412c-5-7 5-10 0-17M489 412c-5-7 5-10 0-17" /></g></g>
   </g>
-  <!-- Singing bowl on a cushion: tap to ring -->
-  <g class="pc-bowl" data-action="bowl" role="button" tabindex="0" aria-label="Ring the singing bowl">
-    <ellipse cx="720" cy="478" rx="56" ry="15" class="pc-cushion" />
-    <path d="M684 462c0 22 16 28 36 28s36-6 36-28z" class="pc-bowlbody" /><ellipse cx="720" cy="462" rx="36" ry="7" class="pc-rim" />
-    <g class="pc-waves"><ellipse cx="720" cy="462" rx="40" ry="10" /><ellipse cx="720" cy="462" rx="40" ry="10" style="animation-delay:.5s" /></g>
+  <g class="pc-pot" data-peace="pot" data-draw role="button" tabindex="0" aria-label="Pour the tea"><g class="pc-pot-b">
+    <rect x="-46" y="-50" width="92" height="60" fill="transparent" />
+    <path class="pc-hand" d="M-20-22C-30-52 26-54 20-24" /><path class="pc-spout" d="M18-8C28-8 32-16 40-17L42-12C36-10 32-2 18-1z" /><path class="pc-teapot" d="M-26-12C-26-24-14-27 0-27S26-24 26-12C26-4 18 0 0 0S-26-4-26-12z" /><path class="pc-potl" d="M-20-15Q-14-23 0-23" /><path class="pc-lid" d="M-11-26Q0-32 11-26zM-2.5-33h5v4h-5z" />
+  </g></g>
+  <!-- Singing bowl on a cushion: tap to ring, circle the rim to make it sing -->
+  <g class="pc-bowl" data-action="bowl" data-draw role="button" tabindex="0" aria-label="Ring the singing bowl. Arrow keys circle its rim">
+    <ellipse cx="620" cy="478" rx="56" ry="15" class="pc-cushion" /><rect x="566" y="438" width="108" height="58" fill="transparent" />
+    <path d="M584 462c0 22 16 28 36 28s36-6 36-28z" class="pc-bowlbody" /><path class="pc-bowllit" d="M590 470Q594 482 606 486" /><ellipse cx="620" cy="462" rx="36" ry="7" class="pc-rim" /><ellipse class="pc-lip" cx="620" cy="462" rx="36" ry="7" />
+    <g class="pc-hum"><ellipse cx="620" cy="462" rx="44" ry="10" /><ellipse cx="620" cy="461" rx="56" ry="14" /><ellipse cx="620" cy="460" rx="70" ry="19" /></g>
+    <g class="pc-waves"><ellipse cx="620" cy="462" rx="40" ry="10" /><ellipse cx="620" cy="462" rx="40" ry="10" style="animation-delay:.5s" /></g>
+    <g class="pc-mallet" transform="translate(650 466)"><path class="grip" d="M0 0L9-30" /><path class="felt" d="M0 2L4-12" /></g>
+  </g>
+  <!-- River stones on a cedar board: stack them -->
+  <g class="pc-low" pointer-events="none"><path class="pc-table" d={`M${BOARD.left - 6} ${BOARD.y - 2}h${BOARD.right - BOARD.left + 12}v8h${BOARD.left - BOARD.right - 12}z`} /><path class="pc-tleg" d={`M${BOARD.left - 6} ${BOARD.y + 6}h${BOARD.right - BOARD.left + 12}v4h${BOARD.left - BOARD.right - 12}z`} /></g>
+  <g class="pc-stones" data-draw>
+  <rect x="686" y="450" width="184" height="70" fill="transparent" />
+  {STONES.map((q, i) => { const d = stone(q, i); return (
+    <g class="pc-stone" role="button" tabindex="0" aria-label={`Stone ${i + 1} of ${STONES.length}: put it on the pile`}>
+      <rect x={-q.w - 3} y={-q.h - 4} width={q.w * 2 + 6} height={q.h + 5} fill="transparent" /><path d={d.body} style={`fill:${d.tone}`} /><path class="vein" d={d.lit} />
+    </g>); })}
   </g>
 </svg>
 
@@ -67,10 +93,28 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   .calm.on-wind .pc-chime { animation-duration: 1.3s; }
   .calm .pc-tray { fill: #4a3226; } .calm .pc-sandf { fill: #e6dcc6; } .calm .pc-rake { fill: none; stroke: #c4b490; stroke-width: 1.6; } .calm .pc-rock { fill: #5a5660; }
   .calm .pc-table { fill: #5a3a28; } .calm .pc-tleg { fill: #3a2418; }
-  .calm .pc-teapot { fill: #4a3a34; } .calm .pc-spout, .calm .pc-lid { fill: #3a2c28; } .calm .pc-cupj { fill: #e8ddc8; }
+  .calm .pc-teapot { fill: #43505a; } .calm .pc-spout, .calm .pc-lid { fill: #36424b; } .calm .pc-hand { fill: none; stroke: #5a3a28; stroke-width: 3.4; stroke-linecap: round; } .calm .pc-potl { fill: none; stroke: #8396a0; stroke-width: 1.8; stroke-linecap: round; opacity: 0.7; }
+  .calm .pc-cupj { fill: #e8ddc8; } .calm .pc-cupd { fill: #c9baa0; } .calm .pc-cupin { fill: #a8987e; } .calm .pc-teaf { fill: #8c6a2a; opacity: calc(var(--full, 0) * 4); transform: translateY(calc((1 - var(--full, 0)) * 3px)) scale(calc(0.72 + var(--full, 0) * 0.28)); transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm .pc-stream { fill: none; stroke: #a8823a; stroke-width: 2.6; stroke-linecap: round; opacity: 0; transition: opacity 0.12s; }
+  .calm .pc-hot { opacity: var(--full, 0); } .calm .pc-cup-b { transform-box: view-box; transform-origin: 484px 430px; }
+  .calm [data-room='peace'] [data-draw] { cursor: grab; } .calm [data-room='peace'] [data-draw]:active { cursor: grabbing; } .calm .pc-cup { cursor: pointer; }
+  /* Gravel, rake and fallen leaves */
+  .calm .pc-lines path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .calm .pc-lines .dip { stroke: #a8987a; stroke-width: 2.6; } .calm .pc-lines .lit { stroke: #f4ecda; stroke-width: 1.5; transform: translateY(1.8px); }
+  .calm[data-phase='night'] .pc-lines .dip { stroke: #38303f; } .calm[data-phase='night'] .pc-lines .lit { stroke: #766c80; }
+  .calm .pc-hand-rake { opacity: 0; transition: opacity 0.35s; } .calm .pc-hand-rake.out { opacity: 1; } .calm .pc-hand-rake path { fill: none; stroke: #6a4a30; stroke-linecap: round; } .calm .pc-hand-rake .shaft { stroke-width: 3.6; stroke: #8a6a48; } .calm .pc-hand-rake .head { stroke-width: 4.6; } .calm .pc-hand-rake .teeth { stroke-width: 2.4; }
+  .calm[data-phase='night'] .pc-fallen { opacity: 0.55; } .calm[data-phase='night'] .pc-hand-rake.out { opacity: 0.8; }
+  /* Stones */
+  .calm .pc-stone .vein { fill: none; stroke: #fff; stroke-opacity: 0.22; stroke-width: 1.8; stroke-linecap: round; } .calm[data-phase='night'] .pc-stone path:first-of-type { fill-opacity: 1; } .calm[data-phase='night'] .pc-stone, .calm[data-phase='night'] .pc-pot-b { filter: brightness(0.62); }
   .calm .pc-cushion { fill: #7a3a32; }
-  .calm .pc-bowlbody { fill: #a88440; } .calm .pc-rim { fill: #6a5228; }
+  .calm .pc-bowlbody { fill: #a88440; } .calm .pc-rim { fill: #6a5228; } .calm .pc-lip { fill: none; stroke: #d0aa5c; stroke-width: 2.4; } .calm .pc-bowllit { fill: none; stroke: #d8b86a; stroke-width: 3; stroke-linecap: round; opacity: 0.6; }
+  .calm[data-phase='night'] .pc-lip { stroke: #8a6e3c; } .calm[data-phase='night'] .pc-cupd { fill: #6e666c; }
+  .calm .pc-hum ellipse { fill: none; stroke: #c4a050; stroke-width: 1.4; opacity: calc(var(--sing, 0) * 0.75); } .calm .pc-hum ellipse:nth-child(2) { opacity: calc((var(--sing, 0) - 0.3) * 0.7); } .calm .pc-hum ellipse:nth-child(3) { opacity: calc((var(--sing, 0) - 0.6) * 0.7); }
+  .calm .pc-mallet .grip { stroke: #7a5434; stroke-width: 6; stroke-linecap: round; } .calm .pc-mallet .felt { stroke: #8a3a32; stroke-width: 9; stroke-linecap: round; }
   .calm[data-phase='night'] .pc-sandf { fill: #8a8288; } .calm[data-phase='night'] .pc-cupj { fill: #8a8288; } .calm[data-phase='night'] .pc-bowlbody { fill: #6a5430; } .calm[data-phase='night'] .pc-cushion { fill: #4a2622; } .calm[data-phase='night'] .pc-table { fill: #3a2620; }
   .calm .pc-waves ellipse { fill: none; stroke: #c4a050; stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  /* Phones: a taller frame, cropped at the sides (the crop itself is set in calm-peace.ts). */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .calm:has(.scene[data-room='peace'].active) .scene:is(:first-of-type, [data-room='peace']) { height: calc(100vw * 540 / 740); }
+  }
   .calm .pc-bowl.ringing .pc-waves ellipse { animation: ring 3s ease-out 2; }
 </style>

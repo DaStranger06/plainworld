@@ -1,6 +1,5 @@
 // Hideout, Lakeside: a still mountain lake seen from the end of a wooden jetty. Layered ridges fade into
-// mist, the far shore is a dark band of pines, the water holds their reflection, and an empty chair
-// waits on the jetty. Flat gouache shapes, no outlines. The sun or moon, the boat, the reeds, the birds,
+// mist, the far shore is a dark band of pines and the water holds their reflection. Flat gouache shapes, no outlines. The sun or moon, the chair, the boat, the reeds, the ducks,
 // the wind chime and the ripples are drawn live on top. Units 960 x 540 (canvas scaled 2x). Original art.
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 5027);
 const LIGHT = globalThis.LAKE_LIGHT || 'night'; const DAY = LIGHT === 'day';
@@ -10,7 +9,7 @@ const lin = (x0, y0, x1, y1, stops) => { const g = x.createLinearGradient(x0, y0
 const blurred = (b, fn) => { x.save(); x.filter = `blur(${b}px)`; fn(); x.restore(); };
 const H = 290; // the waterline
 // a ridge line from seeded noise, as a list of points across the width
-const ridge = (base, amp, step, seed) => { const pts = []; let y = base; let s = seed; for (let px = -20; px <= 980; px += step) { s = (s * 16807) % 2147483647; y += ((s / 2147483647) - .5) * amp; y += (base - y) * .25; pts.push([px, y]); } const sm = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; sm.push(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 4]); } sm.push(pts[pts.length - 1]); return sm; };
+const ridge = (base, amp, step, seed) => { const pts = []; let y = base; let s = seed; for (let px = -20; px <= 1100; px += step) { s = (s * 16807) % 2147483647; y += ((s / 2147483647) - .5) * amp; y += (base - y) * .25; pts.push([px, y]); } const sm = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; sm.push(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 4]); } sm.push(pts[pts.length - 1]); return sm; };
 
 // --- sky
 x.fillStyle = DAY ? lin(0, 0, 0, H, [[0, '#8fa6b8'], [.6, '#c9c6c0'], [1, '#e6d6c0']]) : lin(0, 0, 0, H, [[0, '#0d0f22'], [.55, '#23203c'], [1, '#4a3048']]);
@@ -29,7 +28,7 @@ const ridges = [
 const shapes = [];
 for (const [base, amp, step, seed, col] of ridges) {
   const pts = ridge(base, amp, step, seed); shapes.push([pts, col]);
-  poly([...pts, [980, H + 2], [-20, H + 2]], col);
+  poly([...pts, [1160, H + 2], [-20, H + 2]], col);
   blurred(10, () => { x.fillStyle = DAY ? 'rgba(236,230,220,.28)' : 'rgba(80,60,100,.22)'; x.fillRect(0, base + 16, 960, 26); });
 }
 // the far shore: a band of dark pines along the water
@@ -43,7 +42,7 @@ for (const [px, h] of pines) poly([[px - 4, H - 4], [px, H - 6 - h], [px + 4, H 
 x.fillStyle = DAY ? lin(0, H, 0, 540, [[0, '#b8b4ae'], [.4, '#7a8290'], [1, '#3e4656']]) : lin(0, H, 0, 540, [[0, '#3a2a40'], [.35, '#1c1a30'], [1, '#0a0a16']]);
 x.fillRect(0, H, 960, 250);
 x.save(); x.beginPath(); x.rect(0, H, 960, 250); x.clip(); x.globalAlpha = .45; x.filter = 'blur(3px)';
-for (const [pts, col] of shapes) poly([...pts.map(([px, py]) => [px, 2 * H - py]), [980, H], [-20, H]], col);
+for (const [pts, col] of shapes) poly([...pts.map(([px, py]) => [px, 2 * H - py]), [1160, H], [-20, H]], col);
 for (const [px, h] of pines) poly([[px - 4, H + 4], [px, H + 6 + h], [px + 4, H + 4]], shore);
 x.restore();
 x.fillStyle = DAY ? lin(0, H, 0, 540, [[0, 'rgba(62,70,86,0)'], [.5, 'rgba(62,70,86,.45)'], [1, 'rgba(62,70,86,.8)']]) : lin(0, H, 0, 540, [[0, 'rgba(10,10,22,0)'], [.5, 'rgba(10,10,22,.5)'], [1, 'rgba(10,10,22,.85)']]); x.fillRect(0, H, 960, 250);
@@ -64,15 +63,6 @@ x.fillStyle = DAY ? '#5a3e2a' : '#22161a'; x.fillRect(J.f0 - 50, J.fy, J.f1 - J.
 for (const [px, top, w, bottom] of [[J.f0 - 46, J.fy - 34, 6, J.fy + 22], [J.f1 + 40, J.fy - 34, 6, J.fy + 22], [J.f0 - 16, J.fy + 2, 7, J.fy + 34], [J.f1 + 10, J.fy + 2, 7, J.fy + 34], [J.n0 + 34, 470, 12, 540], [J.n1 - 46, 470, 12, 540]]) {
   x.fillStyle = DAY ? '#4a3222' : '#1a1012'; x.fillRect(px, top, w, bottom - top);
   x.fillStyle = DAY ? 'rgba(40,24,14,.3)' : 'rgba(0,0,0,.35)'; x.fillRect(px, bottom, w, (bottom - top) * .5);
-}
-// an empty chair at the end of the jetty, facing the water
-{
-  const cx = 470, cy = J.fy - 12; const col = DAY ? '#ece4d4' : '#8a7e88';
-  poly([[cx - 22, cy - 6], [cx + 22, cy - 6], [cx + 24, cy], [cx - 24, cy]], col);
-  poly([[cx - 18, cy - 6], [cx + 18, cy - 6], [cx + 14, cy - 44], [cx - 14, cy - 44]], DAY ? '#ddd4c2' : '#766a76');
-  for (const k of [-1, 1]) { x.fillStyle = col; x.fillRect(cx + k * 22 - 2, cy - 22, 4, 22); x.fillRect(cx + k * 24 - (k > 0 ? 6 : 0), cy - 24, 6, 3); }
-  for (let k = -2; k <= 2; k++) { x.fillStyle = DAY ? 'rgba(90,70,50,.2)' : 'rgba(0,0,0,.2)'; x.fillRect(cx + k * 6 - .5, cy - 42, 1, 36); }
-  blurred(3, () => { x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(cx - 26, cy, 52, 4); });
 }
 // a coil of rope and a lamp-less hook on the near post
 x.fillStyle = DAY ? '#b8a070' : '#5a4a3a'; x.beginPath(); x.ellipse(J.n1 - 70, 506, 18, 6, 0, 0, 7); x.fill(); x.fillStyle = DAY ? '#8a744c' : '#3a2e26'; x.beginPath(); x.ellipse(J.n1 - 70, 506, 9, 3, 0, 0, 7); x.fill();

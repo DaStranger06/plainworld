@@ -94,6 +94,7 @@ export const GROUPS: Group[] = [
   { name: 'Tennis words', level: 3, words: ['Love', 'Deuce', 'Ace', 'Let', 'Rally', 'Volley', 'Lob'] },
   { name: 'Baseball words', level: 3, words: ['Diamond', 'Pitcher', 'Mound', 'Bunt', 'Inning', 'Dugout'] },
   { name: 'Containers for drinks', level: 1, words: ['Pitcher', 'Jug', 'Mug', 'Flask', 'Carafe', 'Tumbler', 'Decanter'] },
+  { name: 'Things you pay', level: 2, words: ['Toll', 'Fare', 'Fee', 'Rent', 'Tax', 'Deposit', 'Tuition'] },
 ];
 
 /** Groups that must never share a puzzle, because every word of one also fits the other. */
