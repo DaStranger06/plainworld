@@ -1,5 +1,5 @@
 ---
-// Reader tools under an article's byline: listen aloud, save for later, share, and (guides) mark as learned.
+// Reader tools under an article's byline: listen aloud (the paragraph being read is marked), save for later, share, and (guides) mark as learned.
 // Everything stays in the visitor's own browser (localStorage). No accounts, no tracking.
 interface Props { kind: 'news' | 'basics'; title: string; description: string; category: string }
 const { kind, title, description, category } = Astro.props;
@@ -31,6 +31,10 @@ const { kind, title, description, category } = Astro.props;
     </button>
   )}
   <span class="tools-status" role="status" aria-live="polite"></span>
+  <div class="listen-dock" data-dock hidden>
+    <button type="button" class="tool" data-dock-stop>Stop reading</button>
+    <button type="button" class="tool tool-rate" data-dock-speed>1×</button>
+  </div>
 </div>
 
 <script>
@@ -93,48 +97,126 @@ const { kind, title, description, category } = Astro.props;
       } catch { /* user cancelled */ }
     });
 
-    // Listen: read the article aloud with the browser's built-in voices
+    // Listen: read the article aloud with the browser's built-in voices.
+    // One utterance per paragraph, so the paragraph being read can be marked on the page and followed.
     const listen = box.querySelector<HTMLButtonElement>('[data-listen]')!;
+    const speed = box.querySelector<HTMLButtonElement>('[data-rate]')!;
     const synth = window.speechSynthesis;
     if (synth && 'SpeechSynthesisUtterance' in window) {
-      listen.hidden = false;
-      let speaking = false;
+      listen.hidden = false; speed.hidden = false;
       const label = listen.querySelector('[data-label]')!;
-      // Reading speed, remembered on this device. Changing it mid-read restarts from the top at the new speed.
       const RATES = [0.8, 1, 1.25, 1.5];
-      const rateBtn = box.querySelector<HTMLButtonElement>('[data-rate]')!;
       let rate = 1; try { const r = Number(localStorage.getItem('pw-listen-rate')); if (RATES.includes(r)) rate = r; } catch {}
-      const paintRate = () => { rateBtn.textContent = `${rate}×`; rateBtn.setAttribute('aria-label', `Reading speed ${rate} times. Change speed`); };
-      rateBtn.hidden = false; paintRate();
-      rateBtn.addEventListener('click', () => {
-        rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; paintRate();
-        try { localStorage.setItem('pw-listen-rate', String(rate)); } catch {}
-        if (speaking) { stop(); listen.click(); }
-      });
-      const stop = () => { synth.cancel(); speaking = false; listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; };
-      listen.addEventListener('click', () => {
-        if (speaking) { stop(); return; }
+      const dock = box.querySelector<HTMLElement>('[data-dock]')!;
+      const dockSpeed = dock.querySelector<HTMLButtonElement>('[data-dock-speed]')!;
+      const paintRate = () => { for (const b of [speed, dockSpeed]) { b.textContent = `${rate}×`; b.setAttribute('aria-label', `Reading speed ${rate} times. Change speed`); } };
+      // Once the tools row scrolls away, a small Stop and speed pair stays at the bottom of the screen while reading.
+      let toolsInView = true;
+      const paintDock = () => { dock.hidden = !(listen.getAttribute('aria-pressed') === 'true' && !toolsInView); };
+      new IntersectionObserver(([e]) => { toolsInView = e.isIntersecting; paintDock(); }).observe(listen);
+      paintRate();
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let blocks: { el: HTMLElement | null; text: string }[] = [];
+      let at = 0;
+      let run = 0; // bumps on every start or stop, so callbacks from a cancelled run do nothing
+      let current: HTMLElement | null = null;
+      const pickVoice = () => { const v = synth.getVoices(); return v.find((x) => x.lang?.startsWith('en') && x.localService) ?? v.find((x) => x.lang?.startsWith('en')); };
+      // Text of an element without the nested lists inside it (those are read as their own blocks).
+      const own = (el: Element) => { const c = el.cloneNode(true) as Element; c.querySelectorAll('ul, ol').forEach((n) => n.remove()); return c.textContent?.replace(/\s+/g, ' ').trim() ?? ''; };
+      // Split long paragraphs at sentence ends: very long utterances get cut off in some browsers.
+      const split = (t: string) => { if (t.length <= 600) return [t]; const out: string[] = []; let cur = ''; for (const s of t.match(/[^.!?]+[.!?]+["')\]]*\s*|.+$/g) ?? [t]) { if (cur && (cur + s).length > 600) { out.push(cur.trim()); cur = s; } else cur += s; } if (cur.trim()) out.push(cur.trim()); return out; };
+      const collect = () => {
         const root = document.querySelector('.prose');
-        if (!root) return;
-        const parts = [item.title + '.', item.desc, ...[...root.querySelectorAll('h2, h3, p, li')].map((n) => n.textContent?.trim() ?? '')].filter(Boolean);
-        // Speak in chunks: long single utterances get cut off in some browsers.
-        const chunks: string[] = [];
-        let cur = '';
-        for (const p of parts) { if ((cur + ' ' + p).length > 900) { chunks.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }
-        if (cur) chunks.push(cur);
-        const voice = synth.getVoices().find((v) => v.lang?.startsWith('en') && v.localService) ?? synth.getVoices().find((v) => v.lang?.startsWith('en'));
+        const list: { el: HTMLElement | null; text: string }[] = [{ el: null, text: item.title + '.' }];
+        if (item.desc) list.push({ el: null, text: item.desc });
+        if (!root) return list;
+        for (const el of root.querySelectorAll<HTMLElement>('h2, h3, h4, p, li, blockquote')) {
+          if (el.matches('li') && el.querySelector(':scope > p')) continue; // its paragraphs are read instead
+          if (el.matches('blockquote') && el.querySelector('p')) continue;
+          if (el.closest('pre, figure, table, [aria-hidden="true"], [hidden]')) continue;
+          const text = own(el);
+          if (text) for (const t of split(text)) list.push({ el, text: t });
+        }
+        return list;
+      };
+      // The page keeps up with the voice only until the reader scrolls. After that it stays where they put it
+      // until they press Listen again. Scrolls we start ourselves are ignored until they finish.
+      let keepUp = false;
+      let ours = 0;
+      const letGo = () => { keepUp = false; };
+      addEventListener('wheel', letGo, { passive: true });
+      addEventListener('touchmove', letGo, { passive: true });
+      addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && !(e.target as Element).closest?.('button, input, textarea, select')) letGo(); });
+      addEventListener('scroll', () => { if (performance.now() > ours) letGo(); }, { passive: true });
+      addEventListener('scrollend', () => { ours = Math.min(ours, performance.now() + 60); });
+      const follow = (el: HTMLElement | null) => {
+        if (current === el) return;
+        current?.classList.remove('is-read-aloud');
+        current = el;
+        if (!el) return;
+        el.classList.add('is-read-aloud');
+        if (!keepUp) return;
+        const r = el.getBoundingClientRect();
+        if (r.top >= 80 && r.bottom <= innerHeight - 80) return;
+        ours = performance.now() + 1500;
+        // A paragraph taller than the screen starts at its first line, not its middle.
+        const tall = r.height > innerHeight - 160;
+        scrollTo({ top: scrollY + r.top - (tall ? 90 : (innerHeight - r.height) / 2), behavior: still.matches ? 'instant' : 'smooth' });
+      };
+      const stop = () => {
+        run++; synth.cancel(); follow(null);
+        listen.setAttribute('aria-pressed', 'false'); label.textContent = 'Listen'; paintDock();
+      };
+      const speakFrom = (i: number) => {
+        const me = ++run;
         synth.cancel();
-        chunks.forEach((text, i) => {
-          const u = new SpeechSynthesisUtterance(text);
+        const voice = pickVoice();
+        const next = (j: number) => {
+          if (me !== run) return;
+          if (j >= blocks.length) { stop(); return; }
+          at = j;
+          const b = blocks[j];
+          const u = new SpeechSynthesisUtterance(b.text);
           if (voice) u.voice = voice;
           u.lang = voice?.lang ?? 'en-GB';
           u.rate = rate;
-          if (i === chunks.length - 1) u.onend = stop;
+          u.onstart = () => { if (me === run) follow(b.el); };
+          u.onend = () => next(j + 1);
+          u.onerror = (e) => { if (me === run && e.error !== 'interrupted' && e.error !== 'canceled') next(j + 1); };
           synth.speak(u);
-        });
-        speaking = true; listen.setAttribute('aria-pressed', 'true'); label.textContent = 'Stop';
+        };
+        next(i);
+        listen.setAttribute('aria-pressed', 'true'); label.textContent = 'Stop'; paintDock();
+      };
+      listen.addEventListener('click', () => {
+        if (listen.getAttribute('aria-pressed') === 'true') { stop(); return; }
+        blocks = collect(); keepUp = true;
+        ours = performance.now() + 300; // a tap while the page is still settling is not the reader leaving
+        speakFrom(0);
       });
-      addEventListener('pagehide', () => synth.cancel());
+      // A new speed starts again from the paragraph being read.
+      const nextRate = () => {
+        rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+        try { localStorage.setItem('pw-listen-rate', String(rate)); } catch {}
+        paintRate();
+        if (listen.getAttribute('aria-pressed') === 'true') speakFrom(at);
+      };
+      speed.addEventListener('click', nextRate);
+      dockSpeed.addEventListener('click', nextRate);
+      dock.querySelector('[data-dock-stop]')!.addEventListener('click', () => { stop(); listen.focus({ preventScroll: true }); });
+      addEventListener('pagehide', () => { run++; synth.cancel(); });
     }
   }
 </script>
+
+<style is:global>
+  /* The paragraph being read aloud: a highlighter stroke behind it, padded with shadows so nothing moves. */
+  .prose .is-read-aloud { background: var(--hl); box-shadow: -0.5rem 0 0 var(--hl), 0.5rem 0 0 var(--hl); border-radius: 2px; transition: background-color 0.25s ease, box-shadow 0.25s ease; }
+  .listen-dock { position: fixed; z-index: 40; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.15rem; padding: 0.2rem; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 18%, transparent); }
+  .listen-dock[hidden] { display: none; }
+  .listen-dock .tool { border-radius: 999px; color: var(--ink); }
+  .listen-dock .tool:active { background: var(--paper-2); }
+  .listen-dock .tool-rate { font-variant-numeric: tabular-nums; min-width: 3.2rem; justify-content: center; }
+  @media (prefers-reduced-motion: reduce) { .prose .is-read-aloud { transition: none; } }
+  @media print { .prose .is-read-aloud { background: none; box-shadow: none; } .listen-dock { display: none !important; } }
+</style>
