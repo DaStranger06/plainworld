@@ -87,6 +87,8 @@ const calmLd = [
     <div class="calm-stage">
       <div class="calm" id="calm" data-phase="night"><script is:inline>{ const h = new Date().getHours(); document.getElementById('calm').dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; }</script>
         <Cozy />
+        <script is:inline>{ const small = innerWidth * devicePixelRatio <= 1400 || (navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''))); document.documentElement.dataset.art = small ? '960' : '1920';
+          document.querySelectorAll('.scene[data-room="cozy"] image[data-href]').forEach((im) => { im.setAttribute('href', small ? im.dataset.href.replace('-1920.webp', '-960.webp') : im.dataset.href); im.removeAttribute('data-href'); }); }</script>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
         <button type="button" class="veil-retry" id="veil-retry" hidden>This room didn’t load. Tap to try again.</button><div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
@@ -1083,8 +1085,9 @@ const calmLd = [
   // Only the Cozy room's painting is in the page's first download; another room's painting starts
   // loading when you head for it, and the rest once the page has loaded. ready() keeps the door shut
   // until the painting has decoded, so a room never shows half-loaded.
-  const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', im.dataset.href!); im.removeAttribute('data-href'); });
-  addEventListener('load', () => setTimeout(() => scenes.forEach(wake), 1500), { once: true });
+  // Phones and slow connections get the 960 px paintings (about half the bytes); the choice is made once, inline, above.
+  const sized = (u: string) => (document.documentElement.dataset.art === '960' ? u.replace('-1920.webp', '-960.webp') : u);
+  const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', sized(im.dataset.href!)); im.removeAttribute('data-href'); });
   const swapTo = (r: Room) => { const sc0 = scenes.find((x) => x.dataset.room === r.id); if (sc0) wake(sc0); setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); if (r.id !== 'train') train.leave(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
     sc.classList.toggle('active', on);
@@ -1117,13 +1120,13 @@ const calmLd = [
   // and offers "Tap to try again". The door never opens on a room without its painting.
   const painted = new Map<string, true | Promise<boolean>>();
   const loadUrl = (u: string) => new Promise<boolean>((ok) => {
-    const im = new Image(); im.onload = () => { im.decode().catch(() => {}).finally(() => ok(true)); }; im.onerror = () => ok(false); im.src = u;
+    const im = new Image(); im.onload = () => { Promise.race([im.decode().catch(() => {}), new Promise((w) => setTimeout(w, 2000))]).then(() => ok(true)); }; im.onerror = () => ok(false); im.src = u;
   });
   // If the room's own copy of a painting failed (a dropped connection), the next try must use a fresh URL,
   // because setting the same address again would not make the browser fetch it again.
   document.querySelectorAll<SVGImageElement>('.scene image').forEach((el) => el.addEventListener('error', () => { el.dataset.broken = '1'; }));
   const fetchPainting = async (el: SVGImageElement) => {
-    const u0 = (el.getAttribute('href') || el.dataset.href || '').split('&r=')[0];
+    const u0 = sized((el.getAttribute('href') || el.dataset.href || '').split('&r=')[0]);
     for (let k = 0; k < 4; k++) {
       const u = k || el.dataset.broken ? `${u0}${u0.includes('?') ? '&' : '?'}r=${Date.now()}` : u0;
       if (await loadUrl(u)) { if (el.getAttribute('href') !== u) el.setAttribute('href', u); el.removeAttribute('data-href'); delete el.dataset.broken; return true; }
@@ -1149,12 +1152,32 @@ const calmLd = [
     painted.set(key, p); return p;
   };
   const retryBtn = document.getElementById('veil-retry') as HTMLButtonElement;
+  let slowT = 0;
+  // Once the room you're in is showing, fetch the other rooms' paintings one at a time, so they never
+  // crowd out the room you're waiting for.
+  let preloading = false;
+  const preloadNext = async () => {
+    if (preloading) return; preloading = true;
+    for (const other of ROOMS) {
+      const sc = scenes.find((x) => x.dataset.room === other.id); if (!sc) continue;
+      if (veil.classList.contains('wait')) break; // someone is waiting for a room: give it the connection
+      wake(sc); const got = ready(other); if (got !== true) await got;
+    }
+    preloading = false;
+  };
   let door = 0;
   const melt = (r: Room) => {
     swapTo(r); const id = ++door; clearTimeout(veilT);
     const open = () => { if (id !== door) return; veil.classList.remove('wait'); veil.classList.add('melt'); veilT = window.setTimeout(resetVeil, 700); };
-    retryBtn.hidden = true;
-    const got = ready(r); if (got === true) open(); else { veil.classList.add('wait'); got.then((ok) => { if (id !== door) return; if (ok) open(); else { retryBtn.hidden = false; retryBtn.onclick = () => melt(r); } }); }
+    retryBtn.hidden = true; clearTimeout(slowT);
+    const opened = () => { open(); preloadNext(); };
+    const got = ready(r); if (got === true) opened(); else {
+      veil.classList.add('wait');
+      // On a very slow connection, don't keep anyone waiting: after 8 s they can step in, and the painting
+      // appears in place when it arrives.
+      slowT = window.setTimeout(() => { if (id !== door) return; retryBtn.textContent = 'Slow connection. Open the room now'; retryBtn.hidden = false; retryBtn.onclick = () => { retryBtn.hidden = true; open(); }; }, 8000);
+      got.then((ok) => { if (id !== door) return; clearTimeout(slowT); if (ok) { retryBtn.hidden = true; opened(); } else { retryBtn.textContent = 'This room didn’t load. Tap to try again.'; retryBtn.hidden = false; retryBtn.onclick = () => melt(r); } });
+    }
   };
   // The door already shut: used when a page opens straight into a room, and with reduced motion.
   const shut = (r: Room) => { dress(r); resetVeil(); veil.classList.add('drag'); slab.style.transform = 'translateX(0)'; slab.style.setProperty('--sx', '50%'); };
