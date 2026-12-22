@@ -14,9 +14,10 @@ import KeyWords from '../../components/KeyWords.astro';
 import QuickCards from '../../components/QuickCards.astro';
 import Illustration from '../../components/Illustration.astro';
 import ToiletTank from '../../components/models/ToiletTank.astro';
-// Guides with a working model you can operate, shown under the headline.
+// Guides with a working model you can operate. It comes straight after the title, before any reading.
 import LoanPayoff from '../../components/models/LoanPayoff.astro';
-const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank, 'how-loans-and-interest-work': LoanPayoff };
+import MapBearing from '../../components/models/MapBearing.astro';
+const MODELS: Record<string, any> = { 'fix-a-running-toilet': ToiletTank, 'how-loans-and-interest-work': LoanPayoff, 'read-a-map-and-compass': MapBearing };
 import { getBasics, getNews, formatDate, callNumbers, subjectColor, type Basic } from '../../lib/content';
 import { articleLd, breadcrumbLd } from '../../lib/schema';
 import { BASICS_CATEGORIES } from '../../site.config';
@@ -60,10 +61,15 @@ const jsonLd = [
   publishedTime={d.pubDate} modifiedTime={d.updatedDate ?? d.pubDate} section={cat.label} tags={d.tags} jsonLd={jsonLd} progress>
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <div class="guide-top" style={`--c:${subjectColor(d.category)}`}>
-    <header class="article-head">
+    {Model && <header class="article-head try-head">
       <div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>
       <h1>{d.title}</h1>
+    </header>}
+    {Model && <Model />}
+    <div class:list={['guide-top', Model && 'after-model']} style={`--c:${subjectColor(d.category)}`}>
+    <div class="article-head">
+      {!Model && <><div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>
+      <h1>{d.title}</h1></>}
       {d.gist?.length ? (
         <ol class="gist" aria-label="The gist">{d.gist.map((g) => <li>{g}</li>)}</ol>
       ) : <p class="dek">{d.description}</p>}
@@ -73,12 +79,11 @@ const jsonLd = [
       </div>
       <QuickCards quiz={d.quiz ?? []} url={`/basics/${guide.id}/`} />
       <div class="conf" data-conf="b" role="group" aria-label="Know this already?"><span class="conf-k">Know this already?</span><button type="button" data-v="1" aria-pressed="false">Not yet</button><button type="button" data-v="2" aria-pressed="false">A little</button><button type="button" data-v="3" aria-pressed="false">Mostly</button><button type="button" data-v="4" aria-pressed="false">Yes</button><p class="conf-out" data-conf-out aria-live="polite" hidden></p></div>
-    </header>
+    </div>
     {!Model && <figure class="article-figure">
       <Illustration ink class="article-illo" motif={d.illustration} category={d.category} seed={guide.id} title={d.title} />
     </figure>}
     </div>
-    {Model && <Model />}
     <div class="article-layout">
       <div>
         <section class="index-card ywl" aria-labelledby="ywl">
