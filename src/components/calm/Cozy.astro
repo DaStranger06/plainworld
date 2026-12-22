@@ -1,4 +1,5 @@
 ---
+import { lq } from '../../data/room-lqip';
 // Cozy room: a painted room (art/cozy.js, `npm run paint cozy`) with live parts laid over it.
 // The painting comes in two lights: a grey rainy day and a lamp-lit night. Tap the window for rain
 // (the top of the window for thunder), the curtains for wind, the record player for music, the stove
@@ -37,6 +38,8 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
     <image id="cz-d" data-href={DAY} width="960" height="540" preserveAspectRatio="none" />
   </defs>
 
+  <image class="cz-night lqip" href={lq(NIGHT)} width="960" height="540" preserveAspectRatio="none" />
+  <image class="cz-day lqip" href={lq(DAY)} width="960" height="540" preserveAspectRatio="none" />
   <use class="cz-night" href="#cz-n" />
   <use class="cz-day" href="#cz-d" />
 
