@@ -3,7 +3,7 @@ import GameShell from '../../components/games/GameShell.astro';
 import { CARDS } from '../../data/games/myths';
 ---
 <GameShell slug="myth-or-fact" title="Myth or fact" seoTitle="Myth or fact: test what you think you know"
-  description="Throw each card left for myth or right for fact, then see the truth and its source. Ten shared cards a day, then fresh decks that never repeat."
+  description="Throw each card left for myth or right for fact, then see the truth and its source. A card you have answered never comes back."
   how="Throw the card left for myth, right for fact.">
   <section class="mf" data-mf aria-label="Myth or fact game">
     <div class="mf-top"><ol class="g-steps" data-dots aria-hidden="true"></ol><span class="mf-score" data-score></span></div>
@@ -39,28 +39,24 @@ import { CARDS } from '../../data/games/myths';
 
   <script define:vars={{ POOL: CARDS }}>window.__pwMf = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
+    import { deal as draw, saw, unplayed, startOver, allPlayed, newLine, AGAIN, finish, finale, sfx, buzz, reduced, showBest, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
     import type { Card } from '../../data/games/myths';
     const POOL = (window as any).__pwMf as Card[];
     const id = (c: Card) => c.s;
-    // Today's shared deck first. Once it is played, every new deck comes from cards this browser has not seen.
-    let daily = !playedToday('myth-or-fact');
+    // Every deck is made of cards this browser has not answered.
     let ROUND: Card[] = [];
-    const deal = () => { ROUND = daily ? dailyPick('myth-or-fact', POOL, 10) : freshPick('myth-or-fact', POOL, 10, id); if (daily) markSeen('myth-or-fact', ROUND, id); };
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const card = $('[data-card]'), sEl = $('[data-s]'), nEl = $('[data-n]'), dots = $('[data-dots]'), score = $('[data-score]'), go = $<HTMLButtonElement>('[data-go]');
     const after = $('[data-after]'), more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
     const sMyth = $('[data-stamp-myth]'), sFact = $('[data-stamp-fact]');
     const pickBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
     showBest('myth-or-fact', (n) => `${n} of 10`);
-    const paintSteps = () => (dots.innerHTML = Array.from({ length: 10 }, () => '<li></li>').join(''));
-    paintSteps();
-    if (!daily) sEl.textContent = `You have played today’s deck. ${POOL.length} cards in the box: deal a fresh ten you have not seen.`;
+    const paintSteps = () => (dots.innerHTML = '<li></li>'.repeat(ROUND.length));
     let idx = -1, right = 0, phase: 'idle' | 'ask' | 'flipped' | 'end' = 'idle';
     let marks: boolean[] = [];
     const setPicks = (on: boolean) => pickBtns.forEach((b) => (b.disabled = !on));
     setPicks(false);
-    shareButton(shareB, () => `Sekai Myth or fact, ${dayLabel()}: ${right}/10\n${marks.map((m) => (m ? '✓' : '✗')).join('')}`);
+    shareButton(shareB, () => `Sekai Myth or fact, ${dayLabel()}: ${right}/${ROUND.length}\n${marks.map((m) => (m ? '✓' : '✗')).join('')}`);
     const st = () => { const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : ''; };
     st();
 
@@ -76,6 +72,7 @@ import { CARDS } from '../../data/games/myths';
     function answer(saidFact: boolean, dx = 0) {
       if (phase !== 'ask') return;
       const c = ROUND[idx], ok = saidFact === c.fact;
+      saw('myth-or-fact', id(c));
       phase = 'flipped'; setPicks(false);
       if (ok) { right++; sfx.good(); buzz(10); } else { sfx.bad(); buzz([30, 30, 30]); }
       marks.push(ok);
@@ -95,28 +92,34 @@ import { CARDS } from '../../data/games/myths';
     }
     function end() {
       phase = 'end';
-      const best = finish('myth-or-fact', right, false, daily);
-      card.className = 'mf-card in'; nEl.textContent = best ? 'New best' : daily ? 'Today’s deck' : 'Fresh deck';
-      sEl.textContent = `${right} of ${ROUND.length}. ${daily ? `There is a new deck tomorrow.` : 'Every card was one you had not seen.'}`;
-      go.hidden = true; after.hidden = false; shareB.hidden = !daily;
+      const best = finish('myth-or-fact', right);
+      card.className = 'mf-card in'; nEl.textContent = best ? 'New best' : 'Deck done';
+      sEl.textContent = `${right} of ${ROUND.length}. ${newLine(unplayed('myth-or-fact', POOL, id).length)}`;
+      go.hidden = true; after.hidden = false;
       setPicks(false); showBest('myth-or-fact', (n) => `${n} of 10`); finale(); st();
       more.focus({ preventScroll: true });
     }
+    /** The box is empty: say so, and only go round again if asked. */
+    function empty() {
+      phase = 'idle'; card.className = 'mf-card in'; nEl.textContent = ''; sEl.textContent = allPlayed(POOL.length, 'cards', true);
+      paintSteps(); setPicks(false); after.hidden = true; go.hidden = false; go.textContent = AGAIN;
+    }
     function start() {
-      deal(); idx = 0; right = 0; marks = []; score.textContent = ''; paintSteps(); after.hidden = true; show();
+      ROUND = draw('myth-or-fact', POOL, 10, id); if (!ROUND.length) return empty();
+      idx = 0; right = 0; marks = []; score.textContent = ''; paintSteps(); after.hidden = true; show();
     }
     go.addEventListener('click', () => {
-      if (phase === 'idle') return start();
+      if (phase === 'idle') { startOver('myth-or-fact'); return start(); }
       if (phase === 'flipped') { idx++; if (idx < ROUND.length) show(); else end(); }
     });
-    more.addEventListener('click', () => { daily = false; start(); });
+    more.addEventListener('click', start);
     pickBtns.forEach((b) => b.addEventListener('click', () => answer(b.dataset.pick === 'fact')));
     addEventListener('keydown', (e) => {
       if ((e.target as HTMLElement).matches('input, textarea')) return;
       if (phase === 'ask' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); answer(e.key === 'ArrowRight'); }
     });
 
-    if (daily) { start(); (document.activeElement as HTMLElement | null)?.blur(); }
+    start(); (document.activeElement as HTMLElement | null)?.blur();
 
     // ---------- Throwing the card ----------
     let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, dragging = false;

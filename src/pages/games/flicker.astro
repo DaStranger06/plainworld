@@ -26,7 +26,7 @@ import GameShell from '../../components/games/GameShell.astro';
   </section>
 
   <script>
-    import { finish, finale, dropClockBest, sfx, buzz, reduced, showBest, rng, todayKey, shuffle, playedToday, shareButton, dayLabel } from '../../lib/games/common';
+    import { finish, finale, dropClockBest, sfx, buzz, reduced, showBest, saw, seenIn, startOver, AGAIN, shuffle, shareButton, dayLabel } from '../../lib/games/common';
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const pic = $('[data-pic]'), blank = $('[data-blank]'), marks = $('[data-marks]'), card = $('[data-card]'), status = $('[data-status]');
     const go = $<HTMLButtonElement>('[data-go]'), help = $<HTMLButtonElement>('[data-help]'), dots = $('[data-dots]');
@@ -39,19 +39,23 @@ import GameShell from '../../components/games/GameShell.astro';
 
     type Scene = { id: string; svg: string };
     let scenes: Scene[] = [], all: Scene[] = [], skip = 0;
-    // Today's shared five first; after that every round is a new random draw of pictures and changes.
-    let daily = !playedToday('flicker');
-    const order = () => { scenes = daily ? shuffle(all, rng(`flicker:${todayKey()}`)) : shuffle(all, Math.random); skip = 0; };
+    // Pictures you have not had for longest come first, and the same thing never changes twice in one picture.
+    const order = () => {
+      const seen = seenIn('flicker'), last = new Map(all.map((s) => [s.id, seen.findLastIndex((k) => k.startsWith(`${s.id}#`))]));
+      scenes = shuffle(all, Math.random).sort((a, b) => last.get(a.id)! - last.get(b.id)!); skip = 0;
+    };
     const ready = fetch($<HTMLAnchorElement>('[data-scenes]').href).then((r) => r.json()).then((s: Scene[]) => { all = s; order(); });
 
-    let idx = 0, total = 0, loop = 0, helpT = 0, phase: 'idle' | 'play' | 'found' | 'end' = 'idle';
-    let target: SVGGraphicsElement | null = null, box: DOMRect | null = null, apply: (on: boolean) => void = () => {};
+    let bare = false, idx = 0, total = 0, loop = 0, helpT = 0, phase: 'idle' | 'play' | 'found' | 'end' = 'idle';
+    let target: SVGGraphicsElement | null = null, key = '', box: DOMRect | null = null, apply: (on: boolean) => void = () => {};
     const COLORS = ['#e3b04b', '#c8381f', '#34507a', '#7a4e7e', '#2d5d8a', '#ffffff', '#16140f', '#e8833a'];
 
     // Pick one shape that is big enough to be fair, small enough not to be obvious, and actually visible.
-    function chooseChange(svg: SVGSVGElement, r: () => number) {
+    function chooseChange(svg: SVGSVGElement, id: string) {
+      const r = Math.random, seen = new Set(seenIn('flicker'));
       const shapes = [...svg.querySelectorAll<SVGGraphicsElement>('path, rect, circle, ellipse, polygon')].slice(1);
-      const ok = shapes.filter((el) => {
+      const ok = shapes.filter((el, i) => {
+        if (seen.has(`${id}#${i}`)) return false;
         const b = el.getBBox(), area = b.width * b.height;
         if (area < 500 || area > 9000 || b.width < 14 || b.height < 14) return false;
         if (el.closest('text')) return false;
@@ -76,7 +80,7 @@ import GameShell from '../../components/games/GameShell.astro';
         else if (kind === 'colour') el.setAttribute('fill', on ? alt : old);
         else el.setAttribute('transform', on ? `translate(${dx} ${dy}) ${tf}` : tf);
       };
-      return { el, fn, kind };
+      return { el, fn, key: `${id}#${shapes.indexOf(el)}` };
     }
 
     function stopLoop() { clearTimeout(loop); blank.classList.remove('on'); }
@@ -99,11 +103,13 @@ import GameShell from '../../components/games/GameShell.astro';
       card.hidden = true;
       $('[data-stage]').scrollIntoView({ block: 'nearest', behavior: 'instant' as ScrollBehavior });
       await new Promise((r) => requestAnimationFrame(r));
-      const r = daily ? rng(`flicker:${todayKey()}:${idx}`) : Math.random;
-      let ch = chooseChange(svg, r), tries = 0;
-      while (!ch && tries++ < 5) { skip++; pic.innerHTML = scenes[(idx + skip) % scenes.length].svg; ch = chooseChange(pic.querySelector('svg')!, r); }
-      if (!ch) return;
-      target = ch.el; apply = ch.fn; box = null;
+      let ch = chooseChange(svg, sc.id), tries = 0;
+      while (!ch && tries++ < scenes.length) { skip++; const s = scenes[(idx + skip) % scenes.length]; pic.innerHTML = s.svg; ch = chooseChange(pic.querySelector('svg')!, s.id); }
+      if (!ch) { // every change in every picture is found: say so, and only go round again if asked
+        phase = 'idle'; bare = true; card.hidden = false; status.textContent = ''; go.textContent = AGAIN;
+        $('[data-card-h]').textContent = 'The whole box'; $('[data-card-p]').textContent = 'You have found every change in every picture.'; return;
+      }
+      target = ch.el; key = ch.key; apply = ch.fn; box = null;
       ch.fn(false); box = target.getBBox();
       // Store the box in screen terms after the change too (a moved shape counts in both places).
       phase = 'play'; card.hidden = true; help.hidden = true;
@@ -118,6 +124,7 @@ import GameShell from '../../components/games/GameShell.astro';
     function foundIt(helped: boolean) {
       stopLoop(); clearTimeout(helpT); phase = 'found'; help.hidden = true;
       if (!helped) total++;
+      saw('flicker', key);
       hits.push(!helped);
       // Hold the changed version, circle the change.
       apply(true);
@@ -135,11 +142,11 @@ import GameShell from '../../components/games/GameShell.astro';
       setTimeout(() => { idx++; if (idx < N) startOne(); else end(); }, 1500);
     }
     function end() {
-      phase = 'end'; finish('flicker', total, false, daily);
-      const wasDaily = daily; daily = false; shareB.hidden = !wasDaily;
+      phase = 'end'; finish('flicker', total);
+      shareB.hidden = false;
       card.hidden = false;
       $('[data-card-h]').textContent = total === N ? 'You found all five' : !total ? 'Five tricky ones' : `You found ${total} of ${N}`;
-      $('[data-card-p]').textContent = `${wasDaily ? 'There are new pictures tomorrow. ' : ''}In tests, people often take many seconds to spot changes this large.`;
+      $('[data-card-p]').textContent = `In tests, people often take many seconds to spot changes this large.`;
       go.textContent = 'Five new pictures'; status.textContent = '';
       showBest('flicker', best); finale();
     }
@@ -165,7 +172,8 @@ import GameShell from '../../components/games/GameShell.astro';
     });
     help.addEventListener('click', () => { if (phase === 'play') foundIt(true); });
     go.addEventListener('click', () => {
-      if (!daily) { order(); shareB.hidden = true; }
+      if (bare) { startOver('flicker'); bare = false; }
+      order(); shareB.hidden = true;
       idx = 0; total = 0; hits = []; [...dots.children].forEach((d) => (d.className = ''));
       startOne();
     });

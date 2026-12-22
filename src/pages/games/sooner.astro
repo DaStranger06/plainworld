@@ -3,12 +3,12 @@ import GameShell from '../../components/games/GameShell.astro';
 import { EVENTS } from '../../data/games/events';
 ---
 <GameShell slug="sooner" title="Sooner" seoTitle="Sooner: put history in order, one card at a time"
-  description="A daily history timeline game. Each card is a real event. Slot it into your timeline before or after the others. Eight cards a day, then fresh rounds that never repeat."
+  description="A history timeline game. Each card is a real event. Slot it into your timeline before or after the others. Every round has events you have not had before."
   how="Tap the gap where the card belongs. Older is at the top.">
   <section class="so" data-so aria-label="Sooner game">
     <div class="so-top"><ol class="g-steps" data-dots aria-hidden="true"></ol><span class="so-score" data-score></span></div>
     <div class="so-hand" data-hand aria-live="polite">
-      <p class="so-k" data-k>Today’s eight</p>
+      <p class="so-k" data-k></p>
       <p class="so-e" data-e>Eight real events. Build a timeline by slotting each one where it belongs.</p>
       <button type="button" class="g-btn" data-go>Start</button>
     </div>
@@ -23,7 +23,7 @@ import { EVENTS } from '../../data/games/events';
 
   <script define:vars={{ POOL: EVENTS }}>window.__pwSo = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
+    import { deal, saw, unplayed, startOver, allPlayed, newLine, AGAIN, finish, finale, sfx, buzz, reduced, showBest, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
     import type { Event } from '../../data/games/events';
     const POOL = (window as any).__pwSo as Event[], id = (e: Event) => e.e, K = 8;
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -31,25 +31,25 @@ import { EVENTS } from '../../data/games/events';
     const msg = $('[data-msg]'), dots = $('[data-dots]'), scoreEl = $('[data-score]'), after = $('[data-after]');
     const more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
     const yr = (y: number) => (y < 0 ? `${-y} BC` : String(y));
-    let daily = !playedToday('sooner'), ROUND: Event[] = [], placed: Event[] = [], idx = 0, right = 0, marks: boolean[] = [], busy = false;
+    let ROUND: Event[] = [], placed: Event[] = [], idx = 0, right = 0, marks: boolean[] = [], busy = false;
     showBest('sooner', (n) => `${n} of ${K - 1}`);
-    dots.innerHTML = '<li></li>'.repeat(K - 1);
-    if (!daily) { kEl.textContent = 'A fresh deck'; eEl.textContent = `You have played today’s eight. ${POOL.length} events in the box: here come eight you have not seen.`; }
 
     // No two cards in a round share a year, so every gap has one right answer.
     function distinct(list: Event[]) { const ys = new Set<number>(); return list.filter((e) => !ys.has(e.y) && ys.add(e.y)); }
-    function deal() {
-      if (daily) { ROUND = distinct(dailyPick('sooner', POOL, 20)).slice(0, K); markSeen('sooner', ROUND, id); }
-      else ROUND = freshPick('sooner', POOL, K, id); // same-year ties count as right either way
-    }
     function start() {
-      deal(); placed = [ROUND[0]]; idx = 1; right = 0; marks = []; scoreEl.textContent = ''; msg.textContent = '';
-      [...dots.children].forEach((d) => (d.className = '')); after.hidden = true; go.hidden = true;
+      ROUND = distinct(deal('sooner', POOL, POOL.length, id)).slice(0, K);
+      dots.innerHTML = '<li></li>'.repeat(Math.max(0, ROUND.length - 1));
+      if (ROUND.length < 2) { // the box is empty: say so, and only go round again if asked
+        kEl.textContent = ''; eEl.textContent = allPlayed(POOL.length, 'events', true); line.textContent = msg.textContent = scoreEl.textContent = '';
+        after.hidden = true; go.hidden = false; go.textContent = AGAIN; return;
+      }
+      placed = [ROUND[0]]; idx = 1; right = 0; marks = []; scoreEl.textContent = ''; msg.textContent = '';
+      after.hidden = true; go.hidden = true;
       draw(); next();
     }
     function next() {
       const e = ROUND[idx];
-      kEl.textContent = `Card ${idx} of ${K - 1}`; eEl.textContent = e.e;
+      kEl.textContent = `Card ${idx} of ${ROUND.length - 1}`; eEl.textContent = e.e;
       [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx - 1));
       hand.classList.remove('deal'); void hand.offsetWidth; hand.classList.add('deal');
       draw(true);
@@ -81,7 +81,7 @@ import { EVENTS } from '../../data/games/events';
       if (busy) return;
       const e = ROUND[idx], lo = placed[at - 1], hi = placed[at];
       const ok = (!lo || lo.y <= e.y) && (!hi || e.y <= hi.y);
-      const from = hand.getBoundingClientRect();
+      const from = hand.getBoundingClientRect(); saw('sooner', id(ROUND[0])); saw('sooner', id(e));
       placed.push(e); placed.sort((a, b) => a.y - b.y);
       marks.push(ok); if (ok) { right++; sfx.good(); buzz(10); } else { sfx.bad(); buzz([30, 30, 30]); }
       dots.children[idx - 1].classList.add('done'); dots.children[idx - 1].classList.toggle('miss', !ok);
@@ -94,21 +94,21 @@ import { EVENTS } from '../../data/games/events';
       if (spot && !reduced()) { const to = spot.getBoundingClientRect(); spot.animate([{ transform: `translateY(${Math.max(-420, from.top - to.top)}px) scale(1.04)`, opacity: 0.5 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.75,.25,1)' }); }
       line.querySelector('.just')?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'instant' as ScrollBehavior : 'smooth' });
       idx++; busy = true;
-      setTimeout(() => { busy = false; if (idx < K) next(); else end(); }, ok ? 900 : 1900);
+      setTimeout(() => { busy = false; if (idx < ROUND.length) next(); else end(); }, ok ? 900 : 1900);
     }
     function end() {
-      const best = finish('sooner', right, false, daily);
-      kEl.textContent = best ? 'New best' : daily ? 'Today’s timeline' : 'Fresh deck done';
-      eEl.textContent = `${right} of ${K - 1} in the right place.${daily ? ' There are eight new ones tomorrow.' : ''} Tap any event to read about it.`;
-      after.hidden = false; shareB.hidden = !daily; finale();
+      const best = finish('sooner', right);
+      kEl.textContent = best ? 'New best' : 'Timeline done';
+      eEl.textContent = `${right} of ${ROUND.length - 1} in the right place. Tap any event to read about it. ${newLine(unplayed('sooner', POOL, id).length)}`;
+      after.hidden = false; finale();
       const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : '';
       showBest('sooner', (n) => `${n} of ${K - 1}`);
       more.focus({ preventScroll: true });
     }
-    shareButton(shareB, () => `Sekai Sooner, ${dayLabel()}: ${right}/${K - 1}\n${marks.map((m) => (m ? '✓' : '✗')).join('')}`);
-    go.addEventListener('click', start);
-    more.addEventListener('click', () => { daily = false; start(); });
-    if (daily) start();
+    shareButton(shareB, () => `Sekai Sooner, ${dayLabel()}: ${right}/${ROUND.length - 1}\n${marks.map((m) => (m ? '✓' : '✗')).join('')}`);
+    go.addEventListener('click', () => { startOver('sooner'); start(); });
+    more.addEventListener('click', start);
+    start();
   </script>
 
   <style>
