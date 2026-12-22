@@ -1,6 +1,7 @@
 ---
 // The home page print: the visitor's own place, season, hour and weather as a flat-colour print in layers.
-// Back layers (sky, cloud, sun, far range) sit behind the day's quote; front layers (hills, water, trees, ground)
+// The sun is not in here: it is its own element behind these plates, so it can be pulled (src/lib/sun-drag.ts).
+// Back layers (cloud, far range) sit behind the day's quote; front layers (hills, water, trees, ground)
 // sit in front of it, so the words live inside the picture. Colours come from print.css, keyed on
 // html[data-light], [data-season], [data-place] and [data-weather] (set by src/lib/ambient.ts).
 // Each layer carries data-depth for the pointer parallax in src/lib/print.ts.
@@ -24,7 +25,6 @@ const crown: [number, number, number][] = [[206, 500, 46], [262, 430, 52], [330,
         <path d="M1120 250 q20 -26 54 -20 q18 -28 60 -14 q36 -4 44 22 q30 2 30 20 h-220 q0 -14 32 -8z" />
       </g>
     </g>
-    <g class="pr-l" data-depth="8"><g class="pr-sun-at"><circle class="pr-sun reg" cx="1180" cy="470" r="64" fill="var(--pr-disc)" filter="url(#pr-grain)" /></g></g>
     <g class="pr-l" data-depth="12">
       <path class="reg pr-hills" filter="url(#pr-grain)" fill="var(--pr-far)" d="M-120 560 C120 520 210 470 300 488 C390 506 430 430 520 420 C610 410 640 470 720 468 C820 466 860 380 960 372 C1060 364 1110 450 1200 456 C1300 462 1360 420 1560 430 L1560 1000 L-120 1000Z" />
       <path class="only-bd" fill="var(--pr-far)" filter="url(#pr-grain)" d="M-120 600 h1680 v400 h-1680z" />

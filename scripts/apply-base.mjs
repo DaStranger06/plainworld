@@ -24,6 +24,8 @@ const rules = [
   [new RegExp(`url\\(/(?!/|${b}/)`, 'g'), `url(${base}/`],
   // Web manifest and other JSON paths.
   [new RegExp(`("(?:start_url|src|scope)":\\s*")/(?!${b}/)`, 'g'), `$1${base}/`],
+  // Vite's hints for scripts that load later ('/' + file), which otherwise ask the domain root and get a 404.
+  [/return([`"'])\/\1\+/g, `return$1${base}/$1+`],
   // Pagefind search UI needs to know the base for result links.
   [/new PagefindUI\(\{/g, `new PagefindUI({ baseUrl: '${base}/',`],
 ];

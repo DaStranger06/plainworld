@@ -46,6 +46,8 @@ const quoteWords = `“${quote.text}”`.split(' ');
 
   <section class="scene-hero" aria-label="Today's line and a strange fact">
     <div class="scene print-stage" id="print-stage">
+      <div class="sun-skies" aria-hidden="true"></div>
+      <div class="sun-disc" aria-hidden="true"></div>
       <HomePrint part="back" />
       <div class="hero-copy">
         <p class="front-date"><span id="front-date"></span><span id="front-day"></span><span id="front-wx"></span></p>
@@ -55,6 +57,10 @@ const quoteWords = `“${quote.text}”`.split(' ');
         <p class="hero-who"><span id="q-who">{quote.who}</span>, <cite id="q-where">{quote.where}</cite> <button type="button" class="ink-btn" id="q-again">Print another</button></p>
       </div>
       <HomePrint part="front" />
+      <svg class="sun-path" aria-hidden="true" focusable="false"><line x1="0" /><path /></svg>
+      <div class="sun-grip" role="slider" tabindex="0" aria-label="Time of day: move the sun" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"></div>
+      <button type="button" class="sun-tag" disabled>Drag the sun</button>
+      <div class="sun-read" aria-hidden="true" hidden><p class="sun-time"></p><p class="sun-name"></p><p class="sun-len"></p></div>
       <div class="hero-over">
         <Chop class="hero-chop" />
         <aside class="fact-card" id="fact-card" aria-labelledby="h-fact">
@@ -239,6 +245,7 @@ const quoteWords = `“${quote.text}”`.split(' ');
   .slip-turn { margin-top: 0.5rem; }
   .slip .ink-btn:hover, .slip a:hover { color: var(--slip-accent); }
   .slip a { color: inherit; }
+  .slip { cursor: pointer; }
   .swapping { opacity: 0; transition: opacity 180ms; }
   .w { display: inline; }
   @media (max-width: 700px) {
@@ -294,15 +301,18 @@ const quoteWords = `“${quote.text}”`.split(' ');
   import { initGuess } from '../lib/guess';
   import { startSky } from '../lib/sky-fx';
   import { startPrint, reprint, fitQuote } from '../lib/print';
+  import { startSunDrag } from '../lib/sun-drag';
   import type { Ambient } from '../lib/ambient';
   const $ = (id: string) => document.getElementById(id)!;
   const now = new Date();
   const hero = document.querySelector<HTMLElement>('.scene-hero'); if (hero) startSky(hero);
-  const stage = $('print-stage'); startPrint(stage);
+  const stage = $('print-stage'); startPrint(stage); startSunDrag(stage);
   // The fact slip turns over for the why, and back.
   const card = $('fact-card'), turn = $('ff-turn');
   const setTurned = (on: boolean) => { card.classList.toggle('turned', on); turn.setAttribute('aria-expanded', String(on)); (on ? $('ff-src') : turn).focus({ preventScroll: true }); };
   turn.addEventListener('click', () => setTurned(true)); $('ff-back').addEventListener('click', () => setTurned(false));
+  // The whole slip turns, not just the word on it.
+  card.addEventListener('click', (e) => { if (!(e.target as Element).closest('a, button') && !getSelection()?.toString()) setTurned(!card.classList.contains('turned')); });
   $('front-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   // The weather in words, beside the date: it is what the scene is showing.
   const WORDS: Record<string, [string, string]> = { clear: ['clear', 'clear night'], cloud: ['overcast', 'cloudy night'], fog: ['fog', 'fog'], drizzle: ['drizzle', 'drizzle'], rain: ['rain', 'rain'], storm: ['thunderstorms', 'thunderstorms'], snow: ['snow', 'snow'] };

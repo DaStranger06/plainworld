@@ -22,7 +22,9 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  let file = resolve(DIST, '.' + (path.startsWith(BASE + '/') ? path.slice(BASE.length) : path));
+  // Only under the base path, like the live site: serving the root too hid wrong addresses (PR 115).
+  if (!path.startsWith(BASE + '/')) { res.writeHead(404).end('not found'); return; }
+  let file = resolve(DIST, '.' + path.slice(BASE.length));
   if (file !== DIST && !file.startsWith(DIST + sep)) { res.writeHead(403).end(); return; }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   try {

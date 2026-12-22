@@ -5,29 +5,27 @@ export function startPrint(stage: HTMLElement) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const layers = [...stage.querySelectorAll<HTMLElement | SVGGElement>('.pr-l, .hero-quote')];
   const depth = (el: Element) => Number((el as HTMLElement).dataset.depth ?? 0);
+  // While the sun is being pulled the layers hold still: copies of them are on show (src/lib/sun-drag.ts).
+  const held = () => stage.classList.contains('sun-moved');
 
   if (!still && matchMedia('(pointer: fine)').matches) {
     let raf = 0, x = 0, y = 0;
     stage.addEventListener('pointermove', (e) => {
+      if (held()) return;
       const r = stage.getBoundingClientRect(); x = (e.clientX - r.left) / r.width - 0.5; y = (e.clientY - r.top) / r.height - 0.5;
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; for (const l of layers) (l as HTMLElement).style.transform = `translate(${(-x * depth(l)).toFixed(1)}px, ${(-y * depth(l) * 0.45).toFixed(1)}px)`; });
     });
-    stage.addEventListener('pointerleave', () => { for (const l of layers) (l as HTMLElement).style.transform = ''; });
+    stage.addEventListener('pointerleave', () => { if (held()) return; for (const l of layers) (l as HTMLElement).style.transform = ''; });
   }
 
   // Phones tilt instead: a gentle shift with the device, only where the browser allows it without a prompt.
   if (!still && matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window && !(DeviceOrientationEvent as any).requestPermission) {
     addEventListener('deviceorientation', (e) => {
-      if (e.gamma == null || e.beta == null) return;
+      if (e.gamma == null || e.beta == null || held()) return;
       const gx = Math.max(-1, Math.min(1, e.gamma / 30)), gy = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
       for (const l of layers) (l as HTMLElement).style.transform = `translate(${(-gx * depth(l) * 0.6).toFixed(1)}px, ${(-gy * depth(l) * 0.3).toFixed(1)}px)`;
     });
   }
-
-  // The sun sits as high as it really stands for the visitor (and slides west of the chop as it climbs).
-  const sun = stage.querySelector<SVGGElement>('.pr-sun-at');
-  const place = (a: any) => { if (!sun || typeof a?.sunAlt !== 'number') return; const alt = Math.max(0, Math.min(25, a.sunAlt)); sun.style.transform = `translate(${(-alt * 3).toFixed(0)}px, ${(-alt * 4).toFixed(0)}px)`; };
-  place((window as any).__pwAmbient); addEventListener('pw-ambient', (e) => place((e as CustomEvent).detail));
 
   fitQuote(stage);
   addEventListener('resize', () => fitQuote(stage));
