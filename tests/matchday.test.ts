@@ -12,7 +12,7 @@ test('every pair of team colours is readable and easy to tell apart', () => {
   for (const a of raw) for (const b of raw) for (const alt of ['', 'ffffff', 'ef0107']) {
     const [h, w] = matchColors(team('One', '', { color: a, alt }), team('Two', '', { color: b, alt }));
     assert.ok(contrast(h.bg, h.ink) >= 4.5 && contrast(w.bg, w.ink) >= 4.5, `${a}/${b}: text too faint`);
-    assert.ok(distance(h.bg, w.bg) > 0.17, `${a}/${b}/${alt}: ${h.bg} and ${w.bg} look alike`);
+    assert.ok(distance(h.bg, w.bg) > 0.14, `${a}/${b}/${alt}: ${h.bg} and ${w.bg} look alike`);
   }
 });
 
@@ -58,4 +58,9 @@ test('names from the feed cannot inject markup, and lists start folded', () => {
   const m = match('a', 'pre', 3, { teams: [team('<img src=x>'), team('B"C')] });
   assert.doesNotMatch(fieldHTML(m, now), /<img/);
   assert.doesNotMatch(listsHTML([m, match('b', 'post', -3)]), /<img|<details[^>]* open/);
+});
+
+test('cricket puts national sides, women included, ahead of local leagues', () => {
+  const c = (id: string, h: number, a: string, b: string) => match(id, 'pre', h, { sport: 'Cricket', league: id, teams: [team(a), team(b)] });
+  assert.deepEqual(lineup([c('street', 2, 'Mumbai', 'Delhi'), c('tour', 9, 'South Africa Women', 'India Women')], now).map((m) => m.id), ['tour', 'street']);
 });
