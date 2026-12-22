@@ -20,6 +20,12 @@ const cats = Object.fromEntries(Object.entries(BASICS_CATEGORIES).map(([k, v]) =
     <section id="know" class="shelf-sec" aria-labelledby="know-h">
       <h2 id="know-h" class="plate">What you know now</h2>
       <ul class="know-facts" id="know-facts"></ul>
+      <figure class="cal" id="cal" hidden>
+        <figcaption class="cal-cap">Feeling sure vs getting it right, week by week. Close lines mean you can trust your gut.</figcaption>
+        <ul class="cal-key" aria-hidden="true"><li><i class="k-sure"></i>Felt sure</li><li><i class="k-right"></i>Got right</li></ul>
+        <div class="cal-plot" id="cal-plot"></div>
+        <details class="cal-table"><summary>Show as a table</summary><table><thead><tr><th scope="col">Week of</th><th scope="col">Checks</th><th scope="col">Felt sure</th><th scope="col">Got right</th></tr></thead><tbody id="cal-rows"></tbody></table></details>
+      </figure>
       <div class="know-map" id="know-map"></div>
       <p class="muted shelf-empty" id="know-empty">Ideas show up here once you recall them from memory, not just read them.</p>
     </section>
@@ -71,6 +77,26 @@ const cats = Object.fromEntries(Object.entries(BASICS_CATEGORIES).map(([k, v]) =
     .remind-row select, .remind-row input { font: inherit; min-height: 44px; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); }
   </style>
   <style is:global>
+    .shelf-page { --cal-sure: #b03d21; --cal-right: #3f6bb0; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .shelf-page { --cal-sure: #d0823a; --cal-right: #7d97d9; } }
+    :root[data-theme='dark'] .shelf-page { --cal-sure: #d0823a; --cal-right: #7d97d9; }
+    .shelf-page .cal { margin: 0 0 2rem; max-width: 40rem; }
+    .shelf-page .cal-cap { font: 500 1rem/1.5 var(--sans); color: var(--ink); margin-bottom: 0.5rem; }
+    .shelf-page .cal-key { list-style: none; padding: 0; margin: 0 0 0.3rem; display: flex; gap: 1.2rem; font: 500 0.85rem/1 var(--sans); color: var(--ink-2); }
+    .shelf-page .cal-key i { display: inline-block; width: 14px; height: 2px; margin-right: 0.4rem; vertical-align: middle; }
+    .shelf-page .k-sure { background: var(--cal-sure); } .shelf-page .k-right { background: var(--cal-right); }
+    .shelf-page .cal-plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .shelf-page .cal-grid { stroke: var(--line); stroke-width: 1; }
+    .shelf-page .cal-ax { fill: var(--muted); font: 400 12px var(--sans); font-variant-numeric: tabular-nums; }
+    .shelf-page .cal-lab { fill: var(--ink); font: 600 13px var(--sans); }
+    .shelf-page .cal-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .shelf-page .cal-line.cal-sure { stroke: var(--cal-sure); } .shelf-page .cal-line.cal-right { stroke: var(--cal-right); }
+    .shelf-page .cal-dot { stroke: var(--paper); stroke-width: 2; }
+    .shelf-page .cal-dot.cal-sure { fill: var(--cal-sure); } .shelf-page .cal-dot.cal-right { fill: var(--cal-right); }
+    .shelf-page .cal-table { margin-top: 0.6rem; font: 400 0.9rem/1.4 var(--sans); }
+    .shelf-page .cal-table summary { cursor: pointer; color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
+    .shelf-page .cal-table table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .shelf-page .cal-table th, .shelf-page .cal-table td { text-align: left; padding: 0.3rem 1rem 0.3rem 0; border-bottom: 1px solid var(--line); }
     .shelf-page .know-facts { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; gap: 0.4rem; max-width: var(--measure); }
     .shelf-page .know-facts li { font: 400 1.02rem/1.6 var(--sans); color: var(--ink); }
     .shelf-page .know-facts strong { font-family: var(--print); font-weight: 400; font-size: var(--t1); line-height: 1; margin-right: 0.35rem; color: var(--accent); }
@@ -88,7 +114,7 @@ const cats = Object.fromEntries(Object.entries(BASICS_CATEGORIES).map(([k, v]) =
     import { getList, removeItem, href, type Item } from '../lib/reader';
     import { lend, unlend, loan, stampDate } from '../lib/review';
     import { cards, sync, todayQueue, load, worth, ourKeys, type Card } from '../lib/learn';
-    import { later, recalled, calibration, daysThisWeek, doneToday, DAILY_CAP } from '../lib/learn-core';
+    import { later, recalled, calibration, calibrationWeeks, daysThisWeek, doneToday, DAILY_CAP } from '../lib/learn-core';
     import { runChecks, worthAsk } from '../lib/recall-ui';
     const cats = (window as any).__pwCats as Record<string, string>;
     const page = document.querySelector<HTMLElement>('.shelf-page')!;
@@ -135,6 +161,7 @@ const cats = Object.fromEntries(Object.entries(BASICS_CATEGORIES).map(([k, v]) =
         const up = Object.values(s.conf).filter((c) => c.b && c.a && c.a > c.b).length;
         if (up) fact(up, ` ${up === 1 ? 'guide' : 'guides'} you feel surer about than before you read ${up === 1 ? 'it' : 'them'}.`);
       }
+      drawCal(s.cards, now);
       // The map: only ideas recalled correctly, grouped by subject. Never compared with anyone else.
       const groups = new Map<string, Map<string, { u: string; n: number }>>();
       for (const id of r.ids) {
@@ -150,6 +177,39 @@ const cats = Object.fromEntries(Object.entries(BASICS_CATEGORIES).map(([k, v]) =
         col.append(h, ul); map.append(col);
       }
       $('know-empty').hidden = groups.size > 0;
+    }
+
+    // Confidence against accuracy over time: two lines on one 0-100% axis, direct-labelled, with a table view.
+    // Colours are validated for colour-blind separation on both page backgrounds (dataviz validator, 22 Dec).
+    function drawCal(cards: Parameters<typeof calibrationWeeks>[0], now: number) {
+      const w = calibrationWeeks(cards, now); const fig = $('cal');
+      fig.hidden = w.length < 2; if (w.length < 2) return;
+      // Drawn at the box's real width so the labels stay readable on phones.
+      const W = Math.max(300, Math.min(640, $('cal-plot').clientWidth || 600)), H = W < 480 ? 190 : 210, L = 40, R = W < 480 ? 76 : 92, T = 14, B = 30;
+      const x = (i: number) => L + (w.length === 1 ? 0 : (i * (W - L - R)) / (w.length - 1));
+      const y = (v: number) => T + (1 - v) * (H - T - B);
+      const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      const pct = (v: number) => `${Math.round(v * 100)}%`;
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', `Over ${w.length} weeks: felt sure ${w.map((r) => pct(r.sure)).join(', ')}; got right ${w.map((r) => pct(r.right)).join(', ')}.`);
+      const add = (tag: string, attrs: Record<string, string | number>, text?: string) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text) e.textContent = text; svg.append(e); return e; };
+      for (const v of [0, 0.5, 1]) { add('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'cal-grid' }); add('text', { x: L - 8, y: y(v) + 4, class: 'cal-ax', 'text-anchor': 'end' }, pct(v)); }
+      w.forEach((r, i) => add('text', { x: x(i), y: H - 8, class: 'cal-ax', 'text-anchor': 'middle' }, day(r.start)));
+      const series: [keyof (typeof w)[0], string, string][] = [['sure', 'cal-sure', 'Felt sure'], ['right', 'cal-right', 'Got right']];
+      const ends = series.map(([k]) => y(w[w.length - 1][k] as number));
+      if (Math.abs(ends[0] - ends[1]) < 16) { const mid = (ends[0] + ends[1]) / 2; const up = ends[0] <= ends[1] ? 0 : 1; ends[up] = mid - 8; ends[1 - up] = mid + 8; }
+      series.forEach(([k, cls, name], si) => {
+        add('polyline', { points: w.map((r, i) => `${x(i)},${y(r[k] as number)}`).join(' '), class: `cal-line ${cls}` });
+        w.forEach((r, i) => {
+          const g = add(si ? 'rect' : 'circle', si ? { x: x(i) - 4.5, y: y(r[k] as number) - 4.5, width: 9, height: 9, rx: 1.5, class: `cal-dot ${cls}` } : { cx: x(i), cy: y(r[k] as number), r: 5, class: `cal-dot ${cls}` });
+          const t = document.createElementNS(ns, 'title'); t.textContent = `Week of ${day(r.start)}: ${name.toLowerCase()} ${pct(r[k] as number)} of ${r.n} checks`; g.append(t);
+        });
+        add('text', { x: W - R + 10, y: ends[si] + 4, class: 'cal-lab' }, name);
+      });
+      const plot = $('cal-plot'); plot.textContent = ''; plot.append(svg);
+      const rows = $('cal-rows'); rows.textContent = '';
+      for (const r of w) { const tr = document.createElement('tr'); for (const v of [day(r.start), String(r.n), pct(r.sure), pct(r.right)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } rows.append(tr); }
     }
 
     function renderList(name: 'saved' | 'learned') {

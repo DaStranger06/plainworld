@@ -30,6 +30,13 @@ sources:
     url: "https://www.snexplores.org/article/explainer-understanding-electricity"
 related: ["carbon-cycle-and-carbon-sinks", "how-weather-forecasts-work", "home-fire-safety"]
 safetyNote: "Mains electricity can kill. Never open plugs, sockets or appliances while they are connected, and leave wiring work to a qualified electrician."
+recall:
+  - q: "In the water-pipe picture, what are voltage and current?"
+    a: "Voltage is the pressure pushing; current is how much flows."
+  - q: "How do you work out power in watts?"
+    a: "Voltage times current."
+  - q: "What is one kilowatt-hour?"
+    a: "The energy a 1,000 W appliance uses running for one hour."
 ---
 
 You use electricity hundreds of times a day without seeing it. Here is what is actually happening when you flick a switch.

@@ -77,3 +77,13 @@ export function subjectColor(category: string): string {
   const i = Object.keys(BASICS_CATEGORIES).indexOf(category);
   return SUBJECT_COLORS[(i < 0 ? 0 : i) % SUBJECT_COLORS.length];
 }
+
+/** The story behind today's learning (Today's three on home, the board in Night Owl): the newest
+ *  non-gadget story with a guide behind it, so everyone meets the same topic on the same day. */
+export async function todaysStory() {
+  const news = (await getNews()).filter((p) => p.data.category !== 'gadgets');
+  const guides = new Map((await getBasics()).map((g) => [g.id, g]));
+  const story = news.slice(0, 6).find((p) => p.data.basics.some((b) => guides.has(b))) ?? news[0];
+  const guide = guides.get(story.data.basics.find((b) => guides.has(b)) ?? '');
+  return { story, guide };
+}

@@ -1,98 +1,127 @@
 ---
-import Light from './Light.astro';
-// Unwind: a deep sofa after a long day. Fireplace = fire, window = rain, speaker = music,
-// cat on the cushion = purring, floor lamp = dim, tea = a sip, blanket = a slow breath.
+// Unwind: a painted living room in the last light of the day (art/unwind.js, `npm run paint unwind`).
+// Live on top: fireplace = fire, window = rain, speaker = music, cat on the cushion = purring, reading
+// lamp = switch it, tea = a sip, journal = three good things, phone = face down.
+// Things to play with (data-unwind, and data-draw where you can drag) are run by src/lib/calm-unwind.ts:
+// the marshmallow on a stick, the candles, the blanket and the jigsaw.
 import Rain from './Rain.astro';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
-<svg class="scene" data-room="unwind" viewBox="0 0 960 540" role="group" aria-label="A living room with a deep sofa, a fireplace and a rainy window">
+<svg class="scene" data-room="unwind" viewBox="0 0 960 540" role="group" aria-label="A painted living room at dusk: a stone fireplace, a rose sofa with a blanket and a cat, a window onto the evening sky">
   <defs>
-    <linearGradient id="uw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
-    <clipPath id="uw-pane"><rect x="420" y="70" width="200" height="190" /></clipPath>
+    <clipPath id="uw-pane"><rect x="420" y="70" width="97" height="92" /><rect x="523" y="70" width="97" height="92" /><rect x="420" y="168" width="97" height="92" /><rect x="523" y="168" width="97" height="92" /></clipPath>
+    <clipPath id="uw-mouth"><path d="M90 452V340q60-34 120 0v112z" /></clipPath>
   </defs>
-  <rect class="uw-wall" width="960" height="452" />
-  <rect class="floor" y="452" width="960" height="88" />
-  <path class="planks" d="M0 480h960M0 510h960M200 452v28M520 480v30M760 452v28" />
+  <image data-href={`${base}art/unwind-room-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
   <!-- Window: tap for rain -->
-  <g clip-path="url(#uw-pane)">
-    <rect data-sound="rain" x="420" y="70" width="200" height="190" fill="url(#uw-sky)" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
-    <path class="uw-trees" d="M420 260v-60c20-30 40-30 50 0 10-40 40-40 50 0 14-24 34-24 44 0 10-30 40-30 56 0v60z" />
-    <Rain x={420} y={70} w={200} h={190} seed={23} />
-  </g>
-  <path class="frame" d="M420 70h200v190H420z" /><path class="frame thin" d="M520 70v190M420 165h200" />
-  <!-- Fireplace: tap for fire -->
-  <g class="uw-fp" data-sound="fire" role="button" tabindex="0" aria-label="Fire" aria-pressed="false">
-    <path class="uw-mantel" d="M40 250h220v18H40z" /><path class="uw-brick" d="M56 268h188v184H56z" />
-    <path class="uw-hearth" d="M90 320h120v132H90z" />
-    <path class="uw-bricks" d="M56 290h34M210 290h34M56 314h34M210 314h34M56 340h34M210 340h34M56 366h34M210 366h34M56 392h34M210 392h34M56 418h34M210 418h34M73 268v22M227 268v22M73 314v26M227 314v26M73 366v26M227 366v26" />
-    <g class="flames"><path class="f1" d="M126 446c-8-18 0-32 10-42 0 12 8 14 10 6 10 12 10 26 2 36z" /><path class="f2" d="M146 446c-6-20 6-40 18-50-2 14 8 20 10 10 10 18 8 32-2 40z" /><path class="f3" d="M170 446c-2-12 2-22 10-28 0 10 6 10 8 6 6 10 2 18-2 22z" /></g>
-    <path class="logs" d="M112 446h76M118 450l64-8" />
-    <path class="uw-frame" d="M100 230h40v20h-40z" /><path class="uw-candle" d="M200 226h12v24h-12z" /><path class="uw-flame" d="M206 222c-4-6 0-10 0-12 0 2 4 6 0 12z" />
-  </g>
-  <!-- Floor lamp: tap to dim -->
-  <g class="uw-lamp" data-action="lamp" role="button" tabindex="0" aria-label="Dim the lights" aria-pressed="false">
-    <path class="uw-pole" d="M880 452V200M856 452h48" /><path class="uw-shade" d="M846 200l16-50h36l16 50z" />
-  </g>
-  <!-- Sofa -->
-  <path class="uw-back" d="M330 300c0-24 14-34 40-34h360c26 0 40 10 40 34v70H330z" />
-  <path class="uw-seat" d="M310 360h480v60H310z" />
-  <path class="uw-arm" d="M296 330c0-14 10-22 26-22s26 8 26 22v100h-52zM752 330c0-14 10-22 26-22s26 8 26 22v100h-52z" />
-  <path class="uw-seam" d="M550 300v60M430 360v60M670 360v60" />
-  <path class="uw-legs" d="M320 430v18M780 430v18" />
-  <!-- Blanket: tap for a slow breath -->
-  <g class="uw-blanket" data-action="breathe" role="button" tabindex="0" aria-label="Breathe with me">
-    <path d="M560 290c40-6 90-4 140 6l20 110c-50 10-110 10-170 0z" /><path class="uw-stripe" d="M562 320c50-6 100-4 150 6M566 380c50-6 100-4 150 6" />
-  </g>
-  <!-- Cat on a cushion: tap for purring -->
-  <path class="uw-cushion" d="M370 330c0-20 10-28 30-28h70c20 0 30 8 30 28s-10 30-30 30h-70c-20 0-30-10-30-30z" />
-  <g class="cat" data-sound="purr" role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
-    <g class="breath">
-      <path class="cbody" d="M396 360c-4-26 22-42 50-40 30 2 46 20 42 40z" /><path class="ctail" d="M486 358c16 3 20-12 6-16" />
-      <path class="chead" d="M388 362c-8-2-12-12-9-22l2-14 9 9c5-2 12-2 18 0l9-9 2 14c3 10 0 20-9 22z" /><path class="ceyes" d="M388 346q3 2 6 0M402 346q3 2 6 0" />
+  <g clip-path="url(#uw-pane)" pointer-events="none"><Rain x={420} y={70} w={200} h={190} seed={23} /></g>
+  <rect class="uw-hit" data-sound="rain" x="420" y="70" width="200" height="190" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
+  <!-- Fireplace: flames in the stone mouth, tap for fire -->
+  <g clip-path="url(#uw-mouth)" pointer-events="none">
+    <g class="flames">
+      <path class="f3" d="M120 442c-6-16 2-30 11-38 0 11 7 13 9 6 9 11 9 23 2 32z" />
+      <path class="f2" d="M140 442c-6-20 4-40 17-50-2 15 8 20 11 10 11 18 9 32-2 40z" />
+      <path class="f1" d="M166 442c-3-13 3-24 11-30 0 10 6 11 8 6 6 10 3 18-2 24z" />
     </g>
-    <path class="purr-lines" d="M372 330q-5 5 0 10M500 330q5 5 0 10" />
   </g>
-  <!-- Side table with tea and a little speaker -->
-  <path class="uw-table" d="M820 452l6-90h-30M826 362h-60" />
+  <path class="uw-firelight" d="M40 440h240l80 100H-40z" pointer-events="none" />
+  <path class="uw-hit" data-sound="fire" d="M40 262h220v190H40z" role="button" tabindex="0" aria-label="Fire" aria-pressed="false" />
+  <!-- Three candles on the mantel: tap or brush along them -->
+  <g data-unwind="candles" data-draw role="button" tabindex="0" aria-label="Light a candle"><rect x="150" y="186" width="66" height="62" fill="transparent" /><g class="uw-candle"><path class="wax" d="M159 222h10v24h-10z" /><path class="wax-d" d="M165 222h4v24h-4z" /><path class="wick" d="M164 222v-4" /><path class="fl" d="M164 221c-5-3-3-9 0-14c3 5 5 11 0 14z" /></g><g class="uw-candle"><path class="wax" d="M178 230h10v16h-10z" /><path class="wax-d" d="M184 230h4v16h-4z" /><path class="wick" d="M183 230v-4" /><path class="fl" d="M183 229c-5-3-3-9 0-14c3 5 5 11 0 14z" /></g><g class="uw-candle"><path class="wax" d="M197 216h10v30h-10z" /><path class="wax-d" d="M203 216h4v30h-4z" /><path class="wick" d="M202 216v-4" /><path class="fl" d="M202 215c-5-3-3-9 0-14c3 5 5 11 0 14z" /></g></g>
+  <!-- Cat curled on the round cushion: tap for purring -->
+  <g class="cat uw-cat" data-sound="purr" role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
+    <ellipse cx="436" cy="330" rx="60" ry="24" fill="transparent" />
+    <g transform="translate(-156 -108)"><g class="breath">
+      <path class="cz-fur" d="M560 446c-4-16 14-28 36-28 24 0 40 10 40 24 0 6-4 10-10 11h-58c-5 0-8-3-8-7z" />
+      <path class="cz-stripe" d="M590 420c2 5 1 10-2 14M604 420c3 6 2 12-1 16M617 425c3 5 2 10-1 13" />
+      <path class="cz-tail" d="M632 446c10 4 6 12-6 12h-52c-6 0-9-2-9-5" />
+      <path class="cz-fur" d="M548 450c-8-2-12-10-10-18l1-15 9 8c4-1 9-1 13 0l8-8 2 15c3 9-1 17-9 19z" />
+      <path class="cz-inner" d="M541 422l1-3 4 4zM567 422l-1-3-4 4z" />
+      <path class="cz-eyes" d="M545 437q3 2 6 0M557 437q3 2 6 0" />
+    </g></g>
+  </g>
+  <!-- The blanket, over the sofa or tucked round the cat (outlines from calm-unwind.ts) -->
+  <g class="uw-blanket" data-unwind="blanket" data-draw role="button" tabindex="0" aria-label="Tuck the cat in">
+    <path class="uw-fringe" /><path class="uw-wool" /><path class="uw-ribs" /><path class="uw-band" /><path class="uw-band" /><path class="uw-blanket-hit" fill="transparent" />
+  </g>
+  <!-- Lamp off: the room keeps only the dusk and the fire -->
+  <rect class="uw-dim" width="960" height="540" pointer-events="none" />
+  <path class="uw-shade-off" d="M846 200h68l-16-50h-36z" pointer-events="none" />
+  <path class="uw-hit" data-action="lamp" d="M840 144h80l-10 60h-22v248h-16V204h-22z" role="button" tabindex="0" aria-label="Reading lamp" aria-pressed="false" />
+  <!-- Side table: tea and a little speaker -->
   <g class="mug uw-tea" data-action="sip" role="button" tabindex="0" aria-label="Have a sip">
-    <path d="M776 340h26v18c0 4-4 6-8 6h-10c-4 0-8-2-8-6z" class="st-cup" /><path d="M802 344c8 0 8 12 0 12" class="st-handle" />
-    <path class="steam" d="M784 334c-5-7 5-10 0-17M794 334c-5-7 5-10 0-17" />
+    <rect x="740" y="302" width="64" height="70" fill="transparent" />
+    <path d="M776 340h22v18c0 4-3 6-7 6h-8c-4 0-7-2-7-6z" class="uw-cup" /><path d="M798 344c7 0 7 11 0 11" class="uw-handle" />
+    <path class="steam" d="M782 334c-5-7 5-10 0-17M792 334c-5-7 5-10 0-17" />
   </g>
   <g class="uw-speaker" data-sound="lofi" role="button" tabindex="0" aria-label="Music" aria-pressed="false">
-    <rect x="806" y="318" width="32" height="44" rx="6" /><circle cx="822" cy="346" r="9" class="st-cone" /><circle cx="822" cy="327" r="3" class="st-cone" />
-    <g class="notes"><path d="M826 304v-14l8-3v12" /><circle cx="824" cy="305" r="3" /><circle cx="832" cy="301" r="3" /></g>
+    <rect x="804" y="302" width="60" height="70" fill="transparent" />
+    <rect x="806" y="324" width="22" height="36" rx="5" class="uw-spk" /><circle cx="817" cy="347" r="6" class="uw-cone" /><circle cx="817" cy="332" r="2.4" class="uw-cone" />
   </g>
-  <path class="rug" d="M330 480c80-20 360-20 440 0 10 10 10 20 0 28-80 20-360 20-440 0-10-8-10-18 0-28z" />
+  <!-- A jigsaw box on the rug -->
+  <g class="uw-box" data-unwind="jigsaw" role="button" tabindex="0" aria-label="Do a jigsaw">
+    <rect x="648" y="460" width="118" height="72" fill="transparent" />
+    <path class="sh" d="M654 508h84l6 5h-92z" /><path class="side" d="M660 488h72l6 20h-84z" /><path class="lid" d="M666 474h62l6 18h-74z" /><path class="pic" d="M672 477h50l4 12h-59z" /><path class="hill" d="M667 489l3-7q10-5 20 0t20-2l12-2 4 11z" /><circle class="sun" cx="712" cy="480.5" r="2.2" />
+    <path class="bit" d="M744 502l9-3 2 3q4-1 4 1.5l5 1-4 6-14-2z" />
+  </g>
   <!-- On the rug: a journal (three good things) and a phone to turn face down -->
   <g class="uw-journal" data-toy="journal" role="button" tabindex="0" aria-label="Three good things journal">
-    <path class="uw-book" d="M452 478l70-6 10 22-74 6z" /><path class="uw-book-line" d="M462 484l52-4M465 490l46-4" /><path class="uw-pen" d="M540 470l-26 26" />
+    <rect x="440" y="460" width="114" height="72" fill="transparent" />
+    <path class="uw-book" d="M452 486l70-6 10 20-74 6z" /><path class="uw-book-line" d="M462 491l52-4M465 497l46-4" /><path class="uw-pen" d="M540 478l-24 24" />
   </g>
   <g class="uw-phone" data-toy="phone" role="button" tabindex="0" aria-label="Put the phone face down" aria-pressed="false">
-    <rect x="590" y="476" width="22" height="38" rx="4" transform="rotate(-62 601 495)" class="uw-phone-body" />
-    <rect x="593" y="480" width="16" height="26" rx="2" transform="rotate(-62 601 495)" class="uw-phone-screen" />
+    <rect x="560" y="460" width="82" height="72" fill="transparent" />
+    <rect x="590" y="476" width="20" height="36" rx="4" transform="rotate(-70 600 494)" class="uw-phone-body" />
+    <rect x="593" y="480" width="14" height="25" rx="2" transform="rotate(-70 600 494)" class="uw-phone-screen" />
   </g>
-  <Light id="uw" tint="#1c0e06" x={880} y={220} r={660} pools={[{ x: 880, y: 230, r: 200 }, { x: 150, y: 410, r: 240, color: '#ff9a4a', fire: true }]} />
+  <!-- A marshmallow on a stick, leaning on the stone: hold it in the fire. Its own point is the marshmallow. -->
+  <g class="uw-stick" data-unwind="stick" data-draw role="button" tabindex="0" aria-label="Toast a marshmallow">
+    <path d="M-8-10L56 62" stroke="transparent" stroke-width="30" /><circle r="26" fill="transparent" />
+    <path class="twig" d="M-4-6L50 60" /><path class="twig-l" d="M4 3L48 57" /><g class="uw-mallow"><rect x="-10" y="-8" width="20" height="16" rx="5" transform="rotate(50)" /><path class="top" d="M-6-7Q2-9 7-2" /></g>
+    <path class="blaze" d="M0 2c-12-6-8-18 0-28c6 10 13 22 0 28z" />
+  </g>
+  <g class="uw-air" pointer-events="none"></g>
 </svg>
 
 <style is:global>
-  .calm .uw-book { fill: #f3ead8; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; } .calm .uw-book-line { stroke: #b9a48a; stroke-width: 2; }
-  .calm .uw-pen { stroke: #6d472d; stroke-width: 4; stroke-linecap: round; }
-  .calm .uw-phone-body { fill: #2b2520; } .calm .uw-phone-screen { fill: #8fb6e8; transition: fill 0.4s, opacity 0.4s; animation: ping 4s ease-in-out infinite; }
-  @keyframes ping { 0%, 70%, 100% { opacity: 1; } 80% { opacity: 0.4; } 90% { opacity: 1; } }
-  .calm .uw-phone[aria-pressed='true'] .uw-phone-screen { fill: #2b2520; animation: none; }
-  .calm .uw-phone, .calm .uw-journal { cursor: pointer; }
-  .calm .uw-wall { fill: #d9c3a8; }
-  .calm .uw-trees { fill: #5b4a3e; } .calm[data-phase='night'] .uw-trees { fill: #2a211d; }
-  .calm .uw-mantel { fill: #8a5a3c; stroke: #2b2520; stroke-width: 3; } .calm .uw-brick { fill: #b0654a; stroke: #2b2520; stroke-width: 3; }
-  .calm .uw-bricks { stroke: #8a4a36; stroke-width: 2; } .calm .uw-hearth { fill: #2a1f1a; stroke: #2b2520; stroke-width: 3; }
-  .calm .uw-frame { fill: #7fa3c4; stroke: #2b2520; stroke-width: 2.5; } .calm .uw-candle { fill: #f3ede4; stroke: #2b2520; stroke-width: 2; }
-  .calm .uw-flame { fill: #ffc65a; transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.9s ease-in-out infinite; }
-  .calm .uw-pole { fill: none; stroke: #2b2520; stroke-width: 5; stroke-linecap: round; } .calm .uw-shade { fill: #e0a35f; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
-  .calm .uw-back, .calm .uw-seat, .calm .uw-arm { fill: #6b7f9a; stroke: #2b2520; stroke-width: 3; stroke-linejoin: round; }
-  .calm .uw-arm { fill: #5d708a; } .calm .uw-seam { stroke: #4f6078; stroke-width: 2.5; stroke-linecap: round; }
-  .calm .uw-legs, .calm .uw-table { fill: none; stroke: #2b2520; stroke-width: 6; stroke-linecap: round; }
-  .calm .uw-blanket path:first-child { fill: #c8734f; stroke: #2b2520; stroke-width: 3; } .calm .uw-stripe { fill: none; stroke: #e0a35f; stroke-width: 6; }
-  .calm .uw-blanket { transform-box: fill-box; transform-origin: 50% 100%; animation: blanket 7s ease-in-out infinite; }
-  @keyframes blanket { 50% { transform: scaleY(1.02); } }
-  .calm .uw-cushion { fill: #e0a35f; stroke: #2b2520; stroke-width: 3; }
-  .calm .uw-speaker rect { fill: #3b3530; stroke: #2b2520; stroke-width: 3; }
+  .calm .uw-hit { fill: transparent; cursor: pointer; }
+  .calm .scene[data-room='unwind'] .f1 { fill: #f2a446; } .calm .scene[data-room='unwind'] .f2 { fill: #e8742a; } .calm .scene[data-room='unwind'] .f3 { fill: #c8481e; }
+  .calm .uw-firelight { fill: #e2783a; opacity: 0; filter: blur(14px); transition: opacity 1.2s; }
+  .calm.on-fire .uw-firelight { opacity: 0.14; animation: cz-fl 2.3s ease-in-out infinite; }
+  .calm [data-room='unwind'] .cz-fur { fill: #3a3036; } .calm [data-room='unwind'] .cz-tail { stroke: #2e262c; }
+  .calm [data-room='unwind'] .cz-stripe { stroke: #241c22; opacity: 0.6; } .calm [data-room='unwind'] .cz-inner { fill: #6a4a50; } .calm [data-room='unwind'] .cz-eyes { stroke: #c8a060; }
+  .calm .uw-cat .breath { animation: cz-breathe 5s ease-in-out infinite; }
+  .calm.on-purr .uw-cat .breath { animation: purr 2.4s ease-in-out infinite; }
+  .calm .uw-dim { fill: #12080c; opacity: 0; transition: opacity 1.2s; } .calm:not(.dimmed) .uw-dim { opacity: calc(0.4 - var(--candles, 0) * 0.05); }
+  .calm .uw-shade-off { fill: #7a6048; opacity: 0; transition: opacity 0.8s; } .calm:not(.dimmed) .uw-shade-off { opacity: 1; }
+  .calm .uw-cup { fill: #e8dcc6; } .calm .uw-handle { fill: none; stroke: #e8dcc6; stroke-width: 3; }
+  .calm .uw-spk { fill: #2e2624; } .calm .uw-cone { fill: #5a4a44; }
+  .calm.on-lofi .uw-cone { animation: thump 0.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  .calm .uw-book { fill: #6a3a3a; } .calm .uw-book-line { stroke: #e8d8c0; stroke-width: 1.6; opacity: 0.6; }
+  .calm .uw-pen { stroke: #2a2020; stroke-width: 3; stroke-linecap: round; }
+  .calm .uw-phone-body { fill: #1e1a1c; } .calm .uw-phone-screen { fill: #c8b8d8; transition: fill 0.4s, opacity 0.4s; animation: ping 4s ease-in-out infinite; }
+  @keyframes ping { 0%, 70%, 100% { opacity: 0.85; } 80% { opacity: 0.35; } 90% { opacity: 0.85; } }
+  .calm .uw-phone[aria-pressed='true'] .uw-phone-screen { fill: #1e1a1c; animation: none; }
+  .calm .uw-phone, .calm .uw-journal, .calm .uw-box { cursor: pointer; } .calm [data-unwind][data-draw] { cursor: grab; } .calm [data-unwind][data-draw]:active { cursor: grabbing; }
+  /* Candles */
+  .calm .uw-candle .wax { fill: #ece0ca; } .calm .uw-candle .wax-d { fill: #c9b898; } .calm .uw-candle .wick { stroke: #2a1c16; stroke-width: 1.4; }
+  .calm .uw-candle .fl { fill: #ffc65a; opacity: 0; transform: scaleY(0.2); transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 0.3s, transform 0.4s; }
+  .calm .uw-candle.lit .fl { opacity: 1; transform: none; animation: uw-lick 2.4s ease-in-out infinite; } .calm .uw-candle:nth-of-type(2) .fl { animation-delay: -0.9s; }
+  @keyframes uw-lick { 0%, 100% { transform: none; } 40% { transform: scale(0.92, 1.1); } 70% { transform: scale(1.04, 0.92); } }
+  .calm .uw-air path { fill: none; stroke: #efe4d4; stroke-width: 2.4; stroke-linecap: round; } .calm .uw-air .dark { stroke: #2a2226; }
+  /* Blanket */
+  .calm .uw-wool { fill: #e6dac6; } .calm .uw-band { fill: none; stroke: #c8944a; stroke-width: 11; } .calm .uw-fringe { fill: none; stroke: #e6dac6; stroke-width: 2; } .calm .uw-ribs { fill: none; stroke: #7a5a3c; stroke-width: 1; opacity: 0.2; }
+  /* Marshmallow */
+  .calm .uw-stick .twig { stroke: #4a2e1c; stroke-width: 4; stroke-linecap: round; } .calm .uw-stick .twig-l { stroke: #7a5434; stroke-width: 1.4; stroke-linecap: round; }
+  .calm .uw-mallow { transform-box: fill-box; transform-origin: 50% 50%; } .calm .uw-mallow .top { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0.35; }
+  .calm .uw-stick .blaze { fill: #f2a446; opacity: 0; transition: opacity 0.3s; } .calm .uw-stick.alight .blaze { opacity: 0.95; animation: cz-fl2 0.7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes cz-fl2 { 50% { transform: scale(0.88, 1.12); } }
+  /* Jigsaw box and table */
+  .calm .uw-box .sh { fill: #3a2418; opacity: 0.3; } .calm .uw-box .side { fill: #3f5f68; } .calm .uw-box .lid { fill: #54808a; } .calm .uw-box .pic { fill: #e8b48a; } .calm .uw-box .hill { fill: #6a4a5a; } .calm .uw-box .sun { fill: #fff0d0; } .calm .uw-box .bit { fill: #c8944a; }
+  .sheet-card.wide.uw-table { background: #6b4630; grid-template-rows: minmax(0, 1fr) auto; } .uw-table .acts { padding: 0 0.8rem 0.7rem; margin: 0; }
+  .uw-table { position: relative; } .uw-table .acts { grid-row: 2; } .uw-table .uw-puzzle { position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .uw-puzzle .tray { fill: #54361f; } .uw-puzzle .slot { fill: none; stroke: #7d583c; stroke-width: 1; }
+  .uw-puzzle .piece { cursor: grab; outline: none; } .uw-puzzle .piece:active { cursor: grabbing; } .uw-puzzle .piece:focus-visible .rim { stroke: #fff8e0; stroke-width: 4; }
+  .uw-puzzle .rim { fill: none; stroke: #2a1810; stroke-opacity: 0.45; stroke-width: 1.4; } .uw-puzzle .shade { fill: #20120a; opacity: 0.35; } .uw-puzzle .up .shade { transform: translate(6px, 11px); opacity: 0.28; }
+  .uw-puzzle .in { cursor: default; pointer-events: none; } .uw-puzzle .in .shade { display: none; } .uw-puzzle .in .rim { transition: stroke-opacity 1.4s; } .uw-puzzle.whole .rim { stroke-opacity: 0.12; }
 </style>

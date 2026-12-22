@@ -8,9 +8,10 @@
 // Movement is time-based, so a dropped frame never changes speed.
 
 import {
-  W, H, ART_X, ART_W, FLOOR, ENTRY, BAR, GRAMO, WINDOW, STAGE, PENDANTS, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
+  W, H, ART_X, ART_W, ART_V, FLOOR, ENTRY, BAR, GRAMO, WINDOW, BAND, BASS_FOOT, PENDANTS, KETTLE, CAT, BARISTA_HOME, CANDLES, RUG,
   COLOURS, DRINKS, SEATS, OBSTACLES,
 } from './hangout-art';
+import type { Inst } from '../data/jam';
 
 export type Dot = {
   id: string; c: number; me?: boolean;
@@ -26,7 +27,7 @@ export type Dot = {
 export type Bubble = 'heart' | 'note' | 'zzz' | 'cheers' | 'wave' | 'right';
 export type Hit =
   | { kind: 'dot'; dot: Dot } | { kind: 'seat'; seat: number } | { kind: 'bar' } | { kind: 'gramophone' } | { kind: 'cat' }
-  | { kind: 'window' } | { kind: 'kettle' } | { kind: 'lamp'; n: number } | { kind: 'bass' } | { kind: 'stage' } | { kind: 'floor' };
+  | { kind: 'window' } | { kind: 'kettle' } | { kind: 'lamp'; n: number } | { kind: 'band'; inst: Inst } | { kind: 'floor' };
 
 const SPEED = 190;
 /** Visitors are soft lights, not bodies (Siam, 20 Dec: thousands of people, no guessing who is who). */
@@ -50,7 +51,7 @@ function glowSprite(col: string, size: number, core = 0.18) {
 
 /** Everything you can tap, sparkled for a few seconds when you arrive (and on demand). */
 const HINTS: [number, number][] = [
-  [WINDOW.x, WINDOW.y + 40], [CAT.x, CAT.y - 8], [20, 330], [PENDANTS[0].x, PENDANTS[0].y - 8],
+  [WINDOW.x, WINDOW.y + 40], [CAT.x, CAT.y - 8], ...Object.values(BAND).map((b): [number, number] => [b.x, b.y]), [PENDANTS[0].x, PENDANTS[0].y - 8],
   [GRAMO.horn.x, GRAMO.horn.y], [KETTLE.x, KETTLE.y - 4], [SEATS[6].x, SEATS[6].y + 20], [790, 420],
 ];
 
@@ -94,7 +95,7 @@ export class Room {
   loadArt(base: string) {
     const big = (window.devicePixelRatio || 1) * Math.max(window.innerWidth, window.innerHeight * 1.43) > 1500;
     const size = big ? 2800 : 1400;
-    this.art = Promise.all([loadImg(`${base}art/owl-room-${size}.webp`), loadImg(`${base}art/owl-front-${size}.webp`)]);
+    this.art = Promise.all([loadImg(`${base}art/owl-room-${size}.webp${ART_V}`), loadImg(`${base}art/owl-front-${size}.webp${ART_V}`)]);
   }
 
   canPan() { return this.vw / this.scale < W - 4; }
@@ -111,7 +112,7 @@ export class Room {
     this.canvas.width = Math.round(vw * this.dpr); this.canvas.height = Math.round(vh * this.dpr);
     this.dotK = Math.max(1, Math.min(1.7, 1.1 / this.scale));
     const viewH = vh / this.scale; const crop = Math.max(0, H - viewH);
-    this.camY = Math.min(crop, Math.max(0, Math.min(70, crop * 0.4)));
+    this.restY = Math.min(crop, Math.max(0, Math.min(70, crop * 0.4))); if (this.tilt === null) this.camY = this.restY;
     const gen = ++this.sizeGen;
     if (!this.art) return;
     const [room, front] = await this.art;
@@ -190,13 +191,12 @@ export class Room {
     let seat = -1; let sd = 30 + pad * 0.5;
     SEATS.forEach((s, i) => { const dd = Math.hypot(x - s.x, (y - (s.y + 22)) * 1.2); if (dd < sd) { sd = dd; seat = i; } });
     if (seat >= 0) return { kind: 'seat', seat };
+    for (const [inst, b] of Object.entries(BAND)) if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return { kind: 'band', inst: inst as Inst };
     if (Math.hypot(x - CAT.x, (y - CAT.y + 6) * 1.4) < 30 + pad) return { kind: 'cat' };
     if (Math.hypot(x - KETTLE.x - 8, y - KETTLE.y) < 30 + pad) return { kind: 'kettle' };
     if (x >= GRAMO.x0 - pad && x <= GRAMO.x1 + pad && y >= GRAMO.y0 - pad && y <= GRAMO.y1) return { kind: 'gramophone' };
     for (let n = 0; n < PENDANTS.length; n++) if (Math.hypot(x - PENDANTS[n].x, (y - PENDANTS[n].y + 8) * 1.3) < 24 + pad) return { kind: 'lamp', n };
     if (x >= WINDOW.x0 && x <= WINDOW.x1 && y >= WINDOW.y0 && y <= WINDOW.y1 + 6) return { kind: 'window' };
-    if (x >= -40 && x <= 80 && y >= 170 && y <= 440) return { kind: 'bass' };
-    if (x >= STAGE.x0 && x <= STAGE.x1 && y >= STAGE.y0 && y <= STAGE.y1) return { kind: 'stage' };
     if (x >= BAR.x0 - 10 && x <= BAR.x1 + 10 && y >= BAR.top - 70 && y <= BAR.front) return { kind: 'bar' };
     return { kind: 'floor' };
   }
@@ -219,8 +219,18 @@ export class Room {
   lightning() { this.flashAt = this.t; }
   /** Tap a pendant: it swings, and turns down (or back up). */
   swingLamp(n: number) { const l = this.lamps[n]; if (!l) return; l.v += (Math.random() < 0.5 ? -1 : 1) * 1.6; l.dim = !l.dim; }
-  /** Tap the bass: a string shivers for a moment. */
-  pluck() { this.pluckAt = this.t; }
+  /** One of the band's instruments just played: a note rises from it, and the bass's strings shiver. */
+  sounded(inst: Inst) {
+    if (inst === 'bass') this.pluckAt = this.t;
+    const b = BAND[inst]; if (this.reduced || this.notes.length > 14) return;
+    this.notes.push({ x: b.x + (Math.random() - 0.5) * 18, y: b.y - 6, vx: 3 + Math.random() * 9, age: 0, col: ['#ffcf8a', '#ffb06b', '#f49ac1', '#f3e6cf'][Math.floor(Math.random() * 4)] });
+  }
+  /** On narrow screens, turn towards a spot and stay there. */
+  lookAt(x: number) { this.look = x; this.lookUntil = this.t + 600; }
+  /** Tilt the view down to this height (room units), or back to normal with null. */
+  raise(y: number | null) { this.tilt = y === null ? null : Math.max(this.restY, y); }
+  tilt: number | null = null; restY = 0;
+  keepLooking() { if (this.look !== null) this.lookUntil = this.t + 600; }
   pluckAt = -9;
   toast(x: number, y: number) {
     this.toasts.push({ x, y, at: this.t });
@@ -269,6 +279,7 @@ export class Room {
     for (const r of this.rain) { r.y += r.v * dt; if (r.y > 1) { r.y -= 1; r.x = WINDOW.x0 + Math.random() * (WINDOW.x1 - WINDOW.x0); } }
     if (this.cat.pet > 0) this.cat.pet = Math.max(0, this.cat.pet - dt / 4);
     const dragging = this.look !== null && this.lookUntil - t > 30;
+    this.camY += ((this.tilt ?? this.restY) - this.camY) * (this.reduced ? 1 : Math.min(1, dt * 4));
     this.camX += (this.targetCam() - this.camX) * Math.min(1, dt * (dragging ? 20 : 3));
   }
 
@@ -282,7 +293,7 @@ export class Room {
     // Only the visible part of the painting is copied.
     const sx = Math.max(0, Math.round((this.camX - ART_X) * k)); const sy = Math.max(0, Math.round(this.camY * k));
     const cw = Math.min(this.canvas.width, this.bg.width - sx); const ch = Math.min(this.canvas.height, this.bg.height - sy);
-    g.fillStyle = BG; if (cw < this.canvas.width || ch < this.canvas.height) g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    g.fillStyle = this.tilt === null ? BG : '#2a1f16'; if (cw < this.canvas.width || ch < this.canvas.height) g.fillRect(0, 0, this.canvas.width, this.canvas.height);
     g.drawImage(this.bg, sx, sy, cw, ch, Math.max(0, -Math.round((this.camX - ART_X) * k)), 0, cw, ch);
     g.setTransform(k, 0, 0, k, -this.camX * k, -this.camY * k);
 
@@ -464,8 +475,8 @@ export class Room {
   /** The bass's strings shiver after a pluck. */
   drawBass(g: CanvasRenderingContext2D, t: number) {
     const k = t - this.pluckAt; if (k < 0 || k > 1.2 || this.reduced) return;
-    // Matches the painted bass (art/owl.js): leaning 0.16 rad from its foot at (18, 416).
-    g.save(); g.translate(18, 416); g.rotate(-0.16);
+    // Matches the painted bass (art/owl.js): leaning 0.16 rad from its foot.
+    g.save(); g.translate(BASS_FOOT.x, BASS_FOOT.y); g.rotate(-0.16);
     g.strokeStyle = 'rgba(255,236,200,0.8)'; g.lineWidth = 0.8;
     for (const sx of [-2, -0.7, 0.7, 2]) {
       const w = Math.sin(k * 60 + sx) * 2.2 * (1 - k / 1.2);

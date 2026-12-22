@@ -29,6 +29,13 @@ sources:
     publisher: "freeCodeCamp"
     url: "https://www.freecodecamp.org/learn"
 related: ["how-the-internet-works", "how-generative-ai-works"]
+recall:
+  - q: "What does = mean in Python?"
+    a: "Put this value into the variable on the left, not 'equals' as in maths."
+  - q: "What does a loop do?"
+    a: "Repeats instructions so you don't have to write them out many times."
+  - q: "What should you do with an error message?"
+    a: "Read it. It tells you what went wrong and usually where."
 ---
 
 Programming is not magic and it is not only for maths geniuses. A program is a list of precise instructions that a computer follows, one after another. If you can write a recipe, you can learn to code.

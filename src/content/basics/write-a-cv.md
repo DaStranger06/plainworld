@@ -29,6 +29,13 @@ sources:
     publisher: "Transport for London"
     url: "https://tfl.gov.uk/corporate/careers/writing-a-cv-and-cover-letter"
 related: ["job-interview-basics", "write-clear-emails", "public-speaking-basics"]
+recall:
+  - q: "What is the most common weakness in CVs?"
+    a: "Listing duties instead of achievements, ideally with a number."
+  - q: "Why tailor your CV to each job?"
+    a: "So it clearly shows evidence for the skills that advert asks for, in its words."
+  - q: "How do you get past applicant tracking software?"
+    a: "Use a simple layout with standard headings."
 ---
 
 A recruiter may spend under a minute on your CV before deciding whether to read on. Your CV's job is not to tell your life story. It is to show, quickly and clearly, that you can do *this* job, so they invite you to talk.

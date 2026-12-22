@@ -1,7 +1,7 @@
 // Live and recent scores from ESPN's public JSON feeds (no key, no cost; unofficial, so it can change).
 // Shared by the Cloudflare Worker (/scores, refreshed every minute) and scripts/fetch-scores.mjs
 // (a snapshot baked into the site at every hourly build, used when the Worker is unreachable).
-// Only team names, logos, scores and match status are kept. Every match links to ESPN for details.
+// Only team names, logos, colours, scores and match status are kept. Every match links to ESPN for details.
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports';
 const HEADER = 'https://site.api.espn.com/apis/personalized/v2/scoreboard/header';
@@ -37,6 +37,8 @@ const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v)).trim
 const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/(www\.)?espn(cricinfo)?\.(com|co\.uk|in|com\.au)\//.test(u) ? u : '');
 // Team logos come from ESPN's image CDN only.
 const safeLogo = (u) => (typeof u === 'string' && /^https:\/\/a\d?\.espncdn\.com\/[\w\-./]+\.(png|svg)$/i.test(u) ? u : '');
+// Team colours are six hex digits; anything else is dropped.
+const safeHex = (c) => (typeof c === 'string' && /^#?[0-9a-f]{6}$/i.test(c) ? c.replace('#', '').toLowerCase() : '');
 const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
 
 function team(c) {
@@ -48,6 +50,8 @@ function team(c) {
     score: str(c.score?.displayValue ?? c.score),
     winner: c.winner === true,
     home: c.homeAway === 'home',
+    color: safeHex(t.color),
+    alt: safeHex(t.alternateColor),
   };
 }
 

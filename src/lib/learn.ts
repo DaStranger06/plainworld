@@ -56,8 +56,13 @@ export const enrolled = (url: string) => !!load().srcs[url];
 
 /** Give every card from a learned page a place in the schedule. Run after cards.json loads. */
 export function sync(cards: Card[]) {
-  const s = load(); let changed = false;
-  for (const c of cards) if (s.srcs[c.u] && !s.cards[c.id]) { s.cards[c.id] = fresh(s.srcs[c.u]); changed = true; }
+  const s = load(); let changed = false; const nth: Record<string, number> = {};
+  // A page's cards come back one a day, not all at once: day 1, 2, 3... after it was learned.
+  for (const c of cards) {
+    if (!s.srcs[c.u]) continue;
+    const i = (nth[c.u] = (nth[c.u] ?? -1) + 1);
+    if (!s.cards[c.id]) { s.cards[c.id] = fresh(s.srcs[c.u] + i * DAY); changed = true; }
+  }
   if (changed) save(s);
   return s;
 }

@@ -9,6 +9,7 @@ export async function GET() {
   for (const g of await getBasics()) {
     const u = `/basics/${g.id}/`; const d = g.data;
     out.push({ id: `${u}#gist`, u, t: d.title, c: d.category, p: 'Without looking: what are the key points of this guide?', a: d.gist?.length ? d.gist : d.youWillLearn.slice(0, 3) });
+    (d.recall ?? []).forEach((r, i) => out.push({ id: `${u}#r${i}`, u, t: d.title, c: d.category, p: r.q, a: [r.a] }));
     (d.quiz ?? []).forEach((q, i) => out.push({ id: `${u}#q${i}`, u, t: d.title, c: d.category, p: q.q, a: [q.options[q.answer]], w: q.why, o: q.options, k: q.answer }));
   }
   for (const n of await getNewsOnly()) {

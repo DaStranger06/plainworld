@@ -30,6 +30,13 @@ sources:
     url: "https://www.aaa.com/autorepair/articles/www.aaa.com/how-to-change-a-tire-in-11-easy-steps"
 related: ["essential-knots", "first-aid-basics"]
 safetyNote: "Never get under a car held up only by a jack. On a motorway, highway or busy road, do not try to change a tyre yourself: get everyone out of the car, stand behind a barrier away from traffic and call for roadside help."
+recall:
+  - q: "Why loosen the wheel nuts before you jack the car up?"
+    a: "With the wheel on the ground it can't spin, so the nuts are easier to turn."
+  - q: "In what pattern should you tighten the wheel nuts?"
+    a: "A star (criss-cross) pattern, then check them again later."
+  - q: "What are the limits on a space-saver spare?"
+    a: "Short distances at reduced speed; the limits are printed on the tyre."
 ---
 
 A flat tyre is one of the most common car problems, and changing one is a skill every driver can learn. It takes about half an hour the first time and needs no special strength. The most important part is not the wheel itself but stopping in a safe place.

@@ -26,6 +26,13 @@ sources:
     publisher: "Council of Europe"
     url: "https://www.coe.int/en/web/common-european-framework-reference-languages"
 related: ["learn-faster-with-spaced-repetition", "public-speaking-basics", "time-management-basics"]
+recall:
+  - q: "Which words should you learn first?"
+    a: "The most common 1,000 to 2,000 words, which cover most everyday speech."
+  - q: "Why use spaced repetition for vocabulary?"
+    a: "It shows a word just before you would forget it, which beats rereading lists."
+  - q: "When should you start speaking?"
+    a: "Early, even badly. It builds confidence and shows what you're missing."
 ---
 
 Adults can learn languages well. Children have an edge in accent, but adults are often faster in the early stages because they can study deliberately. What matters most is regular practice with real, understandable language.

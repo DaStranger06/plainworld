@@ -26,6 +26,13 @@ sources:
     publisher: "Todoist"
     url: "https://todoist.com/cs/productivity-methods/eisenhower-matrix"
 related: ["learn-faster-with-spaced-repetition", "write-clear-emails", "sleep-better-basics"]
+recall:
+  - q: "What two questions does the Eisenhower matrix ask?"
+    a: "Is it urgent? Is it important?"
+  - q: "How does the Pomodoro technique work?"
+    a: "Work on one task for 25 minutes, then take a short break."
+  - q: "What is procrastination usually about?"
+    a: "Avoiding an unpleasant feeling like boredom, confusion or fear, not laziness. Shrink the first step."
 ---
 
 Time management is not about squeezing more into every minute. It is about spending your limited time on what matters most to you, and feeling less overwhelmed while you do it. These tools are simple, free and work for students, workers and anyone running a household.

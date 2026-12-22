@@ -25,6 +25,13 @@ sources:
     publisher: "eSafety Commissioner"
     url: "https://esafety.gov.au/newsroom/media-releases/platforms-restrict-access-to-47-million-under-16-accounts-across-australia"
 related: ["online-privacy-basics", "spot-misinformation", "how-generative-ai-works"]
+recall:
+  - q: "What is your feed really a prediction of?"
+    a: "What will keep you watching and engaging."
+  - q: "Why are platforms tuned to keep you engaged?"
+    a: "They earn money from adverts, and more time in the app means more ads."
+  - q: "Name two ways to steer your feed."
+    a: "Use 'not interested' and mute, unfollow, or switch to a following or chronological feed."
 ---
 
 Open any social app and you see a feed. It feels natural, but almost nothing in it is there by accident. A set of computer programs, usually called "the algorithm", has chosen and ordered every post for you.

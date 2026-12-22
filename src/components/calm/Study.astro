@@ -2,6 +2,10 @@
 // Study: a painted study above the city (art/study.js, `npm run paint study`, a rainy day and a lamp-lit
 // night) with the live parts on top: window = rain, radio = music, clock = a focus session, desk lamp =
 // switch it, mug = a sip, shelf = pull a book, plant = water it, the note = your to-do list.
+// Things to play with (data-study, run by src/lib/calm-study-play.ts): ball cradle, paper balls and the
+// basket, books you can drag along the shelf, the laptop, the chair.
+import { CRADLE } from '../../lib/study';
+const arm = (i: number) => CRADLE.x + (i - (CRADLE.balls - 1) / 2) * CRADLE.r * 2;
 import Rain from './Rain.astro';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const LIT = [[150, 214], [172, 236], [206, 196], [228, 250], [262, 222], [300, 188], [318, 240], [352, 206], [384, 232], [196, 258], [338, 262]];
@@ -24,8 +28,8 @@ for (const [top, bottom, end] of [[58, 120, 906], [130, 230, 906], [240, 340, 85
   <defs>
     <clipPath id="st-pane"><rect x="120" y="70" width="143" height="113" /><rect x="268" y="70" width="142" height="113" /><rect x="120" y="188" width="143" height="112" /><rect x="268" y="188" width="142" height="112" /></clipPath>
   </defs>
-  <image class="st-night" href={`${base}art/study-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
-  <image class="st-day" href={`${base}art/study-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="st-night" data-href={`${base}art/study-night-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="st-day" data-href={`${base}art/study-day-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
 
   <!-- Window onto the city: lit windows at night, rain on the glass -->
   <g clip-path="url(#st-pane)" pointer-events="none">
@@ -34,10 +38,19 @@ for (const [top, bottom, end] of [[58, 120, 906], [130, 230, 906], [240, 340, 85
   </g>
   <rect class="st-hit" data-sound="rain" x="120" y="70" width="290" height="230" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
 
+  <!-- Ball cradle on the sill -->
+  <g class="st-cradle" data-study="cradle" data-draw role="button" tabindex="0" aria-label="Swing the ball cradle">
+    <rect x="212" y="224" width="126" height="78" fill="transparent" />
+    <path class="st-cr-base" d="M226 294h98l4 6h-106z" /><path class="st-cr-back" d="M236 294V236H314V294" />
+    {Array.from({ length: CRADLE.balls }, (_, i) => <g class="st-ball"><path d={`M${arm(i)} ${CRADLE.top}v${CRADLE.len - CRADLE.r}`} /><circle cx={arm(i)} cy={CRADLE.top + CRADLE.len} r={CRADLE.r} /><ellipse cx={arm(i) - 2.2} cy={CRADLE.top + CRADLE.len - 2.6} rx="2.2" ry="1.5" /></g>)}
+    <path class="st-cr-bar" d="M229 296V238H321V296" />
+  </g>
+
   <!-- Shelf of books: tap to pull out something to read -->
-  <g class="st-shelf" data-toy="book" role="button" tabindex="0" aria-label="Pull a book: a guide to read">
+  <g class="st-shelf" data-toy="book" data-draw role="button" tabindex="0" aria-label="Pull a book: a guide to read. Drag a book to move it">
     <rect x="690" y="58" width="220" height="282" fill="transparent" />
     {BOOKS.map((k) => <rect x={k.x} y={k.y} width={k.w} height={k.h} rx="1" fill={k.c} class="st-book" />)}
+    <rect class="st-ghost" rx="1" />
   </g>
   <!-- The plant on the shelf is its own thing: a tap waters it and its leaves lift. -->
   <g class="st-plant" data-toy="plant" role="button" tabindex="0" aria-label="Water the plant">
@@ -71,7 +84,17 @@ for (const [top, bottom, end] of [[58, 120, 906], [130, 230, 906], [240, 340, 85
   <path class="st-shade-off" d="M596 214l40 16-14 26-36-18z" pointer-events="none" />
 
   <!-- Radio speaker: it pulses with the music -->
-  <rect class="st-cone" x="560" y="300" width="26" height="22" rx="4" pointer-events="none" />
+  <path class="st-cone" d="M564 300h18q4 0 4 4v14q0 4-4 4h-8Q569 314 560 311V304q0-4 4-4z" pointer-events="none" />
+  <!-- Laptop: tap to type a line -->
+  <g data-study="laptop" class="st-hit" role="button" tabindex="0" aria-label="Type on the laptop">
+    <rect x="428" y="270" width="118" height="66" fill="transparent" /><path class="st-screen" d="M442 324L449 280H529L533 306C519 307 507 314 503 324z" />
+    <g class="st-code">{[[26, 14], [44, 9], [18, 20], [12, 8]].map(([a, b], i) => <g style={`transform:translateY(${i * 8}px)`}><rect x={456 + (i % 2) * 6} y="290" width={a} height="2.6" /><rect x={459 + (i % 2) * 6 + a} y="290" width={b} height="2.6" /></g>)}</g>
+  </g>
+  <!-- Chair: tap to sit at the desk -->
+  <path class="st-hit" data-study="chair" d="M500 340h82l4 120h-90z" role="button" tabindex="0" aria-label="Sit at the desk" />
+  <!-- Paper balls and the basket: throw them in, tap the basket to tip them out -->
+  {[0, 1, 2].map(() => <g class="st-paper" data-draw role="button" tabindex="0" aria-label="Toss the paper in the basket"><g><circle r="21" fill="transparent" /><path class="ball" d="M-9-1L-6-7 0-9 6-7 9-1 7 6 1 9-6 7z" /><path class="crease" d="M-6-7L-1-2 6-7M-1-2L1 9M-1-2L-9-1M-1-2L7 6" /></g></g>)}
+  <g class="st-basket" data-study="basket" role="button" tabindex="0" aria-label="Tip the paper out"><rect x="278" y="398" width="68" height="58" fill="transparent" /><path class="front" d="M294 416h36l-4 30h-28z" /><path class="weave" d="M296 424h32M297 432h30M298 440h28M304 417l1 28M312 417v28M320 417l-1 28" /></g>
   <!-- Mug -->
   <g class="mug st-mug" data-action="sip" role="button" tabindex="0" aria-label="Have a sip">
     <path d="M392 302h28v24c0 4-4 6-8 6h-12c-4 0-8-2-8-6z" class="st-cup" /><path d="M420 308c9 1 9 13 0 14" class="st-handle" /><ellipse cx="406" cy="302" rx="13" ry="2.6" class="st-tea" />
@@ -95,6 +118,21 @@ for (const [top, bottom, end] of [[58, 120, 906], [130, 230, 906], [240, 340, 85
   .calm .st-note, .calm .st-shelf { cursor: pointer; }
   .calm .st-book.out { transform: translateY(-14px); transition: transform 0.4s cubic-bezier(.2,.8,.3,1.3); }
   .calm[data-phase='night'] .st-book { filter: brightness(0.62); }
+  .calm .st-book.held { opacity: 0; } .calm .st-ghost { visibility: hidden; } .calm .st-ghost.on { visibility: visible; } .calm[data-phase='night'] .st-ghost { filter: brightness(0.7); } .calm .st-shelf { cursor: grab; } .calm .st-shelf:active { cursor: grabbing; }
+  /* Ball cradle */
+  .calm .st-cradle, .calm .st-paper { cursor: grab; } .calm .st-cradle:active, .calm .st-paper:active { cursor: grabbing; }
+  .calm .st-cr-base { fill: #3a2018; } .calm .st-cr-bar { fill: none; stroke: #6a5648; stroke-width: 3; stroke-linejoin: round; } .calm .st-cr-back { fill: none; stroke: #54443a; stroke-width: 2; }
+  .calm .st-ball path { stroke: #f0e8dc; stroke-width: 0.9; opacity: 0.75; } .calm .st-ball circle { fill: #7c8088; } .calm .st-ball ellipse { fill: #e8e6e4; }
+  .calm[data-phase='night'] .st-ball circle { fill: #6a6876; } .calm[data-phase='night'] .st-ball ellipse { fill: #d8b890; } .calm[data-phase='night'] .st-cr-bar { stroke: #5a4638; }
+  /* Paper, basket and laptop */
+  .calm .st-paper .ball { fill: #f0e8d8; } .calm .st-paper .crease { fill: none; stroke: #bdb09a; stroke-width: 1.1; } .calm[data-phase='night'] .st-paper .ball { fill: #a89c90; } .calm[data-phase='night'] .st-paper .crease { stroke: #6e6460; }
+  .calm .st-basket { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; } .calm .st-basket .front { fill: #8a6a44; } .calm .st-basket .weave { fill: none; stroke: #6a4e30; stroke-width: 1.4; } .calm[data-phase='night'] .st-basket .front { fill: #4a3420; } .calm[data-phase='night'] .st-basket .weave { stroke: #34220f; }
+  .calm .st-screen { fill: #3a3e4a; } .calm[data-phase='night'] .st-screen { fill: #1c2030; }
+  .calm .st-code rect { fill: #e8b46e; opacity: 0.8; transform-box: fill-box; transform-origin: 0 50%; } .calm .st-code rect + rect { fill: #c8c8dc; opacity: 0.6; } .calm .st-code g { transition: transform 0.16s; }
+  /* Phones: a taller frame, cropped at the sides (the crop itself is set in calm-study-play.ts). */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .calm:has(.scene[data-room='study'].active) .scene:is(:first-of-type, [data-room='study']) { height: calc(100vw * 540 / 810); }
+  }
   .calm .st-lit rect { fill: #f2c27a; opacity: 0; }
   .calm[data-phase='night'] .st-lit rect, .calm[data-phase='dusk'] .st-lit rect { animation: litwin 9s ease-in-out var(--d) infinite; }
   @keyframes litwin { 0%, 100% { opacity: 0.85; } 40% { opacity: 0.85; } 50% { opacity: 0.12; } 60% { opacity: 0.8; } }

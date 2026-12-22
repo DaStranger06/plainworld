@@ -74,3 +74,14 @@ test('learning copy has no guilt, loss framing or urgency', () => {
     for (const re of BANNED) assert.doesNotMatch(code, re, `${f} matches ${re}`);
   }
 });
+
+test('calibration by week: share felt sure vs share right, weeks with 3+ rated checks only', async () => {
+  const { calibrationWeeks } = await import('../src/lib/learn-core.ts');
+  const mon = new Date(2026, 11, 14, 10).getTime();
+  let c = fresh(mon);
+  c = schedule(c, 'got', mon, 'sure'); c = schedule(c, 'notyet', mon, 'sure'); c = schedule(c, 'got', mon, 'guess');
+  c = schedule(c, 'got', mon + 7 * DAY, 'sure'); // only one rated check in the second week
+  const w = calibrationWeeks({ c }, mon + 7 * DAY);
+  assert.equal(w.length, 1);
+  assert.equal(w[0].n, 3); assert.ok(Math.abs(w[0].sure - 2 / 3) < 1e-9); assert.ok(Math.abs(w[0].right - 2 / 3) < 1e-9);
+});

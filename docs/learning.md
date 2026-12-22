@@ -33,7 +33,17 @@ Honest limit: Learning and Confidence are outcomes over 7 and 30 days, measured 
 
 To reach 9: at 30 days, read the worth-it answers on our own devices, fix whatever gets "no", and only if Siam approves add opt-in anonymous counts after updating the privacy page.
 
-## Not done yet
+## Round 2 (21 Dec, evening)
 
-- Daily shared puzzle and Night Owl tied to the day's topic (relatedness).
-- Cards for the 56 guides without Check yourself questions are gist-only; adding 2 to 3 short-answer questions per guide would give more and better cards.
+- Every guide now has short-answer recall questions: 3 each for the 56 guides that had no Check yourself quiz (`recall:` in front matter, answers taken from the guide's own text). 352 cards in all.
+- A guide's cards come back one a day (day 1, 2, 3...) instead of all at once.
+- News articles have "Ask me later", so any article can become a recall card, not only the one in Today's three.
+- Relatedness without comparison: Night Owl shows tonight's topic (the same guide as Today's three) on its board, and Today's three ends by pointing to it and to the Arcade's shared daily puzzles.
+
+## Round 3 (22 Dec)
+
+- Stash draws "Felt sure" against "Got right" week by week (last 8 weeks, weeks with 3+ rated checks), one 0-100% axis, direct labels, circle vs square markers, a table view, colours run through the dataviz colour-blind validator on both backgrounds.
+
+## Decided against (for now)
+
+- Arcade puzzles whose content changes with the day's topic. The puzzle pools are not tagged by topic, so it would need new puzzle content written every day. Today's three already links to the shared daily puzzles and Night Owl's board carries the topic, which meets the prompt's "relatedness without comparison" line.

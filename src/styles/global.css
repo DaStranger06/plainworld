@@ -494,7 +494,7 @@ a.kicker:hover { text-decoration: underline; }
 .empty { color: var(--muted); margin: 0 0 1rem; }
 
 /* ---------- Scores ---------- */
-/* A plain list: status on the left, teams and scores on the right. Grouped by sport (tabs) then competition. */
+/* A plain list: status on the left, teams and scores on the right. Matchday's own styles are in src/pages/scores/index.astro. */
 .matches { list-style: none; margin: 0 0 1.2rem; padding: 0; font-variant-numeric: tabular-nums; }
 .match + .match { border-top: 1px solid var(--line); }
 .match-link { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; align-items: start; padding: 0.7rem 0.25rem; color: var(--ink); text-decoration: none; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
@@ -519,32 +519,14 @@ a.match-link:active { background: var(--paper-2); }
 .team.won { font-weight: 700; }
 .is-post .team:not(.won) { color: var(--ink-2); }
 .match-note, .match-league { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
-.live-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); margin-right: 0.35rem; vertical-align: 0.08em; }
-.scores-page > * { max-width: 46rem; }
-.scores-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 2.5rem 0 1rem; }
-.scores-head h1 { margin: 0; }
-.updated { font-size: 0.88rem; color: var(--muted); margin: 0; }
-.tabs { display: flex; gap: 0.3rem; list-style: none; margin: 0 0 1.5rem; padding: 0 0 0.6rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
-.tabs button { display: inline-flex; align-items: center; gap: 0.4rem; font: 600 0.98rem/1 var(--sans); padding: 0.65rem 0.95rem; min-height: 42px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-.tabs button, .views button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-@media (hover: hover) { .tabs button:hover { background: var(--paper-2); color: var(--ink); } }
-.tabs button:active { background: var(--paper-2); }
-.tabs button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-.tab-live .live-dot { margin: 0; }
+.views button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .views { display: inline-flex; gap: 0.2rem; padding: 0.2rem; margin: 0 0 1.6rem; border-radius: 999px; background: var(--paper-2); }
 .views button { font: 600 0.9rem/1 var(--sans); padding: 0.55rem 0.95rem; min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
 .views button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-.league { margin-bottom: 2rem; }
 .sport-head { font: 650 0.95rem/1.3 var(--sans); letter-spacing: 0; color: var(--muted); margin: 0 0 0.2rem; }
 .sport-head ~ .sport-head { margin-top: 0.8rem; }
-.league h2 { font: 650 1.05rem/1.3 var(--sans); letter-spacing: 0; color: var(--ink); margin: 0 0 0.3rem; }
-/* Phones: every sport tab visible (wrapped, never scrolled off-screen), full-width 44px view switch, and a narrower
-   status column so team names get the room. */
+/* Phones: full-width 44px view switch, and a narrower status column so team names get the room. */
 @media (max-width: 600px) {
-  .scores-head { padding-top: 1.6rem; }
-  .tabs { flex-wrap: wrap; overflow: visible; gap: 0.4rem; padding-bottom: 0.9rem; margin-bottom: 1rem; }
-  .tabs button { min-height: 44px; padding: 0.6rem 0.85rem; font-size: 0.95rem; box-shadow: inset 0 0 0 1px var(--line); }
-  .tabs button[aria-pressed='true'] { box-shadow: none; }
   .views { display: flex; width: 100%; box-sizing: border-box; margin-bottom: 1.2rem; }
   .views button { flex: 1; min-height: 44px; }
   .match-link { grid-template-columns: 4.9rem minmax(0, 1fr); gap: 0.6rem; padding-inline: 0.15rem; }
@@ -583,19 +565,6 @@ a.match-link:active { background: var(--paper-2); }
 .swapping { opacity: 0; }
 .share-fact:hover { border-color: var(--accent); color: var(--accent); }
 
-/* ---------- Pick the winner (Scores) ---------- */
-.pick-tally { margin: 0.2rem 0 1rem; font: 600 0.95rem/1.3 var(--sans); color: var(--accent); }
-.picks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: -0.2rem 0 0.7rem calc(5.5rem + 1.25rem); }
-.picks-q { font: 500 0.85rem/1 var(--sans); color: var(--muted); margin-right: 0.2rem; }
-.picks button { min-height: 36px; padding: 0 0.75rem; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 0.85rem/1 var(--sans); cursor: pointer; touch-action: manipulation; transition: background var(--t-quick), border-color var(--t-quick), transform var(--t-quick) var(--ease-out); }
-.picks button:hover { border-color: var(--ink-2); }
-.picks button:active { transform: scale(0.95); }
-.picks button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-.pick-chip { margin: -0.2rem 0 0.7rem calc(5.5rem + 1.25rem); font: 600 0.85rem/1.3 var(--sans); color: var(--muted); }
-.pick-chip.won { color: var(--ok); } .pick-chip.lost { color: var(--live); }
-@media (pointer: coarse) { .picks button { min-height: 44px; } }
-@media (max-width: 720px) { .picks, .pick-chip { margin-left: calc(4.9rem + 0.75rem); } }
-@media (max-width: 400px) { .picks, .pick-chip { margin-left: 0.15rem; } }
 @media (max-width: 600px) { .subnav { gap: 0.35rem; } .subnav a { min-height: 38px; padding: 0.3rem 0.65rem; font-size: 0.9rem; } }
 .header-tools, .brand { position: relative; z-index: 2; }
 /* Fun section names carry the plain word underneath (PAGES in site.config) */

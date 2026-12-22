@@ -27,6 +27,13 @@ sources:
     url: "https://extension.umn.edu/home-kitchens/eggs"
 related: ["cook-perfect-rice", "read-food-labels", "home-fire-safety"]
 safetyNote: "Food safety advice on runny eggs differs between countries. Babies, young children, pregnant people, older adults and anyone with a weakened immune system should eat eggs cooked until the white and yolk are firm, unless their national food agency says otherwise."
+recall:
+  - q: "Why use low heat for scrambled eggs?"
+    a: "High heat makes them rubbery and watery."
+  - q: "For boiled eggs, when do you start timing?"
+    a: "From when the eggs go into water that is already boiling."
+  - q: "How hot should the water be for poached eggs?"
+    a: "A gentle simmer with small bubbles, not a rolling boil."
 ---
 
 Eggs are cheap, quick, nutritious and endlessly useful. Master these four methods and you have breakfast, lunch and a dozen dinners covered. The timings below are for **large eggs** straight from the fridge; adjust slightly for smaller or room-temperature eggs.

@@ -4,13 +4,13 @@
 // to pull it back out of memory (retrieval practice helps ADHD learners as much as anyone).
 // Cards are built in the browser from the guide's own sections, so every guide gets them.
 interface Q { q: string; options: string[]; answer: number; why: string }
-interface Props { quiz: Q[]; url: string }
-const { quiz, url } = Astro.props;
+interface Props { quiz: Q[]; url: string; kind?: 'guide' | 'story' }
+const { quiz, url, kind = 'guide' } = Astro.props;
 ---
 <button type="button" class="qc-open" data-qc-open hidden>
   <span class="qc-open-k">Quick read</span><span class="qc-open-n" data-qc-n></span>
 </button>
-<dialog class="qc" data-qc aria-label="Quick read" data-url={url}>
+<dialog class="qc" data-qc aria-label="Quick read" data-url={url} data-kind={kind}>
   <div class="qc-top">
     <div class="qc-bar" aria-hidden="true"><i data-qc-fill></i></div>
     <button type="button" class="qc-x" data-qc-close aria-label="Close quick read">Close</button>
@@ -74,8 +74,12 @@ const { quiz, url } = Astro.props;
           const why = el.querySelector<HTMLElement>('.qc-why')!; why.textContent = (ok ? 'Yes. ' : 'Not quite. ') + c.q.why; why.hidden = false; next.textContent = 'Next';
         }));
       } else {
-        el.innerHTML = `<p class="qc-k">Done</p><h2>${!asked ? 'That’s the guide.' : right === asked ? `All ${asked} right.` : `${right} of ${asked} right.`}</h2><p class="qc-short">${asked && right < asked ? 'Missing some is how memory works: the ones you got wrong are the ones that stick next time. ' : ''}Sekai can bring it back tomorrow, then in 3 days, then a week.</p><div class="qc-end"><button type="button" class="qc-remind">Remind me</button><button type="button" class="qc-again">Start again</button></div>`;
-        el.querySelector('.qc-remind')!.addEventListener('click', (e) => { lend(dlg.dataset.url!); (e.currentTarget as HTMLButtonElement).textContent = 'Added to Due back'; (e.currentTarget as HTMLButtonElement).disabled = true; });
+        const story = dlg.dataset.kind === 'story';
+        el.innerHTML = story
+          ? `<p class="qc-k">Done</p><h2>That’s the story.</h2><p class="qc-short">The full piece and its sources are on the page if you want more.</p><div class="qc-end"><button type="button" class="qc-done">Close</button><button type="button" class="qc-again">Start again</button></div>`
+          : `<p class="qc-k">Done</p><h2>${!asked ? 'That’s the guide.' : right === asked ? `All ${asked} right.` : `${right} of ${asked} right.`}</h2><p class="qc-short">${asked && right < asked ? 'Missing some is how memory works: the ones you got wrong are the ones that stick next time. ' : ''}Sekai can bring it back tomorrow, then in 3 days, then a week.</p><div class="qc-end"><button type="button" class="qc-remind">Remind me</button><button type="button" class="qc-again">Start again</button></div>`;
+        el.querySelector('.qc-done')?.addEventListener('click', () => dlg.close());
+        el.querySelector('.qc-remind')?.addEventListener('click', (e) => { lend(dlg.dataset.url!); (e.currentTarget as HTMLButtonElement).textContent = 'Added to Due back'; (e.currentTarget as HTMLButtonElement).disabled = true; });
         el.querySelector('.qc-again')!.addEventListener('click', () => { at = 0; right = asked = 0; dir = -1; render(); });
       }
       stage.replaceChildren(el); stage.scrollTop = 0;

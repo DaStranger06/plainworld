@@ -30,6 +30,13 @@ sources:
     url: "https://www.ramblers.org.uk/go-walking-hub/how-read-map"
 related: ["essential-knots", "first-aid-basics", "how-weather-forecasts-work"]
 safetyNote: "Before a walk in remote areas, check the weather forecast, tell someone your route and return time, and carry a paper map and compass in case your phone loses battery or signal."
+recall:
+  - q: "What do contour lines close together mean?"
+    a: "Steep ground."
+  - q: "What does 'setting the map' mean?"
+    a: "Turning it so north on the map points the same way as north on the ground (the red needle)."
+  - q: "On a 1:25,000 map, how much map is 1 km?"
+    a: "4 cm."
 ---
 
 Phone maps are brilliant until the battery dies or the signal drops on a hillside in fog. A paper map and a simple compass never run out of power, and learning to use them takes an afternoon.

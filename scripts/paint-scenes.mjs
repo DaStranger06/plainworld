@@ -22,8 +22,13 @@ for (const n of ['owl-room', 'owl-front']) jobs.push({ name: n, group: n, dir: '
 // Hideout rooms painted the same way (the Cozy room, in day and night light), 960 x 540 units at 2x.
 for (const l of ['night', 'day']) jobs.push({ name: `cozy-${l}`, group: 'cozy', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.COZY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/cozy.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 for (const l of ['night', 'day']) jobs.push({ name: `study-${l}`, group: 'study', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.STUDY_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/study.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
-for (const l of ['night', 'day']) jobs.push({ name: `lake-${l}`, group: 'lake', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.LAKE_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/lake.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+for (const l of ['night', 'day']) jobs.push({ name: `lakeside-${l}`, group: 'lake', dir: 'public/art', w: [1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.LAKE_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/lake.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+for (const l of ['night', 'day']) jobs.push({ name: `peace-${l}`, group: 'peace', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.PEACE_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/peace.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+for (const l of ['night', 'day']) jobs.push({ name: `prayer-${l}`, group: 'prayer', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.PRAYER_LIGHT = '${l}';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/prayer.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+// Night train: always night, so one painting, lamp-lit.
+jobs.push({ name: 'train-room', group: 'train-room', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\nglobalThis.TRAIN_LIGHT = 'night';\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/train.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 jobs.push({ name: 'sleep-room', group: 'sleep', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/sleep.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
+jobs.push({ name: 'unwind-room', group: 'unwind', dir: 'public/art', w: [960, 1920], size: [1920, 1080], code: `${owlLib}\ndocument.getElementById('scene').getContext('2d').scale(2,2);\n{\n${read('art/unwind.js')}\nx.setTransform(1, 0, 0, 1, 0, 0); finish(x, 2, 0.035);\n}` });
 const only = process.argv.slice(2);
 mkdirSync('public/art/scene', { recursive: true });
 const browser = await chromium.launch();
@@ -34,7 +39,16 @@ for (const j of jobs) {
   await page.setContent(`<canvas id="scene" width="${j.size[0]}" height="${j.size[1]}"></canvas>`);
   await page.addScriptTag({ content: j.code });
   const data = await page.evaluate(() => document.getElementById('scene').toDataURL('image/png'));
-  const png = Buffer.from(data.split(',')[1], 'base64');
+  let png = Buffer.from(data.split(',')[1], 'base64');
+  // Hideout rooms: bake in the gouache wobble (the #gouache filter in Base.astro, at 2x) that the page
+  // used to apply live to the whole room. A live SVG filter held back a phone's first paint by about
+  // 2.5 s. An unfiltered copy sits underneath so the edges, where the wobble pulls in nothing, stay filled.
+  if (j.dir === 'public/art' && j.size[0] === 1920) {
+    const [W, H] = j.size;
+    await page.setViewportSize({ width: W, height: H });
+    await page.setContent(`<style>html,body{margin:0;background:transparent}</style><svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0225" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter><image href="${data}" width="${W}" height="${H}"/><image href="${data}" width="${W}" height="${H}" filter="url(#g)"/></svg>`);
+    png = await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: true });
+  }
   for (const w of j.w) {
     const out = `${j.dir}/${j.name}-${w}.webp`;
     const info = await sharp(png).resize(w).webp({ quality: w > 2000 ? 70 : 76, alphaQuality: 80, effort: 6 }).toFile(out);

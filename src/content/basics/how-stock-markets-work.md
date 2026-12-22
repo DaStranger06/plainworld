@@ -30,6 +30,26 @@ sources:
     url: "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders"
 related: ["money-basics-budget-save-grow", "reading-numbers-in-the-news"]
 safetyNote: "This guide explains how markets work. It is not financial advice. Investing puts your money at risk, and you can get back less than you put in."
+quiz:
+  - q: "You want to buy a share, but only if it costs 20 or less. Which order fits?"
+    options: ["A market order", "A limit order"]
+    answer: 1
+    why: "A limit order sets the highest price you will pay. It might never be filled, but you control the price."
+  - q: "When you buy a well-known company's share on an app, who usually gets your money?"
+    options: ["Another investor who is selling", "The company itself", "The stock exchange"]
+    answer: 0
+    why: "After the first public sale, most trading is between investors, not with the company."
+  - q: "A company reports good profits and its share price still falls. What is a likely reason?"
+    options: ["Good news always lowers prices", "The exchange made a mistake", "Investors had expected even better news"]
+    answer: 2
+    why: "Prices reflect what investors expect, so good news can disappoint if people hoped for more."
+recall:
+  - q: "What is a share?"
+    a: "A small piece of ownership in a company."
+  - q: "What makes a share price move?"
+    a: "The balance between buyers and sellers, driven by what they expect next."
+  - q: "What is the difference between a market order and a limit order?"
+    a: "Market: buy or sell now at the best price. Limit: only at your price or better."
 ---
 
 Stock market news is everywhere: indexes hit records, shares crash, a company "goes public". Underneath the jargon is a simple idea. This guide explains it from scratch.

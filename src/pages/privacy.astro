@@ -2,16 +2,17 @@
 import Page from '../layouts/Page.astro';
 import { SITE } from '../site.config';
 ---
-<Page title="Privacy" description="Sekai's privacy policy: what data the site collects (very little) and why." updated="8 December 2026">
+<Page title="Privacy" description="Sekai's privacy policy: what data the site collects (very little) and why." updated="22 December 2026">
   <p>{SITE.name} is a static website. It does not use accounts, advertising trackers or third-party cookies.</p>
   <h2>What is stored</h2>
   <ul>
     <li><strong>Your theme choice.</strong> If you switch between light and dark mode, that choice is saved in your own browser (local storage). It never leaves your device.</li>
     <li><strong>Search.</strong> Site search runs entirely in your browser. Your search terms are not sent to us.</li>
+    <li><strong>Night Owl.</strong> The café is a live shared room, so while you are in it your browser stays connected to our small server on Cloudflare. It sends your light’s colour and position, your seat, drink and gestures, how many nights you have visited, the record you pick and the notes you play with the band. Everyone in the room can see or hear these. No name, message or microphone sound is sent. They are dropped when you leave; the server keeps only which record is playing. Your colour, last drink, visits, last tune and longest remembered phrase are saved in your own browser. The records stream from the Internet Archive, which sees a normal request from your browser.</li>
     <li><strong>Server logs.</strong> Our hosting provider may keep standard request logs (such as IP address and pages requested) for security and reliability, under its own privacy policy.</li>
   </ul>
   <h2>Links to other sites</h2>
-  <p><strong>Ask page.</strong> When you use the Ask page, your question is sent from your browser to Wikipedia (run by the Wikimedia Foundation) to fetch a short answer and picture. Wikimedia handles that request under its own privacy policy. We do not store your questions. If AI answers are switched on, your question is also sent to our answer service on Cloudflare, which uses Cloudflare Turnstile to check you are human and a Cloudflare Workers AI model to write the answer. We do not log or keep the questions, though Cloudflare processes the request under its own privacy policy.</p>
+  <p><strong>Ask page.</strong> When you use the Ask page, your question is sent to our answer service on Cloudflare. It uses Cloudflare Turnstile to check you are human and a Cloudflare Workers AI model to write the answer. The service looks up matching Wikipedia articles (run by the Wikimedia Foundation) from its own servers, so Wikipedia sees the article names or search words, not you. We do not log or keep the questions, though Cloudflare processes the request under its own privacy policy.</p>
   <p>Articles link to their sources. Other websites have their own privacy policies.</p>
   <h2>Changes</h2>
   <p>If we add analytics or anything else that collects data, we will update this page first.</p>

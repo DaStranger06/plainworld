@@ -3,9 +3,9 @@
 Sorted by value to visitors, then cost. The daily improvement run takes the top "Act now" item that is not blocked.
 
 ## Act now
-0. **Poster print rebuild (20 Dec).** Home done (layered flat print, quote between plates, sun at its real height, fact slip). Next, one page per PR, each with its own print and no repeated motif: Cheat Codes (drop the colour pills), The Pulse (drop the chip row), Arcade, Matchday, Rabbit Hole, Stash, articles.
+0. **Poster print rebuild (20 Dec).** Home done (layered flat print, quote between plates, sun at its real height, fact slip). Next, one page per PR, each with its own print and no repeated motif: Cheat Codes (drop the colour pills), The Pulse (drop the chip row), Arcade, Rabbit Hole, Stash, articles. Matchday was rebuilt on 22 Dec around one match in both teams' colours (`src/lib/matchday.ts`); ideas left: a favourite team that always comes first, and rules guides for cricket and basketball to link from it.
 1. **Menu rebuilt from scratch.** Rejected twice. Grow it from the trigger or push the page aside; instant, light. Show Siam 2 to 3 short clips before it goes live (promised 14 Dec).
-2. **Hideout remake (PR 47) and Night Owl.** PR 47 passed QA on 14 Dec and still waits for a merge; Night Owl repaint and music not started.
+2. **Hideout remake (PR 47) and Night Owl.** PR 47 passed QA on 14 Dec and still waits for a merge; Night Owl: play-along band and six new records done 22 Dec; next music batch in January, when 1926 recordings become public domain in the US.
 3. **Daily posts gap.** No articles since 13 Dec; catch up per AUTOPILOT.
 4. **Type-scale audit.** Count font sizes per page; get to 3 or 4.
 

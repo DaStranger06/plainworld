@@ -26,6 +26,13 @@ sources:
     publisher: "FIDE"
     url: "https://handbook.fide.com/"
 related: ["learn-faster-with-spaced-repetition", "football-rules-explained"]
+recall:
+  - q: "What is the difference between check and checkmate?"
+    a: "Check: the king is attacked but can escape. Checkmate: it is attacked and has no legal way out, so the game ends."
+  - q: "What is stalemate?"
+    a: "The player to move has no legal moves but is not in check. The game is a draw."
+  - q: "How do you set up the queen?"
+    a: "On her own colour: white queen on a light square, black queen on a dark square."
 ---
 
 Chess is played by hundreds of millions of people, from children to grandmasters, and you can learn the rules in an afternoon. Mastering it takes a lifetime, which is half the fun.

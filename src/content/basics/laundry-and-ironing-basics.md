@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Laundry_symbol"
 related: ["sew-on-a-button", "unclog-a-drain", "tie-a-tie"]
+recall:
+  - q: "Why treat a stain with cold water first?"
+    a: "Hot water can set protein stains like blood and egg."
+  - q: "What usually makes clothes shrink?"
+    a: "Heat. If in doubt, air-dry."
+  - q: "What does a cross through a care-label symbol mean?"
+    a: "Do not do that (for example, do not tumble dry)."
 ---
 
 Doing laundry well is mostly about reading the label and not rushing. Get it right and your clothes last years longer, keep their colour and fit, and look sharper with less effort.

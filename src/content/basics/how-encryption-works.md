@@ -29,6 +29,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Advanced_Encryption_Standard"
 related: ["how-the-internet-works", "how-generative-ai-works"]
+recall:
+  - q: "In public-key encryption, which key locks and which unlocks?"
+    a: "Anyone can lock with your public key; only your private key unlocks."
+  - q: "How is hashing different from encryption?"
+    a: "A hash is a one-way fingerprint that can't be reversed; encryption can be unlocked with a key."
+  - q: "What does the padlock in your browser mean?"
+    a: "The site uses HTTPS, so the connection is encrypted."
 ---
 
 Every time you send a message, pay online or log in to an account, encryption is quietly working in the background. It is the reason a stranger on the same café Wi-Fi cannot read your bank password. This guide explains how it works without any maths.

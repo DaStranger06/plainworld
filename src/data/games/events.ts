@@ -150,4 +150,7 @@ export const EVENTS: Event[] = [
   { e: 'Dag Hammarskjöld dies in a plane crash, leaving the UN without a secretary-general', y: 1961, url: 'https://www.hngn.com/articles/274175/20261219/un-moves-name-caretaker-chief-guterres-succession-stalls.htm' },
   { e: 'A 90-day humanitarian pause in armed conflicts is called for during the COVID-19 pandemic', y: 2020, url: 'https://www.aljazeera.com/news/2026/12/10/who-calls-for-six-month-truce-to-contain-dr-congo-ebola-outbreak' },
   { e: 'DR Congo declares an outbreak of Ebola caused by Bundibugyo virus', y: 2026, url: 'https://news.un.org/en/story/2026/12/1169037' },
+  { e: 'Johannes Kepler tries to explain why snowflakes have six sides', y: 1611, url: W('Snow_science') },
+  { e: 'Ukichiro Nakaya grows the first artificial snow crystal, in Hokkaido', y: 1936, url: W('Ukichiro_Nakaya') },
+  { e: 'South Sudan becomes an independent country', y: 2011, url: 'https://abcnews.com/International/wireStory/parts-south-sudan-face-imminent-threat-famine-peace-139093251' },
 ];

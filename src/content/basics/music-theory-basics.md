@@ -26,6 +26,13 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Music_theory"
 related: ["learn-faster-with-spaced-repetition", "how-copyright-works"]
+recall:
+  - q: "How many different notes does Western music use before they repeat?"
+    a: "Twelve, then they repeat an octave higher."
+  - q: "How is a basic chord (a triad) built?"
+    a: "By stacking every other note of the scale: root, third and fifth."
+  - q: "What gives a chord its major or minor mood?"
+    a: "The third."
 ---
 
 Music theory sounds intimidating, but it is simply a way of describing what sounds good and why. Knowing the basics helps you learn songs faster, play with others and even write your own.

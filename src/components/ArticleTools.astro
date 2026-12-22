@@ -24,6 +24,12 @@ const { kind, title, description, category } = Astro.props;
       <span data-label>Mark as learned</span>
     </button>
   )}
+  {kind === 'news' && (
+    <button type="button" class="tool" data-recall aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      <span data-label>Ask me later</span>
+    </button>
+  )}
   <span class="tools-status" role="status" aria-live="polite"></span>
 </div>
 
@@ -69,6 +75,14 @@ const { kind, title, description, category } = Astro.props;
       if (on) document.querySelectorAll('[data-stamp]').forEach((st) => { st.classList.remove('thud'); void (st as HTMLElement).offsetWidth; st.classList.add('thud'); }); { const n = getList("learned").length; say(on ? `${n} ${n === 1 ? "guide" : "guides"} on your shelf. This one comes back tomorrow for a quick check.` : "Unmarked."); } };
     learned?.addEventListener('click', toggleLearned);
     finish?.addEventListener('click', toggleLearned);
+
+    // Ask me later (news): the story's main point comes back in Due back for a quick check.
+    const recall = box.querySelector<HTMLButtonElement>('[data-recall]');
+    if (recall) {
+      const paintRecall = () => { const on = !!loan(norm(path)); recall.setAttribute('aria-pressed', String(on)); recall.querySelector('[data-label]')!.textContent = on ? 'Coming back' : 'Ask me later'; };
+      paintRecall();
+      recall.addEventListener('click', () => { const on = !loan(norm(path)); if (on) lend(norm(path)); else unlend(norm(path)); paintRecall(); mark(recall, on); say(on ? 'Its main point comes back tomorrow for a quick check.' : 'Removed.'); });
+    }
 
     // Share: native share sheet on phones, copy link elsewhere
     box.querySelector('[data-share]')!.addEventListener('click', async () => {
