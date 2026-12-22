@@ -8,7 +8,7 @@ import { breadcrumbLd } from '../lib/schema';
 import { SHAPES, SHAPE_NAMES } from '../lib/trace';
 const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u: `/basics/${g.id}/` })).sort((a, b) => a.t.localeCompare(b.t));
 ---
-<Base nativeScroll title="Reset: small tools for when you're anxious, stuck or can't focus" description="Free, private tools that take five minutes or less: a calm breathing guide, a tiny task starter, a kind restart after a lost day, a one-paragraph reading trainer and tracing practice." jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Hideout', href: '/calm/' }, { label: 'Reset', href: '/reset/' }])]}>
+<Base nativeScroll title="Reset: five-minute tools for when you feel stuck" description="Free, private five-minute tools: a tiny task starter, a kind restart after a lost day, a one-paragraph reading trainer and tracing practice." jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Hideout', href: '/calm/' }, { label: 'Reset', href: '/reset/' }])]}>
   <div class="wrap reset">
     <a hidden id="r-base" href="/">home</a>
     <a class="r-back" href="#" data-home hidden>← All tools</a>
@@ -25,7 +25,7 @@ const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u:
     </section>
 
     <section class="r-view" data-view="starter" aria-labelledby="h-starter" hidden>
-      <h1 id="h-starter">Tiny task starter</h1>
+      <h2 class="rt-title" id="h-starter">Tiny task starter</h2>
       <form class="r-steps" id="starter-form" autocomplete="off">
         <div class="r-step" data-step="0">
           <label for="st-task">What do you need to do?</label>
@@ -61,7 +61,7 @@ const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u:
     </section>
 
     <section class="r-view" data-view="restart" aria-labelledby="h-restart" hidden>
-      <h1 id="h-restart">Forgive and restart</h1>
+      <h2 class="rt-title" id="h-restart">Forgive and restart</h2>
       <p class="r-lead">For after a day that got away from you. Three short answers.</p>
       <form class="r-steps" id="rs-form" autocomplete="off">
         <div class="r-step" data-step="0">
@@ -92,7 +92,7 @@ const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u:
     </section>
 
     <section class="r-view" data-view="reader" aria-labelledby="h-reader" hidden>
-      <h1 id="h-reader">Reading trainer</h1>
+      <h2 class="rt-title" id="h-reader">Reading trainer</h2>
       <div id="rd-setup">
         <label for="rd-guide">Pick a Sekai guide</label>
         <select id="rd-guide"><option value="">Choose a guide</option>{guides.map((g) => <option value={g.u}>{g.t}</option>)}</select>
@@ -123,7 +123,7 @@ const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u:
     </section>
 
     <section class="r-view" data-view="trace" aria-labelledby="h-trace" hidden>
-      <h1 id="h-trace">Tracing practice</h1>
+      <h2 class="rt-title" id="h-trace">Tracing practice</h2>
       <div class="views" role="group" aria-label="Shape" id="tr-shapes">
         {SHAPES.map((s, i) => <button type="button" data-shape={s} aria-pressed={i === 0 ? 'true' : 'false'}>{SHAPE_NAMES[s]}</button>)}
       </div>
@@ -151,12 +151,12 @@ const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u:
       const v = views.find((x) => x.dataset.view === id) ? id : 'start';
       views.forEach((x) => (x.hidden = x.dataset.view !== v));
       back.hidden = v === 'start';
-      document.querySelector<HTMLElement>(`[data-view="${v}"] h1`)?.focus({ preventScroll: true });
+      document.querySelector<HTMLElement>(`[data-view="${v}"] :is(h1, h2.rt-title)`)?.focus({ preventScroll: true });
       if (v === 'trace') drawGuide();
     };
     document.querySelectorAll<HTMLAnchorElement>('[data-home]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', location.pathname); show(); }));
     addEventListener('hashchange', show);
-    document.querySelectorAll('h1').forEach((h) => h.setAttribute('tabindex', '-1'));
+    document.querySelectorAll('.reset h1, .reset .rt-title').forEach((h) => h.setAttribute('tabindex', '-1'));
 
     // Step forms: each "Next" reveals the next question.
     const stepper = (form: HTMLElement, onStep?: (i: number) => void) => {
@@ -310,7 +310,7 @@ const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u:
     :root[data-theme='dark'] .reset { --accent: #d8b27a; --on-accent: #231d17; --card: #2f2a26; }
     .r-say { margin-bottom: 1.2rem; }
     .reset { max-width: 40rem; padding-block: 2rem 4rem; font: 400 1.05rem/1.55 var(--sans); }
-    .reset h1 { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 1.2rem; outline: none; }
+    .reset h1, .reset .rt-title { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 1.2rem; outline: none; }
     .r-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.5rem; color: var(--muted); }
     .r-moods { display: grid; gap: 0.8rem; }
     .r-mood { display: grid; gap: 0.2rem; padding: 1.1rem 1.3rem; min-height: 64px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-decoration: none; }
