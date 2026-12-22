@@ -1,0 +1,146 @@
+---
+// A battery circuit to wire up (How electricity works). Rules: src/lib/models/circuit.ts
+import { BASELINE, MAX_CELLS, SWITCH, cellX, lampAt, wires } from '../../lib/models/circuit';
+const w = wires('one', 2);
+---
+<figure class="ci" data-model="circuit" aria-label="A small battery circuit you can switch on and change">
+  <div class="ci-stage">
+    <svg viewBox="0 0 640 450" role="group" aria-label="Circuit drawing">
+      <defs><radialGradient id="ci-glow"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".95" /><stop offset=".3" stop-color="#ffc566" stop-opacity=".42" /><stop offset="1" stop-color="#ffb44a" stop-opacity="0" /></radialGradient></defs>
+      <g class="ci-wire">{Object.entries(w).map(([k, d]) => <path data-wire={k} d={d} />)}</g>
+      <g class="ci-flow">{Object.entries(w).map(([k, d]) => <path data-flow={k} d={d} />)}<path data-flow="gate" d={`M${SWITCH.x} ${SWITCH.from}V${SWITCH.to}`} /></g>
+      {Array.from({ length: MAX_CELLS }, (_, i) => (
+        <g data-cell={i} transform={`translate(${cellX(i, 2)} ${BASELINE})`} style={i < 2 ? undefined : 'display:none'}>
+          <rect class="ci-cell" x="1" y="-21" width="53" height="42" rx="4" /><rect class="ci-band" x="38" y="-21" width="16" height="42" rx="3" /><rect class="ci-cap" x="54" y="-9" width="8" height="18" rx="2" /><path class="ci-plus" d="M46 -5v10M41 0h10" />
+        </g>
+      ))}
+      <g class="ci-switch" data-switch>
+        <rect class="ci-hit" x="30" y="272" width="130" height="114" />
+        <path class="ci-lever" d={`M${SWITCH.x} ${SWITCH.to}V${SWITCH.from - 4}`} /><circle class="ci-post" cx={SWITCH.x} cy={SWITCH.to} r="8" /><circle class="ci-post" cx={SWITCH.x} cy={SWITCH.from} r="8" />
+      </g>
+      {[0, 1].map((i) => { const at = lampAt('one', 0); return (
+        <g class="ci-lamp" data-lamp={i} transform={`translate(${at.x} ${at.y})`} style={i ? 'display:none' : undefined}>
+          <circle class="ci-glow" cx="0" cy="-62" r="128" fill="url(#ci-glow)" opacity="0" />
+          <rect class="ci-hit" x="-52" y="-106" width="104" height="126" />
+          <g class="ci-bulb"><path class="ci-glass" d="M-13 -28C-13 -40 -31 -45 -31 -66A31 31 0 0 1 31 -66C31 -45 13 -40 13 -28Z" /><path class="ci-hot" d="M-31 -66A31 31 0 0 1 31 -66C31 -45 13 -40 13 -28H-13C-13 -40 -31 -45 -31 -66Z" opacity="0" /><path class="ci-wick" d="M-7 -28L-13 -62L-6 -70L0 -60L6 -70L13 -62L7 -28" /><path class="ci-wick broken" d="M-7 -28L-13 -62L-8 -69M9 -56L13 -62L7 -28" /><path class="ci-screw" d="M-13 -29H13V-12H-13ZM-13 -23H13M-13 -17H13" /></g>
+          <path class="ci-holder" d="M-22 -13H22V11H-22Z" />
+        </g>
+      ); })}
+    </svg>
+  </div>
+  <div class="ci-side">
+    <p class="ci-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <button type="button" class="ci-go" data-go>Close the switch</button>
+    <label class="ci-row"><span>Batteries <output data-out="cells">2</output></span><input type="range" min="1" max={MAX_CELLS} step="1" value="2" data-in></label>
+    <dl class="ci-sums"><div><dt>Push</dt><dd data-out="volts">3 V</dd></div><div><dt>Flow</dt><dd data-out="amps">0 A</dd></div><div><dt>Power</dt><dd data-out="watts">0 W</dd></div></dl>
+    <div class="ci-seg" role="group" aria-label="Lamps"><button type="button" data-layout="one" aria-pressed="true">One lamp</button><button type="button" data-layout="row" aria-pressed="false">Two in a row</button><button type="button" data-layout="side" aria-pressed="false">Side by side</button></div>
+    <p class="ci-tip">Tap a lamp to unscrew it. Real lamps resist more as they heat up; these stay at 15 ohms. Never try this with a wall socket.</p>
+  </div>
+</figure>
+<script>
+  import { CELL, RATED, SAFE_CELLS, burn, cellX, lampAt, solve, wires, BASELINE, type Circuit, type Layout } from '../../lib/models/circuit';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const num = (n: number) => String(Math.round(n * 100) / 100);
+
+  document.querySelectorAll<HTMLElement>('[data-model=circuit]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const input = $<HTMLInputElement>('[data-in]'), status = $<HTMLElement>('[data-status]'), go = $<HTMLButtonElement>('[data-go]'), gate = $<SVGGElement>('[data-switch]');
+    const lamps = [...root.querySelectorAll<SVGGElement>('[data-lamp]')], flows = [...root.querySelectorAll<SVGPathElement>('[data-flow]')];
+    let c: Circuit = { cells: 2, on: false, layout: 'one', lamps: ['in', 'in'] }, line = 'The loop has a gap, so nothing flows. Close the switch.';
+    let speed: number[] = flows.map(() => 0), shift = flows.map(() => 0), raf = 0, last = 0, seen = true;
+    const count = () => (c.layout === 'one' ? 1 : 2), shown = () => c.lamps.slice(0, count()), blown = () => shown().includes('blown');
+    const out = (k: string, v: string) => { $<HTMLElement>(`[data-out=${k}]`).textContent = v; };
+
+    function draw() {
+      const now = solve(c), path = wires(c.layout, c.cells), lit = now.total > 0;
+      Object.entries(path).forEach(([k, d]) => { $(`[data-wire=${k}]`).setAttribute('d', d); $(`[data-flow=${k}]`).setAttribute('d', d); });
+      root.querySelectorAll<SVGGElement>('[data-cell]').forEach((el, i) => { el.style.display = i < c.cells ? '' : 'none'; if (i < c.cells) el.setAttribute('transform', `translate(${cellX(i, c.cells)} ${BASELINE})`); });
+      speed = flows.map((el) => (el.dataset.flow === 'upper' ? now.amps[0] : el.dataset.flow === 'lower' ? now.amps[1] ?? 0 : now.total));
+      flows.forEach((el, i) => { el.style.opacity = speed[i] > 0 ? '1' : '0'; });
+      lamps.forEach((el, i) => {
+        const at = lampAt(c.layout, i), state = c.lamps[i], power = (now.volts[i] ?? 0) * (now.amps[i] ?? 0), glow = Math.sqrt(power / 2.4);
+        el.style.display = i < count() ? '' : 'none'; el.setAttribute('transform', `translate(${at.x} ${at.y})`);
+        el.classList.toggle('out', state === 'out'); el.classList.toggle('blown', state === 'blown'); el.classList.toggle('lit', power > 0);
+        el.querySelector('.ci-glow')!.setAttribute('opacity', num(glow)); el.querySelector('.ci-hot')!.setAttribute('opacity', num(glow * .9));
+        el.setAttribute('aria-label', `${count() > 1 ? `Lamp ${i + 1}` : 'Lamp'}, ${state === 'out' ? 'unscrewed. Screw it in' : state === 'blown' ? 'burnt out. Change it' : `${power > 0 ? 'lit' : 'dark'}. Unscrew it`}`);
+      });
+      root.classList.toggle('on', c.on); gate.setAttribute('aria-label', c.on ? 'Switch, closed. Open it' : 'Switch, open. Close it');
+      out('cells', String(c.cells)); out('volts', `${num(now.push)} V`); out('amps', `${num(now.total)} A`); out('watts', `${num(now.watts)} W`);
+      input.value = String(c.cells); input.setAttribute('aria-valuetext', `${c.cells} ${c.cells === 1 ? 'battery' : 'batteries'}, ${num(now.push)} volts`);
+      root.querySelectorAll<HTMLElement>('[data-layout]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layout === c.layout)));
+      go.textContent = blown() ? (shown().filter((l) => l === 'blown').length > 1 ? 'Change the lamps' : 'Change the lamp') : c.on ? 'Open the switch' : 'Close the switch';
+      if (status.textContent !== line) status.textContent = line;
+      if (lit && seen && !calm.matches && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }
+    // The dashes drift faster when more current flows.
+    function tick(t: number) {
+      const dt = Math.min(50, t - last) / 1000; last = t; raf = 0;
+      flows.forEach((el, i) => { if (speed[i]) { shift[i] = (shift[i] + speed[i] * 260 * dt) % 34; el.style.strokeDashoffset = String(-shift[i]); } });
+      if (seen && !calm.matches && speed.some(Boolean)) raf = requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) draw(); }).observe(root);
+
+    /** Apply a change, let lamps burn out, then say what happened. */
+    function change(next: Partial<Circuit>, say: (flowing: boolean) => string) {
+      const before = { ...c, ...next }; c = burn(before);
+      if (c.lamps.some((l, i) => l !== before.lamps[i])) {
+        const many = shown().filter((l) => l === 'blown').length > 1;
+        line = `${num(c.cells * CELL)} V is too much for ${many ? `${RATED} V lamps` : `a ${RATED} V lamp`}. The thin wire inside melted${many ? '' : ' and left a gap'}.`;
+      } else line = say(solve(c).total > 0);
+      draw();
+    }
+    const missing = () => (shown().includes('blown') ? 'A burnt lamp is a gap too. Change it first.' : 'There is still a gap where the lamp was. Tap it to screw it back in.');
+    const flip = () => change({ on: !c.on }, (f) => (f ? `The loop is complete. Current flows and the ${count() > 1 ? 'lamps light' : 'lamp lights'}.` : c.on ? missing() : 'One gap anywhere in the loop stops the flow.'));
+    const mend = () => { const cells = Math.min(c.cells, SAFE_CELLS), fewer = cells < c.cells; change({ cells, lamps: c.lamps.map((l) => (l === 'blown' ? 'in' : l)) as Circuit['lamps'] }, () => (fewer ? `New lamp in, and back to ${cells} batteries. ${RATED} V is the most it can take.` : 'New lamp in.')); };
+    const twist = (i: number) => {
+      if (c.lamps[i] === 'blown') return mend();
+      const lamp = c.lamps[i] === 'in' ? 'out' : 'in', lampsNext = c.lamps.map((l, k) => (k === i ? lamp : l)) as Circuit['lamps'];
+      change({ lamps: lampsNext }, (f) => (lamp === 'in' ? (f ? 'Screwed back in. The gap is closed.' : c.on ? missing() : 'Screwed back in. The switch is still open.')
+        : !c.on ? 'Unscrewed. That makes a second gap in the loop.' : c.layout === 'row' ? 'In a row there is only one loop. Take out one lamp and both go dark.'
+        : f ? 'The other lamp has its own loop, so it stays lit. Homes are wired this way.' : 'No lamp, no loop. Nothing flows.'));
+    };
+    go.addEventListener('click', () => (blown() ? mend() : flip()));
+    input.addEventListener('input', () => { const was = c.cells, cells = Number(input.value); if (cells === was) return; change({ cells }, (f) => (f ? (cells > was ? `More push, so more flow. ${count() > 1 ? 'The lamps shine' : 'The lamp shines'} brighter.` : `Less push, so less flow. ${count() > 1 ? 'The lamps dim' : 'The lamp dims'}.`) : `${cells} ${cells === 1 ? 'battery pushes' : 'batteries push'} with ${num(cells * CELL)} V, but a gap stops the flow.`)); });
+    root.querySelectorAll<HTMLElement>('[data-layout]').forEach((b) => b.addEventListener('click', () => {
+      const layout = b.dataset.layout as Layout; if (layout === c.layout) return;
+      change({ layout, lamps: ['in', 'in'] }, (f) => (!f ? 'New loop, same open switch. Close it to see.' : layout === 'one' ? 'One lamp, one loop. It gets the full push.' : layout === 'row' ? 'Two lamps share the push, and less current flows. Both are dimmer.' : 'Each lamp gets the full push. Together they drain the battery twice as fast as one lamp.'));
+    }));
+    [[gate, flip] as const, ...lamps.map((el, i) => [el, () => twist(i)] as const)].forEach(([el, act]) => {
+      el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.addEventListener('click', act);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    });
+    draw(); root.dataset.ready = '';
+  });
+</script>
+<style>
+.ci { display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr); gap: var(--s4); align-items: start; margin: 0 0 var(--s5); }
+.ci-stage { background: #2a2521; border-radius: 2px; }
+.ci svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.ci-wire path, .ci-lever { fill: none; stroke: #b5714a; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
+.ci-flow path { fill: none; stroke: #fff0cc; stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 14 20; opacity: 0; }
+.ci-cell { fill: #4a433d; stroke: #8f8478; stroke-width: 2; } .ci-band { fill: #d9a35c; } .ci-cap { fill: #c9beb0; } .ci-plus { stroke: #2a2521; stroke-width: 3; fill: none; }
+.ci-post { fill: #e9dfd0; } .ci-lever { stroke: #e9dfd0; stroke-width: 10; transform-origin: 90px 358px; transform: rotate(-42deg); transition: transform 160ms ease-out; }
+.on .ci-lever { transform: none; }
+.ci-hit { fill: transparent; } .ci-lamp, .ci-switch { cursor: pointer; outline: none; }
+.ci-lamp:focus-visible > .ci-hit, .ci-switch:focus-visible .ci-hit { stroke: #fff; stroke-width: 4; }
+.ci-glow { pointer-events: none; transition: opacity 180ms ease-out; } .ci-hot { fill: #ffe2a3; transition: opacity 180ms ease-out; }
+.ci-glass { fill: rgb(233 223 208 / .1); stroke: #e9dfd0; stroke-width: 3; }
+.ci-wick { fill: none; stroke: #b9ab99; stroke-width: 2.5; stroke-linejoin: round; } .lit .ci-wick { stroke: #a34a12; } .broken, .blown .ci-wick:not(.broken) { display: none; } .blown .broken { display: inline; }
+.blown .ci-glass { fill: rgb(10 8 7 / .7); }
+.ci-screw { fill: #a99c8d; stroke: #5b5148; stroke-width: 2; } .ci-holder { fill: #e9dfd0; }
+.ci-bulb { transition: transform 200ms ease-out; } .out .ci-bulb { transform: translate(20px, -20px) rotate(20deg); }
+.ci-side { font-family: var(--sans); }
+.ci-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: 0 0 var(--s2); text-wrap: pretty; }
+.ci button { cursor: pointer; }
+.ci .ci-go { display: block; width: 100%; min-height: 52px; margin-bottom: var(--s2); border: 0; border-radius: 2px; font: 650 1.15rem/1 var(--sans); background: var(--accent); color: var(--on-accent); transition: transform 120ms ease-out; } .ci .ci-go:active { transform: scale(.98); }
+.ci-row { display: block; } .ci-row span { display: flex; justify-content: space-between; font: 700 .95rem var(--sans); color: var(--muted); } .ci-row output { color: var(--ink); }
+.ci input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.ci-sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: 0 0 var(--s1); }
+.ci-sums dt { font: 600 .95rem/1.2 var(--sans); color: var(--muted); } .ci-sums dd { margin: 0; font: 650 1.25rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.ci-seg { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
+.ci-seg button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t0) var(--sans); opacity: .75; }
+.ci-seg button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.ci-tip { font-size: .95rem; line-height: 1.45; color: var(--muted); margin: var(--s1) 0 0; }
+@media (max-width: 760px) { .ci { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .ci-status { font-size: 1.45rem; min-height: 3.5em; margin-bottom: var(--s1); } .ci-seg { gap: 0 var(--s2); } }
+@media (prefers-reduced-motion: reduce) { .ci *, .ci .ci-go { transition: none; } }
+</style>
