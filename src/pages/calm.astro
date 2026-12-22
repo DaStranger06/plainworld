@@ -192,6 +192,9 @@ const calmLd = [
         </form>
         <p class="tool-note">Nothing is saved or sent.</p>
 
+        <h2 id="h-reset">Stuck or scattered?</h2>
+        <a class="share-fact calm-reset" href="/reset/">Open Reset</a>
+        <p class="tool-note">Start a task, restart after a lost day, read one paragraph at a time, or practise tracing.</p>
         <details class="why">
           <summary>Why these tools</summary>
           <p><b>Breathing.</b> A 2023 review of randomised trials found that guided breathing went along with a little less stress, anxiety and low mood than in control groups. The effects were small and varied between studies (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/" rel="noopener">Fincham and others, 2023</a>). In a 2023 trial, five minutes a day of cyclic sighing (the Sigh pattern) lifted mood more than mindfulness meditation over a month, and both lowered anxiety about equally (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947" rel="noopener">Balban and others, 2023</a>). It may help you feel calmer. It is not a treatment.</p>
@@ -274,6 +277,7 @@ const calmLd = [
   .calm.breathing * { animation-play-state: paused !important; }
   .calm.breathing .breathe { background: rgb(24 20 17 / 0.72); }
   .breathe-stop { position: absolute; top: 4%; right: 3%; pointer-events: auto; min-height: 44px; min-width: 64px; padding: 0 1rem; border: 1px solid rgb(255 248 224 / 0.6); border-radius: 999px; background: rgb(24 20 17 / 0.6); color: #fff8e0; font: 600 0.95rem/1 var(--sans); cursor: pointer; }
+  .calm-reset { display: inline-flex; align-items: center; text-decoration: none; }
   .calm-tools .why { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 0.4rem; font: 400 0.95rem/1.55 var(--sans); }
   .calm-tools .why summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; cursor: pointer; }
   .calm-tools .why p { margin: 0.6rem 0; color: var(--ink-2); }

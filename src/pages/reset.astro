@@ -1,0 +1,348 @@
+---
+// Reset: small tools for an anxious, stuck or scattered moment. One tool on screen at a time,
+// each finishable in five minutes or less, with the way out always visible. Plain HTML, CSS and JS:
+// it works offline once loaded. Nothing typed here leaves the device (see /privacy/).
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { breadcrumbLd } from '../lib/schema';
+import { SHAPES, SHAPE_NAMES } from '../lib/trace';
+const guides = (await getCollection('basics')).map((g) => ({ t: g.data.title, u: `/basics/${g.id}/` })).sort((a, b) => a.t.localeCompare(b.t));
+---
+<Base nativeScroll title="Reset: small tools for when you're anxious, stuck or can't focus" description="Free, private tools that take five minutes or less: a calm breathing guide, a tiny task starter, a kind restart after a lost day, a one-paragraph reading trainer and tracing practice." jsonLd={[breadcrumbLd(Astro.site, [{ label: 'Home', href: '/' }, { label: 'Hideout', href: '/calm/' }, { label: 'Reset', href: '/reset/' }])]}>
+  <div class="wrap reset">
+    <a hidden id="r-base" href="/">home</a>
+    <a class="r-back" href="#" data-home hidden>← All tools</a>
+
+    <section class="r-view" data-view="start" aria-labelledby="h-start">
+      <h1 id="h-start">How are you right now?</h1>
+      <div class="r-moods">
+        <a class="r-mood" href="/calm/#calm-now"><b>Anxious</b><span>Calm down now: 5 minutes of slow breathing</span></a>
+        <a class="r-mood" href="#starter"><b>Can't start</b><span>Find the tiny first step</span></a>
+        <a class="r-mood" href="#reader"><b>Can't focus</b><span>Read one paragraph at a time</span></a>
+      </div>
+      <p class="r-more">Also here: <a href="#restart">Forgive and restart</a> · <a href="#trace">Tracing practice</a></p>
+      <p class="r-fine">Nothing you choose here is stored.</p>
+    </section>
+
+    <section class="r-view" data-view="starter" aria-labelledby="h-starter" hidden>
+      <h1 id="h-starter">Tiny task starter</h1>
+      <form class="r-steps" id="starter-form" autocomplete="off">
+        <div class="r-step" data-step="0">
+          <label for="st-task">What do you need to do?</label>
+          <input id="st-task" maxlength="120" placeholder="e.g. Write my essay" />
+          <button type="button" class="btn" data-next>Next</button>
+        </div>
+        <div class="r-step" data-step="1" hidden>
+          <label for="st-first">What's the smallest first thing your hands would do?</label>
+          <p class="r-hint">Something you could do in two minutes. "Open the document" beats "start writing".</p>
+          <input id="st-first" maxlength="120" placeholder="e.g. Open the document" />
+          <button type="button" class="btn" data-next>Next</button>
+        </div>
+        <div class="r-step" data-step="2" hidden>
+          <p class="r-label" id="st-plan-l">Make a plan: when will you do it?</p>
+          <p class="r-plan"><label for="st-when">If it's</label> <input id="st-when" maxlength="60" placeholder="10am, or after lunch" aria-describedby="st-plan-l" /> <span>then I</span> <b id="st-then"></b>.</p>
+          <div class="r-row">
+            <button type="button" class="btn" id="st-go">Just start: 2 minutes</button>
+            <button type="button" class="btn btn-line" id="st-save">Save this plan</button>
+          </div>
+          <p class="r-fine" id="st-saved" role="status">Nothing is kept unless you press Save. Saved plans stay on this device.</p>
+        </div>
+        <div class="r-step r-timer" data-step="3" hidden>
+          <p class="r-big" id="st-clock" aria-live="off">2:00</p>
+          <p id="st-doing"></p>
+          <div class="r-row"><button type="button" class="btn btn-line" id="st-stop">Stop</button></div>
+          <p class="r-done" id="st-done" role="status" hidden>You started. Keep going if you like, or stop here. Both count.</p>
+        </div>
+      </form>
+      <ul class="r-saved" id="st-list" aria-label="Saved plans"></ul>
+      <details class="why"><summary>Why this works</summary>
+        <p>Breaking a task into a tiny physical first step, and tying it to a time ("if it's 10am, then I open the file"), is called an implementation intention. The evidence is <strong>mixed</strong>: one trial with 177 students found that planning this way did not reduce procrastination over three weeks (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5608091" rel="noopener">Gustavson and Miyake, 2017</a>). A review of 12 trials found psychological help for procrastination has small benefits overall (<a href="https://www.frontiersin.org/article/10.3389/fpsyg.2018.01588/full" rel="noopener">Rozental and others, 2018</a>). Treat it as something to try, not a fix.</p>
+      </details>
+    </section>
+
+    <section class="r-view" data-view="restart" aria-labelledby="h-restart" hidden>
+      <h1 id="h-restart">Forgive and restart</h1>
+      <p class="r-lead">For after a day that got away from you. Three short answers.</p>
+      <form class="r-steps" id="rs-form" autocomplete="off">
+        <div class="r-step" data-step="0">
+          <label for="rs-what">What happened? Just the facts, no judging.</label>
+          <textarea id="rs-what" maxlength="300" rows="3" placeholder="e.g. I meant to study but scrolled until evening."></textarea>
+          <button type="button" class="btn" data-next>Next</button>
+        </div>
+        <div class="r-step" data-step="1" hidden>
+          <label for="rs-kind">Write one kind sentence to yourself, as you would to a friend.</label>
+          <textarea id="rs-kind" maxlength="200" rows="2" placeholder="e.g. That happens. Tomorrow is a fresh go."></textarea>
+          <button type="button" class="btn" data-next>Next</button>
+        </div>
+        <div class="r-step" data-step="2" hidden>
+          <label for="rs-next">What's the next small step?</label>
+          <input id="rs-next" maxlength="120" placeholder="e.g. Put my books on the desk tonight" />
+          <button type="button" class="btn" data-next>Done</button>
+        </div>
+        <div class="r-step" data-step="3" hidden>
+          <p class="r-kind" id="rs-kind-out"></p>
+          <p>Next: <b id="rs-next-out"></b></p>
+          <div class="r-row"><a class="btn" id="rs-start" href="#starter">Start it now</a><a class="btn btn-line" href="#" data-home>Close</a></div>
+        </div>
+      </form>
+      <p class="r-fine">Nothing here is saved or sent. Closing the page clears it.</p>
+      <details class="why"><summary>Why this works</summary>
+        <p>In a study of 134 first-year students, those who forgave themselves for putting off revision procrastinated less before their next exams (<a href="https://bps.org.uk/research-digest/cure-procrastination-forgive-yourself" rel="noopener">Wohl, Pychyl and Bennett, 2010</a>). Across four groups of people, being kind to yourself went along with less stress linked to procrastination (<a href="https://eprints.whiterose.ac.uk/91791/" rel="noopener">Sirois, 2014</a>). Both studies <strong>observed a link</strong>; neither proves that self-forgiveness causes the change.</p>
+      </details>
+    </section>
+
+    <section class="r-view" data-view="reader" aria-labelledby="h-reader" hidden>
+      <h1 id="h-reader">Reading trainer</h1>
+      <div id="rd-setup">
+        <label for="rd-guide">Pick a Sekai guide</label>
+        <select id="rd-guide"><option value="">Choose a guide</option>{guides.map((g) => <option value={g.u}>{g.t}</option>)}</select>
+        <label for="rd-text">Or paste your own text</label>
+        <textarea id="rd-text" rows="5" maxlength="20000" placeholder="Paste a few paragraphs"></textarea>
+        <button type="button" class="btn" id="rd-begin">Begin</button>
+        <p class="r-fine" id="rd-msg" role="status"></p>
+      </div>
+      <div id="rd-run" hidden>
+        <p class="r-count" id="rd-count"></p>
+        <p class="r-para" id="rd-para" tabindex="-1"></p>
+        <button type="button" class="btn btn-line r-say" id="rd-say" hidden>Read it to me</button>
+        <label for="rd-recap">In one line, in your own words: what did that say?</label>
+        <input id="rd-recap" maxlength="160" />
+        <div class="r-row"><button type="button" class="btn" id="rd-next">Next paragraph</button><button type="button" class="btn btn-line" id="rd-end">Stop here</button></div>
+        <p class="r-note">Drifted off? That's normal. Read it once more, slowly, then try the line.</p>
+      </div>
+      <div id="rd-done" hidden>
+        <p class="r-big">Done.</p>
+        <p>Your lines, as a summary:</p>
+        <ol id="rd-lines"></ol>
+        <a class="btn btn-line" href="#" data-home>Close</a>
+      </div>
+      <p class="r-fine">Five paragraphs at a time. Your text and lines stay in this tab and are cleared when you leave.</p>
+      <details class="why"><summary>Why this works</summary>
+        <p>Minds drift while reading far more than people notice: studies that stop readers at random moments estimate it happens about 20 to 40% of the time (<a href="https://par.nsf.gov/servlets/purl/10284391" rel="noopener">Mills and others, 2020</a>, summing up earlier studies). Putting each paragraph into your own words is a form of retrieval practice, and it gives you a moment to notice you drifted and go back.</p>
+      </details>
+    </section>
+
+    <section class="r-view" data-view="trace" aria-labelledby="h-trace" hidden>
+      <h1 id="h-trace">Tracing practice</h1>
+      <div class="views" role="group" aria-label="Shape" id="tr-shapes">
+        {SHAPES.map((s, i) => <button type="button" data-shape={s} aria-pressed={i === 0 ? 'true' : 'false'}>{SHAPE_NAMES[s]}</button>)}
+      </div>
+      <canvas id="tr-canvas" width="600" height="360" aria-label="Tracing area. Follow the pale guide with your finger, mouse or pen."></canvas>
+      <div class="r-row"><button type="button" class="btn btn-line" id="tr-clear">Clear</button><p class="r-score" id="tr-score" role="status">Follow the guide from end to end.</p></div>
+      <p class="r-fine" id="tr-left">Sessions last 3 minutes.</p>
+      <figure class="r-trend" id="tr-trend" hidden><svg viewBox="0 0 300 80" role="img" aria-labelledby="tr-trend-cap"><polyline id="tr-line" fill="none" stroke="currentColor" stroke-width="2" /></svg><figcaption id="tr-trend-cap"></figcaption></figure>
+      <p class="r-fine">Scores stay on this device.</p>
+      <details class="why"><summary>Why this works</summary>
+        <p>In a 2021 study, people who could see their own trace as they drew improved their accuracy more than people whose trace faded (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8405669" rel="noopener">Unell and others, Scientific Reports</a>). So your line stays on screen. The score is the average distance from the guide: lower means steadier.</p>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    import { path, score, coverage, W, H, type Pt, type Shape } from '../lib/trace';
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const BASE = new URL($<HTMLAnchorElement>('r-base').href).pathname;
+
+    // Views: one tool at a time, chosen by the address (#starter, #restart, #reader, #trace).
+    const views = [...document.querySelectorAll<HTMLElement>('[data-view]')];
+    const back = document.querySelector<HTMLAnchorElement>('.r-back')!;
+    const show = () => {
+      const id = location.hash.slice(1) || 'start';
+      const v = views.find((x) => x.dataset.view === id) ? id : 'start';
+      views.forEach((x) => (x.hidden = x.dataset.view !== v));
+      back.hidden = v === 'start';
+      document.querySelector<HTMLElement>(`[data-view="${v}"] h1`)?.focus({ preventScroll: true });
+      if (v === 'trace') drawGuide();
+    };
+    document.querySelectorAll<HTMLAnchorElement>('[data-home]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', location.pathname); show(); }));
+    addEventListener('hashchange', show);
+    document.querySelectorAll('h1').forEach((h) => h.setAttribute('tabindex', '-1'));
+
+    // Step forms: each "Next" reveals the next question.
+    const stepper = (form: HTMLElement, onStep?: (i: number) => void) => {
+      const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+      const go = (i: number) => { steps.forEach((s, k) => (s.hidden = k !== i)); onStep?.(i); steps[i].querySelector<HTMLElement>('input, textarea, button')?.focus(); };
+      steps.forEach((s, i) => s.querySelector('[data-next]')?.addEventListener('click', () => {
+        const f = s.querySelector<HTMLInputElement>('input, textarea');
+        if (f && !f.value.trim()) { f.focus(); return; }
+        go(i + 1);
+      }));
+      form.addEventListener('submit', (e) => e.preventDefault());
+      return go;
+    };
+
+    // Tiny task starter
+    const stGo = stepper($('starter-form'), (i) => { if (i === 2) $('st-then').textContent = ($<HTMLInputElement>('st-first').value.trim() || 'start').replace(/^./, (c) => c.toLowerCase()); });
+    let stTimer = 0;
+    const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    $('st-go').addEventListener('click', () => {
+      stGo(3); $('st-doing').textContent = $<HTMLInputElement>('st-first').value.trim(); $('st-done').hidden = true;
+      const end = Date.now() + 120000; clearInterval(stTimer);
+      const tick = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); $('st-clock').textContent = clock(s); if (!s) { clearInterval(stTimer); $('st-done').hidden = false; $('st-stop').textContent = 'Close'; } };
+      tick(); stTimer = window.setInterval(tick, 1000);
+    });
+    $('st-stop').addEventListener('click', () => { clearInterval(stTimer); $('st-stop').textContent = 'Stop'; stGo(2); });
+    type Plan = { task: string; first: string; when: string };
+    const KEY = 'pw-plans';
+    const plans = (): Plan[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+    const paintPlans = () => {
+      const ul = $('st-list'); ul.textContent = '';
+      plans().forEach((p, i) => {
+        const li = document.createElement('li'); const t = document.createElement('span');
+        t.textContent = `${p.task}: if it's ${p.when || 'time'}, then I ${p.first.toLowerCase()}.`;
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'r-x'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove plan: ${p.task}`);
+        x.addEventListener('click', () => { const all = plans(); all.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(all)); paintPlans(); });
+        li.append(t, x); ul.append(li);
+      });
+    };
+    $('st-save').addEventListener('click', () => {
+      const p = { task: $<HTMLInputElement>('st-task').value.trim(), first: $<HTMLInputElement>('st-first').value.trim(), when: $<HTMLInputElement>('st-when').value.trim() };
+      try { localStorage.setItem(KEY, JSON.stringify([p, ...plans()].slice(0, 10))); $('st-saved').textContent = 'Saved on this device.'; } catch { $('st-saved').textContent = "Couldn't save in this browser."; }
+      paintPlans();
+    });
+    paintPlans();
+
+    // Forgive and restart: nothing is stored.
+    const rsGo = stepper($('rs-form'), (i) => {
+      if (i !== 3) return;
+      $('rs-kind-out').textContent = $<HTMLTextAreaElement>('rs-kind').value.trim();
+      $('rs-next-out').textContent = $<HTMLInputElement>('rs-next').value.trim();
+    });
+    $('rs-start').addEventListener('click', () => { $<HTMLInputElement>('st-task').value = $<HTMLInputElement>('rs-next').value.trim(); stGo(1); });
+    void rsGo;
+
+    // Reading trainer: one paragraph at a time, a line in your own words unlocks the next.
+    let paras: string[] = [], at = 0; const lines: string[] = [];
+    const synth = window.speechSynthesis;
+    if (synth) $('rd-say').hidden = false;
+    $('rd-say').addEventListener('click', () => { synth.cancel(); const u = new SpeechSynthesisUtterance(paras[at]); u.lang = 'en-GB'; synth.speak(u); });
+    const paint = () => {
+      $('rd-count').textContent = `Paragraph ${at + 1} of ${paras.length}`;
+      $('rd-para').textContent = paras[at]; $<HTMLInputElement>('rd-recap').value = '';
+      $('rd-next').textContent = at === paras.length - 1 ? 'Finish' : 'Next paragraph';
+      $('rd-para').focus();
+    };
+    const finish = () => {
+      synth?.cancel(); $('rd-run').hidden = true; $('rd-done').hidden = false;
+      const ol = $('rd-lines'); ol.textContent = ''; lines.forEach((l) => { const li = document.createElement('li'); li.textContent = l; ol.append(li); });
+    };
+    $('rd-begin').addEventListener('click', async () => {
+      const own = $<HTMLTextAreaElement>('rd-text').value.trim(); const g = $<HTMLSelectElement>('rd-guide').value;
+      $('rd-msg').textContent = '';
+      if (own) paras = own.split(/\n\s*\n|\n/).map((p) => p.trim()).filter((p) => p.split(/\s+/).length > 4);
+      else if (g) {
+        $('rd-msg').textContent = 'Opening the guide…';
+        try {
+          const html = await (await fetch(BASE.replace(/\/$/, '') + g)).text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          paras = [...doc.querySelectorAll('.prose p, .prose li')].map((n) => n.textContent!.trim()).filter((p) => p.split(/\s+/).length > 6);
+        } catch { paras = []; }
+      }
+      if (!paras.length) { $('rd-msg').textContent = 'Pick a guide or paste a few sentences first.'; return; }
+      paras = paras.slice(0, 5); // five paragraphs keeps a session to about five minutes
+      at = 0; lines.length = 0; $('rd-setup').hidden = true; $('rd-run').hidden = false; paint();
+    });
+    $('rd-next').addEventListener('click', () => {
+      const v = $<HTMLInputElement>('rd-recap').value.trim();
+      if (v.split(/\s+/).filter(Boolean).length < 2) { $<HTMLInputElement>('rd-recap').focus(); $('rd-recap').setAttribute('placeholder', 'A few words is enough'); return; }
+      lines.push(v); synth?.cancel();
+      if (++at >= paras.length) finish(); else paint();
+    });
+    $('rd-end').addEventListener('click', finish);
+
+    // Tracing practice
+    const cv = $<HTMLCanvasElement>('tr-canvas'); const ctx = cv.getContext('2d')!;
+    let shape: Shape = 'line', guide: Pt[] = path('line'), trace: Pt[] = [], drawing = false, sessionEnd = 0, sessionScores: number[] = [];
+    const ink = () => getComputedStyle(cv).color;
+    const fit = () => { const r = cv.getBoundingClientRect(); const k = devicePixelRatio || 1; cv.width = Math.round(r.width * k); cv.height = Math.round(r.width * (H / W) * k); };
+    function drawGuide() {
+      fit(); const s = cv.width / W; ctx.setTransform(s, 0, 0, s, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = ink(); ctx.globalAlpha = 0.18; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); guide.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = 4;
+      if (trace.length) { ctx.beginPath(); trace.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+    }
+    const at2 = (e: PointerEvent): Pt => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; trace = [at2(e)];
+      if (!sessionEnd || Date.now() > sessionEnd) { sessionEnd = Date.now() + 180000; sessionScores = []; }
+      drawGuide();
+    });
+    cv.addEventListener('pointermove', (e) => { if (!drawing) return; for (const ev of (e.getCoalescedEvents?.() || [e])) trace.push(at2(ev)); drawGuide(); });
+    const end = () => {
+      if (!drawing) return; drawing = false;
+      if (trace.length < 15 || coverage(trace, guide) < 0.6) { $('tr-score').textContent = 'Try going from one end of the guide to the other.'; return; }
+      const d = score(trace, guide); sessionScores.push(d);
+      $('tr-score').textContent = `Average distance from the guide: ${d.toFixed(1)}. Lower is steadier.`;
+      const left = Math.max(0, Math.round((sessionEnd - Date.now()) / 1000));
+      if (!left) saveSession(); else $('tr-left').textContent = `${clock(left)} left in this session.`;
+    };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    const TKEY = 'pw-trace';
+    const history2 = (): { d: string; s: number }[] => { try { return JSON.parse(localStorage.getItem(TKEY) || '[]'); } catch { return []; } };
+    function saveSession() {
+      const avg = sessionScores.reduce((a, b) => a + b, 0) / sessionScores.length;
+      const all = [...history2(), { d: new Date().toISOString().slice(0, 10), s: Math.round(avg * 10) / 10 }].slice(-30);
+      try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch {}
+      $('tr-left').textContent = `Session done. Your average: ${avg.toFixed(1)}. Start again any time.`;
+      sessionEnd = 0; paintTrend();
+    }
+    function paintTrend() {
+      const all = history2(); if (all.length < 2) return;
+      const max = Math.max(...all.map((x) => x.s)) || 1;
+      $('tr-line').setAttribute('points', all.map((x, i) => `${(i / (all.length - 1)) * 300},${76 - (x.s / max) * 70}`).join(' '));
+      $('tr-trend-cap').textContent = `Your last ${all.length} sessions. Average distance went from ${all[0].s} to ${all[all.length - 1].s} (lower is steadier).`;
+      $('tr-trend').hidden = false;
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-shape]').forEach((b) => b.addEventListener('click', () => {
+      shape = b.dataset.shape as Shape; guide = path(shape); trace = [];
+      document.querySelectorAll('[data-shape]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawGuide();
+    }));
+    $('tr-clear').addEventListener('click', () => { trace = []; drawGuide(); });
+    addEventListener('resize', () => { if (!$('tr-canvas').closest<HTMLElement>('[data-view]')!.hidden) drawGuide(); });
+    paintTrend();
+    show();
+  </script>
+
+  <style>
+    /* Calm page: muted amber for what you press, no red. */
+    .reset { --accent: #8a5a1f; --on-accent: #fff8ec; }
+    :root[data-theme='dark'] .reset { --accent: #d8b27a; --on-accent: #231d17; --card: #2f2a26; }
+    .r-say { margin-bottom: 1.2rem; }
+    .reset { max-width: 40rem; padding-block: 2rem 4rem; font: 400 1.05rem/1.55 var(--sans); }
+    .reset h1 { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 1.2rem; outline: none; }
+    .r-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.5rem; color: var(--muted); }
+    .r-moods { display: grid; gap: 0.8rem; }
+    .r-mood { display: grid; gap: 0.2rem; padding: 1.1rem 1.3rem; min-height: 64px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-decoration: none; }
+    .r-mood b { font-size: 1.35rem; }
+    .r-mood span { color: var(--muted); }
+    .r-mood:hover, .r-mood:focus-visible { border-color: var(--ink); }
+    .r-more { margin-top: 1.6rem; }
+    .r-more a { display: inline-flex; align-items: center; min-height: 44px; }
+    .r-fine { font-size: 0.88rem; color: var(--muted); }
+    .r-lead { color: var(--muted); }
+    .r-steps label, .r-label, #rd-setup label, #rd-run label { display: block; font-weight: 650; font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .reset input:not([type]), .reset textarea, .reset select { width: 100%; min-height: 48px; font: inherit; padding: 0.6rem 0.8rem; margin-bottom: 0.9rem; border: 1px solid var(--muted); border-radius: 10px; background: var(--paper); color: var(--ink); }
+    .r-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
+    .r-plan label { display: inline; font-weight: 400; font-size: 1rem; margin: 0; }
+    .r-plan input:not([type]) { width: auto; flex: 1 1 10rem; margin: 0; }
+    .r-hint { color: var(--muted); margin-top: -0.2rem; }
+    .r-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.6rem; }
+    .r-big { font: 600 clamp(3rem, 14vw, 5rem)/1 var(--sans); font-variant-numeric: tabular-nums; margin: 0.5rem 0; }
+    .r-saved { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.4rem; }
+    .r-saved li { display: flex; gap: 0.8rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 0.4rem; }
+    .r-x { min-height: 44px; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+    .r-kind { font: 500 1.4rem/1.4 var(--serif); }
+    .r-count { color: var(--muted); font-size: 0.9rem; }
+    .r-para { font: 400 1.2rem/1.7 var(--serif); outline: none; }
+    .r-note { color: var(--muted); font-size: 0.92rem; }
+    .why { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+    .why summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; cursor: pointer; }
+    #tr-canvas { display: block; width: 100%; aspect-ratio: 600 / 360; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); touch-action: none; cursor: crosshair; }
+    #tr-shapes { margin-bottom: 0.8rem; }
+    .r-score { margin: 0; }
+    .r-trend { margin: 1rem 0 0; color: var(--ink); }
+    .r-trend svg { width: 100%; max-width: 300px; height: auto; display: block; }
+    .r-trend figcaption { font-size: 0.88rem; color: var(--muted); }
+  </style>
+</Base>
