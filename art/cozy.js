@@ -1,7 +1,7 @@
 // Hideout, Cozy room (draft 2): a small room on a rainy night, seen in depth. The back wall holds a
 // deep window onto a dark valley; the left wall runs towards you with a bookcase; a wingback chair
 // sits under a floor lamp; a wood stove burns on the right; the cat sleeps on the rug; a low table
-// in the foreground holds a mug and an open book. Flat gouache shapes with no outlines. Light is
+// in the foreground holds an open book and the live mug. Flat gouache shapes with no outlines. Light is
 // laid into surfaces as soft blurred shapes, never as halo circles. Original art.
 // Units are 960 x 540 (the canvas is scaled 2x).
 const c = document.getElementById('scene'), x = c.getContext('2d'); const P = painter(x, 2207);
@@ -139,8 +139,6 @@ x.fillStyle = '#7a5a3a'; x.beginPath(); x.ellipse(SX + 96, 272, 18, 12, 0, 0, 7)
 P.stroke(curve([[SX + 83, 264], [SX + 96, 248], [SX + 109, 264]]), '#3a2a1c', 2.2, 2.2); P.stroke([[SX + 114, 270], [SX + 127, 262]], '#7a5a3a', 4, 2);
 lightShape([[SX - 70, BB + 6], [SX + 200, BB + 6], [SX + 300, 520], [SX - 180, 520]], 'rgba(226,120,52,.20)', 28);
 lightShape([[SX - 60, 200], [SX + 190, 200], [SX + 190, BB], [SX - 60, BB]], 'rgba(226,120,52,.10)', 30);
-poly([[SX + 150, 368], [SX + 200, 368], [SX + 196, 396], [SX + 154, 396]], '#6a4a2a');
-for (const [lx, ly] of [[SX + 162, 362], [SX + 182, 362], [SX + 172, 352]]) { x.fillStyle = '#5a3a22'; x.beginPath(); x.ellipse(lx, ly, 10, 6, 0, 0, 7); x.fill(); x.fillStyle = '#b08a5a'; x.beginPath(); x.ellipse(lx + 7, ly, 3, 5, 0, 0, 7); x.fill(); }
 
 // --- floor lamp and the wingback chair, in front of the bookcase
 const LX = 214, LY = 452;
@@ -187,7 +185,24 @@ for (let r = 0; r < 12; r++) P.stroke(curve([[RX - 148 + r * 12, RY + 2], [RX, R
 // the cat is drawn live on top (it breathes and purrs), only its shadow is painted
 blurred(4, () => { x.fillStyle = 'rgba(10,5,3,.35)'; x.beginPath(); x.ellipse(592, 453, 44, 8, 0, 0, 7); x.fill(); });
 
-// --- foreground: the corner of a low oak table close to you, with an open book and a mug
+// --- a willow basket of split logs beside the hearth, in reach of the stove
+{
+  const KX = 770, KY = 446;
+  blurred(4, () => { x.fillStyle = 'rgba(8,4,2,.5)'; x.beginPath(); x.ellipse(KX, KY, 36, 6, 0, 0, 7); x.fill(); });
+  x.fillStyle = '#2b1b10'; x.beginPath(); x.ellipse(KX, KY - 30, 31, 8, 0, 0, 7); x.fill();
+  for (const [lx, ly, r, w] of [[-13, -39, 8, 24], [8, -40, 8.5, 22], [-3, -50, 8, 25], [-15, -31, 8, 20], [12, -31, 8, 16]]) {
+    x.fillStyle = '#5a3a22'; x.beginPath(); x.moveTo(KX + lx, KY + ly - r); x.lineTo(KX + lx + w * .6, KY + ly - r * .72); x.lineTo(KX + lx + w * .6, KY + ly + r * .8); x.lineTo(KX + lx, KY + ly + r); x.closePath(); x.fill();
+    x.fillStyle = '#b58d5c'; x.beginPath(); x.ellipse(KX + lx, KY + ly, r * .78, r, 0, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(90,56,28,.6)'; x.lineWidth = .8; for (const q of [.35, .68]) { x.beginPath(); x.ellipse(KX + lx + .4, KY + ly, r * .78 * q, r * q, 0, 0, 7); x.stroke(); }
+  }
+  x.save(); x.beginPath(); x.moveTo(KX - 32, KY - 30); x.bezierCurveTo(KX - 14, KY - 21, KX + 14, KY - 21, KX + 32, KY - 30); x.lineTo(KX + 26, KY - 2); x.bezierCurveTo(KX + 12, KY + 4, KX - 12, KY + 4, KX - 26, KY - 2); x.closePath();
+  x.fillStyle = lin(KX - 32, 0, KX + 32, 0, [[0, '#5e4021'], [.55, '#8a6234'], [1, '#a8743c']]); x.fill(); x.clip();
+  for (let r = 0; r < 6; r++) for (let k = 0; k < 9; k++) { x.fillStyle = (r + k) % 2 ? 'rgba(40,22,8,.32)' : 'rgba(240,200,140,.14)'; x.beginPath(); x.ellipse(KX - 32 + k * 8, KY - 25 + r * 5 + Math.sin((k / 8) * Math.PI) * 5, 4.6, 2, 0, 0, 7); x.fill(); }
+  x.restore();
+  P.stroke(curve([[KX - 32, KY - 30], [KX, KY - 23], [KX + 32, KY - 30]]), '#b48850', 3.4, 3.4);
+}
+
+// --- foreground: the corner of a low oak table close to you, with an open book
 {
   const top = [[548, 540], [630, 490], [960, 490], [960, 540]];
   poly(top, lin(0, 490, 0, 540, [[0, DAY ? '#8a6040' : '#6a4228'], [1, DAY ? '#5a3a22' : '#3a2214']]));
@@ -196,18 +211,13 @@ blurred(4, () => { x.fillStyle = 'rgba(10,5,3,.35)'; x.beginPath(); x.ellipse(59
   x.restore();
   poly([[548, 540], [630, 490], [630, 497], [556, 540]], '#2a170e'); // the table's edge
   x.fillStyle = 'rgba(255,200,140,.5)'; x.fillRect(630, 490, 330, 1.6);
-  blurred(3, () => { x.fillStyle = 'rgba(15,8,4,.45)'; poly([[706, 534], [846, 532], [852, 514], [712, 512]], 'rgba(15,8,4,.4)'); x.beginPath(); x.ellipse(894, 510, 22, 5, 0, 0, 7); x.fill(); });
+  blurred(3, () => { x.fillStyle = 'rgba(15,8,4,.45)'; poly([[706, 534], [846, 532], [852, 514], [712, 512]], 'rgba(15,8,4,.4)'); });
   // open book: two pages curving up from the spine
   x.fillStyle = '#ece1ca'; x.beginPath(); x.moveTo(776, 524); x.bezierCurveTo(750, 512, 724, 512, 704, 518); x.lineTo(710, 532); x.bezierCurveTo(730, 528, 754, 528, 776, 534); x.closePath(); x.fill();
   x.fillStyle = '#dfd2b8'; x.beginPath(); x.moveTo(776, 524); x.bezierCurveTo(800, 512, 826, 512, 846, 516); x.lineTo(842, 530); x.bezierCurveTo(822, 528, 798, 528, 776, 534); x.closePath(); x.fill();
   for (let k = 0; k < 4; k++) { P.stroke(curve([[714, 520 + k * 3], [742, 516 + k * 3], [770, 522 + k * 3]]), 'rgba(80,60,40,.3)', .6, .6); P.stroke(curve([[782, 522 + k * 3], [810, 516 + k * 3], [838, 519 + k * 3]]), 'rgba(80,60,40,.3)', .6, .6); }
   P.stroke([[776, 524], [776, 534]], 'rgba(80,60,40,.4)', 1, 1);
-  // mug: glazed, with a handle and the lamp caught on its rim
-  x.fillStyle = lin(874, 0, 914, 0, [[0, '#a0463a'], [.5, '#7a2e24'], [1, '#4e1a14']]); x.beginPath(); x.moveTo(876, 474); x.lineTo(912, 474); x.lineTo(910, 506); x.bezierCurveTo(904, 512, 884, 512, 878, 506); x.closePath(); x.fill();
-  x.fillStyle = '#2a120c'; x.beginPath(); x.ellipse(894, 474, 18, 4.5, 0, 0, 7); x.fill();
-  x.fillStyle = '#5a2a18'; x.beginPath(); x.ellipse(894, 475, 15, 3, 0, 0, 7); x.fill();
-  P.stroke(curve([[911, 480], [922, 486], [920, 496], [909, 500]]), '#7a2e24', 4, 4);
-  P.stroke([[878, 476], [878, 504]], 'rgba(255,200,150,.35)', 2, 1.2);
+  // The mug is live in Cozy.astro (you can drink from it).
 }
 // a dark houseplant at the very front left, out of focus: it puts you inside the room
 blurred(5, () => {

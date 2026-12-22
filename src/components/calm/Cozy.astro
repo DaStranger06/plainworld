@@ -3,10 +3,11 @@
 // The painting comes in two lights: a grey rainy day and a lamp-lit night. Tap the window for rain
 // (the top of the window for thunder), the curtains for wind, the record player for music, the stove
 // for fire, the kettle for running water, the cat for purring and the floor lamp to switch it.
+// Things to play with (data-cozy, and data-draw where you can drag) are run by src/lib/calm-cozy.ts.
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 // ?v= changes whenever the painting is redrawn, so a cached old picture never shows under new live parts.
-const NIGHT = `${base}art/cozy-night-1920.webp?v=2`;
-const DAY = `${base}art/cozy-day-1920.webp?v=2`;
+const NIGHT = `${base}art/cozy-night-1920.webp?v=3`;
+const DAY = `${base}art/cozy-day-1920.webp?v=3`;
 // Rain on the window glass (x 436-684, y 100-300). One tile of streaks repeated down the glass, so
 // moving the layer by one tile loops with no jump (the shared fall-far and fall-near keyframes).
 let seed = 11;
@@ -29,6 +30,7 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
     <clipPath id="cz-door"><rect x="804" y="306" width="98" height="68" /></clipPath>
     <clipPath id="cz-cl"><path d="M362 84h92l2 126-14 160h-80z" /></clipPath>
     <clipPath id="cz-cr"><path d="M666 84h92v288h-80l-14-162z" /></clipPath>
+    <clipPath id="cz-behind"><path d="M360 80H600V380H407V316H387V300H360V243H385V175H360z" /></clipPath>
     <filter id="cz-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" /></filter>
     <filter id="cz-steam" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="2.2" /></filter>
     <image id="cz-n" href={NIGHT} width="960" height="540" preserveAspectRatio="none" />
@@ -52,24 +54,51 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
   <g class="cz-curtain left" clip-path="url(#cz-cl)" pointer-events="none"><use class="cz-night" href="#cz-n" /><use class="cz-day" href="#cz-d" /></g>
   <g class="cz-curtain right" clip-path="url(#cz-cr)" pointer-events="none"><use class="cz-night" href="#cz-n" /><use class="cz-day" href="#cz-d" /></g>
 
-  <!-- The cat on the rug: flat colour, no outline, breathing -->
-  <g class="cz-cat" data-sound="purr" role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
-    <ellipse cx="592" cy="438" rx="58" ry="22" fill="transparent" />
+  <!-- The same cloth drawn live, for when you pull the curtains across (shapes from src/lib/cozy.ts) -->
+  <g clip-path="url(#cz-behind)" pointer-events="none"><g class="cz-cloth left"><path data-cloth="left" /><path class="fold" /><path class="fold" /><path class="fold" /><path class="fold" /><path class="fold" /><path class="fold" /></g></g>
+  <g class="cz-cloth right" pointer-events="none"><path data-cloth="right" /><path class="fold" /><path class="fold" /><path class="fold" /><path class="fold" /><path class="fold" /><path class="fold" /></g>
+
+  <!-- The ball of wool, behind the cat or in front of it, and the thread it leaves on the rug -->
+  <path class="cz-thread" pointer-events="none" />
+  <g class="cz-ball back" pointer-events="none"><ellipse class="sh" cx="1" cy="0" rx="9" ry="2.4" /><g class="turn"><circle r="9" /><path d="M-7-4Q0-9 7-3M-8.6 1Q0-6 8.4 2M-7.4 5Q0-1 6.6 6" /><path class="lo" d="M-3-8.4Q-9 0-3 8.2M2-8.6Q-3 0 3 8.4" /></g></g>
+
+  <!-- The cat on the rug: flat colour, no outline, breathing. It wakes to watch the wool. -->
+  <g class="cz-cat" data-sound="purr" data-draw role="button" tabindex="0" aria-label="Cat purring" aria-pressed="false">
+    <ellipse cx="592" cy="437" rx="58" ry="29" fill="transparent" />
     <g class="breath">
       <path class="cz-fur" d="M560 446c-4-16 14-28 36-28 24 0 40 10 40 24 0 6-4 10-10 11h-58c-5 0-8-3-8-7z" />
       <path class="cz-stripe" d="M590 420c2 5 1 10-2 14M604 420c3 6 2 12-1 16M617 425c3 5 2 10-1 13" />
       <path class="cz-tail" d="M632 446c10 4 6 12-6 12h-52c-6 0-9-2-9-5" />
-      <path class="cz-fur" d="M548 450c-8-2-12-10-10-18l1-15 9 8c4-1 9-1 13 0l8-8 2 15c3 9-1 17-9 19z" />
-      <path class="cz-inner" d="M541 422l1-3 4 4zM567 422l-1-3-4 4z" />
-      <path class="cz-eyes" d="M545 437q3 2 6 0M557 437q3 2 6 0" />
+      <path class="cz-paw" d="M552 451c-5 0-9 2-9 4.5s4 4 9 4h12v-8z" />
+      <g class="cz-face">
+        <path class="cz-fur" d="M548 450c-8-2-12-10-10-18l1-15 9 8c4-1 9-1 13 0l8-8 2 15c3 9-1 17-9 19z" />
+        <path class="cz-inner" d="M541 422l1-3 4 4zM567 422l-1-3-4 4z" />
+        <path class="cz-eyes" d="M545 437q3 2 6 0M557 437q3 2 6 0" />
+        <g class="cz-open"><ellipse cx="548" cy="436" rx="3.4" ry="3.2" /><ellipse cx="560" cy="436" rx="3.4" ry="3.2" /><g class="cz-pupils"><ellipse cx="548" cy="436" rx="1.5" ry="2.8" /><ellipse cx="560" cy="436" rx="1.5" ry="2.8" /></g></g>
+        <path class="cz-nose" d="M552.5 441h3l-1.5 1.8z" />
+      </g>
       <path class="cz-belly" d="M572 452c14 2 34 2 52 0" />
     </g>
   </g>
+  <g class="cz-ball front" pointer-events="none"><ellipse class="sh" cx="1" cy="0" rx="9" ry="2.4" /><g class="turn"><circle r="9" /><path d="M-7-4Q0-9 7-3M-8.6 1Q0-6 8.4 2M-7.4 5Q0-1 6.6 6" /><path class="lo" d="M-3-8.4Q-9 0-3 8.2M2-8.6Q-3 0 3 8.4" /></g></g>
+
+  <!-- The book's turning leaf, and the mug of tea you can drink -->
+  <path class="cz-leaf" d="M776 524C800 512 826 512 846 516L842 530C822 528 798 528 776 534z" pointer-events="none" />
+  <g class="cz-mug" data-cozy="mug" role="button" tabindex="0" aria-label="Mug of tea: take a sip">
+    <rect x="866" y="438" width="66" height="78" fill="transparent" />
+    <ellipse class="sh" cx="896" cy="509" rx="22" ry="4" />
+    <path class="ear" d="M911 480C920 481 923 486 921 492S914 500 908 500" />
+    <path class="cup" d="M876 474H912L910 506C904 512 884 512 878 506z" /><path class="cup-d" d="M897 474H912L910 506C907 509 902 510 896 510.5z" />
+    <ellipse class="in" cx="894" cy="474" rx="18" ry="4.5" /><ellipse class="cz-tea" cx="894" cy="475" rx="15" ry="3" /><path class="shine" d="M880 480V503" />
+    <g class="cz-steam mug" filter="url(#cz-steam)"><path d="M888 468c-6-8 6-14 0-22s6-14 0-22" /><path d="M900 470c-5-7 5-12 0-19s5-12 0-19" /></g>
+  </g>
+  <rect class="cz-sleeve" x="362" y="334" width="26" height="26" pointer-events="none" />
 
   <!-- Light. Dusk lays a violet wash over the day painting; the lamp, when on by day, lights its shade
        and a soft floor patch; at night the painting is lamp-lit, so switching the lamp off darkens it. -->
   <rect class="cz-wash cz-dusk" width="960" height="540" pointer-events="none" />
   <rect class="cz-wash cz-dim" width="960" height="540" pointer-events="none" />
+  <rect class="cz-shutdim" width="960" height="540" pointer-events="none" />
   <g class="cz-lampon" pointer-events="none">
     <path class="cz-pool" d="M190 172h48l90 298H100z" filter="url(#cz-soft)" />
     <path class="cz-shade-on" d="M188 168h52l12-42h-76z" />
@@ -79,13 +108,16 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
 
   <!-- Fire in the stove: live flames over the painted embers -->
   <path class="cz-firelight" d="M728 400h264l80 130H620z" filter="url(#cz-soft)" pointer-events="none" />
+  <path class="cz-hotlight" d="M728 400h264l80 130H620z" filter="url(#cz-soft)" pointer-events="none" />
   <g clip-path="url(#cz-door)" pointer-events="none">
-    <g class="flames">
+    <g class="cz-burnlog cz-log" transform="translate(852 360)"><path class="bark" d="M-30-6H26V6h-56z" /><path class="bark-l" d="M-24-2H4M-12 3H20" /><ellipse class="end" cx="27" rx="4" ry="6" /></g>
+    <g class="cz-fuel"><g class="flames">
       <path class="f3" d="M814 368c-4-12 2-22 9-30 0 9 5 11 7 5 7 9 7 18 2 25z" />
       <path class="f2" d="M832 368c-5-16 3-34 14-44-2 13 6 17 9 9 9 15 7 28-1 35z" />
       <path class="f1" d="M858 368c-3-12 3-22 10-28 0 9 5 10 7 5 5 9 3 17-3 23z" />
       <path class="f3" d="M878 368c-2-9 2-16 7-20 0 7 4 7 5 4 4 7 2 12-2 16z" />
-    </g>
+    </g></g>
+    <g class="cz-sparks"></g>
     <rect class="cz-mull" x="851" y="306" width="4" height="68" />
   </g>
 
@@ -95,18 +127,23 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
        swings the needle onto it before the music starts (the cue-lofi class, set in calm.astro). -->
   <g transform="translate(338 302) scale(1 .2)" pointer-events="none"><g class="cz-arm"><path d="M40-25L18 2" /><path class="cz-head" d="M18 2l-5 6" /></g></g>
 
-  <!-- Steam: the mug always, the kettle when running water is on -->
-  <g class="cz-steam mug" filter="url(#cz-steam)" pointer-events="none"><path d="M888 468c-6-8 6-14 0-22s6-14 0-22" /><path d="M900 470c-5-7 5-12 0-19s5-12 0-19" /></g>
+  <!-- Steam from the kettle when running water is on -->
   <g class="cz-steam kettle" filter="url(#cz-steam)" pointer-events="none"><path d="M918 258c-6-8 6-14 0-22s6-14 0-22" /><path d="M926 256c-5-7 5-12 0-19s5-12 0-19" /></g>
 
   <!-- Tap targets over the painting -->
   <rect class="cz-hit" data-sound="thunder" x="436" y="100" width="248" height="50" role="button" tabindex="0" aria-label="Thunder" aria-pressed="false" />
   <rect class="cz-hit" data-sound="rain" x="436" y="150" width="248" height="150" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
-  <g class="cz-hit" data-sound="wind" role="button" tabindex="0" aria-label="Wind" aria-pressed="false"><path d="M362 84h92l2 126-14 160h-80z" /><path d="M666 84h92v288h-80l-14-162z" /></g>
-  <path class="cz-hit" data-sound="lofi" d="M300 284h108v112h-56v-84h-52z" role="button" tabindex="0" aria-label="Record player" aria-pressed="false" />
+  <g class="cz-hit" data-sound="wind" data-cozy="curtains" data-draw role="button" tabindex="0" aria-label="Wind at the curtains. Arrow down draws them, arrow up opens them" aria-pressed="false"><path data-cloth="left" d="M362 84h92l2 126-14 160h-80z" /><path data-cloth="right" d="M666 84h92v288h-80l-14-162z" /></g>
+  <path class="cz-hit" data-cozy="chair" d="M206 336Q240 300 292 298Q352 302 356 336V366H392V452H214V392L206 384z" role="button" tabindex="0" aria-label="Sit in the armchair" />
+  <path class="cz-hit" data-sound="lofi" d="M304 268h104v50h-104z" role="button" tabindex="0" aria-label="Record player" aria-pressed="false" />
+  <rect class="cz-hit" data-cozy="records" x="352" y="318" width="62" height="52" role="button" tabindex="0" aria-label="Put on another record" />
   <rect class="cz-hit" data-sound="fire" x="782" y="282" width="146" height="112" role="button" tabindex="0" aria-label="Fire" aria-pressed="false" />
-  <rect class="cz-hit" data-sound="stream" x="868" y="244" width="64" height="38" role="button" tabindex="0" aria-label="Kettle" aria-pressed="false" />
+  <rect class="cz-hit" data-sound="stream" x="862" y="230" width="76" height="52" role="button" tabindex="0" aria-label="Kettle" aria-pressed="false" />
   <path class="cz-hit" data-action="lamp" d="M172 120h84l-14 52h-20v280h-16V172h-20z" role="button" tabindex="0" aria-label="Floor lamp" aria-pressed="false" />
+  <rect class="cz-hit" data-cozy="book" x="698" y="488" width="154" height="52" role="button" tabindex="0" aria-label="Turn a page of the book" />
+  <rect class="cz-hit" data-cozy="logs" data-draw x="732" y="384" width="76" height="70" role="button" tabindex="0" aria-label="Put a log on the fire" />
+  <g class="cz-hit" data-cozy="wool" data-draw role="button" tabindex="0" aria-label="Roll the wool to the cat"><circle cy="-8" r="26" /></g>
+  <g class="cz-hands" pointer-events="none"></g>
 </svg>
 
 <style is:global>
@@ -126,6 +163,10 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
   .calm.on-wind .cz-curtain.left { animation: cz-sway 4.2s ease-in-out infinite alternate; }
   .calm.on-wind .cz-curtain.right { animation: cz-sway 5s ease-in-out -1.8s infinite alternate-reverse; }
   @keyframes cz-sway { from { transform: skewX(0.6deg); } to { transform: skewX(-1.4deg); } }
+  .calm .cz-cloth { visibility: hidden; transform-box: view-box; } .calm .drawn .cz-cloth { visibility: visible; } .calm .drawn .cz-curtain { visibility: hidden; }
+  .calm .cz-cloth path { fill: #6e2f22; } .calm .cz-cloth .fold { fill: none; stroke: #853f2d; stroke-width: inherit; } .calm .cz-cloth .fold:nth-child(odd) { stroke: #3a150f; }
+  .calm .cz-cloth.left { transform-origin: 372px 84px; } .calm .cz-cloth.right { transform-origin: 748px 84px; }
+  .calm.on-wind .cz-cloth { animation: cz-sway 5s ease-in-out infinite alternate; }
   /* Cat */
   .calm .cz-fur { fill: #b26a36; } .calm[data-phase='night'] .cz-fur { fill: #7e4a2c; }
   .calm .cz-stripe, .calm .cz-tail, .calm .cz-eyes, .calm .cz-belly { fill: none; stroke-linecap: round; }
@@ -137,6 +178,38 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
   .calm .cz-cat .breath { animation: cz-breathe 4.6s ease-in-out infinite; }
   @keyframes cz-breathe { 50% { transform: scale(1.012, 1.03); } }
   .calm.on-purr .cz-cat .breath { animation: purr 2.4s ease-in-out infinite; }
+  .calm .cz-paw { fill: #c07a44; opacity: 0; transform-box: fill-box; transform-origin: 100% 60%; } .calm .cz-cat.awake .cz-paw { opacity: 1; } .calm[data-phase='night'] .cz-paw { fill: #8f5836; }
+  .calm .cz-tail { transform-box: fill-box; transform-origin: 0 100%; }
+  .calm .cz-face { transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1); } .calm .cz-cat.awake .cz-face { transform: translate(-2px, -7px); }
+  .calm .cz-nose { fill: #6a3420; }
+  .calm .cz-open { opacity: 0; fill: #d9c06a; } .calm .cz-pupils { fill: #20130c; }
+  .calm .cz-cat.awake:not(.stroked) .cz-open { opacity: 1; } .calm .cz-cat.awake:not(.stroked) .cz-eyes { opacity: 0; }
+  /* Wool */
+  .calm .cz-ball circle { fill: #4f7a86; } .calm .cz-ball .turn path { fill: none; stroke: #86aab0; stroke-width: 1.3; stroke-linecap: round; } .calm .cz-ball .turn .lo { stroke: #35565f; }
+  .calm .cz-ball .sh { fill: #1a0e08; opacity: 0.35; }
+  .calm .cz-thread { fill: none; stroke: #6f98a0; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .calm[data-phase='night'] .cz-ball circle { fill: #3f626c; } .calm[data-phase='night'] .cz-ball .turn path { stroke: #6a8a90; } .calm[data-phase='night'] .cz-ball .turn .lo { stroke: #28434b; } .calm[data-phase='night'] .cz-thread { stroke: #56787f; }
+  .calm [data-cozy][data-draw], .calm .cz-cat { cursor: grab; } .calm [data-cozy][data-draw]:active { cursor: grabbing; }
+  /* Mug and book */
+  .calm .cz-mug { cursor: pointer; transform-box: view-box; transform-origin: 894px 490px; }
+  .calm .cz-mug .cup { fill: #96402f; } .calm .cz-mug .cup-d { fill: #6a271e; } .calm .cz-mug .in { fill: #2a120c; } .calm .cz-tea { fill: #8a4a22; }
+  .calm .cz-mug .ear { fill: none; stroke: #6a271e; stroke-width: 4; stroke-linecap: round; } .calm .cz-mug .shine { stroke: #ffc896; stroke-width: 2; stroke-linecap: round; opacity: 0.35; } .calm .cz-mug .sh { fill: #140a05; opacity: 0.32; }
+  .calm .cz-leaf { fill: #efe5d0; opacity: 0; transform-box: view-box; transform-origin: 776px 529px; }
+  .calm .cz-sleeve { opacity: 0; }
+  .sheet-card .cz-fact { font: 500 1.3rem/1.35 var(--serif, Georgia, serif); text-wrap: balance; }
+  /* Logs and the fire they feed */
+  .calm .cz-log .bark { fill: #5a3a22; } .calm .cz-log .bark-l { fill: none; stroke: #7a5434; stroke-width: 1.4; stroke-linecap: round; } .calm .cz-log .end { fill: #b58d5c; } .calm .cz-log .ringl { fill: none; stroke: #8a6238; stroke-width: 1; }
+  .calm .cz-burnlog { opacity: 0; } .calm .cz-burnlog .bark { fill: #2e1710; } .calm .cz-burnlog .bark-l { stroke: #e8742a; } .calm .cz-burnlog .end { fill: #c8481e; }
+  .calm .cz-sparks circle { fill: #ffd08a; }
+  .calm .cz-fuel { transform-box: view-box; transform-origin: 852px 369px; transform: scale(calc(1 + var(--heat, 0) * 0.16), calc(1 + var(--heat, 0) * 0.62)); }
+  .calm .cz-hotlight { fill: #e2783a; opacity: calc(var(--heat, 0) * 0.13); }
+  .calm .cz-shutdim { fill: #1a0f14; opacity: calc(var(--shut, 0) * 0.3); } .calm[data-phase='night'] .cz-shutdim { opacity: calc(var(--shut, 0) * 0.08); }
+  /* Phones: a taller frame, cropped at the far left, so there is more of the room to touch. This scene
+     also sets the height of the stage, so the other rooms keep their own shape. */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .calm .scene:first-of-type { height: calc(100vw * 540 / 960); }
+    .calm:has(.scene[data-room='cozy'].active) .scene:first-of-type { height: calc(100vw * 540 / 784); }
+  }
   /* Light */
   .calm .cz-wash { opacity: 0; transition: opacity 1.2s; }
   .calm .cz-dusk { fill: #3a1f3c; } .calm[data-phase='dusk'] .cz-dusk { opacity: 0.32; }
@@ -167,7 +240,7 @@ const DROPS = [[462, 120, 2.6], [520, 170, 2], [600, 128, 2.8], [650, 220, 2.2],
   @media (prefers-reduced-motion: reduce) { .calm .cz-arm { transition-duration: 0.01s; } }
   /* Steam */
   .calm .cz-steam path { fill: none; stroke: #efe4d4; stroke-width: 3; stroke-linecap: round; opacity: 0; }
-  .calm .cz-steam.mug path { animation: cz-rise 5.5s ease-out infinite; }
+  .calm .cz-steam.mug { opacity: var(--tea, 1); pointer-events: none; } .calm .cz-steam.mug path { animation: cz-rise 5.5s ease-out infinite; }
   .calm .cz-steam path:nth-child(2) { animation-delay: -2.6s; }
   .calm.on-stream .cz-steam.kettle path { animation: cz-rise 3.4s ease-out infinite; }
   @keyframes cz-rise { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 0.32; } 100% { opacity: 0; transform: translateY(-26px); } }
