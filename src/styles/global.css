@@ -587,6 +587,13 @@ h1 .h-plain { display: block; margin-top: 0.9rem; font: 500 clamp(1rem, 1.6vw, 1
 /* Guide head: a soft wash of the subject's jewel tone, title beside the drawing on wide screens */
 .guide-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin: 0.6rem 0 2.5rem; padding: clamp(1.4rem, 3.5vw, 3rem); border-radius: 22px; background: color-mix(in srgb, var(--c) 11%, var(--paper)); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
 .guide-top .article-head { padding-top: 0; }
+/* A model's controls appear once its script is running, so nothing on screen is dead. */
+[data-model]:not([data-ready]) :is(button:not([data-i]), input, label, h3) { visibility: hidden; }
+[data-model]:not([data-ready]) { pointer-events: none; }
+[data-missed]:not([data-ready]) > div:nth-of-type(2), [data-missed]:not([data-ready]) > div:has(> canvas) { display: none; }
+[data-missed]:not([data-ready]) { margin-bottom: var(--s3); }
+.model-miss { font: 500 var(--t0)/1.45 var(--sans); margin: 0 0 var(--s4); }
+.model-miss button { min-height: 44px; padding: 0 1rem; margin-left: .4rem; font: 650 1rem/1 var(--sans); color: var(--on-accent); background: var(--accent); border: 0; border-radius: 2px; cursor: pointer; }
 .after-model { grid-template-columns: 1fr; }
 @media (min-width: 901px) {
   .after-model .article-head { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s4); align-items: start; }

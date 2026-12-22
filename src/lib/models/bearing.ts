@@ -52,7 +52,7 @@ export function contour(level: number, step = 40): string {
   segs.forEach((s, i) => {
     if (used.has(i)) return; used.add(i);
     const line = [...grow(s[0]).reverse(), s[0], s[1], ...grow(s[1])];
-    d += 'M' + line.map((p) => `${(p.x / MAP.unit).toFixed(1)} ${(p.y / MAP.unit).toFixed(1)}`).join('L');
+    d += 'M' + line.map((p) => `${Math.round(p.x / MAP.unit)} ${Math.round(p.y / MAP.unit)}`).join('L');
   });
   return d;
 }

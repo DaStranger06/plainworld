@@ -68,6 +68,19 @@ const jsonLd = [
       <h1>{d.title}</h1>
     </header>}
     {Model && <Model />}
+    {Model && <p class="model-miss" data-miss hidden>This part didn't load. The guide below covers it all. <button type="button" onclick="location.reload()">Try again</button></p>}
+    {Model && <script is:inline>
+      // On a weak connection a model's script can be late or never come. Its controls stay hidden until they work
+      // (global.css), and once it is clearly not coming the page says so. A late script still takes over.
+      (() => {
+        const root = document.querySelector('[data-model]'), miss = document.querySelector('[data-miss]'); if (!root || !miss) return;
+        const tell = () => { if ('ready' in root.dataset) return; const s = root.querySelector('[data-status]'); if (s) s.textContent = ''; root.dataset.missed = ''; miss.hidden = false; };
+        new MutationObserver(() => { if (!('ready' in root.dataset)) return; if (!miss.hidden) requestAnimationFrame(() => dispatchEvent(new Event('resize'))); miss.hidden = true; }).observe(root, { attributes: true, attributeFilter: ['data-ready'] });
+        addEventListener('error', (e) => { if (e.target && e.target.tagName === 'SCRIPT') setTimeout(tell, 300); }, true);
+        addEventListener('load', () => setTimeout(tell, 4000)); // scripts are fetched before load fires
+        setTimeout(tell, 60000);
+      })();
+    </script>}
     <div class:list={['guide-top', Model && 'after-model']} style={`--c:${subjectColor(d.category)}`}>
     <div class="article-head">
       {!Model && <><div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>

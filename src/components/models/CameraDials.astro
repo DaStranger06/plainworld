@@ -10,7 +10,7 @@
     <div class="cd-seg" role="group" aria-label="Photo to take">
       <button type="button" data-goal="freeze" aria-pressed="true">Freeze it</button><button type="button" data-goal="soft" aria-pressed="false">Blur behind</button><button type="button" data-goal="speed" aria-pressed="false">Show speed</button>
     </div>
-    <p class="cd-status" data-status aria-live="polite"></p>
+    <p class="cd-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
     <label class="cd-row"><span>Shutter <output data-out="t"></output></span><input type="range" data-in="t" min="0" max="9" step="1"></label>
     <label class="cd-row"><span>Aperture <output data-out="a"></output></span><input type="range" data-in="a" min="0" max="6" step="1"></label>
     <label class="cd-row"><span>ISO <output data-out="i"></output></span><input type="range" data-in="i" min="0" max="7" step="1"></label>
@@ -56,7 +56,7 @@
     root.querySelectorAll<HTMLElement>('[data-goal]').forEach((b) => b.addEventListener('click', () => { goal = b.dataset.goal as Goal; d = { ...FIRST[goal] }; if (light === 'dusk') d = balance(d, light, goal); draw(); }));
     root.querySelectorAll<HTMLElement>('[data-time]').forEach((b) => b.addEventListener('click', () => { light = b.dataset.time as Light; draw(); }));
     $<HTMLButtonElement>('[data-fix]').addEventListener('click', () => { d = balance(d, light, goal); draw(); });
-    draw();
+    draw(); root.dataset.ready = '';
   });
 </script>
 <style>
@@ -64,7 +64,7 @@
 .cd canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 2px; background: #a3a9ab; }
 .cd-meter { display: flex; align-items: center; gap: var(--s2); padding-top: var(--s1); font: 600 .95rem/1 var(--sans); color: var(--muted); }
 .cd-scale { position: relative; flex: 1; height: 16px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 24% 4px no-repeat; }
-.cd-scale i { position: absolute; top: 0; width: 6px; height: 16px; margin-left: -3px; background: var(--ink); transition: left 160ms ease-out; }
+.cd-scale i { position: absolute; top: 0; left: 50%; width: 6px; height: 16px; margin-left: -3px; background: var(--ink); transition: left 160ms ease-out; }
 .cd.off .cd-scale i { background: var(--accent); }
 .cd-side { font-family: var(--sans); }
 .cd-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: var(--s1) 0; text-wrap: pretty; }
