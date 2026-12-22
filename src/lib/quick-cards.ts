@@ -86,7 +86,10 @@ function card(title: string, parts: Element[]): IdeaCard {
       if (!c.more && c.items.at(-1)?.text.endsWith(':')) i++;
     } else if (/^H[3-6]$/.test(parts[i]?.tagName ?? '')) {
       const heads = parts.filter((p) => p.tagName === parts[i].tagName);
-      if (heads.length > 1) c.items = heads.map((h) => ({ label: '', text: squash(h.textContent) }));
+      // Sub-headings become bullets only when each can bring its opening sentence with it.
+      if (heads.length > 1 && heads.every((h) => h.nextElementSibling?.tagName === 'P' && !squash(h.nextElementSibling.textContent).endsWith(':'))) {
+        c.items = heads.map((h) => { const label = squash(h.textContent).replace(/[.:]$/, '') + ':'; return { label, text: `${label} ${itemText(squash(h.nextElementSibling!.textContent))}` }; });
+      }
     }
     if (isBlock(parts[i])) c.block = html(parts[i]);
   }

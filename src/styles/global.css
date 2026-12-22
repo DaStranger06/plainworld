@@ -340,9 +340,8 @@ a.kicker:hover { text-decoration: underline; }
 .prose img + em, .prose p:has(> img) + p > em:only-child { display: block; font: 400 0.85rem/1.4 var(--sans); color: var(--muted); }
 .prose a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; }
 .prose a:hover { color: var(--accent); }
-.shiki, .shiki span { background-color: var(--shiki-light-bg) !important; color: var(--shiki-light) !important; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .shiki, :root:not([data-theme='light']) .shiki span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; } }
-:root[data-theme='dark'] .shiki, :root[data-theme='dark'] .shiki span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .astro-code, :root:not([data-theme='light']) .astro-code span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; } }
+:root[data-theme='dark'] .astro-code, :root[data-theme='dark'] .astro-code span { background-color: var(--shiki-dark-bg) !important; color: var(--shiki-dark) !important; }
 
 .box { margin: 0 0 2.2rem; font: 400 1rem/1.55 var(--sans); }
 .box h2 { margin: 0 0 0.6rem; font: 650 1.05rem/1.2 var(--sans); color: var(--ink); }
