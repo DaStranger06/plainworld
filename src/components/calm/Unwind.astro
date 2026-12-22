@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     <clipPath id="uw-pane"><rect x="420" y="70" width="97" height="92" /><rect x="523" y="70" width="97" height="92" /><rect x="420" y="168" width="97" height="92" /><rect x="523" y="168" width="97" height="92" /></clipPath>
     <clipPath id="uw-mouth"><path d="M90 452V340q60-34 120 0v112z" /></clipPath>
   </defs>
-  <image data-href={`${base}art/unwind-room-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image href={`${base}art/unwind-room-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
   <!-- Window: tap for rain -->
   <g clip-path="url(#uw-pane)" pointer-events="none"><Rain x={420} y={70} w={200} h={190} seed={23} /></g>
   <rect class="uw-hit" data-sound="rain" x="420" y="70" width="200" height="190" role="button" tabindex="0" aria-label="Rain" aria-pressed="false" />
