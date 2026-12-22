@@ -1,11 +1,11 @@
 ---
 import GameShell from '../../components/games/GameShell.astro';
 ---
-<GameShell slug="even-split" title="Even split" seoTitle="Even split: a daily six-by-six logic grid"
-  description="A daily logic puzzle. Fill a six-by-six grid with red and black tiles: three of each per row and column, never three alike in a line. One answer."
+<GameShell slug="even-split" title="Even split" seoTitle="Even split: a six-by-six logic grid"
+  description="A logic puzzle that is new every time. Fill a six-by-six grid with red and black tiles: three of each per row and column, never three alike in a line. One answer."
   how="Tap for red, again for black. Every row and column holds three of each, never three alike side by side.">
   <section class="es" data-es aria-label="Even split game">
-    <div class="es-top"><span data-label>Today’s grid</span></div>
+    <div class="es-top"><span data-label>Three of each in every line</span></div>
     <div class="es-grid" data-grid role="grid" aria-label="Six by six grid"></div>
     <p class="es-msg" data-msg aria-live="polite"></p>
     <div class="es-act" data-act>
@@ -20,13 +20,13 @@ import GameShell from '../../components/games/GameShell.astro';
   </section>
 
   <script>
-    import { rng, todayKey, finish, finale, dropClockBest, reduced, sfx, tone, buzz, read, showBest, playedToday, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
+    import { finish, finale, dropClockBest, reduced, sfx, tone, buzz, read, showBest, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
     import { makeSplit, broken, N, type Cell } from '../../lib/games/split';
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
-    const grid = $('[data-grid]'), msg = $('[data-msg]'), label = $('[data-label]');
+    const grid = $('[data-grid]'), msg = $('[data-msg]');
     const bUndo = $<HTMLButtonElement>('[data-undo]'), bHint = $<HTMLButtonElement>('[data-hint]'), act = $('[data-act]'), after = $('[data-after]');
     const more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
-    let daily = !playedToday('even-split'), start: Cell[] = [], answer: (0 | 1)[] = [], cur: Cell[] = [], hist: Cell[][] = [];
+    let start: Cell[] = [], answer: (0 | 1)[] = [], cur: Cell[] = [], hist: Cell[][] = [];
     let whole = new Set<number>(), done = false, hints = 0, errT = 0;
     dropClockBest('even-split');
     const best = (n: number) => `${n} ${n === 1 ? 'grid' : 'grids'} solved`;
@@ -34,9 +34,8 @@ import GameShell from '../../components/games/GameShell.astro';
     const NAME = ['red', 'black'];
 
     function load() {
-      ({ start, answer } = makeSplit(daily ? rng(`even-split:${todayKey()}`) : Math.random));
+      ({ start, answer } = makeSplit(Math.random));
       cur = start.slice(); hist = []; done = false; hints = 0;
-      label.textContent = daily ? `Today’s grid, ${dayLabel()}` : 'Fresh grid';
       msg.textContent = ''; act.hidden = false; after.hidden = true; bUndo.disabled = true;
       build(); whole = lines();
     }
@@ -93,10 +92,10 @@ import GameShell from '../../components/games/GameShell.astro';
     function check() {
       if (cur.includes(null) || broken(cur).size) return;
       done = true; clearTimeout(errT);
-      finish('even-split', (read('even-split').best ?? 0) + 1, false, daily);
+      finish('even-split', (read('even-split').best ?? 0) + 1);
       grid.classList.add('won'); paint();
-      msg.textContent = `Every line is even.${daily ? ' There is a new grid tomorrow.' : ''}`;
-      act.hidden = true; after.hidden = false; shareB.hidden = !daily; finale();
+      msg.textContent = 'Every line is even.';
+      act.hidden = true; after.hidden = false; finale();
       const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : '';
       showBest('even-split', best, '');
     }
@@ -114,7 +113,7 @@ import GameShell from '../../components/games/GameShell.astro';
       check();
     });
     shareButton(shareB, () => `Sekai Even split, ${dayLabel()}: solved${hints ? ` with ${hints} hint${hints > 1 ? 's' : ''}` : ', no hints'}`);
-    more.addEventListener('click', () => { daily = false; grid.classList.remove('won'); load(); });
+    more.addEventListener('click', () => { grid.classList.remove('won'); load(); });
     load();
   </script>
 

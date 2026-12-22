@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FACTS, PAD, padFor, answersFor } from '../src/data/daily.ts';
-import { GUESSES } from '../src/data/guesses.ts';
+import { FACTS, answersFor } from '../src/data/daily.ts';
+import { freshFacts, keepFacts, readFacts } from '../src/lib/slip.ts';
 
-const DAY = 86_400_000;
 test('every gap is one word or phrase found once in its fact, with three different answers', () => {
   for (const f of FACTS) if (f.gap) {
     assert.equal(f.text.split(f.gap.word).length, 2, f.text);
@@ -15,11 +14,11 @@ test('every gap is one word or phrase found once in its fact, with three differe
 test('the right answer is not always in the same place', () => {
   const f = FACTS.find((x) => x.gap)!; assert.equal(new Set([0, 1, 2, 3, 4, 5].map((t) => answersFor(f, t).indexOf(f.gap!.word))).size, 3);
 });
-test('a day has five different slips, never the one Guess first hides, and none from the day before', () => {
-  let before: number[] = [];
-  for (let d = 20000; d < 20100; d++) {
-    const hidden = GUESSES[d % GUESSES.length].fact, pad = padFor(FACTS, hidden, new Date(d * DAY));
-    assert.equal(new Set(pad).size, PAD); assert.ok(!pad.includes(hidden));
-    assert.ok(pad.filter((i) => before.includes(i)).length <= 1); before = pad;
-  }
+test('an answered fact is not offered again until every one is answered', () => {
+  const first = freshFacts(FACTS, []); assert.ok(first.length >= 120);
+  keepFacts([]);
+  const met = new Set<number>();
+  for (let left = first; left.length; left = freshFacts(FACTS, readFacts())) { assert.ok(!met.has(left[0])); met.add(left[0]); keepFacts([...readFacts(), left[0]]); }
+  assert.equal(met.size, first.length);
 });
+test('no strange fact is written twice', () => { assert.equal(new Set(FACTS.map((f) => f.text)).size, FACTS.length); });

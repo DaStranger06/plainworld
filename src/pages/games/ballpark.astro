@@ -7,7 +7,7 @@ import { BALLPARK } from '../../data/games/ballpark';
   how="Pull the tape to your guess. Each big mark is ten times the last.">
   <section class="bp" data-bp aria-label="Ballpark game">
     <div class="bp-top"><ol class="g-steps" data-dots aria-hidden="true"></ol><span class="bp-score" data-score></span></div>
-    <h2 class="bp-q" data-q>Five numbers a day. How close can you get?</h2>
+    <h2 class="bp-q" data-q>Five numbers. How close can you get?</h2>
     <p class="bp-read" aria-hidden="true"><span class="bp-num" data-num>?</span> <span class="bp-unit" data-unit></span></p>
     <p class="bp-sci" data-sci aria-hidden="true">&nbsp;</p>
 
@@ -37,23 +37,19 @@ import { BALLPARK } from '../../data/games/ballpark';
 
   <script define:vars={{ POOL: BALLPARK }}>window.__pwBp = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, rng, todayKey, shareButton, dayLabel } from '../../lib/games/common';
+    import { deal as draw, saw, unplayed, startOver, allPlayed, newLine, AGAIN, finish, finale, sfx, buzz, reduced, showBest, rng, shareButton, dayLabel } from '../../lib/games/common';
     import { words, sig, sup, val, BIG } from '../../lib/games/words';
     import type { Guess } from '../../data/games/ballpark';
     const POOL = (window as any).__pwBp as Guess[], gid = (g: Guess) => g.q;
-    // The shared five first; after that, sets drawn from numbers this browser has not seen.
-    let daily = !playedToday('ballpark'), ROUND: Guess[] = [], pts5: number[] = [];
-    const deal = () => { ROUND = daily ? dailyPick('ballpark', POOL, 5) : freshPick('ballpark', POOL, 5, gid); if (daily) markSeen('ballpark', ROUND, gid); };
-    if (daily) deal();
+    // Every set is made of numbers this browser has not guessed.
+    let ROUND: Guess[] = [], pts5: number[] = [];
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const tape = $('[data-tape]'), strip = $('[data-strip]'), num = $('[data-num]'), unit = $('[data-unit]'), sci = $('[data-sci]');
     const after = $('[data-after]'), more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]');
     const q = $('[data-q]'), go = $<HTMLButtonElement>('[data-go]'), res = $('[data-res]'), dots = $('[data-dots]'), scoreEl = $('[data-score]');
     showBest('ballpark', (n) => `${n} of 500`);
-    dots.innerHTML = '<li></li>'.repeat(5);
-    if (!daily) q.textContent = `You have played today’s five. ${POOL.length} numbers in the box: try five you have not seen.`;
     // Share line: one mark per number, from "spot on" down to "way out".
-    shareButton(shareB, () => `Sekai Ballpark, ${dayLabel()}: ${total}/500\n${pts5.map((p) => (p >= 90 ? '◆' : p >= 60 ? '◈' : p >= 30 ? '◇' : '·')).join(' ')}`);
+    shareButton(shareB, () => `Sekai Ballpark, ${dayLabel()}: ${total}/${ROUND.length * 100}\n${pts5.map((p) => (p >= 90 ? '◆' : p >= 60 ? '◈' : p >= 30 ? '◇' : '·')).join(' ')}`);
 
     const PPD = 150; // pixels per power of ten
     let lo = 0, hi = 8, pos = 2, idx = -1, total = 0, phase: 'idle' | 'guess' | 'shown' | 'end' = 'idle';
@@ -124,7 +120,7 @@ import { BALLPARK } from '../../data/games/ballpark';
     function next() {
       idx++;
       if (idx >= ROUND.length) return end();
-      const g = ROUND[idx], r = rng(`${todayKey()}:bp:${g.q}`), e = Math.log10(g.a);
+      const g = ROUND[idx], r = rng(`bp:${g.q}`), e = Math.log10(g.a);
       // The tape's range hides the answer somewhere inside it, never in the same place.
       lo = Math.max(0, Math.floor(e - 2 - r() * 3)); hi = Math.ceil(e + 2 + r() * 3);
       if (hi - lo < 6) hi = lo + 6;
@@ -137,7 +133,7 @@ import { BALLPARK } from '../../data/games/ballpark';
     }
     function lock() {
       if (phase !== 'guess') return;
-      cancelAnimationFrame(raf); phase = 'shown';
+      cancelAnimationFrame(raf); phase = 'shown'; saw('ballpark', gid(ROUND[idx]));
       const g = ROUND[idx], you = val(pos), ratio = Math.max(you / g.a, g.a / you);
       const pts = ratio <= 1.1 ? 100 : Math.max(0, Math.round(100 * (1 - Math.log10(ratio) / 1.6)));
       total += pts; pts5.push(pts); scoreEl.textContent = `${total} points`;
@@ -162,25 +158,27 @@ import { BALLPARK } from '../../data/games/ballpark';
     }
     function end() {
       phase = 'end';
-      const best = finish('ballpark', total, false, daily);
-      q.textContent = best ? `New best: ${total} of 500.` : `${total} of 500.`;
-      num.textContent = ''; unit.textContent = ''; sci.innerHTML = daily ? 'There are five new ones tomorrow.' : 'All five were new to you.';
-      res.hidden = true; go.hidden = true; after.hidden = false; shareB.hidden = !daily; strip.innerHTML = '';
+      const best = finish('ballpark', total);
+      q.textContent = `${best ? 'New best: ' : ''}${total} of ${ROUND.length * 100}.`;
+      num.textContent = ''; unit.textContent = ''; sci.textContent = newLine(unplayed('ballpark', POOL, gid).length);
+      res.hidden = true; go.hidden = true; after.hidden = false; strip.innerHTML = '';
       more.focus({ preventScroll: true });
       showBest('ballpark', (n) => `${n} of 500`); finale();
     }
     go.addEventListener('click', () => {
       if (phase === 'guess') return lock();
-      if (phase === 'idle') { if (!daily) deal(); idx = -1; total = 0; pts5 = []; scoreEl.textContent = ''; [...dots.children].forEach((d) => (d.className = '')); }
+      if (phase === 'idle') { startOver('ballpark'); return start(); }
       next();
     });
-    more.addEventListener('click', () => {
-      daily = false; deal(); idx = -1; total = 0; pts5 = []; scoreEl.textContent = ''; [...dots.children].forEach((d) => (d.className = ''));
-      after.hidden = true; go.hidden = false; buildStrip(); next();
-    });
-    // Before the first round, a demo tape to play with.
-    buildStrip(); paint();
-    if (daily) { next(); (document.activeElement as HTMLElement | null)?.blur(); }
+    function start() {
+      ROUND = draw('ballpark', POOL, 5, gid); idx = -1; total = 0; pts5 = []; scoreEl.textContent = ''; dots.innerHTML = '<li></li>'.repeat(ROUND.length);
+      after.hidden = true; go.hidden = false; buildStrip();
+      if (ROUND.length) return next();
+      // The box is empty: say so, and only go round again if asked.
+      phase = 'idle'; paint(); q.textContent = allPlayed(POOL.length, 'numbers', true); num.textContent = ''; unit.textContent = ''; sci.innerHTML = '&nbsp;'; go.textContent = AGAIN;
+    }
+    more.addEventListener('click', start);
+    start(); (document.activeElement as HTMLElement | null)?.blur();
   </script>
 
   <style>

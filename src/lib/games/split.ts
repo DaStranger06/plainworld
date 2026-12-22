@@ -47,3 +47,14 @@ export function makeSplit(r: () => number, keep = 12): { start: Cell[]; answer: 
   }
   return { start, answer };
 }
+
+/** One row of six with exactly one way to finish it, and at least three tiles to fill. */
+export function row(r: () => number): Cell[] {
+  const fits = (v: Cell[]) => v.filter((x) => x === 0).length === 3 && !v.some((x, i) => i > 1 && x === v[i - 1] && x === v[i - 2]);
+  const every = [...Array(64).keys()].map((k) => [...Array(N)].map((_, i) => ((k >> i) & 1) as Cell)).filter(fits);
+  for (;;) {
+    const out = every[Math.floor(r() * every.length)].slice();
+    for (const i of shuffle([...Array(N).keys()], r)) { const was = out[i]; out[i] = null; if (every.filter((e) => out.every((c, k) => c == null || c === e[k])).length !== 1) out[i] = was; }
+    if (out.filter((c) => c == null).length >= 3) return out;
+  }
+}

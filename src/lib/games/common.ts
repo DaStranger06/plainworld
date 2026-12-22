@@ -1,4 +1,4 @@
-// Shared helpers for the games: a daily seed (same puzzles for everyone on a UTC day),
+// Shared helpers for the games: a memory of what this browser has played, so no question comes back,
 // best rounds kept in this browser, tiny synthesised sounds and a haptic tick.
 
 export const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -6,56 +6,46 @@ export const todayKey = () => new Date().toISOString().slice(0, 10);
 import { rng, shuffle } from './rand.ts';
 export { rng, shuffle };
 
-/** Today's picks from a pool: the same for everyone on the same UTC day. */
-export const dailyPick = <T,>(game: string, pool: T[], n: number) => shuffle(pool, rng(`${game}:${todayKey()}`)).slice(0, n);
-
-type Rec = { best?: number; plays?: number; last?: string; today?: number; extra?: Record<string, unknown> };
+type Rec = { best?: number; plays?: number; last?: string; today?: number; total?: number; extra?: Record<string, unknown> };
 const KEY = 'pw-games';
-export function readAll(): Record<string, Rec> { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
+// Where storage is blocked, the page still remembers for as long as it is open.
+let kept = '{}';
+export function readAll(): Record<string, Rec> { try { kept = localStorage.getItem(KEY) || kept; } catch {} try { return JSON.parse(kept) || {}; } catch { return {}; } }
 export function read(game: string): Rec { return readAll()[game] ?? {}; }
 export function write(game: string, rec: Rec) {
-  try { const all = readAll(); all[game] = { ...all[game], ...rec }; localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
+  const all = readAll(); all[game] = { ...all[game], ...rec }; kept = JSON.stringify(all);
+  try { localStorage.setItem(KEY, kept); } catch {}
 }
 /** Record a finished round. `lower` = lower is better (times). Returns whether it is a new best. */
-export function finish(game: string, score: number, lower = false, daily = true): boolean {
+export function finish(game: string, score: number, lower = false): boolean {
   const r = read(game);
   const better = r.best == null || (lower ? score < r.best : score > r.best);
-  // `today` keeps the first daily score, so the shared result is the honest first try.
-  const first = daily && r.last !== todayKey();
-  write(game, { best: better ? score : r.best, plays: (r.plays ?? 0) + 1, last: todayKey(), today: first ? score : r.today });
+  write(game, { best: better ? score : r.best, plays: (r.plays ?? 0) + 1, last: todayKey() });
   markDay();
   return better;
 }
 
-/** Record a round that ended without a score (a lost puzzle): counts as played today, keeps the best. */
-export function played(game: string, daily = true) {
-  const r = read(game);
-  write(game, { plays: (r.plays ?? 0) + 1, last: todayKey(), today: daily && r.last !== todayKey() ? -1 : r.today });
-  markDay();
-}
-
 // ---------- no repeats ----------
-/** Items this browser has not seen yet, shuffled. When fewer than `n` are left, the deck starts over
- *  (leaving out what was just shown) so a player never sees the same card twice in a row of decks. */
-export function freshPick<T>(game: string, pool: T[], n: number, id: (t: T) => string): T[] {
-  const r = read(game);
-  const seen = new Set<string>(((r.extra?.seen as string[]) ?? []));
-  let left = pool.filter((t) => !seen.has(id(t)));
-  if (left.length < n) { const last = new Set(((r.extra?.lastDeal as string[]) ?? [])); seen.clear(); left = pool.filter((t) => !last.has(id(t))); }
-  const out = shuffle(left, Math.random).slice(0, n);
-  out.forEach((t) => seen.add(id(t)));
-  write(game, { extra: { ...r.extra, seen: [...seen], lastDeal: out.map(id) } });
-  return out;
+// A question counts as played the moment it is answered, not when the round ends, so a reload in the middle never
+// brings it back. The Arcade page and the full game share one memory. Nothing starts over by itself: when a box is
+// empty the game says so, and the player decides whether to go round again.
+export const seenIn = (game: string): string[] => (read(game).extra?.seen as string[]) ?? [];
+export function saw(game: string, key: string) {
+  write(game, { extra: { ...read(game).extra, seen: [...seenIn(game).filter((k) => k !== key), key] } });
 }
-/** Mark items as seen without dealing them (the shared daily set counts too). */
-export function markSeen<T>(game: string, items: T[], id: (t: T) => string) {
-  const r = read(game);
-  const seen = new Set<string>(((r.extra?.seen as string[]) ?? []));
-  items.forEach((t) => seen.add(id(t)));
-  write(game, { extra: { ...r.extra, seen: [...seen] } });
+/** What this browser has not played yet, in pool order. */
+export function unplayed<T>(game: string, pool: T[], id: (t: T) => string): T[] {
+  const seen = new Set(seenIn(game));
+  return pool.filter((t) => !seen.has(id(t)));
 }
-/** Played today's shared set already? Then the game should open on a fresh set instead. */
-export const playedToday = (game: string) => read(game).last === todayKey();
+/** Up to `n` unplayed items in a random order. Empty when everything has been played. */
+export const deal = <T,>(game: string, pool: T[], n: number, id: (t: T) => string): T[] => shuffle(unplayed(game, pool, id), Math.random).slice(0, n);
+/** Only ever called from a button the player pressed. */
+export const startOver = (game: string) => write(game, { extra: { ...read(game).extra, seen: [] } });
+export const allPlayed = (n: number, things: string, grows = false) => `You have played all ${n} ${things}.${grows ? ' New ones are added most days.' : ''}`;
+export const AGAIN = 'Go round again';
+/** "All of these were new to you. 120 left." */
+export const newLine = (left: number) => (left ? `None of these will come back. ${left} you have not seen.` : 'That was the last of them.');
 
 // ---------- days played ----------
 /** Days with at least one game finished. Kept under the `_days` key. We show the total, which never

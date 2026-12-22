@@ -26,7 +26,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
         <g data-stars></g>
       </svg>
       <div class="sky-card" data-card>
-        <p class="sky-card-k" data-card-k>Five constellations tonight</p>
+        <p class="sky-card-k" data-card-k>Constellations</p>
         <h2 data-card-h>Night sky</h2>
         <p data-card-p>Look as long as you like. Then the lines go dark and you put them back.</p>
         <button type="button" class="g-btn sky-go" data-go>Start</button>
@@ -47,13 +47,12 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
 
   <script define:vars={{ CONS: CONSTELLATIONS }}>window.__pwSky = CONS;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, rng, todayKey } from '../../lib/games/common';
+    import { deal as draw, saw, unplayed, startOver, allPlayed, newLine, AGAIN, finish, finale, sfx, buzz, reduced, showBest, rng } from '../../lib/games/common';
     import { raw, fit } from '../../lib/games/sky';
     import type { Constellation } from '../../data/games/constellations';
     const ALL = (window as any).__pwSky as Constellation[];
-    // Tonight's shared five first, then sets of figures this browser has seen least recently.
-    let daily = !playedToday('night-sky'), ROUND: Constellation[] = [];
-    const deal = () => { ROUND = daily ? dailyPick('night-sky', ALL, 5) : freshPick('night-sky', ALL, 5, (c) => c.id); if (daily) markSeen('night-sky', ROUND, (c) => c.id); };
+    // Every sky is made of figures this browser has not drawn.
+    const cid = (c: Constellation) => c.id; let ROUND: Constellation[] = [], bare = false;
     // Phones get a taller sky so stars sit further apart under a finger.
     const W = 1000, H = innerWidth < 600 ? 1150 : 800, NS = 'http://www.w3.org/2000/svg';
     const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
@@ -68,8 +67,6 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     $('[data-ground]').setAttribute('transform', `translate(0 ${H - 800})`);
     const BIG = innerWidth < 600 ? 1.5 : 1; // star size boost on small screens
     showBest('night-sky', (n) => `${n} of 500`);
-    dots.innerHTML = '<li></li>'.repeat(5);
-    if (!daily) { $('[data-card-k]').textContent = 'A fresh sky'; $('[data-card-p]').textContent = `You have drawn tonight’s five. Here are five more from ${ALL.length} constellations, the ones you have not drawn yet first.`; }
 
     const el = (tag: string, attrs: Record<string, string | number>) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
     type P = { x: number; y: number; r: number; fig: boolean; name: string };
@@ -132,10 +129,10 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     function startOne() {
       const c = ROUND[idx];
       const base = project(c);
-      pts = [...base, ...decoys(base, `${todayKey()}:${c.id}`)];
+      pts = [...base, ...decoys(base, `${c.id}:${Math.random()}`)];
       // Shuffle draw order so star numbers give nothing away.
       drawn = []; sel = -1; phase = 'look';
-      field(`${todayKey()}:${idx}`);
+      field(String(Math.random()));
       renderStars(); renderDrawn(); truth(c);
       learn.hidden = true; card.hidden = true;
       [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
@@ -166,7 +163,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       const got = new Set(drawn.map(([a, b]) => key(a, b)));
       const right = [...got].filter((k) => want.has(k)).length, wrong = got.size - right;
       const pts100 = Math.round((100 * Math.max(0, right - 0.5 * wrong)) / want.size);
-      total += pts100; phase = 'reveal'; setSel(-1);
+      total += pts100; phase = 'reveal'; setSel(-1); saw('night-sky', c.id);
       gLines.textContent = '';
       // Draw the truth, marking what you got right, missed or added.
       gTruth.textContent = '';
@@ -194,20 +191,27 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     }
     function end() {
       phase = 'end';
-      const best = finish('night-sky', total, false, daily);
+      const best = finish('night-sky', total);
       gStars.textContent = ''; gTruth.textContent = '';
       card.hidden = false;
-      $('[data-card-k]').textContent = best ? 'New best score' : 'Tonight’s sky';
-      $('[data-card-h]').textContent = `${total} of 500`;
-      $('[data-card-p]').textContent = daily ? `There is a new sky tomorrow, or keep going with five you have not drawn.` : 'Keep going with five more.';
-      btnGo.textContent = 'Five more constellations'; daily = false;
+      $('[data-card-k]').textContent = best ? 'New best score' : 'Sky done';
+      $('[data-card-h]').textContent = `${total} of ${ROUND.length * 100}`;
+      $('[data-card-p]').textContent = newLine(unplayed('night-sky', ALL, cid).length);
+      btnGo.textContent = 'More constellations';
       status.textContent = `Finished with ${total} points.`;
       learn.hidden = true; btnCheck.disabled = true; btnCheck.textContent = 'Check';
       showBest('night-sky', (n) => `${n} of 500`);
       finale();
     }
 
-    btnGo.addEventListener('click', () => { deal(); idx = 0; total = 0; [...dots.children].forEach((d) => d.className = ''); startOne(); });
+    function start() {
+      ROUND = draw('night-sky', ALL, 5, cid); idx = 0; total = 0; dots.innerHTML = '<li></li>'.repeat(ROUND.length);
+      if (ROUND.length) return startOne();
+      // Every figure is drawn: say so, and only go round again if asked.
+      bare = true; card.hidden = false; btnGo.textContent = AGAIN; btnCheck.disabled = true; status.textContent = '';
+      $('[data-card-k]').textContent = ''; $('[data-card-h]').textContent = 'The whole box'; $('[data-card-p]').textContent = allPlayed(ALL.length, 'constellations');
+    }
+    btnGo.addEventListener('click', () => { if (bare) { startOver('night-sky'); bare = false; } start(); });
     btnCheck.addEventListener('click', () => {
       if (phase === 'look') return toDraw();
       if (phase === 'draw') return check();
@@ -270,8 +274,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       const i = Number(g.dataset.i);
       if (sel >= 0 && sel !== i) { toggleEdge(sel, i); setSel(-1); } else setSel(sel === i ? -1 : i);
     });
-    field(`${todayKey()}:intro`);
-    if (daily) { deal(); startOne(); }
+    field('intro'); start();
     if (reduced()) document.documentElement.classList.add('sky-still');
   </script>
 
