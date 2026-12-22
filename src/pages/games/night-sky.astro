@@ -3,8 +3,8 @@ import GameShell from '../../components/games/GameShell.astro';
 import { CONSTELLATIONS } from '../../data/games/constellations';
 ---
 <GameShell slug="night-sky" title="Night sky" seoTitle="Night sky: redraw constellations from memory"
-  description="A star memory game. See a real constellation for a few seconds, then redraw its lines star by star and learn how to find it in the sky."
-  how="Study the constellation, then join its stars from memory. Drag from star to star, or tap one and then another.">
+  description="A star memory game. Look at a real constellation as long as you like, then redraw its lines star by star and learn how to find it in the sky."
+  how="Look, press Ready, then drag from star to star to draw it again.">
   <section class="sky" data-sky aria-label="Night sky game">
     <div class="sky-top">
       <ol class="g-steps" data-dots aria-hidden="true"></ol>
@@ -13,7 +13,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     <div class="sky-stage" data-stage>
       <svg class="sky-svg" data-svg viewBox="0 0 1000 800" role="application" aria-label="Star field. Use Tab to move between stars and Enter to join them.">
         <defs>
-          <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26355f"/><stop offset=".62" stop-color="#3b4c82"/><stop offset="1" stop-color="#6a6f9c"/></linearGradient>
+          <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3c"/><stop offset=".62" stop-color="#1c3566"/><stop offset="1" stop-color="#4a5a8c"/></linearGradient>
           <radialGradient id="star-glow"><stop offset="0" stop-color="#fff4d6" stop-opacity=".75"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
         </defs>
         <rect data-bg width="1000" height="800" fill="url(#sky-g)"/>
@@ -28,10 +28,9 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       <div class="sky-card" data-card>
         <p class="sky-card-k" data-card-k>Five constellations tonight</p>
         <h2 data-card-h>Night sky</h2>
-        <p data-card-p>Each one shows for five seconds. Then the lines go dark and you put them back.</p>
+        <p data-card-p>Look as long as you like. Then the lines go dark and you put them back.</p>
         <button type="button" class="g-btn sky-go" data-go>Start</button>
       </div>
-      <div class="sky-timer" data-timer hidden><span></span></div>
     </div>
     <div class="sky-tools">
       <button type="button" class="g-btn ghost" data-undo disabled>Undo</button>
@@ -48,7 +47,8 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
 
   <script define:vars={{ CONS: CONSTELLATIONS }}>window.__pwSky = CONS;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey } from '../../lib/games/common';
+    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, rng, todayKey } from '../../lib/games/common';
+    import { raw, fit } from '../../lib/games/sky';
     import type { Constellation } from '../../data/games/constellations';
     const ALL = (window as any).__pwSky as Constellation[];
     // Tonight's shared five first, then sets of figures this browser has seen least recently.
@@ -62,7 +62,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     const band = $<SVGLineElement>('[data-band]');
     const card = $('[data-card]'), status = $('[data-status]'), count = $('[data-count]');
     const btnGo = $<HTMLButtonElement>('[data-go]'), btnUndo = $<HTMLButtonElement>('[data-undo]'), btnCheck = $<HTMLButtonElement>('[data-check]');
-    const timer = $('[data-timer]'), learn = $('[data-learn]'), dots = $('[data-dots]');
+    const learn = $('[data-learn]'), dots = $('[data-dots]');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     $('[data-bg]').setAttribute('height', String(H));
     $('[data-ground]').setAttribute('transform', `translate(0 ${H - 800})`);
@@ -89,21 +89,9 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       }
     }
 
-    // Tangent-plane projection around the figure's centre (works across RA 0h and near the pole); east is to the left, as on a sky chart.
+    // East is to the left, as on a sky chart. The hills take the bottom, so the figure sits a little high.
     function project(c: Constellation): P[] {
-      const rad = Math.PI / 180;
-      const v = c.stars.map((s) => { const a = s.ra * 15 * rad, d = s.dec * rad; return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]; });
-      const m = [0, 1, 2].map((k) => v.reduce((t, p) => t + p[k], 0));
-      const a0 = Math.atan2(m[1], m[0]), d0 = Math.atan2(m[2], Math.hypot(m[0], m[1]));
-      const raw = c.stars.map((s) => {
-        const a = s.ra * 15 * rad, d = s.dec * rad, cc = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(a - a0);
-        return { x: -(Math.cos(d) * Math.sin(a - a0)) / cc, y: -(Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(a - a0)) / cc };
-      });
-      const xs = raw.map((p) => p.x), ys = raw.map((p) => p.y);
-      const bw = Math.max(...xs) - Math.min(...xs) || 1, bh = Math.max(...ys) - Math.min(...ys) || 1;
-      const k = Math.min((W - 260) / bw, (H - 330) / bh);
-      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-      return raw.map((p, i) => ({ x: W / 2 + (p.x - cx) * k, y: (H - 100) / 2 + (p.y - cy) * k, r: BIG * Math.max(5, Math.min(15, 5 + (3.6 - c.stars[i].mag) * 2.8)), fig: true, name: c.stars[i].n }));
+      return fit(raw(c.stars), W, H - 100, 130, 115).map((p, i) => ({ ...p, r: BIG * Math.max(5, Math.min(15, 5 + (3.6 - c.stars[i].mag) * 2.8)), fig: true, name: c.stars[i].n }));
     }
     // A few decoy stars of similar brightness near the figure, so you have to remember, not just join the dots.
     function decoys(base: P[], seed: string): P[] {
@@ -152,19 +140,12 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       learn.hidden = true; card.hidden = true;
       [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
       status.textContent = `${c.name}. Remember the lines.`;
-      timer.hidden = false;
-      const bar = timer.firstElementChild as HTMLElement;
-      bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)';
-      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform 5s linear'; bar.style.transform = 'scaleX(0)'; }));
       btnCheck.textContent = 'Ready';
       btnCheck.disabled = false;
-      lookTimer = window.setTimeout(toDraw, 5200);
     }
-    let lookTimer = 0;
     function toDraw() {
-      clearTimeout(lookTimer);
       if (phase !== 'look') return;
-      phase = 'draw'; timer.hidden = true;
+      phase = 'draw';
       gTruth.classList.add('gone');
       setTimeout(() => { gTruth.textContent = ''; gTruth.classList.remove('gone'); }, 420);
       btnCheck.textContent = 'Check';
@@ -200,7 +181,7 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       named.forEach(({ p }) => { const fs = innerWidth < 600 ? 46 : 24;
         const t = el('text', { x: p.x, y: p.y + p.r + fs * 1.2, class: 'st-name', 'text-anchor': 'middle', 'font-size': fs }); t.textContent = p.name; gTruth.appendChild(t); });
       dots.children[idx].classList.add('done');
-      const verdict = pts100 === 100 ? 'Perfect' : pts100 >= 70 ? 'Very close' : pts100 >= 40 ? 'Partly there' : 'The sky won this one';
+      const verdict = pts100 === 100 ? 'Perfect' : pts100 >= 70 ? 'Very close' : pts100 >= 40 ? 'Partly there' : 'Not yet';
       status.textContent = `${verdict}: ${right} of ${want.size} lines right${wrong ? `, ${wrong} extra` : ''}. ${pts100} points.`;
       if (pts100 >= 70) { sfx.good(); buzz([10, 40, 10]); } else sfx.bad();
       learn.hidden = false;
@@ -218,12 +199,12 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       card.hidden = false;
       $('[data-card-k]').textContent = best ? 'New best score' : 'Tonight’s sky';
       $('[data-card-h]').textContent = `${total} of 500`;
-      $('[data-card-p]').textContent = daily ? `Tomorrow’s shared sky rises in ${untilTomorrow()}. Keep going with five you have not drawn.` : 'Keep going with five more.';
+      $('[data-card-p]').textContent = daily ? `There is a new sky tomorrow, or keep going with five you have not drawn.` : 'Keep going with five more.';
       btnGo.textContent = 'Five more constellations'; daily = false;
       status.textContent = `Finished with ${total} points.`;
       learn.hidden = true; btnCheck.disabled = true; btnCheck.textContent = 'Check';
       showBest('night-sky', (n) => `${n} of 500`);
-      sfx.done();
+      finale();
     }
 
     btnGo.addEventListener('click', () => { deal(); idx = 0; total = 0; [...dots.children].forEach((d) => d.className = ''); startOne(); });
@@ -290,20 +271,17 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
       if (sel >= 0 && sel !== i) { toggleEdge(sel, i); setSel(-1); } else setSel(sel === i ? -1 : i);
     });
     field(`${todayKey()}:intro`);
+    if (daily) { deal(); startOne(); }
     if (reduced()) document.documentElement.classList.add('sky-still');
   </script>
 
   <style>
-    .sky { --g-ink: #26355f; }
-    :global(:root[data-theme='dark']) .sky { --g-ink: #c9d3f5; --g-on: #1d2748; }
-    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .sky { --g-ink: #c9d3f5; --g-on: #1d2748; } }
-    :global(:root[data-theme='dark']) .sky-top { color: #c9d3f5; }
-    .sky-top { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; color: #3b4c82; }
+    .sky-top { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; color: var(--ink); }
     .sky-status { margin: 0; font: 550 1rem/1.35 var(--sans); color: var(--ink); }
-    .sky-stage { position: relative; max-width: 58rem; margin-top: 0.6rem; border-radius: 18px; overflow: hidden; background: #26355f; border: 3px solid #26355f; }
+    .sky-stage { position: relative; max-width: 58rem; margin-top: 0.6rem; border-radius: 10px; overflow: hidden; background: #12234a; }
     .sky-svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     .sky-svg :global(line) { vector-effect: non-scaling-stroke; }
-    .sky-hills { fill: #1f2b4f; } .sky-trees { fill: #1f2b4f; }
+    .sky-hills { fill: #050d22; } .sky-trees { fill: #050d22; }
     :global(.tw) { animation: sky-tw 4.5s ease-in-out infinite; }
     @keyframes sky-tw { 50% { opacity: 0.15; } }
     :global(.st) { cursor: pointer; outline: none; }
@@ -318,24 +296,22 @@ import { CONSTELLATIONS } from '../../data/games/constellations';
     :global(.ln-true) { stroke: #ffd27a; stroke-width: 3.2px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sky-ink 0.5s var(--ease-ink) forwards; }
     :global(.ln-miss) { stroke: #fff4d6; stroke-width: 2.4px; stroke-linecap: round; stroke-dasharray: 0.04 0.035; opacity: 0.9; }
     :global(.ln-wrong) { stroke: #ff9b85; stroke-width: 2.6px; stroke-linecap: round; opacity: 0.9; }
-    :global(.st-name) { fill: #fff4d6; font-family: var(--sans); font-weight: 600; paint-order: stroke; stroke: #26355f; stroke-width: 6px; }
+    :global(.st-name) { fill: #fff4d6; font-family: var(--sans); font-weight: 600; paint-order: stroke; stroke: #0b1a3c; stroke-width: 6px; }
     @keyframes sky-ink { to { stroke-dashoffset: 0; } }
     :global(.gone) { opacity: 0; transition: opacity 0.4s ease; }
     :global(.sky-still) :global(.ln-true) { animation: none; stroke-dashoffset: 0; stroke-dasharray: none; }
     :global(.sky-still) :global(.tw) { animation: none; }
-    .sky-card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: clamp(1.2rem, 6vw, 4rem); color: #fff4d6; background: linear-gradient(90deg, rgb(38 53 95 / 0.92), rgb(38 53 95 / 0.55) 70%, transparent); }
+    .sky-card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: clamp(1.2rem, 6vw, 4rem); color: #fff4d6; background: linear-gradient(90deg, rgb(11 26 60 / 0.92), rgb(11 26 60 / 0.55) 70%, transparent); }
     .sky-card h2 { margin: 0.1rem 0 0.5rem; font-size: clamp(2.2rem, 7vw, 4rem); letter-spacing: -0.04em; color: #fff4d6; }
     .sky-card p { margin: 0 0 1.2rem; max-width: 26rem; font: 400 1.05rem/1.5 var(--serif); }
     .sky-card-k { margin: 0 !important; font: 600 1rem/1.2 var(--sans) !important; color: #ffd27a; }
-    .sky-go { background: #ffd27a; border-color: #ffd27a; color: #26355f; }
-    .sky-timer { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: rgb(255 244 214 / 0.15); }
-    .sky-timer span { display: block; height: 100%; background: #ffd27a; transform-origin: 0 50%; }
+    .sky-go { background: #ffd27a; border-color: #ffd27a; color: #0b1a3c; }
     .sky-tools { max-width: 58rem; display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.9rem; }
     .sky-count { font: 600 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); }
     .sky-learn { margin-top: 1.4rem; max-width: 38rem; }
     .sky-learn h2 { margin: 0; font-size: 1.6rem; }
     .sky-meaning { margin: 0.15rem 0 0.6rem; color: var(--muted); font-weight: 550; }
     .sky-learn p { font: 400 1.05rem/1.6 var(--serif); }
-    @media (max-width: 640px) { .sky-stage { margin-inline: -0.4rem; border-radius: 14px; } .sky-card { background: rgb(38 53 95 / 0.86); } }
+    @media (max-width: 640px) { .sky-stage { margin-inline: -0.4rem; border-radius: 14px; } .sky-card { background: rgb(11 26 60 / 0.86); } }
   </style>
 </GameShell>

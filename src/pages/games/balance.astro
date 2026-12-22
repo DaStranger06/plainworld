@@ -1,0 +1,116 @@
+---
+import GameShell from '../../components/games/GameShell.astro';
+import { MASSES } from '../../data/games/masses';
+---
+<GameShell slug="balance" title="Balance" seoTitle="Balance: how many cats weigh the same as a lion?"
+  description="A weighing game. Pile hedgehogs, pianos or T. rexes on a scale until you think it is level, then let go and see. Every weight has a source."
+  how="Pile them on until you think it is level, then let go.">
+  <section class="ba" data-ba aria-label="Balance game">
+    <ol class="g-steps" data-dots aria-hidden="true"></ol>
+    <h2 class="ba-q" data-q></h2>
+    <svg class="sc" data-scale aria-hidden="true"></svg>
+    <div class="ba-ctl" data-ctl>
+      <button type="button" class="ba-n" data-less aria-label="− Take one off">−</button>
+      <output class="ba-count" data-count aria-live="polite">0</output>
+      <button type="button" class="ba-n" data-one aria-label="+1. Hold to pour.">+1</button>
+      <button type="button" class="ba-n" data-five aria-label="+5">+5</button>
+      <button type="button" class="g-btn" data-go disabled>Let go</button>
+    </div>
+    <div class="ba-res" data-res hidden aria-live="polite">
+      <p class="ba-verdict" data-verdict></p>
+      <p class="ba-why" data-why></p>
+      <button type="button" class="g-btn" data-next>Next</button>
+    </div>
+    <div class="ba-res" data-end hidden>
+      <p class="ba-verdict" data-score></p>
+      <p class="ba-why" data-day></p>
+      <div class="g-after"><button type="button" class="g-btn" data-more>Five more</button><button type="button" class="g-btn ghost" data-share>Share my result</button></div>
+    </div>
+  </section>
+
+  <script define:vars={{ POOL: MASSES }}>window.__pwBa = POOL;</script>
+  <script>
+    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, tone, showBest, shareButton, dayLabel } from '../../lib/games/common';
+    import { pairs, judge, tilt, MAX, type Pair } from '../../lib/games/balance';
+    import { mountScale, pourButton } from '../../lib/games/scale';
+    const ALL = pairs((window as any).__pwBa), N = 5, id = (p: Pair) => p.id;
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
+    const scale = mountScale($<SVGSVGElement>('[data-scale]'));
+    const q = $('[data-q]'), count = $('[data-count]'), ctl = $('[data-ctl]'), res = $('[data-res]'), endEl = $('[data-end]'), dots = $('[data-dots]');
+    const go = $<HTMLButtonElement>('[data-go]'), next = $<HTMLButtonElement>('[data-next]'), shareB = $<HTMLButtonElement>('[data-share]');
+    let daily = !playedToday('balance'), round: Pair[] = [], idx = 0, n = 0, good = 0, marks: string[] = [], held = true, settle = 0;
+    showBest('balance', (b) => `${b} of ${N}`);
+    dots.innerHTML = '<li></li>'.repeat(N);
+
+    // Five questions with ten different things in them: no thing twice in a round.
+    function spread(list: Pair[]) { const used = new Set<string>(); return list.filter((p) => { const k = [p.big.one, p.small.one]; if (k.some((x) => used.has(x))) return false; k.forEach((x) => used.add(x)); return true; }).slice(0, N); }
+    function deal() {
+      if (daily) { round = spread(dailyPick('balance', ALL, ALL.length)); markSeen('balance', round, id); }
+      else round = freshPick('balance', ALL, N, id);
+      idx = 0; good = 0; marks = []; [...dots.children].forEach((d) => (d.className = '')); endEl.hidden = true; ask();
+    }
+    function ask() {
+      const p = round[idx]; held = true; clearInterval(settle);
+      q.textContent = `How many ${p.small.many} weigh the same as ${p.big.one}?`;
+      scale.name(p.big.one.replace(/^(an?|the) /, '')); scale.tip(0); set(0);
+      ctl.hidden = false; res.hidden = true;
+      [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
+    }
+    function set(k: number) { n = Math.max(0, Math.min(MAX, k)); count.textContent = String(n); scale.load(n); go.disabled = n === 0; }
+    const add = (k: number) => { if (!held || (k > 0 && n >= MAX)) return; set(n + k); tone(210 + n * 7, 70, 'triangle', 0.06); buzz(5); };
+    function release() {
+      if (!held || !n) return;
+      held = false; const p = round[idx], how = judge(p, n), said = n;
+      scale.tip(tilt(p, n)); ctl.hidden = true; res.hidden = false;
+      if (how !== 'off') good++;
+      marks.push(how === 'level' ? '◆' : how === 'near' ? '◈' : '◇');
+      dots.children[idx].classList.add('done');
+      if (how === 'level') sfx.good(); else tone(150, 260, 'sine', 0.08);
+      const times = p.n === 1 ? '' : `It takes about ${p.n}.`;
+      $('[data-verdict]').textContent = how === 'level' ? (said === p.n ? `Level. ${said} it is.` : `Level. ${said} is within what they really weigh.`) : how === 'near' ? `Nearly. ${times}` : `${said < p.n ? 'Too light' : 'Too heavy'}. ${times}`;
+      const why = $('[data-why]'); why.textContent = '';
+      [p.big, p.small].forEach((m, i) => {
+        const a = document.createElement('a'); a.href = m.url; a.rel = 'noopener'; a.textContent = m.one[0].toUpperCase() + m.one.slice(1);
+        why.append(i ? ' ' : '', a, `: ${m.say}.`);
+      });
+      next.textContent = idx < N - 1 ? 'Next' : 'Finish';
+      next.focus({ preventScroll: true });
+      // After the swing, the pile grows or shrinks to the real answer and the beam comes level.
+      if (how !== 'level') { const at = idx; window.setTimeout(() => { if (idx !== at || held) return; const step = Math.max(1, Math.ceil(Math.abs(p.n - n) / 24)); settle = window.setInterval(() => {
+        n = n < p.n ? Math.min(p.n, n + step) : Math.max(p.n, n - step); scale.load(n); scale.tip(tilt(p, n));
+        if (n === p.n) clearInterval(settle);
+      }, 70); }, 1500); }
+    }
+    pourButton($<HTMLButtonElement>('[data-one]'), () => add(1));
+    $('[data-five]').addEventListener('click', () => add(5));
+    $('[data-less]').addEventListener('click', () => add(-1));
+    $('[data-scale]').addEventListener('click', () => add(1));
+    go.addEventListener('click', release);
+    next.addEventListener('click', () => { idx++; if (idx < N) return ask(); end(); });
+    function end() {
+      clearInterval(settle); finish('balance', good, false, daily); showBest('balance', (b) => `${b} of ${N}`);
+      res.hidden = true; endEl.hidden = false;
+      $('[data-score]').textContent = good ? `${good} of ${N} level or close.` : 'Five weights you know now.';
+      $('[data-day]').textContent = daily ? 'That was today’s set. There is a new one tomorrow.' : '';
+      shareB.hidden = !daily; finale();
+    }
+    shareButton(shareB, () => `Sekai Balance, ${dayLabel()}: ${good}/${N}\n${marks.join(' ')}`);
+    $('[data-more]').addEventListener('click', () => { daily = false; deal(); });
+    deal();
+  </script>
+
+  <style>
+    .ba { max-width: 46rem; }
+    .ba-q { margin: 0.9rem 0 0.4rem; min-height: 2.3em; font: 500 clamp(1.5rem, 3.6vw, 2.3rem)/1.15 var(--display); }
+    .ba .sc { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .ba-ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.8rem; }
+    .ba-ctl[hidden] { display: none; }
+    .ba-n { min-width: 56px; min-height: 50px; border: 2px solid var(--ink); border-radius: 12px; background: transparent; color: var(--ink); font: 700 1.1rem/1 var(--sans); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .ba-n:hover { background: var(--hl); } .ba-n:active { transform: scale(0.95); }
+    .ba-count { min-width: 2.2ch; text-align: center; font: 500 2.4rem/1 var(--display); font-variant-numeric: tabular-nums; }
+    .ba-res { margin-top: 0.8rem; min-height: 9rem; }
+    .ba-verdict { margin: 0 0 0.3rem; font: 500 clamp(1.4rem, 3.4vw, 1.9rem)/1.2 var(--display); }
+    .ba-why { margin: 0 0 1rem; font: 400 1.05rem/1.5 var(--serif); }
+    @media (max-width: 480px) { .ba-ctl { gap: 0.4rem; } .ba-n { min-width: 48px; } .ba-ctl .g-btn { padding: 0 1rem; } }
+  </style>
+</GameShell>

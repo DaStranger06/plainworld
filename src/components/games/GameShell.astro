@@ -1,21 +1,27 @@
 ---
-// Frame for one game page: a back link to the shelf, the name, one line on how to play,
-// the reader's best score and a sound switch. The game itself goes in the slot.
+// Frame for one game page. The whole page is painted in the game's own colours (src/data/games/worlds.ts).
+// Wide screens: the name and rules on the left, the game large on the right. Phones: a short head, then the game.
+import '../../styles/scale.css';
 import Base from '../../layouts/Base.astro';
 import { breadcrumbLd } from '../../lib/schema';
-interface Props { title: string; seoTitle?: string; description: string; how: string; slug: string; tone?: string }
-const { title, seoTitle, description, how, slug, tone = '' } = Astro.props;
+import { WORLDS, world, tokens } from '../../data/games/worlds';
+import { PAGES } from '../../site.config';
+interface Props { title: string; seoTitle?: string; description: string; how: string; slug: string }
+const { title, seoTitle, description, how, slug } = Astro.props;
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Games', href: '/games/' }, { label: title, href: `/games/${slug}/` }];
 const ld = {
   '@context': 'https://schema.org', '@type': 'VideoGame', name: title, description, url: new URL(`/games/${slug}/`, Astro.site).toString(),
   applicationCategory: 'Game', genre: 'Educational', playMode: 'SinglePlayer', gamePlatform: 'Web browser', isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
 };
+const w = world(slug), at = WORLDS.indexOf(w), others = [...WORLDS.slice(at + 1), ...WORLDS.slice(0, at)];
+const paint = `body{${tokens(w.day)}}:root[data-theme='dark'] body{${tokens(w.night)}}@media (prefers-color-scheme:dark){:root:not([data-theme='light']) body{${tokens(w.night)}}}`;
 ---
 <Base nativeScroll title={seoTitle ?? title} description={description} jsonLd={[breadcrumbLd(Astro.site, crumbs), ld]}>
-  <div class:list={['wrap game-page', tone]} data-game={slug}>
+  <style is:inline set:html={paint}></style>
+  <div class="wrap game-page" data-game={slug}>
     <header class="game-head">
-      <a class="game-back" href="/games/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Games</a>
+      <a class="game-back" href="/games/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{PAGES.games.name}</a>
       <h1>{title}</h1>
       <p class="game-how">{how}</p>
       <div class="game-meta">
@@ -23,52 +29,63 @@ const ld = {
         <button type="button" class="game-sound" data-sound aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Sound on</span></button>
       </div>
     </header>
-    <slot />
-    <slot name="after" />
+    <div class="game-play"><slot /></div>
   </div>
+  <nav class="game-others" aria-label="Other games">
+    {others.map((o) => <a href={`/games/${o.slug}/`} style={`--g:${o.day[0]};--i:${o.day[1]};--gn:${o.night[0]};--in:${o.night[1]}`}>{o.name}</a>)}
+  </nav>
 </Base>
 
 <style is:global>
-  .game-page { --g-ink: #2b2520; padding-bottom: 1rem; }
-  .game-head { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; align-items: end; margin: 1.2rem 0 1.4rem; }
-  .game-back { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 0.2rem; font: 600 0.95rem/1 var(--sans); color: var(--muted); text-decoration: none; padding: 0.6rem 0.7rem 0.6rem 0.2rem; margin-left: -0.2rem; }
-  .game-back:hover { color: var(--accent); }
-  .game-head h1 { margin: 0.1em 0 0; font-size: clamp(2.4rem, 7vw, 4.2rem); letter-spacing: -0.045em; }
-  .game-how { grid-column: 1; margin: 0.5rem 0 0; max-width: 36rem; color: var(--ink-2); font: 400 1.08rem/1.5 var(--serif); }
-  .game-meta { grid-column: 2; grid-row: 2 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; }
-  .game-best { font: 600 0.92rem/1.2 var(--sans); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .game-page { padding-bottom: 3.5rem; }
+  .game-others { margin-bottom: 0; } body:has(.game-others) .site-footer { margin-top: 0; }
+  .game-back { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 44px; font: 600 0.95rem/1 var(--sans); color: var(--ink-2); text-decoration: none; padding: 0 0.7rem 0 0; margin-left: -0.25rem; }
+  .game-back:hover { color: var(--ink); text-decoration: underline; }
+  .game-head h1 { margin: 0.1em 0 0; font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: -0.03em; }
+  .game-how { margin: 0.8rem 0 0; max-width: 34rem; color: var(--ink-2); font: 400 1.08rem/1.5 var(--serif); }
+  .game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1.2rem; }
+  .game-best { font: 600 0.95rem/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
   .game-sound { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2); font: 550 0.9rem/1 var(--sans); cursor: pointer; }
   .game-sound:hover { border-color: var(--ink-2); }
   .game-sound[aria-pressed='false'] .wave { opacity: 0; }
-  @media (max-width: 640px) {
+  .game-play { min-width: 0; }
+  @media (min-width: 900px) {
+    .game-page { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); align-items: start; margin-top: 1rem; min-height: 34rem; }
+    .game-play { padding-top: 0.6rem; }
+  }
+  @media (max-width: 899px) {
     /* Phones: keep the head short so the game starts on the first screen. */
-    .game-head { grid-template-columns: 1fr auto; margin: 0.4rem 0 1rem; }
-    .game-back { grid-column: 1; }
-    .game-meta { grid-column: 2; grid-row: 1; flex-direction: row-reverse; align-items: center; gap: 0.6rem; }
+    .game-head { display: grid; grid-template-columns: 1fr auto; margin: 0 0 1rem; }
+    .game-meta { grid-column: 2; grid-row: 1; margin: 0; flex-direction: row-reverse; }
     .game-sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .game-sound { width: 44px; padding: 0; justify-content: center; }
-    .game-head h1 { grid-column: 1 / -1; font-size: 2.5rem; }
-    .game-how { grid-column: 1 / -1; font-size: 0.98rem; }
+    .game-head h1 { grid-column: 1 / -1; font-size: 2.4rem; }
+    .game-how { grid-column: 1 / -1; margin-top: 0.4rem; font-size: 0.98rem; }
   }
+  /* The other games, as a strip of their own colours. */
+  .game-others { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .game-others a { flex: 1 0 auto; display: grid; place-items: center; min-height: 5.2rem; padding: 0 1.4rem; background: var(--g); color: var(--i); font: 500 1.25rem/1 var(--display); text-decoration: none; white-space: nowrap; }
+  .game-others a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .game-others a:focus-visible { outline-offset: -6px; outline-color: currentColor; }
+  :root[data-theme='dark'] .game-others a { background: var(--gn); color: var(--in); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .game-others a { background: var(--gn); color: var(--in); } }
+  @media (max-width: 899px) { .game-others { flex-wrap: wrap; } .game-others a { flex: 1 0 40%; min-height: 4rem; } }
   /* Shared bits every game uses */
-  .g-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 48px; padding: 0 1.3rem; border-radius: 12px; border: 2px solid var(--g-ink); background: var(--g-ink); color: var(--g-on, #fffaf2); font: 650 1rem/1 var(--sans); cursor: pointer; touch-action: manipulation; transition: transform var(--t-quick) var(--ease-out), background var(--t-quick); }
-  .g-btn:active { transform: translateY(2px) scale(0.98); }
+  .g-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 50px; padding: 0 1.4rem; border-radius: 12px; border: 2px solid var(--g-ink); background: var(--g-ink); color: var(--g-on); font: 650 1.02rem/1 var(--sans); cursor: pointer; touch-action: manipulation; transition: transform var(--t-quick) var(--ease-out), background var(--t-quick); }
+  .g-btn:active { transform: translateY(2px) scale(0.97); }
   .g-btn.ghost { background: transparent; color: var(--g-ink); }
   .g-btn:disabled { opacity: 0.45; cursor: default; }
   .g-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Progress: short bars, one per question (no dots). */
   .g-steps { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0; }
-  .g-steps li { width: 1.15rem; height: 5px; border-radius: 1px; background: currentColor; opacity: 0.22; transition: opacity var(--t-quick), transform var(--t-quick) var(--ease-out); }
-  .g-steps li.now { opacity: 0.6; transform: scaleY(1.6); }
+  .g-steps li { width: 1.15rem; height: 5px; border-radius: 1px; background: currentColor; opacity: 0.3; transition: opacity var(--t-quick), transform var(--t-quick) var(--ease-out); }
+  .g-steps li.now { opacity: 0.65; transform: scaleY(1.6); }
   .g-steps li.done { opacity: 1; }
   .g-steps li.miss { opacity: 1; background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px); }
   .g-after { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
   .g-after[hidden] { display: none; }
-  .g-streak { font: 600 0.92rem/1.2 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .g-source { font: 400 0.9rem/1.4 var(--sans); }
-  .g-end { text-align: left; }
-  .g-end h2 { margin: 0 0 0.3rem; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -0.035em; }
-  .g-end p { margin: 0 0 1rem; }
+  .g-streak { margin: 0.8rem 0 0; font: 600 0.92rem/1.2 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .g-source { font: 400 0.95rem/1.4 var(--sans); }
 </style>
 
 <script>

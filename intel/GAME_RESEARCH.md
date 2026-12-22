@@ -4,7 +4,7 @@ Shipped games and their sources are in ../IMPROVEMENTS.md (Quartets, Even split,
 
 ## Principles that hold
 - One shared daily round plus unlimited fresh rounds; never show the same deck twice in a session.
-- Spoiler-free share lines and a day streak bring people back.
+- Spoiler-free share lines bring people back. (Day streaks were dropped: Siam's learning prompt bans streaks that break.)
 
 ## Open ideas (not built)
 - Arcade sound feedback from a free UI sound pack (see TECHNOLOGY_RADAR).

@@ -3,16 +3,17 @@ import GameShell from '../../components/games/GameShell.astro';
 import { GROUPS, CLASH } from '../../data/games/quartets';
 ---
 <GameShell slug="quartets" title="Quartets" seoTitle="Quartets: sort sixteen words into four hidden groups"
-  description="A daily sorting puzzle. Sixteen words hide four groups of four. Some words look as if they fit two groups. Four slips and the round is over."
-  how="Pick four words that belong together and press Group. Watch for words that seem to fit two groups. You can slip four times.">
+  description="A daily sorting puzzle. Sixteen words hide four groups of four. Some words look as if they fit two groups. Try as often as you like."
+  how="Find four words that belong together. Some seem to fit two groups.">
   <section class="qt" data-qt aria-label="Quartets game">
-    <div class="qt-top"><span class="qt-label" data-label>Today’s puzzle</span><span class="qt-slips" data-slips aria-live="polite"></span></div>
+    <div class="qt-top"><span class="qt-label" data-label>Today’s puzzle</span><span class="qt-slips" data-slips></span></div>
     <div class="qt-solved" data-solved></div>
     <div class="qt-grid" data-grid role="group" aria-label="Words"></div>
     <p class="qt-msg" data-msg aria-live="polite"></p>
     <div class="qt-act" data-act>
       <button type="button" class="g-btn ghost" data-shuffle>Shuffle</button>
       <button type="button" class="g-btn ghost" data-clear disabled>Clear</button>
+      <button type="button" class="g-btn ghost" data-clue hidden>Clue</button>
       <button type="button" class="g-btn" data-submit disabled>Group</button>
     </div>
     <div class="g-after" data-after hidden>
@@ -24,30 +25,29 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
 
   <script define:vars={{ G: GROUPS, C: CLASH }}>window.__pwQt = { G, C };</script>
   <script>
-    import { rng, todayKey, finish, played, sfx, buzz, reduced, showBest, playedToday, shareButton, dayLabel, untilTomorrow, streak, daysPlayed, shuffle } from '../../lib/games/common';
+    import { rng, todayKey, finish, finale, sfx, buzz, reduced, showBest, playedToday, shareButton, dayLabel, daysPlayed, shuffle, tone } from '../../lib/games/common';
     import { makePuzzle, type Puzzle } from '../../lib/games/quartets';
     const { G, C } = (window as any).__pwQt;
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const grid = $('[data-grid]'), solvedEl = $('[data-solved]'), msg = $('[data-msg]'), slipsEl = $('[data-slips]'), label = $('[data-label]');
     const bSubmit = $<HTMLButtonElement>('[data-submit]'), bClear = $<HTMLButtonElement>('[data-clear]'), bShuffle = $<HTMLButtonElement>('[data-shuffle]');
     const act = $('[data-act]'), after = $('[data-after]'), more = $<HTMLButtonElement>('[data-more]'), shareB = $<HTMLButtonElement>('[data-share]'), streakEl = $('[data-streak]');
-    const MAX = 4, MARK = ['▤', '▥', '▦', '▩'];
+    const bClue = $<HTMLButtonElement>('[data-clue]');
+    const MARK = ['▤', '▥', '▦', '▩'];
     let P: Puzzle, tiles: string[] = [], picked = new Set<string>(), solved: number[] = [], slips = 0, tries: number[][] = [], tried = new Set<string>();
     let daily = !playedToday('quartets'), over = false;
-    showBest('quartets', (n) => `${n} slips`);
+    const best = (n: number) => (n ? `${n} ${n === 1 ? 'miss' : 'misses'}` : 'no misses');
+    showBest('quartets', best);
     const groupOf = (w: string) => P.groups.findIndex((g) => g.words.includes(w));
 
     function load() {
       P = makePuzzle(G, C, daily ? rng(`quartets:${todayKey()}`) : Math.random);
-      tiles = P.tiles.slice(); picked.clear(); solved = []; slips = 0; tries = []; tried.clear(); over = false;
+      tiles = P.tiles.slice(); picked.clear(); solved = []; slips = 0; tries = []; tried.clear(); over = false; bClue.hidden = true;
       label.textContent = daily ? `Today’s puzzle, ${dayLabel()}` : 'Fresh puzzle';
       solvedEl.textContent = ''; msg.textContent = ''; act.hidden = false; after.hidden = true;
       paint(); paintSlips();
     }
-    function paintSlips() {
-      slipsEl.innerHTML = `Slips left <span class="qt-pips">${'<i></i>'.repeat(MAX - slips)}${'<i class="gone"></i>'.repeat(slips)}</span>`;
-      slipsEl.setAttribute('aria-label', `${MAX - slips} slips left`);
-    }
+    function paintSlips() { slipsEl.textContent = slips ? `${slips} ${slips === 1 ? 'miss' : 'misses'}` : ''; }
     function paint() {
       grid.textContent = '';
       for (const w of tiles) {
@@ -73,6 +73,22 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
       d.querySelector('strong')!.textContent = g.name; d.querySelector('span')!.textContent = g.words.join(', ');
       solvedEl.appendChild(d);
     }
+    // The four tiles fly together into their group; the rest slide up into the gap.
+    function fly(from: { t: HTMLElement; r: DOMRect }[], was: Map<string, DOMRect>) {
+      if (reduced()) return;
+      const to = solvedEl.lastElementChild!.getBoundingClientRect(), ease = 'cubic-bezier(.2,.75,.25,1)';
+      from.forEach(({ t, r }, i) => {
+        const g = t.cloneNode(true) as HTMLElement; g.setAttribute('aria-hidden', 'true'); g.tabIndex = -1;
+        g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:5;pointer-events:none`;
+        solvedEl.closest('.qt')!.appendChild(g);
+        const x = to.left + (to.width * (i + 0.5)) / 4 - (r.left + r.width / 2), y = to.top + to.height / 2 - (r.top + r.height / 2);
+        g.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(.8)`, opacity: 1, offset: 0.8 }, { transform: `translate(${x}px, ${y}px) scale(.7)`, opacity: 0 }], { duration: 460, delay: i * 40, easing: ease, fill: 'both' }).onfinish = () => g.remove();
+      });
+      grid.querySelectorAll<HTMLElement>('.qt-tile').forEach((t) => {
+        const a = was.get(t.dataset.w!), b = t.getBoundingClientRect(); if (!a) return;
+        t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 460, easing: ease });
+      });
+    }
     function submit() {
       if (picked.size !== 4 || over) return;
       const sel = [...picked], key = sel.slice().sort().join('|');
@@ -82,30 +98,31 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
       const top = Math.max(...counts.values());
       if (top === 4) {
         const gi = groupOf(sel[0]); solved.push(gi);
+        const from = [...grid.querySelectorAll<HTMLElement>('.qt-tile[aria-pressed="true"]')].map((t) => ({ t, r: t.getBoundingClientRect() }));
+        const was = new Map([...grid.querySelectorAll<HTMLElement>('.qt-tile')].map((t) => [t.dataset.w!, t.getBoundingClientRect()]));
         tiles = tiles.filter((w) => !picked.has(w)); picked.clear();
-        band(gi); paint(); sfx.good(); buzz([10, 40, 10]);
+        band(gi); paint(); fly(from, was); [0, 1, 2, 3].forEach((k) => tone([392, 494, 587, 784][k] * (1 + solved.length * 0.06), 160, 'triangle', 0.06, k * 0.07)); buzz([10, 40, 10]);
         msg.textContent = solved.length < 4 ? 'Group found.' : '';
-        if (solved.length === 4) return end(true);
+        if (solved.length === 4) return end();
       } else {
         slips++; paintSlips(); sfx.bad(); buzz([30, 30, 30]);
         msg.textContent = top === 3 ? 'One away.' : 'Not a group.';
         const tilesEl = [...grid.querySelectorAll<HTMLElement>('.qt-tile[aria-pressed="true"]')];
         if (!reduced()) tilesEl.forEach((t) => t.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 260 }));
-        if (slips >= MAX) return end(false);
+        if (slips >= 2) bClue.hidden = false;
       }
     }
-    function end(won: boolean) {
-      over = true;
-      if (!won) { P.groups.forEach((_, i) => { if (!solved.includes(i)) band(i); }); tiles = []; paint(); }
-      if (won) finish('quartets', slips, true, daily); else played('quartets', daily);
-      msg.textContent = won ? (slips === 0 ? 'Perfect. No slips.' : `Solved with ${slips} slip${slips > 1 ? 's' : ''}.`) : 'Out of slips. Here are the groups.';
-      if (daily) msg.textContent += ` Tomorrow’s puzzle in ${untilTomorrow()}.`;
-      act.hidden = true; after.hidden = false; shareB.hidden = !daily; sfx.done();
+    function end() {
+      over = true; finish('quartets', slips, true, daily);
+      msg.textContent = `${slips === 0 ? 'All four, no misses.' : 'All four found.'}${daily ? ' There is a new puzzle tomorrow.' : ''}`;
+      act.hidden = true; after.hidden = false; shareB.hidden = !daily; finale();
       const n = daysPlayed(); streakEl.textContent = n > 1 ? `You’ve played on ${n} days` : '';
-      showBest('quartets', (n) => `${n} slips`);
+      showBest('quartets', best);
       more.focus({ preventScroll: true });
     }
-    shareButton(shareB, () => `Sekai Quartets, ${dayLabel()}: ${solved.length === 4 ? `solved, ${slips} slips` : 'out of slips'}\n${tries.map((t) => t.map((g) => MARK[g]).join('')).join('\n')}`);
+    // A clue names the plainest group still hidden. It costs nothing.
+    bClue.addEventListener('click', () => { const i = P.groups.findIndex((_, k) => !solved.includes(k)); if (i >= 0) msg.textContent = `One group is “${P.groups[i].name}”.`; });
+    shareButton(shareB, () => `Sekai Quartets, ${dayLabel()}: ${best(slips)}\n${tries.map((t) => t.map((g) => MARK[g]).join('')).join('\n')}`);
     bSubmit.addEventListener('click', submit);
     bClear.addEventListener('click', () => { picked.clear(); paint(); });
     bShuffle.addEventListener('click', () => { tiles = shuffle(tiles, Math.random); paint(); });
@@ -114,31 +131,28 @@ import { GROUPS, CLASH } from '../../data/games/quartets';
   </script>
 
   <style is:global>
-    .qt { --g-ink: var(--ink); --g-on: var(--paper); max-width: 40rem; }
+    .qt { --g-ink: var(--ink); --g-on: var(--paper); max-width: 46rem; }
     .qt-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font: 600 0.95rem/1.2 var(--sans); color: var(--ink-2); }
     .qt-slips { display: inline-flex; align-items: center; gap: 0.5rem; }
-    .qt-pips { display: inline-flex; gap: 3px; }
-    .qt-pips i { width: 14px; height: 6px; background: var(--seal); border-radius: 1px; }
-    .qt-pips i.gone { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
     .qt-solved { display: grid; gap: 6px; margin-top: 0.8rem; }
     .qt-solved:empty { display: none; }
-    .qt-solved .qt-band { padding: 0.75rem 1rem; border: 1.5px solid var(--ink); border-radius: 4px; text-align: center; color: #241e19; }
+    .qt-solved .qt-band { padding: 0.75rem 1rem; border-radius: 6px; text-align: center; color: #241e19; }
     .qt-solved .qt-band strong { display: block; font: 700 1rem/1.2 var(--sans); text-transform: uppercase; letter-spacing: 0.04em; }
     .qt-solved .qt-band span { display: block; margin-top: 0.15rem; font: 400 1rem/1.35 var(--serif); }
     .qt-solved .l0 { background: #ead9b0; } .qt-solved .l1 { background: #e3b7a2; }
     .qt-solved .l2 { background: #c9c3dc; } .qt-solved .l3 { background: #d9a25a; }
     @media (prefers-reduced-motion: no-preference) { .qt-solved .qt-band { animation: qt-in 380ms var(--ease-out); } }
     @keyframes qt-in { from { transform: scale(0.96); opacity: 0; } }
-    .qt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
-    .qt-tile { min-height: 4.4rem; padding: 0.3rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--card) var(--washi); color: var(--ink);
-      font: 650 clamp(0.82rem, 3.4vw, 1.05rem)/1.15 var(--sans); text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; hyphens: auto;
+    .qt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .qt-tile { min-height: clamp(4.4rem, 11vh, 6.6rem); padding: 0.3rem; border: 0; border-radius: 6px; background: var(--card); color: var(--card-ink); box-shadow: 0 3px 0 rgb(0 0 0 / 0.22);
+      font: 650 clamp(0.82rem, 3.4vw, 1.15rem)/1.15 var(--sans); text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; hyphens: auto;
       transition: transform var(--t-quick) var(--ease-out), background var(--t-quick); -webkit-tap-highlight-color: transparent; }
     .qt-tile.long { font-size: clamp(0.7rem, 2.8vw, 0.95rem); }
     .qt-tile:active { transform: scale(0.96); }
-    .qt-tile[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-    .qt-msg { min-height: 1.5em; margin: 0.8rem 0 0; font: 500 1rem/1.4 var(--serif); color: var(--ink-2); }
+    .qt-tile[aria-pressed='true'] { background: #fcb315; color: #111314; transform: translateY(-5px); box-shadow: 0 8px 0 rgb(0 0 0 / 0.22); }
+    .qt-msg { min-height: 1.5em; margin: 0.8rem 0 0; font: 500 1.15rem/1.4 var(--serif); color: var(--ink); }
     .qt-act { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.4rem; }
     .qt-act[hidden] { display: none; }
-    @media (max-width: 400px) { .qt-tile { min-height: 4rem; } .qt-act .g-btn { padding: 0 0.9rem; } }
+    @media (max-width: 400px) { .qt-tile { min-height: 4rem; } .qt-act .g-btn { padding: 0 0.8rem; } }
   </style>
 </GameShell>

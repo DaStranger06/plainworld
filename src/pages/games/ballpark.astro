@@ -4,7 +4,7 @@ import { BALLPARK } from '../../data/games/ballpark';
 ---
 <GameShell slug="ballpark" title="Ballpark" seoTitle="Ballpark: guess the size of real numbers"
   description="An estimation game. Guess real numbers, from bones in the body to ants on Earth, by scrubbing a powers-of-ten tape. Every answer has a source."
-  how="Pull the tape until the needle sits on your guess. Each mark is ten times the one before, so being close counts even when you are millions out.">
+  how="Pull the tape to your guess. Each big mark is ten times the last.">
   <section class="bp" data-bp aria-label="Ballpark game">
     <div class="bp-top"><ol class="g-steps" data-dots aria-hidden="true"></ol><span class="bp-score" data-score></span></div>
     <h2 class="bp-q" data-q>Five numbers a day. How close can you get?</h2>
@@ -37,7 +37,8 @@ import { BALLPARK } from '../../data/games/ballpark';
 
   <script define:vars={{ POOL: BALLPARK }}>window.__pwBp = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, rng, todayKey, shareButton, dayLabel } from '../../lib/games/common';
+    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, rng, todayKey, shareButton, dayLabel } from '../../lib/games/common';
+    import { words, sig, sup, val, BIG } from '../../lib/games/words';
     import type { Guess } from '../../data/games/ballpark';
     const POOL = (window as any).__pwBp as Guess[], gid = (g: Guess) => g.q;
     // The shared five first; after that, sets drawn from numbers this browser has not seen.
@@ -57,26 +58,7 @@ import { BALLPARK } from '../../data/games/ballpark';
     const PPD = 150; // pixels per power of ten
     let lo = 0, hi = 8, pos = 2, idx = -1, total = 0, phase: 'idle' | 'guess' | 'shown' | 'end' = 'idle';
 
-    // Number words, so 20000000000000000 reads as "20 quadrillion".
-    const BIG = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion', 'nonillion', 'decillion'];
-    const sig = (n: number) => { const s = n >= 100 ? Math.round(n).toString() : n >= 10 ? (Math.round(n * 10) / 10).toString() : (Math.round(n * 100) / 100).toString(); return s; };
-    function words(v: number): string {
-      if (v < 1000) return v < 10 ? sig(v) : Math.round(v).toLocaleString('en-GB');
-      const e = Math.floor(Math.log10(v) / 3);
-      if (e < BIG.length) {
-        const m = v / 10 ** (e * 3);
-        if (e === 1) return Math.round(v).toLocaleString('en-GB');
-        return `${sig(m)} ${BIG[e]}`;
-      }
-      const p = Math.floor(Math.log10(v));
-      return `${sig(v / 10 ** p)} × 10${sup(p)}`;
-    }
-    const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-    const sup = (n: number) => String(n).split('').map((d) => SUP[+d]).join('');
     const sciTxt = (v: number) => { const p = Math.floor(Math.log10(v)); return p < 3 ? '' : `${sig(v / 10 ** p)} × 10${sup(p)}`; };
-    // Snap guesses to two significant figures, like a person would say them.
-    const val = (p: number) => { const v = 10 ** p; const k = 10 ** (Math.floor(p) - 1); return Math.max(1, Math.round(v / k) * k); };
-
     function label(p: number) { const e = Math.floor(p / 3); return p < 6 ? (10 ** p).toLocaleString('en-GB') : e < BIG.length ? `${10 ** (p % 3)} ${BIG[e]}` : `10${sup(p)}`; }
     function buildStrip() {
       const decades = hi - lo;
@@ -182,10 +164,10 @@ import { BALLPARK } from '../../data/games/ballpark';
       phase = 'end';
       const best = finish('ballpark', total, false, daily);
       q.textContent = best ? `New best: ${total} of 500.` : `${total} of 500.`;
-      num.textContent = ''; unit.textContent = ''; sci.innerHTML = daily ? `Tomorrow’s shared five arrive in ${untilTomorrow()}.` : 'All five were new to you.';
+      num.textContent = ''; unit.textContent = ''; sci.innerHTML = daily ? 'There are five new ones tomorrow.' : 'All five were new to you.';
       res.hidden = true; go.hidden = true; after.hidden = false; shareB.hidden = !daily; strip.innerHTML = '';
       more.focus({ preventScroll: true });
-      showBest('ballpark', (n) => `${n} of 500`); sfx.done();
+      showBest('ballpark', (n) => `${n} of 500`); finale();
     }
     go.addEventListener('click', () => {
       if (phase === 'guess') return lock();
@@ -198,33 +180,34 @@ import { BALLPARK } from '../../data/games/ballpark';
     });
     // Before the first round, a demo tape to play with.
     buildStrip(); paint();
+    if (daily) { next(); (document.activeElement as HTMLElement | null)?.blur(); }
   </script>
 
   <style>
-    .bp { --g-ink: #2b2520; --tape: #f3c443; }
-    .bp-top { display: flex; justify-content: space-between; align-items: center; min-height: 1.6rem; color: #8a6a12; }
+    .bp { --tape: #f99d1b; }
+    .bp-top { display: flex; justify-content: space-between; align-items: center; min-height: 1.6rem; color: var(--ink); }
     .bp-score { font: 650 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
-    .bp-q { margin: 0.8rem 0 0; max-width: 40rem; font: 600 clamp(1.35rem, 3.6vw, 1.9rem)/1.2 var(--sans); letter-spacing: -0.02em; min-height: 2.4em; }
+    .bp-q { margin: 0.8rem 0 0; max-width: 40rem; font: 500 clamp(1.4rem, 3.4vw, 2.1rem)/1.2 var(--display); min-height: 2.4em; }
     .bp-read { margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; min-height: 1.1em; }
-    .bp-num { font: 600 clamp(2.6rem, 9vw, 4.6rem)/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+    .bp-num { font: 500 clamp(2.8rem, 9vw, 5.6rem)/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
     .bp-unit { font: 500 1.15rem/1 var(--sans); color: var(--muted); }
     .bp-sci { margin: 0.3rem 0 0; color: var(--muted); font: 500 0.95rem/1.3 var(--sans); min-height: 1.3em; }
-    .bp-tape { position: relative; margin: 1rem -0.25rem 0; height: 108px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 10px; outline-offset: 4px; }
+    .bp-tape { position: relative; margin: 1rem -0.25rem 0; height: 148px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 10px; outline-offset: 4px; }
     .bp-tape::before, .bp-tape::after { content: ''; position: absolute; top: 18px; bottom: 18px; width: 18%; z-index: 2; pointer-events: none; }
     .bp-tape::before { left: 0; background: linear-gradient(90deg, var(--paper), #0000); }
     .bp-tape::after { right: 0; background: linear-gradient(-90deg, var(--paper), #0000); }
     .bp-tape.grab { cursor: grabbing; }
-    .bp-strip { position: absolute; left: 0; top: 18px; height: 72px; background: var(--tape); border-block: 2px solid #2b2520; box-shadow: 40px 0 0 var(--tape), -60px 0 0 var(--tape); will-change: transform; }
+    .bp-strip { position: absolute; left: 0; top: 18px; height: 112px; background: var(--tape); border-block: 2px solid #2b2520; box-shadow: 40px 0 0 var(--tape), -60px 0 0 var(--tape); will-change: transform; }
     /* The tape's metal hook at its zero end. */
     .bp-strip:global(.zero)::before { content: ''; position: absolute; left: -14px; top: -8px; bottom: -8px; width: 12px; border-radius: 3px 0 0 3px; background: linear-gradient(90deg, #8d9299, #c9ced4 60%, #8d9299); border: 2px solid #2b2520; }
     .bp-strip:global(.zero) { box-shadow: 40px 0 0 var(--tape); }
     .bp-strip :global(.tk.major:first-child b) { transform: translateX(6px); }
-    .bp-strip :global(.tk) { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: #2b2520; }
-    .bp-strip :global(.tk.mid) { height: 24px; }
-    .bp-strip :global(.tk.major) { height: 36px; width: 3px; margin-left: -1.5px; }
-    .bp-strip :global(.tk b) { position: absolute; top: 38px; left: 0; transform: translateX(-50%); white-space: nowrap; font: 700 0.95rem/1 var(--sans); color: #2b2520; }
-    .bp-needle { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 4px; margin-left: -2px; background: #c8381f; border-radius: 2px; z-index: 3; box-shadow: 0 0 0 2px var(--paper); }
-    .bp-needle::before { content: ''; position: absolute; top: -2px; left: 50%; transform: translateX(-50%); border: 8px solid transparent; border-top-color: #c8381f; }
+    .bp-strip :global(.tk) { position: absolute; top: 0; width: 2px; height: 26px; margin-left: -1px; background: #2b2520; }
+    .bp-strip :global(.tk.mid) { height: 38px; }
+    .bp-strip :global(.tk.major) { height: 58px; width: 3px; margin-left: -1.5px; }
+    .bp-strip :global(.tk b) { position: absolute; top: 66px; left: 0; transform: translateX(-50%); white-space: nowrap; font: 700 0.95rem/1 var(--sans); color: #2b2520; }
+    .bp-needle { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 4px; margin-left: -2px; background: var(--ink); border-radius: 2px; z-index: 3; box-shadow: 0 0 0 2px var(--paper); }
+    .bp-needle::before { content: ''; position: absolute; top: -2px; left: 50%; transform: translateX(-50%); border: 8px solid transparent; border-top-color: var(--ink); }
     .bp-hint { position: absolute; z-index: 3; left: 50%; bottom: -5px; transform: translateX(-50%); color: #2b2520; opacity: 0.55; pointer-events: none; transition: opacity var(--t-base); }
     .bp-hint.off { opacity: 0; }
     @media (prefers-reduced-motion: no-preference) { .bp-hint:not(.off) svg { animation: bp-sway 1.8s var(--ease-out) infinite alternate; } }
@@ -232,19 +215,16 @@ import { BALLPARK } from '../../data/games/ballpark';
     .bp-strip :global(.mk) { position: absolute; top: -14px; bottom: -14px; width: 0; z-index: 2; }
     .bp-strip :global(.mk::after) { content: ''; position: absolute; top: 0; bottom: 0; left: -2px; width: 4px; border-radius: 2px; }
     .bp-strip :global(.mk-you::after) { background: #2b2520; }
-    .bp-strip :global(.mk-true::after) { background: #34507a; }
+    .bp-strip :global(.mk-true::after) { background: #fff3dc; }
     .bp-strip :global(.mk-gap) { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgb(43 37 32 / 0.18) 0 6px, transparent 6px 12px); }
-    .bp-tape.shown .bp-needle { background: #34507a; } .bp-tape.shown .bp-needle::before { border-top-color: #34507a; }
+    .bp-tape.shown .bp-needle { background: #fff3dc; } .bp-tape.shown .bp-needle::before { border-top-color: #fff3dc; }
     .bp-nudge { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; }
-    .bp-n { min-width: 52px; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font: 650 1rem/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+    .bp-n { min-width: 52px; min-height: 44px; border: 2px solid var(--ink); border-radius: 10px; background: transparent; color: var(--ink); font: 650 1rem/1 var(--sans); cursor: pointer; touch-action: manipulation; }
     .bp-n:hover { border-color: var(--ink-2); }
     .bp-n:active { transform: translateY(1px); }
     .bp-act { margin-top: 1.1rem; }
     .bp-res { margin-top: 1.3rem; max-width: 40rem; }
     .bp-verdict { margin: 0 0 0.4rem; font: 650 1.15rem/1.35 var(--sans); }
     .bp-why { margin: 0 0 0.5rem; font: 400 1.05rem/1.6 var(--serif); color: var(--ink-2); }
-    :global(:root[data-theme='dark']) .bp { --g-ink: #f0e8dc; --g-on: #1c1916; }
-    :global(:root[data-theme='dark']) .bp-needle { box-shadow: 0 0 0 2px var(--paper); }
-    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .bp { --g-ink: #f0e8dc; --g-on: #1c1916; } }
   </style>
 </GameShell>

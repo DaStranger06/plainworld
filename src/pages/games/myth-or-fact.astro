@@ -4,7 +4,7 @@ import { CARDS } from '../../data/games/myths';
 ---
 <GameShell slug="myth-or-fact" title="Myth or fact" seoTitle="Myth or fact: test what you think you know"
   description="Throw each card left for myth or right for fact, then see the truth and its source. Ten shared cards a day, then fresh decks that never repeat."
-  how="Throw the card left if it is a myth, right if it is true. Or use the buttons, or your arrow keys.">
+  how="Throw the card left for myth, right for fact.">
   <section class="mf" data-mf aria-label="Myth or fact game">
     <div class="mf-top"><ol class="g-steps" data-dots aria-hidden="true"></ol><span class="mf-score" data-score></span></div>
     <div class="mf-table" data-table>
@@ -39,7 +39,7 @@ import { CARDS } from '../../data/games/myths';
 
   <script define:vars={{ POOL: CARDS }}>window.__pwMf = POOL;</script>
   <script>
-    import { dailyPick, freshPick, markSeen, playedToday, finish, sfx, buzz, reduced, showBest, untilTomorrow, shareButton, dayLabel, streak, daysPlayed } from '../../lib/games/common';
+    import { dailyPick, freshPick, markSeen, playedToday, finish, finale, sfx, buzz, reduced, showBest, shareButton, dayLabel, daysPlayed } from '../../lib/games/common';
     import type { Card } from '../../data/games/myths';
     const POOL = (window as any).__pwMf as Card[];
     const id = (c: Card) => c.s;
@@ -56,7 +56,7 @@ import { CARDS } from '../../data/games/myths';
     const paintSteps = () => (dots.innerHTML = Array.from({ length: 10 }, () => '<li></li>').join(''));
     paintSteps();
     if (!daily) sEl.textContent = `You have played today’s deck. ${POOL.length} cards in the box: deal a fresh ten you have not seen.`;
-    let idx = -1, right = 0, streakN = 0, phase: 'idle' | 'ask' | 'flipped' | 'end' = 'idle';
+    let idx = -1, right = 0, phase: 'idle' | 'ask' | 'flipped' | 'end' = 'idle';
     let marks: boolean[] = [];
     const setPicks = (on: boolean) => pickBtns.forEach((b) => (b.disabled = !on));
     setPicks(false);
@@ -77,9 +77,9 @@ import { CARDS } from '../../data/games/myths';
       if (phase !== 'ask') return;
       const c = ROUND[idx], ok = saidFact === c.fact;
       phase = 'flipped'; setPicks(false);
-      if (ok) { right++; streakN++; sfx.good(); buzz(10); } else { streakN = 0; sfx.bad(); buzz([30, 30, 30]); }
+      if (ok) { right++; sfx.good(); buzz(10); } else { sfx.bad(); buzz([30, 30, 30]); }
       marks.push(ok);
-      score.textContent = `${right} right${streakN >= 3 ? `, ${streakN} in a row` : ''}`;
+      score.textContent = `${right} right`;
       dots.children[idx].classList.add('done');
       dots.children[idx].classList.toggle('miss', !ok);
       $('[data-verdict]').textContent = `${ok ? 'Right' : 'Not quite'}. It’s ${c.fact ? 'a fact' : 'a myth'}.`;
@@ -97,13 +97,13 @@ import { CARDS } from '../../data/games/myths';
       phase = 'end';
       const best = finish('myth-or-fact', right, false, daily);
       card.className = 'mf-card in'; nEl.textContent = best ? 'New best' : daily ? 'Today’s deck' : 'Fresh deck';
-      sEl.textContent = `${right} of ${ROUND.length}. ${daily ? `Tomorrow’s shared deck arrives in ${untilTomorrow()}.` : 'Every card was one you had not seen.'}`;
+      sEl.textContent = `${right} of ${ROUND.length}. ${daily ? `There is a new deck tomorrow.` : 'Every card was one you had not seen.'}`;
       go.hidden = true; after.hidden = false; shareB.hidden = !daily;
-      setPicks(false); showBest('myth-or-fact', (n) => `${n} of 10`); sfx.done(); st();
+      setPicks(false); showBest('myth-or-fact', (n) => `${n} of 10`); finale(); st();
       more.focus({ preventScroll: true });
     }
     function start() {
-      deal(); idx = 0; right = 0; streakN = 0; marks = []; score.textContent = ''; paintSteps(); after.hidden = true; show();
+      deal(); idx = 0; right = 0; marks = []; score.textContent = ''; paintSteps(); after.hidden = true; show();
     }
     go.addEventListener('click', () => {
       if (phase === 'idle') return start();
@@ -115,6 +115,8 @@ import { CARDS } from '../../data/games/myths';
       if ((e.target as HTMLElement).matches('input, textarea')) return;
       if (phase === 'ask' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); answer(e.key === 'ArrowRight'); }
     });
+
+    if (daily) { start(); (document.activeElement as HTMLElement | null)?.blur(); }
 
     // ---------- Throwing the card ----------
     let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, dragging = false;
@@ -148,20 +150,20 @@ import { CARDS } from '../../data/games/myths';
   </script>
 
   <style>
-    .mf { --g-ink: #2b2520; --myth: #a83f28; --fact: #34507a; }
-    .mf-top { display: flex; justify-content: space-between; align-items: center; max-width: 40rem; color: var(--ink-2); }
+    .mf { --myth: #a83f28; --fact: #34507a; }
+    .mf-top { display: flex; justify-content: space-between; align-items: center; max-width: 46rem; color: var(--ink-2); }
     .mf-score { font: 650 1rem/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
-    .mf-table { position: relative; max-width: 40rem; margin-top: 0.8rem; padding: clamp(1.2rem, 5vw, 2.4rem); border-radius: 20px; background: var(--kraft) var(--washi); border: 1px solid var(--line); overflow: hidden; perspective: 1400px; }
+    .mf-table { position: relative; max-width: 46rem; margin-top: 0.8rem; padding: clamp(0.8rem, 3vw, 1.6rem); perspective: 1400px; }
     .mf-under, .mf-card { border-radius: 16px; }
-    .mf-under { position: absolute; inset: clamp(1.2rem, 5vw, 2.4rem); background: #fbf4e6; border: 2px solid #2b2520; }
+    .mf-under { position: absolute; inset: clamp(0.8rem, 3vw, 1.6rem); background: #fbe9dc; box-shadow: 0 10px 24px -18px rgb(5 18 48 / 0.6); }
     .mf-under.u1 { transform: rotate(-2.5deg) translateY(6px); }
-    .mf-under.u2 { transform: rotate(3deg) translateY(10px); background: #f1e6d2; }
-    .mf-card { position: relative; min-height: 300px; transform-style: preserve-3d; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+    .mf-under.u2 { transform: rotate(3deg) translateY(10px); background: #f3d9c8; }
+    .mf-card { position: relative; min-height: clamp(300px, 46vh, 400px); transform-style: preserve-3d; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
     .mf-card:global(.drag) { cursor: grabbing; }
-    .mf-face { position: absolute; inset: 0; display: grid; align-content: center; padding: clamp(1.2rem, 5vw, 2.2rem); border-radius: 16px; border: 2px solid #2b2520; background: #fffaf0; color: #2b2520; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .mf-face { position: absolute; inset: 0; display: grid; align-content: center; padding: clamp(1.2rem, 5vw, 2.2rem); border-radius: 16px; background: #fffaf4; box-shadow: 0 18px 34px -24px rgb(5 18 48 / 0.7); color: #2b2520; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .mf-back { transform: rotateY(180deg); align-content: start; background: #fffaf0; }
     .mf-n { margin: 0 0 0.8rem; font: 600 0.95rem/1 var(--sans); color: #70655a; }
-    .mf-s { margin: 0; font: 500 clamp(1.35rem, 4.2vw, 1.85rem)/1.3 var(--serif); letter-spacing: -0.01em; text-wrap: pretty; }
+    .mf-s { margin: 0; font: 500 clamp(1.45rem, 4.2vw, 2.3rem)/1.25 var(--serif); letter-spacing: -0.01em; text-wrap: pretty; }
     .mf-stamp { position: absolute; top: 1rem; padding: 0.25rem 0.7rem; border: 4px solid currentColor; border-radius: 8px; font: 800 1.6rem/1 var(--sans); opacity: 0; pointer-events: none; }
     .mf-stamp.myth { right: 1rem; color: var(--myth); transform: rotate(10deg); }
     .mf-stamp.fact { left: 1rem; color: var(--fact); transform: rotate(-10deg); }
@@ -176,14 +178,12 @@ import { CARDS } from '../../data/games/myths';
     }
     @keyframes mf-deal { from { transform: translateY(-30px) rotate(-4deg); opacity: 0; } }
     .mf-card:global(.flip) { transform: rotateY(180deg) !important; }
-    .mf-act { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; max-width: 40rem; margin-top: 1rem; }
+    .mf-act { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; max-width: 46rem; margin-top: 1rem; }
     .mf-b { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 52px; padding: 0 1.1rem; border-radius: 14px; border: 2px solid currentColor; background: transparent; font: 700 1.05rem/1 var(--sans); cursor: pointer; touch-action: manipulation; }
-    .mf-b.myth { color: var(--myth); } .mf-b.fact { color: var(--fact); }
+    .mf-b { color: var(--ink); }
     .mf-b:disabled { opacity: 0.35; cursor: default; }
     .mf-b:not(:disabled):active { transform: scale(0.96); }
     
-    :global(:root[data-theme='dark']) .mf { --g-ink: #f0e8dc; --g-on: #1c1916; } :global(:root[data-theme='dark']) .mf-act { --myth: #ee8a6c; --fact: #a7bce4; }
-    @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .mf { --g-ink: #f0e8dc; --g-on: #1c1916; } :global(:root:not([data-theme='light'])) .mf-act { --myth: #ee8a6c; --fact: #a7bce4; } }
-    @media (max-width: 640px) { .mf-table { margin-inline: -0.4rem; border-radius: 14px; } .mf-card { min-height: 300px; } .mf-act .g-btn { padding: 0 0.9rem; } }
+    @media (max-width: 640px) { .mf-card { min-height: clamp(300px, 46vh, 400px); } .mf-act .g-btn { padding: 0 0.9rem; } }
   </style>
 </GameShell>
