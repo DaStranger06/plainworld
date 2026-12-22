@@ -89,7 +89,8 @@ export class Band {
     const now = chord(tune.form[bar]); const then = chord(tune.form[(bar + 1) % bars]);
     const off = this.swing * spb; // where the second eighth of the beat falls
     const wait = Math.max(0, (t - this.ctx.currentTime) * 1000);
-    window.setTimeout(() => { if (this.on) this.onBeat?.(bar, q); }, wait);
+    // A beat already queued from the last tune must not light a bar the new one does not have.
+    window.setTimeout(() => { if (this.on && this.tune === tune) this.onBeat?.(bar, q); }, wait);
 
     // Bass: walks to the next chord, or two notes a bar in the ballad, or the bossa heartbeat.
     const low = (pc: number) => 28 + ((pc + 8) % 12); // the octave from the bass's lowest string, E
