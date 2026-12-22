@@ -11,7 +11,8 @@ export class Lines {
   private btns = [...$('ln-list').querySelectorAll<HTMLButtonElement>('button')];
   private tabs = [...$('ln-tabs').querySelectorAll<HTMLButtonElement>('button')];
 
-  constructor(private speak: (n: number) => void) {
+  /** more: open the choices for someone who spoke (mute, report). */
+  constructor(private speak: (n: number) => void, private more: (id: string) => void) {
     $('ln-tabs').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (b) this.pick(b.dataset.g!); });
     $('ln-list').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;
@@ -30,13 +31,15 @@ export class Lines {
     const can = !!this.last && performance.now() - this.last.at < FRESH && answersTo(this.last.n).length > 0;
     this.tabs[0].hidden = !can; this.pick(can ? 'answer' : this.tab === 'answer' ? 'hello' : this.tab);
   }
-  add(n: number, c: number, mine: boolean) {
-    const who = mine ? 'You' : COLOUR_NAMES[c]; const text = SAY[n].t;
+  /** what: a ready-made line's number, or typed text. id: who said it. */
+  add(what: number | string, c: number, id = '') {
+    const mine = !id; const who = mine ? 'You' : COLOUR_NAMES[c]; const text = typeof what === 'number' ? SAY[what].t : what;
     const li = document.createElement('li'); li.style.setProperty('--c', COLOURS[c]);
     const b = document.createElement('b'); b.textContent = who; const s = document.createElement('span'); s.append(b, ` ${text}`); li.append(document.createElement('i'), s);
-    const log = $('ln-log'); log.append(li); while (log.children.length > 4) log.firstElementChild!.remove();
+    if (!mine) { const m = document.createElement('button'); m.type = 'button'; m.textContent = 'Options'; m.setAttribute('aria-label', `Options for ${who}`); m.addEventListener('click', () => this.more(id)); li.append(m); }
+    const log = $('ln-log'); log.append(li); while (log.children.length > 30) log.firstElementChild!.remove(); log.scrollTop = log.scrollHeight;
     if (mine) return;
-    this.last = { n, at: performance.now() };
+    this.last = typeof what === 'number' ? { n: what, at: performance.now() } : null;
     const p = document.createElement('p'); p.textContent = `${who}: ${text}`; const h = $('heard'); h.append(p); while (h.children.length > 12) h.firstElementChild!.remove();
     if (!$('pop-lines').hidden) this.opened();
   }

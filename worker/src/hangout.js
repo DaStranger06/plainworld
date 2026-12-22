@@ -1,11 +1,14 @@
 import { DurableObject } from 'cloudflare:workers';
+import { check } from './filter.js';
 
 // Hangout: a shared late-night cafe where every visitor is a glowing dot.
 // One Durable Object per room holds the open WebSockets. It uses the hibernation API, so between
 // messages the object sleeps and costs nothing; each visitor's state lives on their socket.
-// Nobody types: visitors move, sit, change colour, do a few fixed gestures and pick ready-made lines
-// (sent as a number, src/data/say.ts), so there is nothing to moderate. Every message is size-capped,
-// validated and rate-limited. A private booth is the same object under a random 22-character name: two
+// Visitors move, sit, change colour, do a few fixed gestures, pick ready-made lines (sent as a number,
+// src/data/say.ts) and type. Typing works only while TYPING in wrangler.toml is "on". A typed message
+// goes through filter.js, then in the bar a safety model, is passed on, and is not stored; each person's
+// last one stays on their own connection until they leave, so that a report can be checked. Everything is
+// size-capped, validated and rate-limited. A private booth is the same object under a random 22-character name: two
 // people, shared animations, and it wipes itself when the last one leaves.
 //
 // Free-plan budget: incoming WebSocket messages count 20 to 1 against 100,000 requests a day.
@@ -20,6 +23,12 @@ const SAY_GAP = 1200;
 const SHOWS = 6; // shared animations in private rooms
 const SHOW_GAP = 6000;
 const INVITE_GAP = 10000;
+const MSG_GAP = 1200; const MSG_BURST = 8; const MSG_WINDOW = 30000; // typing: 8 messages in 30 seconds
+const OUT_MS = 24 * 3600 * 1000; // someone removed after a report stays out for a day
+const GUARD = '@cf/meta/llama-guard-3-8b';
+const GUARD_DAY = 250; // checks a day before passing on, so the Ask page keeps its share of the free AI allowance
+// Threats, crime, sexual crime, child safety, weapons, hate, sexual content. Someone saying they feel low (S11) is never silenced.
+const STOP = /\bS(1|2|3|4|9|10|12)\b/;
 const W = 1000;
 const FLOOR = [430, 690]; // walkable band of the room, in room units (y)
 const COLOURS = 8;
@@ -69,6 +78,7 @@ export class Hangout extends DurableObject {
   }
   async alarm() {
     this.sweep();
+    await this.tidy();
     if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + 60000);
     else if (this.priv) await this.forget();
   }
@@ -76,6 +86,34 @@ export class Hangout extends DurableObject {
   async forget() { this.priv = false; this.jb = { s: 0, k: 0, at: 0, by: '' }; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
   async keepSweeping() {
     if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + 60000);
+  }
+
+  typing() { return this.env.TYPING === 'on'; }
+  /** A one-way mark for an address, so a removed person can be kept out without storing the address. */
+  async mark(ip) {
+    let salt = await this.ctx.storage.get('salt');
+    if (!salt) { salt = crypto.randomUUID(); await this.ctx.storage.put('salt', salt); }
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ip));
+    return [...new Uint8Array(d).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  async tidy() { for (const [k, until] of await this.ctx.storage.list({ prefix: 'out:' })) if (until < Date.now()) await this.ctx.storage.delete(k); }
+  /** The safety model's verdict: '' when it sees nothing wrong or cannot answer in time, else its categories. */
+  async guard(text) {
+    try {
+      const r = await Promise.race([
+        this.env.AI.run(GUARD, { messages: [{ role: 'user', content: text }], max_tokens: 20, temperature: 0 }),
+        new Promise((_, no) => setTimeout(() => no(new Error('slow')), 2500)),
+      ]);
+      const v = typeof r.response === 'string' ? r.response : JSON.stringify(r.response ?? '');
+      return /unsafe|"safe":\s*false/i.test(v) ? v : '';
+    } catch { return ''; }
+  }
+  /** Before a message reaches strangers in the bar. */
+  async screen(text) {
+    const day = Math.floor(Date.now() / 86400000);
+    if (this.guardDay !== day) { this.guardDay = day; this.guarded = 0; }
+    if (this.guarded++ >= GUARD_DAY) return true;
+    return !STOP.test(await this.guard(text));
   }
 
   people() {
@@ -96,12 +134,14 @@ export class Hangout extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const full = this.ctx.getWebSockets().length >= (priv ? PRIVATE_CAP : ROOM_CAP);
+    const h = await this.mark(request.headers.get('CF-Connecting-IP') || '');
     this.ctx.acceptWebSocket(server);
+    if ((await this.ctx.storage.get(`out:${h}`)) > Date.now()) { server.close(4004, 'removed'); return new Response(null, { status: 101, webSocket: client }); }
     if (full) {
       server.send(JSON.stringify({ t: 'full' }));
       server.close(4001, 'full');
     } else {
-      server.serializeAttachment({ id: crypto.randomUUID().slice(0, 8), priv, ready: false, tokens: 12, at: Date.now(), strikes: 0 });
+      server.serializeAttachment({ id: crypto.randomUUID().slice(0, 8), priv, h, ready: false, tokens: 12, at: Date.now(), strikes: 0 });
     }
     if (priv && !this.priv) { this.priv = true; this.ctx.storage.put('priv', true); }
     await this.keepSweeping();
@@ -121,7 +161,7 @@ export class Hangout extends DurableObject {
   async webSocketMessage(ws, raw) {
     const p = ws.deserializeAttachment();
     if (!p) return;
-    if (typeof raw !== 'string' || raw.length > 200) return this.kick(ws, 'size');
+    if (typeof raw !== 'string' || raw.length > 900) return this.kick(ws, 'size');
     // Token bucket: about 6 messages a second sustained, bursts of 12.
     const now = Date.now();
     p.tokens = Math.min(12, p.tokens + ((now - p.at) / 1000) * 6);
@@ -147,7 +187,7 @@ export class Hangout extends DurableObject {
       p.v = num(m.v, 0, 999, 0);
       ws.serializeAttachment(p);
       const others = this.people().filter((o) => o.ws !== ws).map(({ p: o }) => pub(o));
-      this.send(ws, JSON.stringify({ t: 'all', me: p.id, p: others, jb: this.jb, now: Date.now() }));
+      this.send(ws, JSON.stringify({ t: 'all', me: p.id, p: others, jb: this.jb, now: Date.now(), typing: this.typing() }));
       this.broadcast({ t: 'join', ...pub(p) }, ws);
       return;
     }
@@ -212,6 +252,30 @@ export class Hangout extends DurableObject {
       if (!quiet) p.said = now;
       ws.serializeAttachment(p);
       if (!quiet) this.broadcast({ t: 'say', id: p.id, n }, ws);
+    } else if (m.t === 'msg') {
+      const recent = (p.typed || []).filter((at) => now - at < MSG_WINDOW);
+      const r = !this.typing() ? { why: 'off' } : now - (recent.at(-1) || 0) < MSG_GAP || recent.length >= MSG_BURST ? { why: 'fast' } : check(m.x);
+      if (!r.why && r.text === p.last && recent.length) r.why = 'same';
+      if (!r.why) { recent.push(now); p.last = r.text; }
+      p.typed = recent;
+      ws.serializeAttachment(p);
+      if (!r.why && !p.priv && !(await this.screen(r.text))) r.why = 'word';
+      if (r.why) this.send(ws, JSON.stringify({ t: 'held', why: r.why }));
+      else this.broadcast({ t: 'msg', id: p.id, x: r.text });
+    } else if (m.t === 'report' && typeof m.to === 'string') {
+      // One report plus the safety model, or two reports from different people, removes someone for a day.
+      ws.serializeAttachment(p);
+      const target = this.people().find(({ p: q }) => q.id === m.to);
+      if (!target || target.ws === ws || !target.p.last || (target.p.reps || []).includes(p.h)) return;
+      const bad = await this.guard(target.p.last);
+      const q = target.ws.deserializeAttachment(); // it may have changed while we asked
+      if (!q?.ready) return;
+      q.reps = [...(q.reps || []), p.h].slice(-4);
+      target.ws.serializeAttachment(q);
+      if (!bad && q.reps.length < 2) return;
+      await this.ctx.storage.put(`out:${q.h}`, Date.now() + OUT_MS);
+      this.leave(target.ws);
+      try { target.ws.close(4004, 'removed'); } catch {}
     } else if (m.t === 'invite' && typeof m.to === 'string' && typeof m.k === 'string' && PRIVATE_KEY.test(m.k)) {
       // "Come to a booth": only the person asked sees it, with the key to the booth.
       const target = this.people().find(({ p: q }) => q.id === m.to);

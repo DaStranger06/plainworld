@@ -99,7 +99,7 @@ export class Booth {
     stage.dataset.cur = key ? 'booth' : 'bar';
     await wait(slow); if (!this.key) delete stage.dataset.cur;
     this.busy = false; this.count();
-    (key ? $('bt-share').hidden ? $('hb-say') : $('bt-share') : $('hb-book')).focus({ preventScroll: true });
+    (key ? $('bt-share').hidden ? $('hb-say') : $('bt-share') : $('hb-say')).focus({ preventScroll: true });
   }
   /** The room has answered. */
   arrived() { this.entered?.(); this.entered = undefined; this.count(); }

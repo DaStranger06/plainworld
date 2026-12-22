@@ -12,7 +12,7 @@ import '@fontsource/big-shoulders-display/800';
 // Night Owl: a shared late-night jazz café, painted like the rest of the site. Everyone on the
 // page is a glowing light. Walk about, sit down, order from the barista, send someone a cup,
 // pick a record on the gramophone, sit in with the band, swing the lamps, call lightning over the city, pet the cat. Presence runs through the site's free Cloudflare Worker (worker/src/hangout.js).
-// People talk by picking ready-made lines, so there is nothing to moderate. Two can share a private booth.
+// People type or pick ready-made lines; the worker filters, and anyone can mute or report. Two can share a private booth.
 // The day's topic from Today's three, chalked on the board: the same for everyone in the room.
 const { story: tStory, guide: tGuide } = await todaysStory();
 const topic = (tGuide?.data.title ?? tStory.data.title).split(':')[0];
@@ -59,6 +59,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       <button type="button" role="menuitem" data-p="cheers" aria-label="Go over and say cheers" title="Cheers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><Fragment set:html={REACTS[2].svg} /></svg></button>
       <button type="button" class="wide" role="menuitem" data-p="booth">Invite to a booth</button>
       <button type="button" class="wide" role="menuitem" data-p="mute">Mute</button>
+      <button type="button" class="wide" role="menuitem" data-p="report">Report</button>
     </div>
     <div class="hang-pop crate" id="pop-juke" hidden role="dialog" aria-label="Jukebox">
       <div class="deck">
@@ -98,13 +99,18 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 
     <Booth reacts={REACTS} />
     <Jam />
-    <div class="hang-bar" role="toolbar" aria-label="What to do">
+    <div class="hang-bar" id="tray" role="toolbar" aria-label="What to do">
       <button type="button" class="hb jam-in" id="hb-jam">Play along</button>
-      <button type="button" class="hb hb-help" id="hb-help" aria-label="Show what you can tap" title="What can I tap?">?</button>
-      <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span></button>
-      <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /></button>
+      <button type="button" class="talk-book" id="hb-book" title="Private booth for two">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9h14v11H5z" fill="currentColor"/><path d="M7 9V4m3.3 5V4m3.4 5V4M17 9V4" stroke="currentColor" stroke-width="1.6"/><path d="M6 3.4h2v2H6zM9.3 3.4h2v2h-2zM12.7 3.4h2v2h-2zM16 3.4h2v2h-2z" fill="#d8573a"/><path d="M5 16.4h14v1.8H5z" fill="#241811"/></svg>
+        <span>Booth for two</span>
+      </button>
+      <button type="button" class="talk-book" id="hb-show" hidden aria-haspopup="menu" aria-expanded="false">Show time</button>
+      <button type="button" class="hb hb-help" id="hb-help" aria-label="Show what you can tap" title="What can I tap?">?<span class="hb-l" aria-hidden="true">Tips</span></button>
+      <button type="button" class="hb" id="hb-colour" aria-label="Change your colour" aria-haspopup="menu" title="Your colour"><span class="hb-swatch"></span><span class="hb-l" aria-hidden="true">Colour</span></button>
+      <button type="button" class="hb" id="hb-drink" aria-label="Order a drink" aria-haspopup="menu" title="Drinks"><Fragment set:html={cup('#c99a6b')} /><span class="hb-l" aria-hidden="true">Drinks</span></button>
       <button type="button" class="hb" id="hb-music" aria-label="Jukebox" aria-haspopup="dialog" title="Jukebox">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.8" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.6" r="2.4" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.8" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.6" r="2.4" fill="currentColor"/></svg><span class="hb-l" aria-hidden="true">Jukebox</span>
       </button>
     </div>
   </section>
@@ -117,6 +123,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   .hang-vig { position: absolute; inset: 0; pointer-events: none; background: var(--washi), radial-gradient(ellipse 75% 70% at 50% 52%, rgba(5,3,10,0) 45%, rgba(5,3,10,0.32) 100%); background-blend-mode: soft-light, normal; }
   /* The whole page goes dark around the bar; the header and the hills at the foot follow. */
   body:has(#hang) { color-scheme: dark; --paper: #0d0a0b; --paper-2: #1a1416; --card: #1d1719; --ink: #efe4cf; --ink-2: #d6c9b3; --muted: #ab9f8c; --line: #3a2f2b; --accent: #e6ab5e; --link: #efe4cf; --focus: #e6ab5e; --hill-1: #2a1d18; --hill-2: #1d1512; --kite-ink: #000; --kite: #e6ab5e; --washi: none; background-color: var(--paper); }
+  .hb-l { display: none; font: 500 0.82rem/1 var(--sans); }
+  .hang-bar .talk-book { height: 2.9rem; border: 0; border-radius: 24px; font: 600 0.98rem/1 var(--sans); white-space: nowrap; cursor: pointer; } .hang-bar [hidden] { display: none; }
   .hb-help { font: 700 1.05rem/1 var(--display); }
   .hang-count { position: absolute; top: 0.9rem; right: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; font: 600 0.95rem/1 var(--sans); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
   .hang-pip { width: 8px; height: 8px; border-radius: 50%; background: #ffb44d; box-shadow: 0 0 10px 2px #ffb44d88; }
@@ -244,6 +252,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   import { Shows } from '../lib/hangout-shows';
   import { Lines } from '../lib/hangout-say';
   import { Booth } from '../lib/hangout-booth';
+  import { Chat } from '../lib/hangout-chat';
   import { Jam } from '../lib/jam-ui';
   import { BAND } from '../lib/hangout-art';
   import { INSTRUMENTS } from '../data/jam';
@@ -258,7 +267,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   const audioBase = document.querySelector<HTMLMetaElement>('meta[name="pw-calm-base"]')?.content || '/calm/';
 
   const KEY = 'pw-hang';
-  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number; visits?: number; day?: string } = {};
+  let saved: { c?: number; music?: boolean; walked?: boolean; record?: RecordId; drink?: number; visits?: number; day?: string; adult?: boolean } = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
   if (typeof saved.c !== 'number' || saved.c < 0 || saved.c >= COLOURS.length) { saved.c = Math.floor(Math.random() * COLOURS.length); remember(); }
@@ -293,7 +302,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   } catch {}
 
   const room = new Room(canvas);
-  document.getElementById('hb-help')?.addEventListener('click', () => room.hint());
+  document.getElementById('hb-help')?.addEventListener('click', () => { closePops(); room.hint(); });
   const spawn = { x: 300 + Math.random() * 240, y: 490 + Math.random() * 40 };
   room.loadArt(document.querySelector<HTMLMetaElement>('meta[name="pw-art-base"]')?.content || '/');
   const me = room.add({ id: 'me', c: saved.c!, x: spawn.x, y: spawn.y, me: true, v: saved.visits || 1 }, true);
@@ -494,13 +503,13 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       if (e.data === 'pong') return;
       let m: any; try { m = JSON.parse(e.data); } catch { return; }
       const d = m.id ? room.dots.get(m.id) : undefined;
-      if (muted.has(m.t === 'gift' ? m.from : m.id) && ['say', 'act', 'gift', 'fx', 'invite'].includes(m.t)) return;
+      if (muted.has(m.t === 'gift' ? m.from : m.id) && ['say', 'act', 'gift', 'fx', 'invite', 'msg'].includes(m.t)) return;
       switch (m.t) {
         case 'all':
           myId = m.me; clearOthers();
           for (const p of m.p) room.add({ id: p.id, c: p.c, x: p.x, y: p.y, seat: p.s, cup: typeof p.cup === 'number' ? p.cup : -1, v: p.v || 0 });
           if (m.jb && ask.heard({ ...m.jb, now: m.now }, myId) === 'room') juke.set(m.jb, m.now);
-          booth?.arrived();
+          booth?.arrived(); $('talk').dataset.typing = m.typing ? 'on' : 'off';
           break;
         case 'join': if (booth?.key) { sfx.chime(true); note('Your friend is here.'); } room.add({ id: m.id, c: m.c, x: m.x, y: m.y, seat: m.s, cup: -1, v: m.v || 0 }, true); booth?.count(); break;
         case 'jb': {
@@ -525,16 +534,19 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
         case 'act': if (d) actOn(d, m.a, false); break;
         case 'fx': if (d) playFx(d, m.f, m.n | 0, false); break;
         case 'bye': room.remove(m.id); muted.delete(m.id); if (booth?.key) note('Your friend has left.'); booth?.count(); break;
-        case 'say': if (d && SAY[m.n]) { room.say(d, SAY[m.n].t); lines.add(m.n, d.c, false); } break;
+        case 'say': if (d && SAY[m.n]) { room.say(d, SAY[m.n].t); lines.add(m.n, d.c, m.id); } break;
+        case 'msg': { const w = dotOf(m.id); if (!w || typeof m.x !== 'string') break; room.say(w, m.x); lines.add(m.x, w.c, w === me ? '' : m.id); if (w !== me) w.typed = true; break; }
+        case 'held': chat.held(m.why); break;
         case 'show': { const w = dotOf(m.id); shows.play(m.n, m.r, w ? room.orbAt(w) : undefined); showSound(m.n); break; }
         case 'invite': if (d && !booth?.key && !booth?.open && !jam.isOpen && !refused.has(m.id)) offer(m.id, m.k, `${COLOUR_NAMES[d.c]} light`); break;
         case 'taken': if (me.seat === m.s) room.walk(me, SEATS[m.s].x, SEATS[m.s].base + 24); break;
         case 'full': if (booth?.key) { note('This booth already has two people.'); ws = null; booth.arrived(); window.setTimeout(() => booth!.leave(), 1200); break; } if (roomNo < 6) { roomNo++; retry = -1; } break;
       }
     };
-    sock.onclose = () => {
+    sock.onclose = (e) => {
       if (ws !== sock) return;
       countEl.classList.add('offline'); clearInterval(pingT); clearOthers();
+      if (e.code === 4004) { ws = null; booth?.arrived(); $('talk').dataset.typing = 'off'; note('You were removed after a report. You can come back tomorrow.', 60000); return; }
       const wait = retry < 0 ? 100 : Math.min(30000, 1500 * 2 ** retry); retry = Math.max(0, retry) + 1;
       window.setTimeout(connect, wait);
     };
@@ -561,7 +573,10 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   };
 
   // ---------- Doing things ----------
+  const bMore = $('hb-more');
+  const tray = (open: boolean) => { stage.classList.toggle('tray', open); bMore.setAttribute('aria-expanded', String(open)); };
   const closePops = () => {
+    tray(false);
     for (const p of Object.values(pops)) p.hidden = true;
     for (const b of [bColour, bDrink, bSay, bShow, bMusic]) b.setAttribute('aria-expanded', 'false');
   };
@@ -625,6 +640,8 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
       room.raise(beside ? null : 462 - top / room.scale);
     },
   });
+  bMore.addEventListener('click', () => { const open = !stage.classList.contains('tray'); closePops(); tray(open); });
+  $('hb-book').addEventListener('click', closePops);
   const bJam = $('hb-jam');
   const sitIn = (inst?: (typeof INSTRUMENTS)[number]) => { closePops(); walked(); jam.open(inst); };
   bJam.addEventListener('click', () => sitIn());
@@ -641,7 +658,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   bDrink.addEventListener('click', () => { if (me.cup >= 0 && pops.drinks.hidden) { sip(); return; } toggle(pops.drinks, bDrink); });
   bDrink.addEventListener('contextmenu', (e) => { e.preventDefault(); toggle(pops.drinks, bDrink); });
   pops.drinks.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]'); if (b) order(Number(b.dataset.k)); });
-  bSay.addEventListener('click', () => { lines.opened(); toggle(pops.lines, bSay); });
+  bSay.addEventListener('click', () => { lines.opened(); toggle(pops.lines, bSay); $('ln-log').scrollTop = 1e6; });
   $('pop-reacts').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-r]'); if (!b) return;
     actOn(me, b.dataset.r!, true); closePops();
@@ -654,14 +671,20 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
 
   // ---------- Talking, and the private booth ----------
   let noteT = 0;
-  function note(text: string) { $('talk-note').textContent = text; clearTimeout(noteT); noteT = window.setTimeout(() => { $('talk-note').textContent = ''; }, 5000); }
+  function note(text: string, ms = 5000) { $('talk-note').textContent = text; clearTimeout(noteT); noteT = window.setTimeout(() => { $('talk-note').textContent = ''; }, ms); }
   // An invite from across the bar waits quietly above the buttons. Saying no once is enough for that person.
   const refused = new Set<string>(); let bid: { id: string; k: string; who: string } | null = null; let askT = 0;
   const askShut = () => { $('ask').hidden = true; bid = null; clearTimeout(askT); };
   function offer(id: string, k: string, who: string) { bid = { id, k, who }; $('ask-t').textContent = `${who} would like to share a booth with you.`; $('ask').hidden = false; clearTimeout(askT); askT = window.setTimeout(askShut, 45000); }
   $('ask-yes').addEventListener('click', () => { const a = bid; askShut(); closePops(); if (a) booth?.asked(a.k, a.who); });
   $('ask-no').addEventListener('click', () => { if (bid) refused.add(bid.id); askShut(); });
-  const lines = new Lines((n) => { room.say(me, SAY[n].t); send({ t: 'say', n }); lines.add(n, me.c, true); closePops(); bSay.focus({ preventScroll: true }); });
+  const lines = new Lines((n) => { room.say(me, SAY[n].t); send({ t: 'say', n }); lines.add(n, me.c); closePops(); bSay.focus({ preventScroll: true }); }, (id) => { const d = room.dots.get(id); if (d) openPerson(d); else note('They have left.'); });
+  const chat = new Chat({
+    stage, note, send: (x) => { if (!ws || ws.readyState !== 1) return false; send({ t: 'msg', x }); return true; },
+    agreed: () => !!saved.adult, agree: () => { saved.adult = true; remember(); },
+    lines: () => { lines.opened(); toggle(pops.lines, bSay); $('ln-log').scrollTop = 1e6; }, focus: () => { closePops(); walked(); },
+    lift: (visible) => { if (!jam.isOpen) room.raise(visible === null ? null : (me?.ty ?? 540) + 40 - visible / room.scale); },
+  });
   const shows = new Shows(room);
   const showSound = (n: number) => {
     bShow.disabled = true; window.setTimeout(() => { bShow.disabled = false; }, SHOWS[n].secs * 1000);
@@ -686,7 +709,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     target = d; closePops(); openedAt = performance.now();
     const o = room.orbAt(d); const s = room.toScreen(o.x, o.y);
     const pop = pops.person; pop.hidden = false;
-    pop.querySelector<HTMLElement>('[data-p=booth]')!.hidden = !!booth?.key; pop.querySelector('[data-p=mute]')!.textContent = muted.has(d.id) ? 'Unmute' : 'Mute';
+    pop.querySelector<HTMLElement>('[data-p=booth]')!.hidden = !!booth?.key; pop.querySelector('[data-p=mute]')!.textContent = muted.has(d.id) ? 'Unmute' : 'Mute'; pop.querySelector<HTMLElement>('[data-p=report]')!.hidden = !d.typed;
     const w = pop.offsetWidth; const x = Math.max(w / 2 + 8, Math.min(stage.clientWidth - w / 2 - 8, s.x));
     pop.style.left = x + 'px'; pop.style.top = Math.max(8, Math.min(stage.clientHeight - pop.offsetHeight - 8, s.y - pop.offsetHeight - 24)) + 'px';
   };
@@ -695,6 +718,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
     const d = target; closePops();
     if (!room.dots.has(d.id)) return;
     if (b.dataset.p === 'booth') booth?.make(d.id);
+    else if (b.dataset.p === 'report') { send({ t: 'report', to: d.id }); muted.add(d.id); d.line = undefined; note('Reported and muted. Two reports, or one clear case, removes them for a day.'); }
     else if (b.dataset.p === 'mute') { if (muted.delete(d.id)) note(`${COLOUR_NAMES[d.c]} light can reach you again.`); else { muted.add(d.id); d.line = undefined; note(`Muted. You won’t see what ${COLOUR_NAMES[d.c]} light says or does.`); } }
     else if (b.dataset.p === 'wave') actOn(me, 'wave', true);
     else if (b.dataset.p === 'gift') {
