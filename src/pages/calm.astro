@@ -736,6 +736,7 @@ const calmLd = [
   import { initUnwind } from '../lib/calm-unwind';
   import { initPeace } from '../lib/calm-peace';
   import { initDrag } from '../lib/calm-drag';
+  import { initTrain } from '../lib/calm-train';
   import { initSleep } from '../lib/calm-sleep';
   import { initStudyPlay } from '../lib/calm-study-play';
   import { initStudy } from '../lib/calm-study';
@@ -1059,7 +1060,7 @@ const calmLd = [
     veilIcon.setAttribute('d', r.icon); veilName.textContent = r.name;
     document.getElementById('slab-icon')!.setAttribute('d', r.icon); document.getElementById('slab-name')!.textContent = r.name;
   };
-  const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); scenes.forEach((sc) => {
+  const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); if (r.id !== 'train') train.leave(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
     sc.classList.toggle('active', on);
     sc.setAttribute('aria-hidden', String(!on));
@@ -1201,6 +1202,7 @@ const calmLd = [
   const cozy = initCozy({ room, engine, press, chip: showChip, has: (id) => state.has(id), sound: set, nextRecord, openSheet: toys.openSheet, closeSheet: toys.closeSheet });
   const unwind = initUnwind({ room, engine, press, chip: showChip, base: siteBase(), has: (id) => state.has(id), sound: set, openSheet: toys.openSheet, closeSheet: toys.closeSheet });
   const peace = initPeace({ room, engine, press });
+  const train = initTrain({ room, engine, chip: showChip, press, has: (id) => state.has(id), sound: set, openSheet: toys.openSheet, closeSheet: toys.closeSheet });
   const sleep = initSleep({ room, engine, press, has: (id) => state.has(id), sound: set });
   const studyPlay = initStudyPlay({ room, engine, press });
   initStudy({ room, engine, chip: showChip, press, base: siteBase(), openSheet: toys.openSheet, closeSheet: toys.closeSheet });
