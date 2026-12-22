@@ -87,8 +87,7 @@ const calmLd = [
     <div class="calm-stage">
       <div class="calm" id="calm" data-phase="night"><script is:inline>{ const h = new Date().getHours(); document.getElementById('calm').dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; }</script>
         <Cozy />
-        <script is:inline>{ const small = !!(navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''))); document.documentElement.dataset.art = small ? '960' : '1920';
-          document.querySelectorAll('.scene[data-room="cozy"] image[data-href]').forEach((im) => { im.setAttribute('href', small ? im.dataset.href.replace('-1920.webp', '-960.webp') : im.dataset.href); im.removeAttribute('data-href'); }); }</script>
+        <script is:inline>{ document.querySelectorAll('.scene[data-room="cozy"] image[data-href]').forEach((im) => { im.setAttribute('href', im.dataset.href); im.removeAttribute('data-href'); }); }</script>
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
         <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
@@ -1084,7 +1083,8 @@ const calmLd = [
   // loading when you head for it, and the rest once the page has loaded. ready() keeps the door shut
   // until the painting has decoded, so a room never shows half-loaded.
   // Phones and slow connections get the 960 px paintings (about half the bytes); the choice is made once, inline, above.
-  const sized = (u: string) => (document.documentElement.dataset.art === '960' ? u.replace('-1920.webp', '-960.webp') : u);
+  // Phones get the full 1920 paintings too: the phone crop zooms in, so 960 looked soft (PR 118).
+  const sized = (u: string) => u;
   const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', sized(im.dataset.href!)); im.removeAttribute('data-href'); });
   const swapTo = (r: Room) => { const sc0 = scenes.find((x) => x.dataset.room === r.id); if (sc0) wake(sc0); setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); if (r.id !== 'train') train.leave(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
