@@ -11,15 +11,24 @@ test('the worker knows every station and its size', () => {
   assert.deepEqual(sizes.slice(0, -1), STATIONS.map((s) => s.tracks.length));
 });
 
-test('the programme order is a full shuffle that changes from day to day', () => {
-  const a = programmeOrder(20800), b = programmeOrder(20801);
-  assert.deepEqual([...a].sort((x, y) => x - y), STATIONS.map((_, i) => i));
-  assert.notDeepEqual(a, b);
+test('the programme plays every song once, in an order that changes from day to day', () => {
+  const key = (d: number) => programmeOrder(d).map((x) => `${x.s}/${x.k}`);
+  const a = key(20800);
+  assert.equal(new Set(a).size, STATIONS.reduce((n, s) => n + s.tracks.length, 0));
+  assert.equal(a.length, new Set(a).size);
+  assert.notDeepEqual(a, key(20801));
 });
 
-test('the programme opens on a different station on most days', () => {
-  const firsts = new Set(Array.from({ length: 14 }, (_, d) => programmeAt((20800 + d) * DAY + 1000).s));
-  assert.ok(firsts.size >= 5, `only ${firsts.size} opening stations in two weeks`);
+test('no two songs in a row come from the same record', () => {
+  for (let d = 20800; d < 20860; d++) { const o = programmeOrder(d); o.forEach((x, i) => assert.ok(!i || x.s !== o[i - 1].s, `day ${d}, song ${i}`)); }
+});
+
+test('someone who stays half an hour hears at least five different records', () => {
+  for (let k = 0; k < 40; k++) {
+    const heard = new Set<number>(); const from = 20800 * DAY + k * 7_919_000;
+    for (let m = 0; m < 30; m++) heard.add(programmeAt(from + m * 60000).s);
+    assert.ok(heard.size >= 5, `only ${heard.size}`);
+  }
 });
 
 test('the programme always lands inside a real track', () => {

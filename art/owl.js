@@ -59,9 +59,9 @@ x.fillStyle = '#2e2018'; x.fillRect(108, 334, 284, 12); P.stroke([[104, 334], [3
 x.fillStyle = '#17100c'; x.beginPath(); x.moveTo(-200, 418); x.lineTo(96, 418); x.lineTo(112, 452); x.lineTo(-200, 452); x.fill();
 P.stroke([[-200, 418], [96, 418]], 'rgba(220,160,90,.35)', 1.4, 1.4);
 // a pale cone of stage light from above (a shape, not a glow)
-beam([[-20, 24], [20, 24], [96, 420], [-110, 420]], '#c9b9a0', .045);
+beam([[-10, 24], [40, 24], [116, 420], [-90, 420]], '#c9b9a0', .045);
 // upright bass
-x.save(); x.translate(18, 416); x.rotate(-.16);
+x.save(); x.translate(76, 416); x.rotate(-.16);
 const bass = new Path2D('M0 0 C-30 -2 -40 -30 -30 -52 C-26 -62 -30 -70 -24 -80 C-34 -96 -32 -126 -10 -134 L10 -134 C32 -126 34 -96 24 -80 C30 -70 26 -62 30 -52 C40 -30 30 -2 0 0 Z');
 x.fillStyle = '#7a3e1e'; x.fill(bass); x.save(); x.clip(bass); soft(-6, -70, 26, 60, '#c47a3a', .18, 5); soft(14, -40, 16, 40, '#3a1a0c', .2, 4); x.restore();
 x.fillStyle = '#120a06'; x.fillRect(-3, -230, 6, 100); x.fillRect(-4, -134, 8, 60); // neck and fingerboard
@@ -72,16 +72,55 @@ x.strokeStyle = 'rgba(240,220,180,.5)'; x.lineWidth = .6; for (const sx of [-2, 
 x.strokeStyle = 'rgba(255,200,130,.35)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-26, -52); x.quadraticCurveTo(-36, -30, -20, -8); x.stroke();
 x.restore();
 // microphone on a stand
-P.stroke([[-80, 418], [-80, 300]], '#0d0a08', 2.4, 2); P.stroke([[-96, 418], [-64, 418]], '#0d0a08', 3, 3);
-x.fillStyle = '#b9b2a4'; x.beginPath(); x.ellipse(-80, 294, 6, 9, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(30,30,30,.5)'; for (let k = -6; k < 8; k += 3) x.fillRect(-85, 294 + k, 10, .8);
+P.stroke([[-96, 418], [-96, 300]], '#0d0a08', 2.4, 2); P.stroke([[-112, 418], [-80, 418]], '#0d0a08', 3, 3);
+x.fillStyle = '#b9b2a4'; x.beginPath(); x.ellipse(-96, 294, 6, 9, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(30,30,30,.5)'; for (let k = -6; k < 8; k += 3) x.fillRect(-101, 294 + k, 10, .8);
 // a saxophone on its stand at the edge of the riser, brass catching the lamp
-x.save(); x.translate(-150, 416);
+x.save(); x.translate(-14, 416);
 x.strokeStyle = '#1a120c'; x.lineWidth = 2; x.beginPath(); x.moveTo(-10, 0); x.lineTo(0, -30); x.lineTo(10, 0); x.stroke();
 x.fillStyle = '#b8873a'; x.beginPath(); x.moveTo(-2, -110); x.quadraticCurveTo(4, -70, 2, -40); x.quadraticCurveTo(2, -18, 14, -18); x.quadraticCurveTo(28, -20, 26, -40); x.lineTo(20, -46); x.quadraticCurveTo(20, -30, 14, -28); x.quadraticCurveTo(10, -28, 10, -40); x.quadraticCurveTo(12, -72, 4, -112); x.fill();
 x.fillStyle = '#d9aa5a'; x.beginPath(); x.ellipse(24, -44, 6, 4, -.5, 0, 7); x.fill();
 x.strokeStyle = '#1a120c'; x.lineWidth = 2; x.beginPath(); x.moveTo(-2, -110); x.quadraticCurveTo(-10, -118, -16, -112); x.stroke();
 x.fillStyle = 'rgba(40,24,10,.6)'; for (const ky of [-90, -78, -66, -54]) { x.beginPath(); x.arc(5, ky, 1.6, 0, 7); x.fill(); }
 x.restore();
+
+// --- the upright piano under the window: walnut case, open lid, sheet music, a stool. Drawn once the
+// floor is down (below), so its feet stand on the boards.
+const piano = () => {
+  x.fillStyle = 'rgba(4,3,2,.5)'; x.beginPath(); x.ellipse(324, 449, 78, 7, 0, 0, 7); x.fill();
+  x.fillStyle = '#4a2716'; x.fillRect(258, 350, 132, 96); // case
+  x.save(); x.beginPath(); x.rect(258, 350, 132, 96); x.clip();
+  for (const [col, a] of [['#7a4322', .12], ['#2a140a', .12]]) for (let i = 0; i < 4; i++) P.wash(P.blob(270 + P.R() * 108, 360 + P.R() * 80, 40, 12), col, { layers: 5, alpha: a, spread: .3 });
+  x.restore();
+  x.fillStyle = '#5e331c'; x.fillRect(252, 346, 144, 6); x.fillStyle = 'rgba(255,206,140,.4)'; x.fillRect(252, 346, 144, 1.4); // lid
+  x.strokeStyle = 'rgba(14,6,3,.6)'; x.lineWidth = 1.4; for (const px of [264, 345]) x.strokeRect(px, 357, 39, 24); // panels either side of the music
+  x.fillStyle = '#efe2c4'; x.fillRect(306, 354, 17, 25); x.fillStyle = '#e4d4b0'; x.fillRect(324, 354, 17, 25); // open sheet music
+  x.strokeStyle = 'rgba(40,24,16,.55)'; x.lineWidth = .7; for (const px of [308, 326]) for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(px, 359 + k * 4); x.lineTo(px + 13, 359 + k * 4); x.stroke(); }
+  x.fillStyle = '#2a140a'; x.fillRect(256, 384, 136, 5); // fallboard
+  x.fillStyle = '#efe4cc'; x.fillRect(262, 389, 124, 8); // white keys
+  x.fillStyle = 'rgba(60,40,28,.55)'; for (let k = 1; k < 26; k++) x.fillRect(262 + k * 4.77, 389, .7, 8);
+  x.fillStyle = '#15100e'; for (let k = 0; k < 26; k++) if (![2, 6].includes(k % 7)) x.fillRect(262 + k * 4.77 + 3.4, 389, 2.5, 5);
+  x.fillStyle = '#5e331c'; x.fillRect(254, 397, 140, 5); x.fillStyle = 'rgba(255,206,140,.3)'; x.fillRect(254, 397, 140, 1); // key bed
+  x.fillStyle = '#2a140a'; x.fillRect(262, 402, 7, 44); x.fillRect(379, 402, 7, 44); // legs
+  x.fillStyle = 'rgba(10,5,3,.35)'; x.fillRect(269, 402, 110, 44);
+  x.fillStyle = '#b8873a'; for (const px of [317, 326]) x.fillRect(px, 438, 5, 4); // pedals
+  // stool: a round wine seat on a turned post
+  x.fillStyle = 'rgba(4,3,2,.45)'; x.beginPath(); x.ellipse(322, 463, 20, 4, 0, 0, 7); x.fill();
+  x.strokeStyle = '#1a110b'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(322, 434); x.lineTo(322, 452); x.moveTo(322, 450); x.lineTo(309, 462); x.moveTo(322, 450); x.lineTo(335, 462); x.stroke();
+  x.fillStyle = '#4a1c22'; x.beginPath(); x.ellipse(322, 432, 19, 6, 0, 0, 7); x.fill(); x.fillStyle = '#6a2a30'; x.beginPath(); x.ellipse(322, 430, 18, 4.6, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,210,160,.28)'; x.beginPath(); x.ellipse(318, 429, 10, 1.8, 0, Math.PI, 7); x.fill();
+};
+// a snare drum and one ride cymbal, with a pair of wire brushes laid across the skin
+const drums = () => {
+  x.fillStyle = 'rgba(4,3,2,.45)'; x.beginPath(); x.ellipse(424, 452, 28, 5, 0, 0, 7); x.fill();
+  x.strokeStyle = '#6e6a64'; x.lineWidth = 1.8; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(440, 366); x.lineTo(440, 438); x.moveTo(440, 436); x.lineTo(432, 451); x.moveTo(440, 436); x.lineTo(449, 451); x.stroke();
+  x.beginPath(); x.moveTo(413, 414); x.lineTo(413, 438); x.moveTo(413, 436); x.lineTo(402, 451); x.moveTo(413, 436); x.lineTo(424, 451); x.stroke();
+  x.save(); x.translate(440, 364); x.rotate(.1); x.fillStyle = '#b8873a'; x.beginPath(); x.ellipse(0, 0, 21, 4.4, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,226,160,.6)'; x.beginPath(); x.ellipse(-5, -1, 12, 1.6, 0, 0, 7); x.fill(); x.fillStyle = '#d9aa5a'; x.beginPath(); x.ellipse(0, -2, 5, 2.4, 0, 0, 7); x.fill(); x.restore();
+  x.fillStyle = '#6a2a30'; x.fillRect(393, 394, 40, 20); x.beginPath(); x.ellipse(413, 414, 20, 5, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(230,214,180,.75)'; for (const lx of [397, 408, 418, 429]) x.fillRect(lx, 395, 1.6, 21);
+  x.fillStyle = '#c9b48a'; x.beginPath(); x.ellipse(413, 394, 21, 6, 0, 0, 7); x.fill(); x.fillStyle = '#f1e6cc'; x.beginPath(); x.ellipse(413, 393.4, 19, 5, 0, 0, 7); x.fill();
+  P.stroke([[401, 395], [424, 390]], '#4a4640', 1.6, 1); P.stroke([[404, 391], [428, 396]], '#4a4640', 1.6, 1);
+};
 
 // --- shelf above the counter: records standing, coffee tins, a little radio
 P.stroke([[640, 214], [950, 214]], '#0a0705', 6, 6); P.stroke([[640, 210], [950, 210]], 'rgba(230,170,100,.3)', 1, 1);
@@ -121,6 +160,9 @@ x.beginPath(); x.moveTo(120, 446); x.lineTo(380, 446); x.lineTo(560, 690); x.lin
 x.fillStyle = 'rgba(150,172,204,.06)';
 for (let k = 0; k < 8; k++) { const t0 = k / 8, t1 = t0 + .055; const L = (t) => [120 + 50 * t, 446 + 244 * t], Rr = (t) => [380 + 180 * t, 446 + 244 * t]; x.beginPath(); x.moveTo(...L(t0)); x.lineTo(...Rr(t0)); x.lineTo(...Rr(t1)); x.lineTo(...L(t1)); x.fill(); }
 x.restore();
+
+// --- the piano and drums stand on the floor, against the wall
+piano(); drums();
 
 // --- the dance floor: a round rug, deep wine with brass rings
 x.save(); x.translate(430, 598); x.scale(1, .3);
