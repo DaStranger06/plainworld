@@ -1,0 +1,166 @@
+---
+// A keyboard that teaches scales and chords (Music theory basics). Notes: src/lib/models/keyboard.ts
+import { COUNT, isBlack } from '../../lib/models/keyboard';
+// The first picture, from middle C, is in the page so it shows before the script arrives.
+let whites = 0;
+const keys = Array.from({ length: COUNT }, (_, i) => { const black = isBlack(60 + i); const left = black ? whites * 100 / 11 - 3 : whites++ * 100 / 11; return { i, black, left, off: whites > 11 || left > 95 }; });
+---
+<figure class="pk" data-model="keyboard" aria-label="A keyboard you can play">
+  <div class="pk-stage">
+    <svg class="pk-hops" viewBox="0 0 1100 120" preserveAspectRatio="none" aria-hidden="true" data-hops></svg>
+    <div class="pk-marks" aria-hidden="true" data-marks></div>
+    <div class="pk-keys" role="group" aria-label="Keyboard" data-keys>
+      {keys.map((k) => <button type="button" data-i={k.i} class:list={['pk-key', k.black && 'pk-black']} style={`left:${k.left}%`} hidden={k.off} tabindex={k.i ? -1 : 0}><span data-name></span></button>)}
+    </div>
+  </div>
+  <div class="pk-side">
+    <div class="pk-seg" role="group" aria-label="What to play"><button type="button" data-tab="scale" aria-pressed="true">Scale</button><button type="button" data-tab="chord" aria-pressed="false">Chord</button><button type="button" data-tab="loop" aria-pressed="false">Four chords</button></div>
+    <p class="pk-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <div class="pk-chords" data-chords hidden>{[0, 1, 2, 3].map((i) => <button type="button" data-chord={i}><b></b><span></span></button>)}</div>
+    <button type="button" class="pk-go" data-go>Hear it</button>
+    <label class="pk-row"><span>Start on <output data-out>C</output></span><input type="range" min="0" max="11" step="1" value="0" data-in></label>
+  </div>
+</figure>
+<script>
+  import { STEPS, isBlack, lowest, scale, triad, chordIn, rootName, hertz, LOOP, type Mode } from '../../lib/models/keyboard';
+
+  document.querySelectorAll<HTMLElement>('[data-model=keyboard]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const keys = [...root.querySelectorAll<HTMLButtonElement>('.pk-key')], status = $<HTMLElement>('[data-status]'), go = $<HTMLButtonElement>('[data-go]'), input = $<HTMLInputElement>('[data-in]');
+    let tab: 'scale' | 'chord' | 'loop' = 'scale', mode: Mode = 'major', at = 0, got = 0, held = new Set<number>(), hint = -1, line = '', focus = 0, playing = 0, chord = -1;
+    let run: number[] = [];
+
+    // Sound: a soft plucked string made from a few overtones. Nothing sounds until a key is pressed.
+    let ac: AudioContext | null = null, bus: GainNode;
+    function sound(n: number, when = 0, long = 1.6, loud = 0.16) {
+      if (!ac) { ac = new AudioContext(); bus = ac.createGain(); bus.gain.value = 0.9; const c = ac.createDynamicsCompressor(); bus.connect(c).connect(ac.destination); }
+      if (ac.state !== 'running') void ac.resume();
+      const t = ac.currentTime + 0.01 + when, f = hertz(n);
+      [[1, 1], [2, 0.32], [3, 0.12], [4, 0.05]].forEach(([k, v]) => { const o = ac!.createOscillator(), g = ac!.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0004, t + long / Math.sqrt(k)); o.connect(g).connect(bus); o.start(t); o.stop(t + long + 0.05); });
+    }
+    const flash = (n: number, ms = 260) => { const el = keys[n - lowest(at)]; if (!el) return; el.classList.add('down'); setTimeout(() => el.classList.remove('down'), ms); };
+    const later = (f: () => void, ms: number) => run.push(window.setTimeout(f, ms));
+    const quiet = () => { run.forEach(clearTimeout); run = []; playing = 0; if (ac) { const old = bus; old.gain.setTargetAtTime(0, ac.currentTime, 0.04); bus = ac.createGain(); bus.gain.value = 0.9; bus.connect(ac.destination); } };
+
+    const stepWord = (s: number) => (s === 2 ? 'a tone (skip one key)' : 'a semitone (the very next key)');
+
+    function draw() {
+      const low = lowest(at), s = scale(at, mode); let w = 0; const mid: Record<number, number> = {};
+      const named = new Map<number, string>();
+      if (tab === 'scale') s.slice(0, got).forEach((x) => named.set(x.n, x.name));
+      if (tab === 'chord') [...triad(at, 'major'), ...triad(at, 'minor')].forEach((x) => { if (held.has(x.n)) named.set(x.n, x.name); });
+      if (tab === 'loop' && chord >= 0) chordIn(at, LOOP[chord].deg).notes.forEach((x) => named.set(x.n, x.name));
+      keys.forEach((el, i) => {
+        const n = low + i, black = isBlack(n), left = black ? w * 100 / 11 - 3 : w * 100 / 11; if (!black) w++;
+        el.style.left = `${left}%`; el.classList.toggle('pk-black', black); el.hidden = w > 11 || left > 95; mid[n] = black ? w * 100 : w * 100 - 50;
+        el.classList.toggle('on', named.has(n)); el.classList.toggle('hint', n === hint); el.tabIndex = i === focus ? 0 : -1;
+        const plain = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][n % 12]; el.querySelector('span')!.textContent = named.get(n) ?? (black ? '' : plain);
+        el.setAttribute('aria-label', (named.get(n) ?? plain).replace('♯', ' sharp').replace('♭', ' flat') + (named.has(n) ? ', played' : ''));
+      });
+      // hops over the keys: a tall one for a tone, a small one for a semitone
+      const hops = tab === 'scale' ? s.slice(1).map((x, i) => ({ a: mid[s[i].n], b: mid[x.n], c: `${STEPS[mode][i] === 2 ? '' : 'semi'} ${i + 1 < got ? '' : 'todo'}`, t: STEPS[mode][i] === 2 })) : [];
+      $<SVGSVGElement>('[data-hops]').innerHTML = hops.map((h) => `<path class="${h.c}" d="M${h.a} 116Q${(h.a + h.b) / 2} ${h.t ? 20 : 62} ${h.b} 116"/>`).join('');
+      $<HTMLElement>('[data-marks]').innerHTML = hops.map((h) => `<span class="${h.c}" style="left:${(h.a + h.b) / 22}%">${h.t ? 'T' : 'S'}</span>`).join('');
+      $<HTMLOutputElement>('[data-out]').value = rootName(at, tab === 'loop' ? 'major' : mode); input.setAttribute('aria-valuetext', rootName(at, mode).replace('♯', ' sharp').replace('♭', ' flat')); input.value = String(at);
+      root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+      $<HTMLElement>('[data-chords]').hidden = tab !== 'loop';
+      root.querySelectorAll<HTMLElement>('[data-chord]').forEach((b, i) => { b.querySelector('b')!.textContent = chordIn(at, LOOP[i].deg).name; b.querySelector('span')!.textContent = LOOP[i].num; b.setAttribute('aria-pressed', String(i === chord)); });
+      go.textContent = playing ? 'Stop' : tab === 'loop' ? 'Play the loop' : (tab === 'scale' ? got === 8 : done()) ? (mode === 'major' ? `Now make it minor` : 'Back to major') : 'Hear it first';
+      if (status.textContent !== line) status.textContent = line;
+    }
+    const done = () => { const t = triad(at, mode); return held.size === 3 && t.every((x) => held.has(x.n)); };
+
+    function start() {
+      quiet(); got = 0; held = new Set(); hint = -1; chord = -1; const r = rootName(at, mode);
+      line = tab === 'scale' ? `Build the ${r} ${mode} scale. Press ${r} to start.` : tab === 'chord' ? `A chord is every other note of the scale. Press ${triad(at, mode).map((x) => x.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : 'Four chords carry a huge number of pop songs. Press one.';
+      focus = scale(at, mode)[0].n - lowest(at); draw();
+    }
+
+    function press(i: number) {
+      if (playing) quiet(); const n = lowest(at) + i; focus = i; sound(n); flash(n);
+      if (tab === 'scale' && got < 8) {
+        const s = scale(at, mode), want = s[got];
+        if (n === want.n) {
+          got++; hint = -1;
+          line = got === 8 ? `${rootName(at, mode)} ${mode}: ${STEPS[mode].map((x) => (x === 2 ? 'T' : 'S')).join(' ')}. The same steps work from any key.` : got === 1 ? `${want.name}. Now up ${stepWord(STEPS[mode][0])}.` : `${want.name}. Up ${stepWord(STEPS[mode][got - 1])}.`;
+        } else if (got && n > s[got - 1].n) { const d = n - s[got - 1].n; hint = want.n; line = `That was ${d === 1 ? 'one key' : `${d} keys`} up. You need ${STEPS[mode][got - 1] === 2 ? 'two' : 'one'}: ${want.name}.`; }
+        else { hint = want.n; line = got ? `Keep going up. The next note is ${want.name}.` : `Start on ${want.name}, the marked key.`; }
+      } else if (tab === 'chord') {
+        const major = triad(at, 'major'), minor = triad(at, 'minor'), part = [...major, ...minor].find((x) => x.n === n), was = done();
+        if (part) {
+          const third = major[1].n === n || minor[1].n === n; if (third) { held.delete(major[1].n); held.delete(minor[1].n); if (held.size === 2 || was) mode = n === major[1].n ? 'major' : 'minor'; }
+          held.add(n); hint = -1;
+          if (done()) { held.forEach((x) => { if (x !== n) { sound(x, 0.03, 2.2, 0.12); flash(x, 500); } }); const o = triad(at, mode === 'major' ? 'minor' : 'major')[1]; line = mode === 'major' ? `${rootName(at, 'major')} major, bright. Now move the middle note down one key, to ${o.name}.` : `${major[0].name} minor, darker. One semitone changed the mood.`; }
+          else line = `${part.name}. ${3 - held.size} more.`;
+        } else { hint = triad(at, mode).find((x) => !held.has(x.n))?.n ?? -1; line = 'That one is outside this chord. Try the marked key.'; if (hint < 0) line = 'That one is outside this chord.'; }
+      }
+      draw();
+    }
+    function strum(i: number) {
+      chord = i; const c = chordIn(at, LOOP[i].deg); c.notes.forEach((x, k) => { sound(x.n, k * 0.02, 1.9, 0.11); flash(x.n, 420); }); sound(Math.min(...c.notes.filter((x) => x.name === c.notes[0].name).map((x) => x.n)) - 12, 0, 1.9, 0.12);
+      line = `${c.name}: ${c.notes.map((x) => x.name).join(', ')}. ${LOOP[i].feel[0].toUpperCase()}${LOOP[i].feel.slice(1)}.`; draw();
+    }
+
+    go.addEventListener('click', () => {
+      if (playing) { quiet(); draw(); return; }
+      if (tab === 'loop') { playing = 1; for (let k = 0; k < 8; k++) later(() => strum(k % 4), k * 1100); later(() => { playing = 0; line = 'That loop is I, V, vi, IV. Listen for it in songs you know.'; draw(); }, 8900); draw(); return; }
+      if (tab === 'scale' ? got === 8 : done()) { mode = mode === 'major' ? 'minor' : 'major'; start(); return; }
+      playing = 1; const list = tab === 'scale' ? scale(at, mode) : triad(at, mode);
+      list.forEach((x, k) => later(() => { sound(x.n); flash(x.n, 300); }, k * 380)); if (tab === 'chord') later(() => list.forEach((x) => { sound(x.n, 0, 2.2, 0.12); flash(x.n, 700); }), 1300);
+      later(() => { playing = 0; draw(); }, list.length * 380 + 500); draw();
+    });
+    // A mouse or finger plays on the way down, as a real key does. The click that follows is for keyboards and screen readers.
+    keys.forEach((el, i) => {
+      el.addEventListener('pointerdown', (e) => { if (e.button) return; press(i); });
+      el.addEventListener('click', (e) => { if (e.detail === 0) press(i); });
+    });
+    $<HTMLElement>('[data-keys]').addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation();
+      const last = keys.filter((k) => !k.hidden).length - 1; focus = Math.min(last, Math.max(0, focus + d)); keys.forEach((k, i) => { k.tabIndex = i === focus ? 0 : -1; }); keys[focus].focus();
+    });
+    root.querySelectorAll<HTMLElement>('[data-chord]').forEach((b, i) => b.addEventListener('click', () => { if (playing) quiet(); strum(i); }));
+    root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab as typeof tab; mode = 'major'; start(); }));
+    input.addEventListener('input', () => { at = Number(input.value); start(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { quiet(); draw(); } });
+    start(); root.dataset.ready = '';
+  });
+</script>
+<style is:global>
+.pk { display: grid; grid-template-columns: 61.8fr 38.2fr; gap: var(--s4); align-items: start; margin: 0 0 var(--s5); }
+.pk-stage { position: relative; padding-top: 78px; }
+.pk-hops { position: absolute; left: 0; top: 0; width: 100%; height: 78px; overflow: visible; }
+.pk-hops path { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.pk-hops .semi { stroke: var(--ink); }
+.pk .todo { opacity: .4; }
+.pk-marks span { position: absolute; top: 14px; transform: translateX(-50%); font: 700 1.05rem/1 var(--sans); color: var(--accent); }
+.pk-marks .semi { top: 28px; color: var(--ink); }
+.pk-keys { position: relative; height: clamp(190px, 25vw, 300px); background: #1a1816; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pk .pk-key { position: absolute; top: 0; width: calc(100% / 11); height: 100%; padding: 0 0 .7rem; display: flex; align-items: flex-end; justify-content: center; border: 0; border-right: 2px solid #1a1816; border-radius: 0 0 5px 5px; background: #fffaf2; color: #625a51; font: 600 1rem/1 var(--sans); cursor: pointer; transition: background 160ms; -webkit-tap-highlight-color: transparent; }
+.pk .pk-key[hidden] { display: none; }
+.pk .pk-black { z-index: 2; width: 6%; height: 60%; background: #2a2522; color: #fffaf2; border: 2px solid #1a1816; border-top: 0; padding-bottom: .5rem; }
+.pk .pk-key.on { background: #dcb072; color: #1a1816; font-weight: 750; }
+.pk .pk-key.hint { box-shadow: inset 0 0 0 4px #ad3f10; }
+.pk .pk-black.hint { box-shadow: inset 0 0 0 4px #ec9a63; }
+.pk .pk-key.down { background: #c98a3c; color: #1a1816; }
+.pk .pk-key:focus-visible { outline: 4px solid #ad3f10; outline-offset: -5px; }
+.pk .pk-black:focus-visible { outline-color: #ffd98a; }
+.pk-side { font-family: var(--sans); }
+.pk-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: var(--s1) 0 var(--s2); text-wrap: pretty; }
+.pk button { cursor: pointer; }
+.pk-seg { display: flex; gap: 0 var(--s3); flex-wrap: wrap; }
+.pk-seg button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t0) var(--sans); opacity: .75; }
+.pk-seg button[aria-pressed='true'] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.pk-chords { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: var(--s1); }
+.pk-chords[hidden] { display: none; }
+.pk-chords button { min-height: 68px; border: 2px solid var(--line); border-radius: 2px; background: none; color: var(--ink); }
+.pk-chords button[aria-pressed='true'] { background: #dcb072; border-color: #dcb072; color: #1a1816; }
+.pk-chords b { display: block; font: 700 1.3rem/1.1 var(--sans); } .pk-chords span { font: 500 .95rem/1.2 var(--sans); }
+.pk .pk-go { display: block; width: 100%; min-height: 52px; margin: 0 0 var(--s2); border: 0; border-radius: 2px; font: 650 1.15rem/1 var(--sans); background: var(--accent); color: var(--on-accent); transition: transform 120ms ease-out; }
+.pk .pk-go:active { transform: scale(.98); }
+.pk-row { display: block; }
+.pk-row span { display: flex; justify-content: space-between; font: 700 .95rem var(--sans); color: var(--muted); }
+.pk-row output { color: var(--ink); }
+.pk input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+@media (max-width: 760px) { .pk { grid-template-columns: 1fr; gap: var(--s1); } .pk-stage { margin-inline: -12px; } .pk-status { font-size: 1.45rem; min-height: 3.45em; } .pk .pk-black { width: 6.6%; } .pk .pk-key { font-size: .95rem; } }
+@media (prefers-reduced-motion: reduce) { .pk .pk-key, .pk .pk-go { transition: none; } .pk .pk-go:active { transform: none; } }
+</style>
