@@ -11,8 +11,8 @@ const stone = ({ w, h }: { w: number; h: number }, i: number) => { const k = i %
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 <svg class="scene" data-room="peace" viewBox="0 0 960 540" role="group" aria-label="A painted tea room open onto an autumn garden with a maple and a stone water basin">
-  <image class="pc-night" href={`${base}art/peace-night-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
-  <image class="pc-day" href={`${base}art/peace-day-1920.webp`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="pc-night" data-href={`${base}art/peace-night-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
+  <image class="pc-day" data-href={`${base}art/peace-day-1920.webp?v=4`} width="960" height="540" preserveAspectRatio="none" />
   <rect class="lk-dusk st-wash" width="960" height="540" pointer-events="none" />
   <!-- The gravel: drag to rake it. Lines stay off the basin, the stones and the tree. -->
   <clipPath id="pc-bed"><path clip-rule="evenodd" d="M202 307H758V393H202zM633 393L640 330L650 307H666L653 340L647 393zM290 300H362V310H306V338Q360 330 406 350Q404 386 360 386Q316 386 315 372H298V310H290zM436 342Q438 325 470 325T504 342zM500 354Q502 343 520 343T540 354zM614 336Q616 323 640 323T666 336z" /></clipPath>

@@ -39,7 +39,16 @@ for (const j of jobs) {
   await page.setContent(`<canvas id="scene" width="${j.size[0]}" height="${j.size[1]}"></canvas>`);
   await page.addScriptTag({ content: j.code });
   const data = await page.evaluate(() => document.getElementById('scene').toDataURL('image/png'));
-  const png = Buffer.from(data.split(',')[1], 'base64');
+  let png = Buffer.from(data.split(',')[1], 'base64');
+  // Hideout rooms: bake in the gouache wobble (the #gouache filter in Base.astro, at 2x) that the page
+  // used to apply live to the whole room. A live SVG filter held back a phone's first paint by about
+  // 2.5 s. An unfiltered copy sits underneath so the edges, where the wobble pulls in nothing, stay filled.
+  if (j.dir === 'public/art' && j.size[0] === 1920) {
+    const [W, H] = j.size;
+    await page.setViewportSize({ width: W, height: H });
+    await page.setContent(`<style>html,body{margin:0;background:transparent}</style><svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0225" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter><image href="${data}" width="${W}" height="${H}"/><image href="${data}" width="${W}" height="${H}" filter="url(#g)"/></svg>`);
+    png = await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: true });
+  }
   for (const w of j.w) {
     const out = `${j.dir}/${j.name}-${w}.webp`;
     const info = await sharp(png).resize(w).webp({ quality: w > 2000 ? 70 : 76, alphaQuality: 80, effort: 6 }).toFile(out);
