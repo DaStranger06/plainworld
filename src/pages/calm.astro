@@ -85,7 +85,7 @@ const calmLd = [
     </nav>
 
     <div class="calm-stage">
-      <div class="calm" id="calm" data-phase="night">
+      <div class="calm" id="calm" data-phase="night"><script is:inline>{ const h = new Date().getHours(); document.getElementById('calm').dataset.phase = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; }</script>
         <Cozy />
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
@@ -524,7 +524,7 @@ const calmLd = [
   .mixer li input[type='range'] { grid-column: 1 / -1; width: 100%; min-width: 0; }
   .mixer .variant { max-width: 8.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-self: end; }
   .mixer .mix-toggle { min-width: 0; }
-  .calm .scene { filter: url(#gouache); }
+  /* The gouache wobble is baked into the paintings (scripts/paint-scenes.mjs): a live SVG filter on the room held back a phone's first paint by about 2.5 s. */
   .mix-toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0; background: none; border: 0; font: 600 1rem/1 var(--sans); color: var(--ink-2); cursor: pointer; text-align: left; }
   /* Three little level bars: flat and grey when off, dancing in the accent colour while the sound plays. */
   .mix-toggle .eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 14px; }
@@ -1059,8 +1059,14 @@ const calmLd = [
     veil.style.setProperty('--veil', r.veil); veil.style.setProperty('--veil-ink', isDarkHex(r.veil) ? '#fff8e0' : '#2b2520');
     veilIcon.setAttribute('d', r.icon); veilName.textContent = r.name;
     document.getElementById('slab-icon')!.setAttribute('d', r.icon); document.getElementById('slab-name')!.textContent = r.name;
+    const sc = scenes.find((x) => x.dataset.room === r.id); if (sc) wake(sc); // start loading behind the door
   };
-  const swapTo = (r: Room) => { setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); if (r.id !== 'train') train.leave(); scenes.forEach((sc) => {
+  // Only the Cozy room's painting is in the page's first download; another room's painting starts
+  // loading when you head for it, and the rest once the page has loaded. ready() keeps the door shut
+  // until the painting has decoded, so a room never shows half-loaded.
+  const wake = (sc: Element) => sc.querySelectorAll<SVGImageElement>('image[data-href]').forEach((im) => { im.setAttribute('href', im.dataset.href!); im.removeAttribute('data-href'); });
+  addEventListener('load', () => setTimeout(() => scenes.forEach(wake), 1500), { once: true });
+  const swapTo = (r: Room) => { const sc0 = scenes.find((x) => x.dataset.room === r.id); if (sc0) wake(sc0); setPhase(r.phase || clockPhase, r.lamp); paintLamps(); if (r.id === 'calm') lake.enter(clockPhase); else lake.leave(); if (r.id !== 'cozy') cozy.leave(); if (r.id !== 'unwind') unwind.leave(); if (r.id !== 'peace') peace.leave(); if (r.id !== 'study') studyPlay.leave(); if (r.id !== 'sleep') sleep.leave(); if (r.id !== 'train') train.leave(); scenes.forEach((sc) => {
     const on = sc.dataset.room === r.id;
     sc.classList.toggle('active', on);
     sc.setAttribute('aria-hidden', String(!on));
