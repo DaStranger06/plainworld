@@ -1,6 +1,6 @@
 // Finds the Wikipedia passages that actually answer a question, so the AI model answers from facts
-// instead of guessing. Free: Wikipedia's public API, at most 2 requests per question.
-// The same scoring idea runs in the browser on the Ask page (src/pages/ask.astro) for the no-AI answer.
+// instead of guessing. Free: Wikipedia's public API, at most 5 requests per question.
+// The Ask page (src/pages/ask.astro) also uses keywords() and hasKeyword() to find related guides.
 
 const UA = 'PlainworldAsk/1.1 (https://dastranger06.github.io/plainworld/; ask service)';
 const API = 'https://en.wikipedia.org/w/api.php';
@@ -75,40 +75,23 @@ async function wiki(params) {
   return r.json();
 }
 
-// Returns up to 3 articles: the best match with its most relevant passages, and the intros of the next two.
-export async function wikiContext(q) {
-  const terms = keywords(q).join(' ') || q;
-  const found = await wiki({ action: 'query', list: 'search', srsearch: terms, srlimit: '3', srprop: '' });
-  const titles = (found.query?.search || []).map((x) => x.title);
-  if (!titles.length) return [];
-  const [full, intros] = await Promise.all([
-    wiki({ action: 'query', prop: 'extracts', explaintext: '1', redirects: '1', titles: titles[0] }),
-    titles.length > 1
-      ? wiki({ action: 'query', prop: 'extracts', explaintext: '1', exintro: '1', exsentences: '4', exlimit: '2', redirects: '1', titles: titles.slice(1).join('|') })
-      : Promise.resolve(null),
-  ]);
-  const out = [];
-  const top = full.query?.pages?.[0];
-  if (top?.extract) out.push({ title: top.title, text: bestPassages(top.extract, q, 10).join(' ') });
-  for (const p of intros?.query?.pages || []) {
-    if (p.extract) out.push({ title: p.title, text: bestPassages(p.extract, q, 3).join(' ') });
-  }
-  return out.map((a) => ({ ...a, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(a.title.replace(/ /g, '_')) }));
-}
+const article = async (title) => {
+  const page = (await wiki({ action: 'query', prop: 'extracts', explaintext: '1', redirects: '1', titles: title })).query?.pages?.[0];
+  return page?.extract ? page : null;
+};
 
-// For the no-AI answer on the Ask page: the single most relevant sentence first, then up to n-1 more in order.
-export function directAnswer(text, q, n = 4) {
-  const all = sentences(text.slice(0, 60000));
-  const stems = [...new Set(keywords(q).map(stem))];
-  const want = wants(q);
-  if (!all.length) return [];
-  if (!stems.length) return all.slice(0, n);
-  const ranked = all.map((s, i) => ({ s, i, v: scoreSentence(s, stems, want) - i * 0.0005 })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
-  if (!ranked.length) return all.slice(0, n);
-  const lead = ranked[0];
-  // "It is composed of 206 bones" needs the sentence before it to make sense on its own.
-  const joinPrev = lead.i > 0 && /^(It|Its|This|These|They|Their|He|She|His|Her)\b/.test(lead.s);
-  const used = new Set([lead.i, joinPrev ? lead.i - 1 : -1]);
-  const rest = ranked.filter((x) => !used.has(x.i)).slice(0, n - 1).sort((a, b) => a.i - b.i).map((x) => x.s);
-  return [joinPrev ? all[lead.i - 1] + ' ' + lead.s : lead.s, ...rest];
+// Returns up to 2 articles with the passages closest to the question. `titles` are the articles the AI model
+// named for the question's meaning. Word search is only the backup: it matches names, so "How do I stop
+// procrastinating?" used to find an app called Stop Procrastinating.
+export async function wikiContext(q, titles = []) {
+  let pages = (await Promise.all(titles.slice(0, 2).map((t) => article(t).catch(() => null)))).filter(Boolean);
+  if (!pages.length) {
+    const found = await wiki({ action: 'query', list: 'search', srsearch: keywords(q).join(' ') || q, srlimit: '2', srprop: '' });
+    pages = (await Promise.all((found.query?.search || []).map((x) => article(x.title)))).filter(Boolean);
+  }
+  return pages.filter((p, i) => pages.findIndex((o) => o.title === p.title) === i).map((p, i) => ({
+    title: p.title,
+    text: bestPassages(p.extract, q, i ? 5 : 10).join(' '),
+    url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')),
+  }));
 }
