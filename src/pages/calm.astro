@@ -72,7 +72,7 @@ const calmLd = [
   },
 ];
 ---
-<Base nativeScroll title="Nook: calm rooms with rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation with translation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
+<Base nativeScroll title="Hideout: calm rooms with rain sounds, quiet music and breathing" description="Eight quiet rooms with real rain, fire and nature sounds, gentle music, Qur'an recitation with translation, breathing exercises and a focus timer. Free, no sign-up." image="/og/section/calm.png" jsonLd={calmLd}>
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <div class="wrap calm-page">
     <div class="calm-head">
@@ -89,7 +89,7 @@ const calmLd = [
         <Cozy />
         <Study /><Lake /><Sleep /><Unwind /><Peace /><Prayer /><Train />
         <div class="room-veil" id="room-veil" aria-hidden="true"><div class="iris" id="veil-iris"></div><div class="slab" id="veil-slab"><div class="veil-sign slab-sign"><svg viewBox="0 0 24 24"><path id="slab-icon" d={ROOMS[0].icon} /></svg><p id="slab-name">{ROOMS[0].name}</p></div></div><div class="veil-sign"><svg viewBox="0 0 24 24"><path id="veil-icon" d={ROOMS[0].icon} /></svg><p id="veil-name">{ROOMS[0].name}</p></div></div>
-        <div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
+        <button type="button" class="veil-retry" id="veil-retry" hidden>This room didn’t load. Tap to try again.</button><div class="room-cap" id="room-cap"><div class="cap-text"><p id="room-name">Cozy room</p><p class="cap-hint" id="room-hint">{ROOMS[0].hint}</p></div><button type="button" class="stand-up" id="stand-up">Stand up</button></div>
         <button type="button" class="room-arrow prev" id="room-prev" aria-label="Previous room">‹</button>
         <button type="button" class="room-arrow next" id="room-next" aria-label="Next room">›</button>
 
@@ -479,6 +479,8 @@ const calmLd = [
   .room-veil.open { opacity: 1; } .room-veil.open .iris { transform: scale(1); transition: transform 0.46s cubic-bezier(0.5, 0, 0.3, 1); }
   .room-veil.drag { opacity: 1; }
   .room-veil.wait { pointer-events: auto; }
+  .veil-retry { position: absolute; left: 50%; bottom: 12%; z-index: 3; transform: translateX(-50%); min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: rgb(24 20 17 / 0.75); color: #fff8e0; font: 600 0.95rem/1.2 var(--sans); cursor: pointer; }
+  .veil-retry[hidden] { display: none; }
   /* Fade each flat layer on its own: fading their parent would redraw the whole stack every frame. */
   .room-veil.melt .iris, .room-veil.melt .slab, .room-veil.melt > .veil-sign { opacity: 0; transition: opacity 0.55s ease 0.05s; }
   .veil-sign { position: relative; display: grid; justify-items: center; gap: 0.5rem; color: var(--veil-ink, #2b2520); opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.35s; }
@@ -811,7 +813,7 @@ const calmLd = [
     e.set(id, on);
     on ? state.add(id) : state.delete(id);
     paint();
-    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Nook', artist: 'Sekai' });
+    if (on && 'mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Hideout', artist: 'Sekai' });
   };
 
   // Tap targets. Some ask for a particular version or record (the music box plays the lullaby):
@@ -1104,22 +1106,49 @@ const calmLd = [
   const iris = document.getElementById('veil-iris')!; const slab = document.getElementById('veil-slab')!;
   const resetVeil = () => { veil.className = 'room-veil'; slab.style.transform = ''; slab.style.transition = ''; };
   // A room is only shown once its painting has arrived. On a slow connection the door stays shut with
-  // the room's sign on it, so nothing ever floats over a half-loaded picture. After 45 seconds it opens anyway.
-  const painted = new Map<string, true | Promise<void>>();
-  const ready = (r: Room): true | Promise<void> => {
+  // the room's sign on it, so nothing ever floats over a missing picture. A painting that fails to load
+  // is tried again (three more times, a fresh copy each time); if it still fails, the door stays shut
+  // and offers "Tap to try again". The door never opens on a room without its painting.
+  const painted = new Map<string, true | Promise<boolean>>();
+  const loadUrl = (u: string) => new Promise<boolean>((ok) => {
+    const im = new Image(); im.onload = () => { im.decode().catch(() => {}).finally(() => ok(true)); }; im.onerror = () => ok(false); im.src = u;
+  });
+  // If the room's own copy of a painting failed (a dropped connection), the next try must use a fresh URL,
+  // because setting the same address again would not make the browser fetch it again.
+  document.querySelectorAll<SVGImageElement>('.scene image').forEach((el) => el.addEventListener('error', () => { el.dataset.broken = '1'; }));
+  const fetchPainting = async (el: SVGImageElement) => {
+    const u0 = (el.getAttribute('href') || el.dataset.href || '').split('&r=')[0];
+    for (let k = 0; k < 4; k++) {
+      const u = k || el.dataset.broken ? `${u0}${u0.includes('?') ? '&' : '?'}r=${Date.now()}` : u0;
+      if (await loadUrl(u)) { if (el.getAttribute('href') !== u) el.setAttribute('href', u); el.removeAttribute('data-href'); delete el.dataset.broken; return true; }
+      await new Promise((w) => setTimeout(w, 1200 * (k + 1)));
+    }
+    return false;
+  };
+  const ready = (r: Room): true | Promise<boolean> => {
     const light = room.dataset.phase === 'night' ? 'night' : 'day';
-    const urls = [...document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image`)].map((i) => i.getAttribute('href')!)
-      .filter((u) => !/-(day|night)-/.test(u) || u.includes(`-${light}-`));
-    const key = urls.join(); const got = painted.get(key); if (got) return got;
-    const all = Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); }));
-    const p = Promise.race([all, new Promise((ok) => setTimeout(ok, 45000))]).then(() => { painted.set(key, true); });
+    const els = [...document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image`)]
+      .filter((i) => { const u = i.getAttribute('href') || i.dataset.href || ''; return !/-(day|night)-/.test(u) || u.includes(`-${light}-`); });
+    // The other light's painting (shown later in the day) is mended in the background if it failed.
+    document.querySelectorAll<SVGImageElement>(`.scene[data-room="${r.id}"] image[data-broken]`).forEach((el) => { if (!els.includes(el)) fetchPainting(el); });
+    const key = `${r.id}:${light}`; const got = painted.get(key); if (got) return got;
+    // Copies of one painting (masks, clipped layers) share a URL: fetch each URL once, then point every copy at it.
+    const byUrl = new Map<string, SVGImageElement[]>();
+    els.forEach((el) => { const u = (el.getAttribute('href') || el.dataset.href || '').split('&r=')[0]; byUrl.set(u, [...(byUrl.get(u) || []), el]); });
+    const p = Promise.all([...byUrl.values()].map(async (group) => {
+      const ok = await fetchPainting(group[0]);
+      if (ok) group.slice(1).forEach((el) => { el.setAttribute('href', group[0].getAttribute('href')!); el.removeAttribute('data-href'); });
+      return ok;
+    })).then((oks) => { const ok = oks.every(Boolean); if (ok) painted.set(key, true); else painted.delete(key); return ok; });
     painted.set(key, p); return p;
   };
+  const retryBtn = document.getElementById('veil-retry') as HTMLButtonElement;
   let door = 0;
   const melt = (r: Room) => {
     swapTo(r); const id = ++door; clearTimeout(veilT);
     const open = () => { if (id !== door) return; veil.classList.remove('wait'); veil.classList.add('melt'); veilT = window.setTimeout(resetVeil, 700); };
-    const got = ready(r); if (got === true) open(); else { veil.classList.add('wait'); got.then(open); }
+    retryBtn.hidden = true;
+    const got = ready(r); if (got === true) open(); else { veil.classList.add('wait'); got.then((ok) => { if (id !== door) return; if (ok) open(); else { retryBtn.hidden = false; retryBtn.onclick = () => melt(r); } }); }
   };
   // The door already shut: used when a page opens straight into a room, and with reduced motion.
   const shut = (r: Room) => { dress(r); resetVeil(); veil.classList.add('drag'); slab.style.transform = 'translateX(0)'; slab.style.setProperty('--sx', '50%'); };
@@ -1307,7 +1336,7 @@ const calmLd = [
     alt = 0; qa.src = v.audio[0]; qa.play().catch(() => {});
     const nx = verses[vi + 1]; if (nx?.audio[0]) warm.src = nx.audio[0]; // fetch the next verse early
     showVerse(); saveQ();
-    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${surahLabel()} ${qSur.value}:${v.k}`, artist: qRec.selectedOptions[0].text, album: 'Nook' });
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${surahLabel()} ${qSur.value}:${v.k}`, artist: qRec.selectedOptions[0].text, album: 'Hideout' });
   };
   async function playQuran() {
     if (state.has('lofi')) set('lofi', false); // no music under recitation
