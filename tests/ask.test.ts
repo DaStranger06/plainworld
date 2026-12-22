@@ -26,3 +26,6 @@ test('reply: bold labels work, and "none" leaves a part out', () => {
 test('reply: text without labels is still shown', () => {
   assert.equal(parseReply('206 bones.', 2).short, '206 bones.');
 });
+test('reply: a yes or no check is dropped', () => {
+  assert.equal(parseReply('ANSWER: Prices rise.\nQUESTION: Do prices rise?\nREPLY: Yes, they do.\nNOTES: none', 0).recall, null);
+});

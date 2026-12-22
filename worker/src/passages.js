@@ -55,7 +55,7 @@ export function scoreSentence(s, stems, want) {
   return score;
 }
 
-// Best sentences in their original order, plus the article's first sentence for context.
+// Best sentences in their original order, plus the article's first three sentences, which usually hold the main point.
 export function bestPassages(text, q, max = 8) {
   const all = sentences(text.slice(0, 60000));
   const stems = [...new Set(keywords(q).map(stem))];
@@ -64,8 +64,8 @@ export function bestPassages(text, q, max = 8) {
   const want = wants(q);
   const ranked = all.map((s, i) => ({ s, i, v: scoreSentence(s, stems, want) - i * 0.0005 }))
     .filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, max - 1);
-  const keep = new Set([0, ...ranked.map((x) => x.i)]);
-  return [...keep].sort((a, b) => a - b).map((i) => all[i]);
+  const keep = new Set([0, 1, 2, ...ranked.map((x) => x.i)]);
+  return [...keep].sort((a, b) => a - b).map((i) => all[i]).filter(Boolean);
 }
 
 async function wiki(params) {
