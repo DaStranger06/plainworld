@@ -15,9 +15,10 @@ export function stem(w) {
   return w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').slice(0, 7);
 }
 
+// Short words must match whole: "cats" once matched "catch" and offered a bug zapper story.
 export function hasKeyword(text, q) {
   const have = (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).map(stem);
-  return keywords(q).map(stem).some((k) => k.length >= 3 && have.some((w) => w === k || w.startsWith(k) || (w.length >= 4 && k.startsWith(w))));
+  return keywords(q).map(stem).some((k) => k.length >= 3 && have.some((w) => w === k || (k.length >= 5 && w.startsWith(k)) || (w.length >= 5 && k.startsWith(w))));
 }
 
 export function keywords(q) {
@@ -55,7 +56,7 @@ export function scoreSentence(s, stems, want) {
   return score;
 }
 
-// Best sentences in their original order, plus the article's first three sentences, which usually hold the main point.
+// Best sentences in their original order, plus the article's opening section, which usually holds the main point.
 export function bestPassages(text, q, max = 8) {
   const all = sentences(text.slice(0, 60000));
   const stems = [...new Set(keywords(q).map(stem))];
@@ -64,7 +65,8 @@ export function bestPassages(text, q, max = 8) {
   const want = wants(q);
   const ranked = all.map((s, i) => ({ s, i, v: scoreSentence(s, stems, want) - i * 0.0005 }))
     .filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, max - 1);
-  const keep = new Set([0, 1, 2, ...ranked.map((x) => x.i)]);
+  const lead = sentences(text.split(/\n=+[^=\n]+=+/)[0].slice(0, 2000)).length;
+  const keep = new Set([...Array(Math.max(1, lead)).keys(), ...ranked.map((x) => x.i)]);
   return [...keep].sort((a, b) => a - b).map((i) => all[i]).filter(Boolean);
 }
 

@@ -31,3 +31,12 @@ export function parseReply(text, noteCount) {
     used,
   };
 }
+
+// Notes the answer clearly came from, for when the model forgets to list them: most of the answer's longer
+// words appear in the note.
+export function matchNotes(answer, texts) {
+  const words = (t) => new Set(t.toLowerCase().match(/\p{L}{5,}/gu) || []);
+  const said = [...words(answer)];
+  if (said.length < 5) return [];
+  return texts.flatMap((t, i) => { const has = words(t); return said.filter((w) => has.has(w)).length / said.length >= 0.7 ? [i + 1] : []; });
+}

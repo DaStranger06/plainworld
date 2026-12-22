@@ -1,6 +1,6 @@
 import { collectScores } from './scores.js';
 import { wikiContext } from './passages.js';
-import { parsePlan, parseReply } from './reply.js';
+import { parsePlan, parseReply, matchNotes } from './reply.js';
 
 export { Hangout } from './hangout.js';
 
@@ -146,7 +146,10 @@ async function ask(env, system, user, max) {
       const opts = modern
         ? { messages, max_completion_tokens: max, temperature: 0.2, chat_template_kwargs: { enable_thinking: false } }
         : { messages, max_tokens: max, temperature: 0.2 };
-      const result = await env.AI.run(model, opts);
+      // A stuck model once took 30 seconds, so move on to the next one.
+      let timer;
+      const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('too slow')), 9000); });
+      const result = await Promise.race([env.AI.run(model, opts), late]).finally(() => clearTimeout(timer));
       const text = clean(textFrom(result));
       if (text) return { text, model };
       console.log('empty answer', model);
@@ -172,7 +175,7 @@ async function findNotes(q, env) {
   ]);
   return [
     ...(guide ? [{ title: guide.t, text: guide.text.slice(0, 9000), url: `${site(env)}/basics/${guide.id}/`, guide: true }] : []),
-    ...wiki.map((w) => ({ ...w, text: w.text.slice(0, 3000) })),
+    ...wiki.map((w) => ({ ...w, text: w.text.slice(0, 4000) })),
   ];
 }
 
@@ -184,14 +187,15 @@ async function answer(q, env) {
   if (!out) return null;
   const { short, more, recall, used } = parseReply(out.text, notes.length);
   if (!short) return null;
-  const sources = used.map((n) => notes[n - 1]).map((n) => ({ title: n.title, url: n.url, guide: Boolean(n.guide) }));
+  const from = used.length ? used : matchNotes(`${short} ${more}`, notes.map((n) => n.text));
+  const sources = from.map((n) => notes[n - 1]).map((n) => ({ title: n.title, url: n.url, guide: Boolean(n.guide) }));
   // `answer` keeps pages that were open before this version working.
   return { answer: more ? `${short}\n${more}` : short, short, more, recall, sources, model: out.model };
 }
 
 // GET /check?n=0 to 7: runs one fixed question through the whole pipeline, so the owner (or Claude) can see
 // real answers. Each is cached for 12 hours, so it costs almost nothing. Change CHECK_VERSION to run them again.
-const CHECK_VERSION = 4;
+const CHECK_VERSION = 5;
 const CHECKS = [
   'How many bones are in the adult human body?', 'How do I stop procrastinating?', 'Why is the sky blue?', 'What is inflation?',
   'How do I tie a bowline?', 'Who won the 2030 World Cup?', 'mitochondria', 'Why do cats purr?',
