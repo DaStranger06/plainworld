@@ -114,10 +114,10 @@ blurred(3, () => { x.fillStyle = 'rgba(10,5,3,.3)'; x.fillRect(150, 396, 232, 5)
 // a pile of books on the floor by the shelf
 for (let k = 0; k < 5; k++) rr(724 + (k % 2) * 6, 420 - k * 10, 74 - k * 4, 10, 1, ['#3a3e5a', '#c4703a', '#d9cbb2', '#6a2f28', '#b28a4a'][k]);
 blurred(3, () => { x.fillStyle = 'rgba(10,5,3,.35)'; x.fillRect(720, 430, 84, 5); });
-// a basket of paper and a bin at the foot of the desk
+// a paper basket at the foot of the desk
 blurred(3, () => { x.fillStyle = 'rgba(10,5,3,.35)'; x.beginPath(); x.ellipse(312, 446, 24, 4, 0, 0, 7); x.fill(); });
 x.fillStyle = DAY ? '#8a6a44' : '#4a3420'; poly([[294, 416], [330, 416], [326, 446], [298, 446]], x.fillStyle);
-x.fillStyle = '#e8dcc6'; x.beginPath(); x.ellipse(306, 414, 7, 5, 0, 0, 7); x.ellipse(319, 412, 6, 5, 0, 0, 7); x.fill();
+x.fillStyle = DAY ? '#4e3a24' : '#241810'; x.beginPath(); x.ellipse(312, 416, 18, 4, 0, 0, 7); x.fill(); // empty: the paper is live
 // cool night or grey day over the edges of the room
 x.fillStyle = lin(0, 0, 960, 0, [[0, DAY ? 'rgba(30,20,30,.18)' : 'rgba(8,4,12,.4)'], [.3, 'rgba(0,0,0,0)'], [.75, 'rgba(0,0,0,0)'], [1, DAY ? 'rgba(30,20,30,.15)' : 'rgba(8,4,12,.35)']]); x.fillRect(0, 0, 960, 540);
 x.fillStyle = lin(0, 440, 0, 540, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(8,4,8,.3)']]); x.fillRect(0, 440, 960, 100);
