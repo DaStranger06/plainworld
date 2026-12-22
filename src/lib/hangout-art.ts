@@ -8,6 +8,8 @@ export const H = 700;
 /** The painted canvas: x from ART_X to ART_X + ART_W. */
 export const ART_X = -200;
 export const ART_W = 1400;
+/** Change this whenever the painting changes, or returning visitors see the old picture under the new tap areas. */
+export const ART_V = '?v=7';
 /** Walkable floor. The worker keeps y inside 430 to 690, so stay within that. */
 export const FLOOR = { top: 446, bottom: 688, left: 24, right: 976 };
 /** Where newcomers step in: the left edge of the room. */

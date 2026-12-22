@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE, PAGES } from '../site.config';
 import { todaysStory } from '../lib/content';
-import { COLOURS, DRINKS } from '../lib/hangout-art';
+import { COLOURS, DRINKS, ART_V } from '../lib/hangout-art';
 import { STATIONS, HOUSE } from '../data/hangout-music';
 import { sleeve, label as discLabel, HOUSE_COVER } from '../lib/hangout-covers';
 import Jam from '../components/hangout/Jam.astro';
@@ -36,7 +36,7 @@ const CRATE = [...STATIONS.map((st, i) => ({ i, name: st.name, artist: st.artist
   <meta name="pw-calm-base" content="/calm/" slot="head" />
   <meta name="pw-hang-api" content={wss} slot="head" />
   <meta name="pw-art-base" content="/" slot="head" />
-  <link rel="preload" as="image" href="/art/owl-room-1400.webp" slot="head" />
+  <link rel="preload" as="image" href={`/art/owl-room-1400.webp${ART_V}`} slot="head" />
   <section class="hang" id="hang" aria-label="The Hangout cafe">
     <h1 class="sr-only">{PAGES.hangout.name}: the hangout</h1>
     <canvas id="hang-canvas" role="img" aria-label="A painted jazz café at night: rain over the city through half-closed blinds, a saxophone and an upright bass on a small stage, a piano under the window, a snare drum, a gramophone, a barista at a counter with an espresso machine under two hanging lamps, a cat asleep on the sill, and café tables around a round rug. Each visitor is a small light in their own colour."></canvas>
