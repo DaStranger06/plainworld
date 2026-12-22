@@ -53,7 +53,9 @@ export function startSunDrag(stage: HTMLElement) {
     disc.style.transform = grip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     // The tag hangs under the sun, but never over the day's quote or the fact slip.
     const half = tag.offsetWidth / 2 + 8, tx = Math.max(half, Math.min(W - half, x));
-    const under = Math.max(y + 40, dragging ? 0 : floor + 10), ty = under + 44 > slipAt[1] && tx + half > slipAt[0] ? y - 84 : under;
+    const under = Math.max(y + 40, dragging ? 0 : floor + 10), hits = under + 44 > slipAt[1] && tx + half > slipAt[0];
+    const ty = !hits ? under : y - 84 > floor ? y - 84 : floor + 48 < slipAt[1] ? floor + 2 : y - 84;
+    tag.style.visibility = !moved && hits && ty < floor ? 'hidden' : ''; // no room on a very short screen: the hint gives way to the quote
     tag.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) translateX(-50%)`;
     grip.classList.toggle('under', alt < -0.8);
     const name = phaseName(day, m, alt);
@@ -165,6 +167,6 @@ export function startSunDrag(stage: HTMLElement) {
   };
   if ((window as any).__pwAmbient) take((window as any).__pwAmbient);
   addEventListener('pw-ambient', (e) => take((e as CustomEvent).detail));
-  new ResizeObserver(measure).observe(stage); new ResizeObserver(measure).observe($('.hero-copy'));
+  new ResizeObserver(measure).observe(stage); new ResizeObserver(measure).observe($('.hero-copy')); new ResizeObserver(measure).observe($('.fact-card'));
   setInterval(() => { if (!moved && !document.hidden && amb && !stage.classList.contains('sun-hello')) { if (midnight().getTime() !== day.start) { day = sunDay(midnight(), amb.lat, amb.lon); measure(); } place(minutesNow()); } }, 60000);
 }
