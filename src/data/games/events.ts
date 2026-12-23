@@ -241,4 +241,11 @@ export const EVENTS: Event[] = [
   { e: 'The French parliament sits as “left” and “right” for the first time', y: 1789, url: 'https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_history' },
   { e: 'Mexico wins the Battle of Puebla, remembered as Cinco de Mayo', y: 1862, url: 'https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_history' },
   { e: 'The Salem witch trials', y: 1692, url: 'https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_history' },
+  { e: 'The last known aurochs, the wild ancestor of cattle, dies in Poland', y: 1627, url: W('Aurochs') },
+  { e: 'Miguel Hidalgo calls Mexicans to rise against Spanish rule', y: 1810, url: W('Timeline_of_Mexican_history') },
+  { e: 'Theodor Boveri describes a worm whose cells throw away DNA', y: 1887, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4125452' },
+  { e: 'Ethiopia defeats Italy at the Battle of Adwa', y: 1896, url: W('Battle_of_Adwa') },
+  { e: 'Gilbert Walker names the Southern Oscillation, the air half of El Niño', y: 1924, url: W('El_Ni%C3%B1o%E2%80%93Southern_Oscillation') },
+  { e: 'Ghana becomes independent from Britain', y: 1957, url: W('Ghana') },
+  { e: 'A launch tower catches a returning rocket booster for the first time', y: 2024, url: W('List_of_Starship_launches') },
 ];

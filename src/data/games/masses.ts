@@ -57,4 +57,5 @@ export const MASSES: Mass[] = [
   { one: 'a Space Shuttle at launch', many: 'Space Shuttles at launch', lo: 2e09, hi: 2e09, say: '2,000 tonnes', url: 'https://en.wikipedia.org/wiki/Orders_of_magnitude_(mass)' },
   { one: 'a nuclear submarine', many: 'nuclear submarines', lo: 7.8e09, hi: 7.8e09, say: '7,800 tonnes, Virginia class', url: 'https://en.wikipedia.org/wiki/Orders_of_magnitude_(mass)' },
   { one: 'the heaviest train ever', many: 'record trains', lo: 9.97e10, hi: 9.97e10, say: '99,700 tonnes', url: 'https://en.wikipedia.org/wiki/Orders_of_magnitude_(mass)' },
+  { one: 'an emperor penguin egg', many: 'emperor penguin eggs', lo: 460, hi: 470, say: '460 to 470 g', url: W('Emperor_penguin') },
 ];

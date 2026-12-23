@@ -39,7 +39,7 @@ export const GROUPS: Group[] = [
   { name: 'Body parts that are also units', level: 4, words: ['Foot', 'Hand', 'Palm', 'Span', 'Cubit'] },
   { name: 'Units of time', level: 1, words: ['Second', 'Minute', 'Hour', 'Decade', 'Century', 'Fortnight', 'Week'] },
   { name: 'Mammals that live in the sea', level: 2, words: ['Whale', 'Dolphin', 'Seal', 'Walrus', 'Manatee', 'Otter', 'Dugong'] },
-  { name: 'Birds that cannot fly', level: 2, words: ['Penguin', 'Ostrich', 'Emu', 'Kiwi', 'Kakapo', 'Cassowary', 'Rhea'] },
+  { name: 'Birds that cannot fly', level: 2, words: ['Penguin', 'Ostrich', 'Emu', 'Kiwi', 'Kakapo', 'Cassowary', 'Rhea', 'Dodo', 'Moa'] },
   { name: 'Fruits', level: 1, words: ['Kiwi', 'Mango', 'Guava', 'Lychee', 'Papaya', 'Fig', 'Date', 'Plum', 'Orange'] },
   { name: 'Colours that are also fruits', level: 3, words: ['Orange', 'Peach', 'Plum', 'Lime', 'Cherry', 'Apricot'] },
   { name: 'Calendar words', level: 2, words: ['Date', 'Month', 'Year', 'Week', 'Day'] },
@@ -131,6 +131,8 @@ export const GROUPS: Group[] = [
   { name: 'Countries in Asia', level: 1, words: ['Nepal', 'Japan', 'Bhutan', 'Laos', 'Vietnam', 'Jordan', 'Oman'] },
   { name: 'Old names of countries', level: 3, words: ['Siam', 'Persia', 'Ceylon', 'Burma', 'Zaire', 'Abyssinia'] },
   { name: 'Old names of cities', level: 3, words: ['Bombay', 'Saigon', 'Peking', 'Madras', 'Edo', 'Constantinople', 'Batavia'] },
+  { name: 'Winds', level: 2, words: ['Sirocco', 'Mistral', 'Chinook', 'Zephyr', 'Monsoon', 'Gale'] },
+  { name: 'Extinct animals', level: 2, words: ['Mammoth', 'Dodo', 'Quagga', 'Thylacine', 'Moa', 'Aurochs'] },
 ];
 
 /** Groups that must never share a puzzle, because every word of one also fits the other. */
@@ -161,4 +163,6 @@ export const CLASH: [string, string][] = [
   ['Fabrics', 'Shades of red'],
   ['Tools', 'Kitchen tools'],
   ['Ways to get about', 'Things with keys'],
+  ['Extinct animals', 'Dinosaurs'],
+  ['Extinct animals', 'Things with teeth'],
 ];

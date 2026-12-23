@@ -89,3 +89,13 @@
 | 2026-12-22 | arcade | myths/ballpark/events/quartets | +5 myths, +3 ballpark, +3 events, +1 quartet |
 | 2026-12-22 | daily | first artificial snow crystal fact | 1 source (Wikipedia, Ukichiro Nakaya) |
 | 2026-12-22 | note | daily cap | 22 December is full: 5 news posts and 1 guide. OpenAI promised a full EIM1 report within days: update that article when it is out. |
+| 2026-12-23 | news | el-nino-peak-january-2027-wmo | 5 sources (WMO, AFP via The Standard, The Watchers, NASA, Wikipedia) |
+| 2026-12-23 | news | starship-first-full-rocket-recovery | 4 sources (Spaceflight Now, Reuters via Spokesman-Review, Interesting Engineering, Wikipedia) |
+| 2026-12-23 | news | worm-deletes-61-percent-dna-auanema | 4 sources (University of Warwick via EurekAlert, IBTimes UK, ScienceDaily, PMC review) + PNAS DOI (paper page not opened) |
+| 2026-12-23 | news | schoningen-ancient-dna-elephant-aurochs | 6 sources (University of Tübingen via idw, Talker News, Geology Page, Wikipedia x3) + Current Biology DOI (paper page not opened) |
+| 2026-12-23 | news (gadgets) | violet-phone-99-dollars-no-calls | 6 sources (Notebookcheck, Gizmochina, Digital Trends, MLQ.ai, VioletOS GitHub, Trustworthy Systems) |
+| 2026-12-23 | basics | how-el-nino-works | 5 sources (NOAA, NASA, UCAR, WMO, Wikipedia) + quiz + recall + diagram |
+| 2026-12-23 | quiz | chess-rules-basics | added "Check yourself" quiz |
+| 2026-12-23 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +1 weight, +2 quartets groups |
+| 2026-12-23 | daily | strange facts | +4 facts (worm DNA, Pacific sea level, El Niño name, straight-tusked elephant); no new quote (none checked) |
+| 2026-12-23 | note | daily cap | 23 December is full: 5 news posts and 1 guide. |
