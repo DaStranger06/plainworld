@@ -1,0 +1,125 @@
+---
+// Tie a bowline by moving the end of the rope (How to tie 6 essential knots). Rope and crossings: src/lib/models/bowline.ts
+import { MOST, POST, RIGHT, ahead, picture } from '../../lib/models/bowline';
+const p = picture(0, 0, RIGHT), way = ahead(0);
+---
+<figure class="bw" id="tie-a-bowline" data-model="bowline" aria-label="Tie a bowline knot by moving the end of the rope">
+  <div class="bw-stage">
+    <svg viewBox="0 0 640 600" role="img" aria-label="A rope with a small loop in it and a big loop round a post" data-svg>
+      <g class="bw-post"><circle cx={POST.x} cy={POST.y} r={POST.r} /><circle class="bw-grain" cx={POST.x} cy={POST.y} r="27" /><circle class="bw-grain" cx={POST.x - 2} cy={POST.y + 1} r="14" /></g>
+      <path class="bw-ahead" data-under d={way.under} />
+      <path class="bw-edge" data-line d={p.line} /><path class="bw-rope" data-line d={p.line} /><path class="bw-twist" data-twist d={p.twist} /><path class="bw-tip" data-tip d={p.tip} />
+      {Array.from({ length: MOST }, (_, i) => <g data-over><path class="bw-edge" d={p.over[i]?.line ?? ''} /><path class="bw-rope" d={p.over[i]?.fill ?? ''} /><path class="bw-twist" d={p.over[i]?.twist ?? ''} /><path class="bw-tip" d={p.over[i]?.tip ?? ''} /></g>)}
+      <path class="bw-ahead" data-above d={way.over} />
+      <circle class="bw-hold" data-hold cx={p.at.x} cy={p.at.y} r="44" />
+    </svg>
+  </div>
+  <div class="bw-side">
+    <p class="bw-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <button type="button" class="bw-go" data-go>Up through the hole</button>
+    <div class="bw-pick" role="group" aria-label="Which way?" data-pick hidden><button type="button" class="bw-go" data-way="0"></button><button type="button" class="bw-go" data-way="1"></button></div>
+    <button type="button" class="bw-again" data-again>Start again</button>
+    <p class="bw-tip-line">For everyday jobs, never for climbing or lifting people.</p>
+  </div>
+</figure>
+<script>
+  import { RIGHT, STOPS, ahead, follow, picture, type Turns } from '../../lib/models/bowline';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const GUIDED = [
+    ['The small loop is a rabbit hole. The red end is the rabbit. Bring it up through the hole.', 'Up through the hole'],
+    ['Out of the hole. Now take it round behind the tree, the rope that runs up.', 'Round behind the tree'],
+    ['Now back down the same hole.', 'Back down the hole'],
+    ['The knot is made, but loose.', 'Pull it tight'],
+  ];
+  // From memory: the question, the two ways (the right one's place changes), and why the other way fails.
+  const ASK = [
+    { q: 'Your turn. How does the end go into the hole?', ways: ['From underneath', 'From on top'], right: 0, why: 'From on top, a tug pulls it straight out again. Try the other way.' },
+    { q: 'Yes. Which side of the tree now?', ways: ['In front of it', 'Behind it'], right: 1, why: 'In front, nothing holds the end, so it slides out. Try the other way.' },
+    { q: 'Yes. And the last move?', ways: ['Down the hole', 'Over the hole'], right: 0, why: 'Lying over the hole, the end just lifts off again. Try the other way.' },
+  ];
+
+  document.querySelectorAll<HTMLElement>('[data-model=bowline]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector(s) as T;
+    const svg = $<SVGSVGElement>('[data-svg]'), hold = $<SVGCircleElement>('[data-hold]'), status = $<HTMLElement>('[data-status]'), go = $<HTMLButtonElement>('[data-go]'), pick = $<HTMLElement>('[data-pick]');
+    const lines = [...root.querySelectorAll('[data-line]')], overs = [...root.querySelectorAll('[data-over]')].map((g) => [...g.children]), ways = [...root.querySelectorAll<HTMLButtonElement>('[data-way]')];
+    let at = 0, tight = 0, turns: Turns = [...RIGHT], own = false, line = '', busy = 0, held = false, wrong = -1; // wrong: the question whose other way is playing out
+    const step = () => { const i = STOPS.findIndex((s) => s > at + .005); return i < 0 ? 3 : i; };
+
+    function paint() {
+      const p = picture(at, tight, turns);
+      lines.forEach((el) => el.setAttribute('d', p.line)); $('[data-twist]').setAttribute('d', p.twist); $('[data-tip]').setAttribute('d', p.tip);
+      overs.forEach(([edge, rope, twist, tip], i) => { const o = p.over[i]; edge.setAttribute('d', o?.line ?? ''); rope.setAttribute('d', o?.fill ?? ''); twist.setAttribute('d', o?.twist ?? ''); tip.setAttribute('d', o?.tip ?? ''); });
+      hold.setAttribute('cx', String(p.at.x)); hold.setAttribute('cy', String(p.at.y));
+      const way = !own && !tight && !busy ? ahead(at) : { under: '', over: '' }; $('[data-under]').setAttribute('d', way.under); $('[data-above]').setAttribute('d', way.over); hold.style.display = !own && !tight && (!busy || held) ? '' : 'none';
+    }
+    function words() {
+      const s = wrong < 0 ? step() : wrong, asking = own && s < 3;
+      const say = line || (tight ? (own ? 'You tied it from memory. Now try it with a shoelace.' : 'It holds, and the big loop keeps its size. Check that the tail ends inside it.') : asking ? ASK[s].q : own ? 'Yes. The knot is made, but loose.' : GUIDED[s][0]);
+      if (status.textContent !== say) status.textContent = say;
+      const focused = (document.activeElement as HTMLElement | null)?.matches('.bw [data-go], .bw [data-way]');
+      go.hidden = asking; pick.hidden = !asking; go.textContent = tight ? (own ? 'Tie it again' : 'Now you choose the way') : GUIDED[s][1];
+      if (asking) ways.forEach((b, i) => { b.textContent = ASK[s].ways[i]; });
+      if (focused && !root.querySelector('.bw-go:focus:not([hidden], [hidden] *)')) (asking ? ways[0] : go).focus({ preventScroll: true }); // the pressed button just left
+      $<HTMLElement>('[data-again]').style.visibility = at || own ? 'visible' : 'hidden';
+      svg.setAttribute('aria-label', `A rope and a post. ${['The end lies below the small loop', 'The end has come through the small loop', 'The end has gone round the standing rope', tight ? 'The bowline is tight' : 'The bowline is tied, but loose'][s]}.`);
+    }
+    /** Run one change over time. A new one replaces it. */
+    function run(ms: number, each: (k: number) => void, then: () => void) {
+      cancelAnimationFrame(busy); if (calm.matches) { busy = 0; each(1); then(); return; }
+      const t0 = performance.now();
+      const tick = (t: number) => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); each(k * k * (3 - 2 * k)); if (k < 1) { busy = requestAnimationFrame(tick); paint(); } else { busy = 0; then(); } };
+      busy = requestAnimationFrame(tick);
+    }
+    const settle = () => { paint(); words(); };
+    const move = (to: number, then = settle) => { const from = at; run(300 + 2200 * Math.abs(to - from), (k) => { at = from + (to - from) * k; }, then); };
+    const pull = () => run(900, (k) => { tight = k; }, settle);
+    function reset(mine: boolean) { cancelAnimationFrame(busy); busy = 0; at = 0; tight = 0; turns = [...RIGHT]; own = mine; line = ''; wrong = -1; settle(); }
+
+    go.addEventListener('click', () => { if (busy) return; if (tight) reset(true); else if (step() === 3) pull(); else move(STOPS[step()]); });
+    $('[data-again]').addEventListener('click', () => reset(false));
+    ways.forEach((b, i) => b.addEventListener('click', () => {
+      if (busy) return; const s = step(), ask = ASK[s], back = s ? STOPS[s - 1] : 0; line = '';
+      if (i === ask.right) { move(STOPS[s]); return; }
+      // Let the wrong way play out, then slide back to try again.
+      turns[s] = !RIGHT[s]; wrong = s;
+      const undo = () => { turns = [...RIGHT]; wrong = -1; settle(); };
+      move(STOPS[s], () => { line = ask.why; settle(); if (calm.matches) { at = back; undo(); } else run(700, () => {}, () => move(back, undo)); });
+    }));
+
+    // Drag the end along the route.
+    const spot = (e: PointerEvent) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    hold.addEventListener('pointerdown', (e) => { if (e.button || own || tight || busy) return; held = true; try { hold.setPointerCapture(e.pointerId); } catch {} });
+    hold.addEventListener('pointermove', (e) => { if (!held) return; at = follow(at, spot(e)); const near = STOPS.find((s) => Math.abs(s - at) < .02); if (near) at = near; settle(); });
+    const drop = () => { held = false; }; hold.addEventListener('pointerup', drop); hold.addEventListener('pointercancel', drop);
+    // Browsers ignore touch-action on parts of an SVG, so holding the end stops the page scrolling here.
+    svg.addEventListener('touchmove', (e) => { if (held && e.cancelable) e.preventDefault(); }, { passive: false });
+    settle(); root.dataset.ready = '';
+  });
+</script>
+<style>
+.bw { display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr); gap: var(--s4); align-items: start; margin: 0 0 var(--s5); --rope: #e6c98f; --lay: #8a6428; --edge: #3b2c14; --end: #b3382a; --wood: #b9a37f; --ring: #8f7a57; }
+:global(:root[data-theme='dark']) .bw { --rope: #cdb07a; --lay: #73531f; --edge: #14100a; --end: #d0503c; --wood: #6d5b42; --ring: #4b3f2d; }
+.bw [hidden] { display: none; }
+.bw svg { display: block; width: 100%; height: auto; background: var(--paper-2); border-radius: 2px; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.bw path { fill: none; }
+.bw-post circle { fill: var(--wood); }
+.bw-post .bw-grain { fill: none; stroke: var(--ring); stroke-width: 2.5; }
+.bw-edge { stroke: var(--edge); stroke-width: 23; }
+.bw-rope { stroke: var(--rope); stroke-width: 18; }
+.bw-twist { stroke: var(--lay); stroke-width: 2; }
+.bw-tip { stroke: var(--end); stroke-width: 18; }
+.bw .bw-ahead { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 9 8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.bw-hold { fill: transparent; stroke: var(--end); stroke-width: 2.5; cursor: grab; }
+.bw-hold:active { cursor: grabbing; }
+.bw-side { font-family: var(--sans); }
+.bw-status { font: 400 var(--t1)/1.15 var(--print); min-height: 4.6em; margin: 0 0 var(--s2); text-wrap: pretty; }
+.bw button { cursor: pointer; border: 0; color: inherit; background: none; }
+.bw .bw-go { display: block; width: 100%; min-height: 52px; font: 650 1.15rem/1.1 var(--sans); background: var(--accent); color: var(--on-accent); border-radius: 2px; transition: transform 120ms ease-out; }
+.bw .bw-go:active { transform: scale(.98); }
+.bw .bw-go[hidden] { display: none; }
+.bw-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); }
+.bw .bw-again { min-height: 44px; padding: 0; margin-top: var(--s1); font: 600 var(--t0) var(--sans); text-decoration: underline; text-underline-offset: 6px; }
+.bw-tip-line { font-size: .95rem; line-height: 1.45; color: var(--muted); margin: var(--s1) 0 0; }
+@media (max-width: 760px) { .bw { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .bw-status { font-size: 1.45rem; min-height: 3.45em; margin-bottom: var(--s1); } }
+@media (prefers-reduced-motion: reduce) { .bw .bw-go { transition: none; } .bw .bw-go:active { transform: none; } }
+</style>

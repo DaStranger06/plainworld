@@ -97,7 +97,7 @@ Remember: "right over left, left over right". If both steps go the same way, you
 
 **Use it to:** make a fixed loop at the end of a rope that will not slip or tighten, for example to drop over a post, tie a line to a ring, or pull something. Sailors call it the king of knots.
 
-The classic memory aid: *the rabbit comes out of the hole, round the tree and back down the hole.*
+The classic memory aid: *the rabbit comes out of the hole, round the tree and back down the hole.* You can try it on [the rope at the top of this page](#tie-a-bowline).
 
 1. Make a small loop in the standing part, with the working-end side lying **on top**. This is the rabbit hole. The standing part above it is the tree.
 2. Pass the working end **up** through the small loop from underneath. The rabbit comes out of the hole.
