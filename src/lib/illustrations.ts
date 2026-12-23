@@ -1086,6 +1086,57 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M70 106l260 72" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M70 106l260 72" stroke="${SUN}" stroke-width="8" stroke-linecap="round"/>
     <g transform="translate(96 62) rotate(15)"><circle r="38" fill="${p.m}" ${o}/><path d="M13-15l-26 30" stroke="${W}" stroke-width="6" stroke-linecap="round"/><circle cx="-12" cy="-11" r="7" fill="none" stroke="${W}" stroke-width="5"/><circle cx="12" cy="11" r="7" fill="none" stroke="${W}" stroke-width="5"/></g>
     <g transform="translate(300 126) rotate(15)"><rect x="-52" y="-36" width="104" height="70" rx="4" fill="${CREAM}" ${o}/><rect x="-43" y="-27" width="86" height="52" rx="2" fill="none" stroke="${p.m}" stroke-width="3"/><path d="M-30-14h44M-30-2h32M-30 10h24" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".6"/><circle cx="27" cy="9" r="10" fill="#c8402e" ${thin}/></g>`,
+
+  // The Pacific seen from the side with a hot tongue of water reaching east, and a tall thermometer standing in it.
+  'el-nino-thermometer': (p) => `<path d="M0 0h400v240H0z" fill="#e9dfc4"/>
+    <circle cx="92" cy="70" r="34" fill="${SUN}" ${o}/>
+    <path d="M0 132c34-12 62-12 96 0s62 12 96 0 62-12 96 0 62 12 112 0v108H0z" fill="#4f7fa3" ${o}/>
+    <path d="M400 132c-50 12-78 12-112 0s-62-12-96 0c-20 7-38 10-58 8 26 22 60 34 104 38 60 6 112 2 162-6z" fill="#d9713f" ${o}/>
+    <path d="M400 140c-60 14-90 8-116 2-30-8-54-6-78 2 40 18 116 24 194 12z" fill="#eda35c"/>
+    <path d="M22 196c22-8 40-8 62 0M120 212c22-8 40-8 62 0M250 208c22-8 40-8 62 0" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    <path d="M250 34a18 18 0 0 1 36 0v104a32 32 0 1 1-36 0z" fill="${CREAM}" ${o}/><circle cx="268" cy="164" r="20" fill="#c8402e"/><path d="M268 164V48" stroke="#c8402e" stroke-width="13" stroke-linecap="round"/>
+    <path d="M296 46h18M296 68h12M296 90h18M296 112h12" ${thin}/>`,
+
+  // The Pacific as a tilted tray: strong wind pushes warm water up to the left (west), cold water shows on the right.
+  'pacific-tilt': (p) => `<path d="M0 0h400v240H0z" fill="#dfe8ee"/>
+    <path d="M40 92c60 4 200 40 320 62v52H40z" fill="#3f6f95" ${o}/><path d="M40 92c60 4 200 40 320 62-110 6-230 22-320 34z" fill="#e08a4c" ${o}/>
+    <path d="M0 78h34c10 0 14 10 14 22v110H0z" fill="${LEAF}" ${o}/><path d="M400 128h-30c-10 0-16 12-16 26v56h46z" fill="${SUN}" ${o}/>
+    <path d="M0 206h400v34H0z" fill="${INK}" opacity=".82"/>
+    <path d="M52 58c-14 0-18-20-2-24 2-18 30-20 36-6 16-6 28 10 18 22-4 8-12 8-18 8z" fill="${W}" ${o}/><path d="M58 68l-4 12M76 68l-4 12M94 68l-4 12" stroke="#3f6f95" stroke-width="5" stroke-linecap="round"/>
+    <path d="M330 72H190M208 56l-18 16 18 16M330 104H250M266 90l-16 14 16 14" fill="none" ${o}/>
+    <path d="M326 200v-28M314 182l12-12 12 12" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+
+  // A launch tower with two arms closing round a rocket that is coming down on its engines.
+  'tower-catch': (p) => `<path d="M0 0h400v240H0z" fill="#2c3e55"/><path d="M0 210h400v30H0z" fill="#8a7a62" ${o}/>
+    <circle cx="66" cy="52" r="20" fill="${CREAM}"/><circle cx="75" cy="46" r="18" fill="#2c3e55"/>
+    <path d="M262 24h66v186h-66z" fill="#b9603a" ${o}/><path d="M262 24l66 46-66 46 66 46-66 46M328 24l-66 46 66 46-66 46 66 46" fill="none" ${thin}/>
+    <path d="M168 30c16 12 24 30 24 50v84h-48V80c0-20 8-38 24-50z" fill="${GREY}" ${o}/><path d="M168 30c16 12 24 30 24 50v84h-24z" fill="${INK}" opacity=".7"/>
+    <path d="M144 134l-18 30h18zM192 134l18 30h-18z" fill="${GREY}" ${o}/><path d="M146 74l-14 10v18l14-4zM190 74l14 10v18l-14-4z" fill="${GREY}" ${thin}/>
+    <path d="M152 168c-4 18 4 26 16 40 12-14 20-22 16-40z" fill="${SUN}" ${o}/><path d="M162 170c-2 10 2 14 6 20 4-6 8-10 6-20z" fill="#d9572f"/>
+    <path d="M280 104H112v14h168zM280 124H112v12h168z" fill="${SUN}" ${o}/>`,
+
+  // A small worm with scissors cutting a DNA ladder; most rungs already lie in a heap.
+  'worm-snips-dna': (p) => `${shadow(200, 160)}
+    <path d="M42 176c26-54 62-54 84-14s48 36 66-4" fill="none" stroke="${INK}" stroke-width="34" stroke-linecap="round"/><path d="M42 176c26-54 62-54 84-14s48 36 66-4" fill="none" stroke="#e3a08a" stroke-width="26" stroke-linecap="round"/>
+    <path d="M74 134l10 14M112 142l-12 12M140 172l6-14" ${thin}/><circle cx="188" cy="152" r="4" fill="${INK}"/><circle cx="200" cy="158" r="4" fill="${INK}"/>
+    <path d="M62 70c30-36 60-36 90 0s60 36 90 0M62 70c30 36 60 36 90 0s60-36 90 0" fill="none" stroke="${p.m}" stroke-width="8" stroke-linecap="round"/><path d="M78 56v28M94 47v46M110 45v50M128 50v40M176 50v40M194 45v50M210 47v46M226 56v28" stroke="${SUN}" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(262 70)"><path d="M-14-4L62-34M-14 6L62 34" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M-14-4L62-34M-14 6L62 34" stroke="${GREY}" stroke-width="6" stroke-linecap="round"/><circle cx="82" cy="-40" r="17" fill="none" stroke="#c8402e" stroke-width="9"/><circle cx="82" cy="40" r="17" fill="none" stroke="#c8402e" stroke-width="9"/></g>
+    ${[[258, 196, 10], [290, 200, -24], [318, 190, 30], [344, 202, -8], [286, 178, 40], [316, 170, -36]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-16-7h32M-16 7h32" stroke="${p.m}" stroke-width="6" stroke-linecap="round"/><path d="M-8-7v14M8-7v14" stroke="${SUN}" stroke-width="5"/></g>`).join('')}`,
+
+  // A straight-tusked elephant by a lake, with a DNA strand curling out near its ear.
+  'elephant-ear-bone': (p) => `<path d="M0 0h400v240H0z" fill="#efe3cb"/><path d="M0 178h400v62H0z" fill="#8fb0c2" ${o}/><path d="M0 178c60-16 150-16 220 0v20H0z" fill="#b59a6a" ${o}/>
+    <path d="M60 196V120c0-40 34-62 82-62 24 0 38 4 52 12 10-18 50-22 66 4 10 16 8 34 10 56 2 22 10 40 4 56h-20c0-18-8-30-14-44-10 4-24 4-34-2-2 14-6 26-10 34v22h-32v-34h-62v34z" fill="#8d8279" ${o}/>
+    <path d="M186 82c22-8 44 6 42 28-2 18-18 28-32 20-16-8-22-36-10-48z" fill="#a89c91" ${o}/><circle cx="240" cy="96" r="5" fill="${INK}"/>
+    <path d="M246 126l88 26-90-10z" fill="${CREAM}" ${o}/><path d="M62 124c-14 12-14 28-10 44" fill="none" ${o}/>
+    <path d="M210 104L300 44" stroke="${INK}" stroke-width="3" stroke-dasharray="7 7"/>
+    <g transform="translate(330 50)"><circle r="42" fill="${W}" ${o}/><path d="M-12-30c24 14 24 18 0 30s-24 16 0 30M12-30c-24 14-24 18 0 30s24 16 0 30" fill="none" stroke="${p.m}" stroke-width="6" stroke-linecap="round"/><path d="M-7-20H7M-7 20H7M-10-10h20M-10 10h20" stroke="#c8402e" stroke-width="4" stroke-linecap="round"/></g>`,
+
+  // A violet phone showing building blocks, beside an old handset that is crossed out: apps yes, calls no.
+  'phone-no-calls': (p) => `${shadow(200, 150)}
+    <rect x="76" y="22" width="112" height="192" rx="18" fill="#6a4c93" ${o}/><rect x="87" y="38" width="90" height="156" rx="8" fill="${CREAM}"/>
+    <rect x="98" y="150" width="30" height="30" rx="5" fill="${SUN}" ${thin}/><rect x="134" y="150" width="30" height="30" rx="5" fill="#6a4c93" ${thin}/><rect x="116" y="116" width="30" height="30" rx="5" fill="#d9713f" ${thin}/><path d="M118 62l-14 14 14 14M146 62l14 14-14 14M138 58l-12 36" fill="none" ${thin}/>
+    <circle cx="290" cy="118" r="66" fill="${W}" ${o}/><path d="M250 98c22-26 58-26 80 0l-10 20-20-6v-12c-6-2-14-2-20 0v12l-20 6z" fill="${INK}"/><path d="M266 126h48l12 32h-72z" fill="${GREY}" ${thin}/><circle cx="290" cy="142" r="9" fill="${W}" ${thin}/>
+    <path d="M244 164l92-92" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="M244 164l92-92" stroke="#c8402e" stroke-width="10" stroke-linecap="round"/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {

@@ -26,6 +26,23 @@ sources:
     publisher: "FIDE"
     url: "https://handbook.fide.com/"
 related: ["learn-faster-with-spaced-repetition", "football-rules-explained"]
+quiz:
+  - q: "Your king is attacked, but you can capture the attacking piece. What is this?"
+    options: ["Checkmate", "Stalemate", "Check"]
+    answer: 2
+    why: "There is a legal way out, so it is only check. Checkmate means there is none."
+  - q: "Which piece can jump over others?"
+    options: ["The knight", "The bishop", "The rook", "The queen"]
+    answer: 0
+    why: "The knight moves in an L and is the only piece that can jump."
+  - q: "You have no legal move, and your king is not in check. How does the game end?"
+    options: ["You lose", "It is a draw", "You pass and your opponent plays again"]
+    answer: 1
+    why: "This is stalemate, and stalemate is a draw."
+  - q: "How does a pawn capture?"
+    options: ["Straight ahead", "Sideways", "Backwards", "Diagonally forward"]
+    answer: 3
+    why: "Pawns move straight ahead but capture one square diagonally forward."
 recall:
   - q: "What is the difference between check and checkmate?"
     a: "Check: the king is attacked but can escape. Checkmate: it is attacked and has no legal way out, so the game ends."
