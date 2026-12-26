@@ -58,4 +58,6 @@ export const MASSES: Mass[] = [
   { one: 'a nuclear submarine', many: 'nuclear submarines', lo: 7.8e09, hi: 7.8e09, say: '7,800 tonnes, Virginia class', url: 'https://en.wikipedia.org/wiki/Orders_of_magnitude_(mass)' },
   { one: 'the heaviest train ever', many: 'record trains', lo: 9.97e10, hi: 9.97e10, say: '99,700 tonnes', url: 'https://en.wikipedia.org/wiki/Orders_of_magnitude_(mass)' },
   { one: 'an emperor penguin egg', many: 'emperor penguin eggs', lo: 460, hi: 470, say: '460 to 470 g', url: W('Emperor_penguin') },
+  { one: 'the first hard drive', many: 'first hard drives', lo: 910000, hi: 910000, say: 'about 910 kg', url: 'https://en.wikipedia.org/wiki/Hard_disk_drive' },
+  { one: 'a male Bengal tiger', many: 'male Bengal tigers', lo: 200000, hi: 260000, say: '200 to 260 kg', url: 'https://en.wikipedia.org/wiki/Bengal_tiger' },
 ];
