@@ -102,3 +102,9 @@
 | 2026-12-26 | update | openai-eim1-agents-wedding-halted | rewritten after OpenAI's full report of 23 December; 6 sources (OpenAI x2, The Next Web, Unite.AI, Reuters via Euronext, ABC News) |
 | 2026-12-26 | quiz | 7 older guides | added "Check yourself" quizzes: laundry-and-ironing-basics, houseplant-care-basics, stargazing-basics, bake-simple-bread, home-fire-safety, strong-passwords-and-two-factor, cook-perfect-rice |
 | 2026-12-26 | note | 25 December run | no new posts from this run: the 24, 25 and 26 December runs all resumed at once on 26 December, and the other two fill the cap of 5 news posts |
+| 2026-12-26 | news | sheikh-hasina-return-bangladesh | 7 sources (Al Jazeera, AP via ClickOnDetroit, IntelliNews, The Wire, The Thursday Times, Outlook India, UN) |
+| 2026-12-26 | news (gadgets) | oppo-a7-ultra-12000mah-battery | 6 sources (Notebookcheck, GSMChina, Beebom, ShiftDelete.Net, Engadget, FAA) |
+| 2026-12-26 | basics | back-up-your-files | 8 sources (CISA, NCSC, Google x2, Apple x2, Microsoft, Which?) + quiz + recall + diagram |
+| 2026-12-26 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +2 weights, +2 quartets groups |
+| 2026-12-26 | daily | strange facts | +4 facts (electric eel, first hard drive, floppy-disk jumbo jets, battery prices); no new quote (none checked) |
+| 2026-12-26 | note | daily cap | this run took 2 of the 5 news slots; the 24 December run has the other 3. Ideas not used: New York data centre law (24 Dec), 750-year-old lime from a Judean Desert cave. Follow-up: update the Hasina story after 28 December. |
