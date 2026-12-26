@@ -26,6 +26,23 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Bread"
 related: ["cook-perfect-rice", "cook-eggs-four-ways", "read-food-labels"]
+quiz:
+  - q: "Why should the water be lukewarm and not hot?"
+    options: ["Hot water makes the flour sweet", "Hot water dissolves the salt too fast", "Hot water can kill the yeast"]
+    answer: 2
+    why: "Without living yeast there is no gas, so the dough will not rise."
+  - q: "How do you judge when the first rise is finished?"
+    options: ["The dough has roughly doubled in size", "Exactly one hour has passed", "The top has turned brown"]
+    answer: 0
+    why: "Timing depends on room temperature, so go by size, not the clock."
+  - q: "A thin piece of dough goes see-through without tearing. What does this show?"
+    options: ["It has too much water", "The gluten is ready", "The yeast is dead", "It needs more flour"]
+    answer: 1
+    why: "This is the windowpane test for enough kneading."
+  - q: "Why wait at least 30 minutes before slicing?"
+    options: ["The crust needs time to brown", "The yeast needs to wake up", "The inside is still finishing, and cutting it hot makes it gummy"]
+    answer: 2
+    why: "Bread keeps cooking inside as it cools."
 recall:
   - q: "Why does strong bread flour help bread rise?"
     a: "It has more protein, which forms gluten: stretchy strands that trap gas."

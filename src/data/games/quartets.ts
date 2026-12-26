@@ -133,6 +133,8 @@ export const GROUPS: Group[] = [
   { name: 'Old names of cities', level: 3, words: ['Bombay', 'Saigon', 'Peking', 'Madras', 'Edo', 'Constantinople', 'Batavia'] },
   { name: 'Winds', level: 2, words: ['Sirocco', 'Mistral', 'Chinook', 'Zephyr', 'Monsoon', 'Gale'] },
   { name: 'Extinct animals', level: 2, words: ['Mammoth', 'Dodo', 'Quagga', 'Thylacine', 'Moa', 'Aurochs'] },
+  { name: 'Parts of a tree', level: 1, words: ['Branch', 'Root', 'Bark', 'Twig', 'Bough', 'Stump'] },
+  { name: 'Things in space', level: 1, words: ['Comet', 'Asteroid', 'Galaxy', 'Nebula', 'Meteor', 'Moon', 'Star'] },
 ];
 
 /** Groups that must never share a puzzle, because every word of one also fits the other. */
