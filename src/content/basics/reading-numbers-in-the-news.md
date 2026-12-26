@@ -8,6 +8,7 @@ gist:
   - "Percent and percentage points are different things."
   - "Ask: compared to what, and out of how many?"
 pubDate: 2026-12-08
+updatedDate: 2026-12-26
 category: society-and-world
 tags: ["Statistics", "Media literacy", "Economics"]
 level: Beginner
@@ -28,6 +29,18 @@ sources:
   - title: "Correlation does not imply causation"
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation"
+  - title: "Aviation turbulence strengthened as the world warmed"
+    publisher: "University of Reading"
+    url: "https://www.reading.ac.uk/news/2023/Research-News/Aviation-turbulence-strengthened-as-the-world-warmed"
+  - title: "Processed meat and cancer: what you need to know"
+    publisher: "Cancer Research UK"
+    url: "https://news.cancerresearchuk.org/2015/10/26/processed-meat-and-cancer-what-you-need-to-know/"
+  - title: "Questions about measles"
+    publisher: "US Centers for Disease Control and Prevention"
+    url: "https://www.cdc.gov/measles/about/questions.html"
+  - title: "About measles"
+    publisher: "US Centers for Disease Control and Prevention"
+    url: "https://www.cdc.gov/measles/about/"
 related: ["money-basics-budget-save-grow", "how-stock-markets-work"]
 recall:
   - q: "A rate rises from 2% to 3%. Is that 1 percent or 1 percentage point?"
@@ -77,7 +90,7 @@ Imagine nine people earning 30,000 a year and one earning 3,000,000. The mean in
 
 ## 6. Relative risk versus absolute risk
 
-"Eating X doubles your risk of disease Y!" sounds alarming. But if the risk goes from 1 in 10,000 to 2 in 10,000, the **relative risk** has doubled while the **absolute risk** has gone up by just 0.01 percentage points. Good reporting gives both. If an article only gives relative risk, be cautious.
+"Eating X doubles your risk of disease Y!" sounds alarming. But if the risk goes from 1 in 10,000 to 2 in 10,000, the **relative risk** has doubled while the **absolute risk** has gone up by just 0.01 percentage points. Good reporting gives both. If an article only gives relative risk, be cautious. You can count three examples out in [the crowd at the top of this page](#count-the-headline).
 
 ## 7. Correlation is not causation
 
