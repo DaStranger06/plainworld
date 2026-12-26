@@ -99,3 +99,6 @@
 | 2026-12-23 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +1 weight, +2 quartets groups |
 | 2026-12-23 | daily | strange facts | +4 facts (worm DNA, Pacific sea level, El Niño name, straight-tusked elephant); no new quote (none checked) |
 | 2026-12-23 | note | daily cap | 23 December is full: 5 news posts and 1 guide. |
+| 2026-12-26 | update | openai-eim1-agents-wedding-halted | rewritten after OpenAI's full report of 23 December; 6 sources (OpenAI x2, The Next Web, Unite.AI, Reuters via Euronext, ABC News) |
+| 2026-12-26 | quiz | 7 older guides | added "Check yourself" quizzes: laundry-and-ironing-basics, houseplant-care-basics, stargazing-basics, bake-simple-bread, home-fire-safety, strong-passwords-and-two-factor, cook-perfect-rice |
+| 2026-12-26 | note | 25 December run | no new posts from this run: the 24, 25 and 26 December runs all resumed at once on 26 December, and the other two fill the cap of 5 news posts |
