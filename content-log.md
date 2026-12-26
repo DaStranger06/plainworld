@@ -99,3 +99,9 @@
 | 2026-12-23 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +1 weight, +2 quartets groups |
 | 2026-12-23 | daily | strange facts | +4 facts (worm DNA, Pacific sea level, El Niño name, straight-tusked elephant); no new quote (none checked) |
 | 2026-12-23 | note | daily cap | 23 December is full: 5 news posts and 1 guide. |
+| 2026-12-26 | news | us-china-trade-truce-july-2027 | 9 sources (Supply Chain Dive, The Next Web, StockAnalysis, Asia Times, Al Jazeera, Axios, White House, DLA Piper, Business China AI) (catch-up for the cut-off 24 December run) |
+| 2026-12-26 | news | ai-chatbots-drop-safe-medical-advice | 6 sources (Weill Cornell, Harvard via EurekAlert, University of Alberta, STAT, SMC Spain, Scimex) + Science DOI (paper page not opened) (same) |
+| 2026-12-26 | news | erra-epic-120-lost-lines-babylon | 6 sources (LMU Munich x2, Smithsonian, Archaeology Magazine, Israel Hayom, Wikipedia) (same) |
+| 2026-12-26 | basics | how-tariffs-work | 8 sources (WTO x2, World Bank, CSIS, CBS News, Tax Foundation, GOV.UK, Wikipedia) + quiz + recall + diagram (same) |
+| 2026-12-26 | daily | strange facts | +3 facts (Ford vans, plague poem, poet's night vision); no new quote |
+| 2026-12-26 | note | daily cap | 3 of 5 news slots used here; the 26 December run takes the other 2 (Bangladesh, gadgets), its own guide and the Arcade top-up |
