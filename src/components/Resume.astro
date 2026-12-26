@@ -1,0 +1,69 @@
+---
+// "Carry on from ...": one line under a guide's title for a reader who stopped partway. An offer, never a jump.
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[]; url: string }
+const { headings, url } = Astro.props;
+const names = Object.fromEntries(headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => [h.slug, h.text]));
+---
+<p class="resume" data-resume data-url={url} hidden><a href="#">Carry on from <b></b></a></p>
+<script is:inline define:vars={{ names, url }}>
+  // Runs before the page is painted, so the line never pushes the page down after it has appeared.
+  try {
+    const id = (JSON.parse(localStorage.getItem('pw-place') || '{}')[url] || {}).id;
+    if (id && Object.hasOwn(names, id) && !location.hash) {
+      const line = document.querySelector('[data-resume]'), a = line.querySelector('a');
+      a.hash = id; a.querySelector('b').textContent = names[id]; line.hidden = false;
+    }
+  } catch { /* storage off or unreadable: no line */ }
+</script>
+<script>
+  import { DWELL, keepPlaces, nextPlaces, readPlaces, sectionAt } from '../lib/place';
+  import { hasItem } from '../lib/reader';
+  const line = document.querySelector<HTMLElement>('[data-resume]');
+  const prose = document.querySelector<HTMLElement>('.prose');
+  if (line && prose) {
+    const url = line.dataset.url!;
+    const heads = [...prose.querySelectorAll<HTMLElement>('h2[id], h3[id]')];
+    const ids = heads.map((h) => h.id);
+    const forget = () => keepPlaces(nextPlaces(readPlaces(), url, ids, -1, true, Date.now()));
+
+    let timer = 0, seen = '';
+    const look = () => {
+      const ended = prose.getBoundingClientRect().bottom <= innerHeight;
+      const at = sectionAt(heads.map((h) => h.getBoundingClientRect().top), innerHeight * 0.3);
+      const now = ended ? 'end' : String(at);
+      if (now === seen) return;
+      seen = now; clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (document.hidden) { seen = ''; return; }
+        if (hasItem('learned', location.pathname)) forget();
+        else keepPlaces(nextPlaces(readPlaces(), url, ids, at, ended, Date.now()));
+      }, DWELL);
+    };
+    let queued = false;
+    const queue = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; look(); }); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) queue(); });
+
+    // Stamped as learned: there is nothing left to carry on with. (After ArticleTools has handled the same tap.)
+    document.querySelectorAll('[data-learned], [data-finish]').forEach((b) => b.addEventListener('click', () => setTimeout(() => {
+      if (hasItem('learned', location.pathname)) { forget(); line.hidden = true; }
+    })));
+
+    // Mark the section with the same highlighter Listen uses, so the eye lands on it.
+    line.querySelector('a')!.addEventListener('click', (e) => {
+      const to = document.getElementById(decodeURIComponent((e.currentTarget as HTMLAnchorElement).hash.slice(1)));
+      to?.classList.add('is-resumed');
+      setTimeout(() => to?.classList.remove('is-resumed'), 6000);
+    });
+  }
+</script>
+<style is:global>
+  .resume { margin: 0 0 var(--s2); }
+  .resume a { display: inline-block; min-height: 44px; padding: .6rem 0; font: 500 var(--t0)/1.35 var(--sans); color: var(--ink); text-decoration: none; }
+  .resume b { font-weight: 650; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+  .resume a:hover b { color: var(--accent); }
+  .prose :is(h2, h3) { scroll-margin-top: var(--s4); }
+  .prose .is-resumed { background: var(--hl); box-shadow: 0 0 0 .3rem var(--hl); }
+</style>
