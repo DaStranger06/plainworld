@@ -248,4 +248,11 @@ export const EVENTS: Event[] = [
   { e: 'Gilbert Walker names the Southern Oscillation, the air half of El Niño', y: 1924, url: W('El_Ni%C3%B1o%E2%80%93Southern_Oscillation') },
   { e: 'Ghana becomes independent from Britain', y: 1957, url: W('Ghana') },
   { e: 'A launch tower catches a returning rocket booster for the first time', y: 2024, url: W('List_of_Starship_launches') },
+  { e: 'The first post office opens in Kolkata', y: 1727, url: 'https://en.wikipedia.org/wiki/List_of_firsts_in_India' },
+  { e: 'India’s first passenger train runs, from Mumbai to Thane', y: 1853, url: 'https://en.wikipedia.org/wiki/List_of_firsts_in_India' },
+  { e: 'IBM ships the first computer hard drive', y: 1956, url: 'https://en.wikipedia.org/wiki/IBM_305_RAMAC' },
+  { e: 'India’s first satellite, Aryabhata, is launched', y: 1975, url: 'https://en.wikipedia.org/wiki/List_of_firsts_in_India' },
+  { e: 'The 3.5-inch floppy disk goes on sale', y: 1983, url: 'https://en.wikipedia.org/wiki/Floppy_disk' },
+  { e: 'The first rechargeable lithium-ion batteries go on sale', y: 1991, url: 'https://en.wikipedia.org/wiki/Lithium-ion_battery' },
+  { e: 'British Airways retires its last jumbo jets, which were updated by floppy disk', y: 2020, url: 'https://en.wikipedia.org/wiki/Floppy_disk' },
 ];

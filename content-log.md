@@ -99,9 +99,18 @@
 | 2026-12-23 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +1 weight, +2 quartets groups |
 | 2026-12-23 | daily | strange facts | +4 facts (worm DNA, Pacific sea level, El Niño name, straight-tusked elephant); no new quote (none checked) |
 | 2026-12-23 | note | daily cap | 23 December is full: 5 news posts and 1 guide. |
+| 2026-12-26 | update | openai-eim1-agents-wedding-halted | rewritten after OpenAI's full report of 23 December; 6 sources (OpenAI x2, The Next Web, Unite.AI, Reuters via Euronext, ABC News) |
+| 2026-12-26 | quiz | 7 older guides | added "Check yourself" quizzes: laundry-and-ironing-basics, houseplant-care-basics, stargazing-basics, bake-simple-bread, home-fire-safety, strong-passwords-and-two-factor, cook-perfect-rice |
+| 2026-12-26 | note | 25 December run | no new posts from this run: the 24, 25 and 26 December runs all resumed at once on 26 December, and the other two fill the cap of 5 news posts |
+| 2026-12-26 | news | sheikh-hasina-return-bangladesh | 7 sources (Al Jazeera, AP via ClickOnDetroit, IntelliNews, The Wire, The Thursday Times, Outlook India, UN) |
+| 2026-12-26 | news (gadgets) | oppo-a7-ultra-12000mah-battery | 6 sources (Notebookcheck, GSMChina, Beebom, ShiftDelete.Net, Engadget, FAA) |
+| 2026-12-26 | basics | back-up-your-files | 8 sources (CISA, NCSC, Google x2, Apple x2, Microsoft, Which?) + quiz + recall + diagram |
+| 2026-12-26 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +2 weights, +2 quartets groups |
+| 2026-12-26 | daily | strange facts | +4 facts (electric eel, first hard drive, floppy-disk jumbo jets, battery prices); no new quote (none checked) |
+| 2026-12-26 | note | daily cap | this run took 2 of the 5 news slots; the 24 December run has the other 3. Ideas not used: New York data centre law (24 Dec), 750-year-old lime from a Judean Desert cave. Follow-up: update the Hasina story after 28 December. |
 | 2026-12-26 | news | us-china-trade-truce-july-2027 | 9 sources (Supply Chain Dive, The Next Web, StockAnalysis, Asia Times, Al Jazeera, Axios, White House, DLA Piper, Business China AI) (catch-up for the cut-off 24 December run) |
 | 2026-12-26 | news | ai-chatbots-drop-safe-medical-advice | 6 sources (Weill Cornell, Harvard via EurekAlert, University of Alberta, STAT, SMC Spain, Scimex) + Science DOI (paper page not opened) (same) |
 | 2026-12-26 | news | erra-epic-120-lost-lines-babylon | 6 sources (LMU Munich x2, Smithsonian, Archaeology Magazine, Israel Hayom, Wikipedia) (same) |
 | 2026-12-26 | basics | how-tariffs-work | 8 sources (WTO x2, World Bank, CSIS, CBS News, Tax Foundation, GOV.UK, Wikipedia) + quiz + recall + diagram (same) |
 | 2026-12-26 | daily | strange facts | +3 facts (Ford vans, plague poem, poet's night vision); no new quote |
-| 2026-12-26 | note | daily cap | 3 of 5 news slots used here; the 26 December run takes the other 2 (Bangladesh, gadgets), its own guide and the Arcade top-up |
+| 2026-12-26 | note | daily cap | 26 December is full: 5 news posts (3 from the 24 December run, 2 from the 26 December run) and 2 guides. Follow-up: update us-china-trade-truce-july-2027 once Trump signs or vetoes the chip bill (deadline 1 January). |
