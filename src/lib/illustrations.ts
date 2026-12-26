@@ -1137,6 +1137,31 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <rect x="98" y="150" width="30" height="30" rx="5" fill="${SUN}" ${thin}/><rect x="134" y="150" width="30" height="30" rx="5" fill="#6a4c93" ${thin}/><rect x="116" y="116" width="30" height="30" rx="5" fill="#d9713f" ${thin}/><path d="M118 62l-14 14 14 14M146 62l14 14-14 14M138 58l-12 36" fill="none" ${thin}/>
     <circle cx="290" cy="118" r="66" fill="${W}" ${o}/><path d="M250 98c22-26 58-26 80 0l-10 20-20-6v-12c-6-2-14-2-20 0v12l-20 6z" fill="${INK}"/><path d="M266 126h48l12 32h-72z" fill="${GREY}" ${thin}/><circle cx="290" cy="142" r="9" fill="${W}" ${thin}/>
     <path d="M244 164l92-92" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="M244 164l92-92" stroke="#c8402e" stroke-width="10" stroke-linecap="round"/>`,
+  // A road barrier across the way, a packed suitcase waiting in front and sandbags at the post: a leader's disputed return over a land border.
+  'border-return': (p) => `<path d="M0 176h400v64H0z" fill="${GREY}" ${o}/><path d="M150 240l26-64h48l26 64z" fill="${CREAM}" ${thin}/>
+    <rect x="292" y="66" width="82" height="112" rx="4" fill="${p.m}" ${o}/><path d="M280 70l53-34 53 34z" fill="${p.d}" ${o}/><rect x="308" y="90" width="36" height="34" rx="3" fill="${CREAM}" ${thin}/>
+    <rect x="266" y="106" width="18" height="74" rx="4" fill="${p.d}" ${o}/>
+    <path d="M22 112h254v20H22z" fill="${W}" ${o}/>${[40, 100, 160, 220].map((x) => `<path d="M${x} 112h30l-12 20h-30z" fill="#c8402e" ${thin}/>`).join('')}
+    ${[[312, 194], [350, 194], [331, 176]].map(([x, y]) => `<rect x="${x - 21}" y="${y - 9}" width="42" height="20" rx="9" fill="#c9a77a" ${thin}/>`).join('')}
+    <path d="M86 150v-14c0-5 4-8 8-8h20c4 0 8 3 8 8v14" fill="none" ${o}/><rect x="60" y="148" width="88" height="62" rx="9" fill="#8a4b3a" ${o}/><path d="M78 148v62M130 148v62" ${thin}/><rect x="95" y="168" width="18" height="14" rx="3" fill="${SUN}" ${thin}/>`,
+
+  // A slim phone whose whole inside is one tall battery, beside a ruler showing how thin it is: the 12,000 mAh phone.
+  'giant-battery-phone': (p) => `${shadow(190, 130)}
+    <rect x="92" y="22" width="116" height="192" rx="18" fill="${p.d}" ${o}/><rect x="103" y="38" width="94" height="160" rx="8" fill="${CREAM}"/>
+    <rect x="134" y="46" width="32" height="12" rx="4" fill="${INK}"/><rect x="114" y="56" width="72" height="134" rx="9" fill="${W}" ${o}/>
+    ${[0, 1, 2, 3, 4].map((i) => `<rect x="121" y="${162 - i * 25}" width="58" height="21" rx="4" fill="${SUN}" ${thin}/>`).join('')}
+    <path d="M156 84l-22 36h15l-6 30 24-38h-15z" fill="${INK}"/>
+    <rect x="258" y="22" width="20" height="192" rx="9" fill="${p.m}" ${o}/><path d="M258 70h20" ${thin}/>
+    <path d="M250 14v-6M286 14v-6M250 11h36" ${thin}/><rect x="300" y="26" width="40" height="184" rx="4" fill="#e7c98f" ${o}/>${[48, 72, 96, 120, 144, 168, 192].map((y, i) => `<path d="M300 ${y}h${i % 2 ? 12 : 22}" ${thin}/>`).join('')}`,
+
+  // The same photo kept on a phone, on a drive and in a cloud: three copies of what matters.
+  'three-copies': (p) => {
+    const pic = (x: number, y: number) => `<g transform="translate(${x} ${y})"><rect width="52" height="42" rx="4" fill="${W}" ${thin}/><path d="M5 37l14-20 10 13 6-7 12 14z" fill="#d9713f"/><circle cx="39" cy="12" r="5" fill="${SUN}"/></g>`;
+    return `${shadow(200, 160)}
+    <rect x="34" y="66" width="84" height="146" rx="14" fill="${p.d}" ${o}/><rect x="43" y="80" width="66" height="112" rx="6" fill="${CREAM}"/>${pic(50, 112)}
+    <rect x="148" y="122" width="104" height="90" rx="12" fill="${p.m}" ${o}/>${pic(174, 136)}<path d="M160 198h44" ${thin}/><path d="M252 166h18v22" fill="none" ${o}/>
+    <path d="M284 158c-34-3-32-50 4-52 6-44 66-46 76-8 34-4 38 56 4 60z" fill="${W}" ${o}/>${pic(298, 106)}`;
+  },
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
