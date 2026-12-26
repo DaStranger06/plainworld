@@ -29,6 +29,23 @@ sources:
     publisher: "Food Standards Scotland"
     url: "https://www.foodstandards.gov.scot/consumers/food-safety/at-home/rice"
 related: ["essential-knots"]
+quiz:
+  - q: "Why should the lid stay on while rice simmers?"
+    options: ["The trapped steam does much of the cooking", "It keeps the kitchen tidy", "It makes the water boil harder"]
+    answer: 0
+    why: "Lifting the lid lets out steam the rice needs."
+  - q: "The water is gone but the rice is still hard. What helps?"
+    options: ["Turn the heat up high", "Add 2 to 3 tablespoons of hot water and cook on low, lid on, for 5 minutes", "Stir hard for a minute"]
+    answer: 1
+    why: "A little more steam finishes the grains without burning the bottom."
+  - q: "Cooked rice has sat out at room temperature for hours. What should you do?"
+    options: ["Reheat it until steaming", "Rinse it and chill it", "Smell it to check", "Throw it away"]
+    answer: 3
+    why: "Bacteria can leave toxins in the rice, and reheating does not destroy them."
+  - q: "When can you skip rinsing?"
+    options: ["For basmati", "For creamy dishes such as risotto", "Always"]
+    answer: 1
+    why: "The loose starch that makes plain rice gluey is what makes risotto creamy."
 recall:
   - q: "Why rinse rice before cooking it?"
     a: "It removes loose surface starch that makes rice gummy and sticky."

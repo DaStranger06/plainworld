@@ -26,6 +26,23 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Houseplant"
 related: ["how-weather-forecasts-work", "carbon-cycle-and-carbon-sinks"]
+quiz:
+  - q: "When does a typical houseplant need water?"
+    options: ["Every day", "Every Sunday", "When the top 2 to 3 cm of soil feels dry"]
+    answer: 2
+    why: "Checking the soil with a finger beats any fixed timetable."
+  - q: "Your plant is wilting and the soil is wet and smelly. What is wrong?"
+    options: ["Too much water", "Too little water", "Too much light"]
+    answer: 0
+    why: "Always-wet soil suffocates the roots, so a plant can wilt from overwatering too."
+  - q: "New growth is long, stretched and leaning towards the window. What does the plant need?"
+    options: ["More fertiliser", "More light", "A bigger pot"]
+    answer: 1
+    why: "Stretched stems and small pale leaves are signs of too little light."
+  - q: "Why move up only one pot size when you repot?"
+    options: ["Bigger pots cost more", "Roots dislike clay", "The plant will stop growing", "A pot that is too big holds excess wet soil"]
+    answer: 3
+    why: "Extra soil stays wet for longer, which puts the roots at risk."
 recall:
   - q: "What kills more houseplants than anything else?"
     a: "Overwatering: soil that is always wet suffocates roots and causes root rot."
