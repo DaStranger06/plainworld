@@ -1137,6 +1137,33 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <rect x="98" y="150" width="30" height="30" rx="5" fill="${SUN}" ${thin}/><rect x="134" y="150" width="30" height="30" rx="5" fill="#6a4c93" ${thin}/><rect x="116" y="116" width="30" height="30" rx="5" fill="#d9713f" ${thin}/><path d="M118 62l-14 14 14 14M146 62l14 14-14 14M138 58l-12 36" fill="none" ${thin}/>
     <circle cx="290" cy="118" r="66" fill="${W}" ${o}/><path d="M250 98c22-26 58-26 80 0l-10 20-20-6v-12c-6-2-14-2-20 0v12l-20 6z" fill="${INK}"/><path d="M266 126h48l12 32h-72z" fill="${GREY}" ${thin}/><circle cx="290" cy="142" r="9" fill="${W}" ${thin}/>
     <path d="M244 164l92-92" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="M244 164l92-92" stroke="#c8402e" stroke-width="10" stroke-linecap="round"/>`,
+
+  // Two container stacks, one red and one blue, held apart by a big pause sign on a quay.
+  'truce-containers': (p) => `<path d="M0 0h400v240H0z" fill="#e7dcc6"/><path d="M0 188h400v52H0z" fill="#4f7fa3" ${o}/><path d="M0 178h400v18H0z" fill="#8a7a62" ${o}/>
+    ${[[18, 136, '#c8402e'], [18, 94, '#d9713f'], [42, 52, '#c8402e'], [286, 136, '#2f5b86'], [286, 94, '#5d8bb0'], [262, 52, '#2f5b86']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="96" height="42" fill="${c}" ${o}/><path d="M${+x + 18} ${+y + 9}v24M${+x + 38} ${+y + 9}v24M${+x + 58} ${+y + 9}v24M${+x + 78} ${+y + 9}v24" stroke="${INK}" stroke-width="3" opacity=".45" stroke-linecap="round"/>`).join('')}
+    <path d="M194 150h12v36h-12z" fill="${GREY}" ${o}/><circle cx="200" cy="110" r="46" fill="${CREAM}" ${o}/><path d="M178 86h14v48h-14zM208 86h14v48h-14z" fill="${INK}"/>`,
+
+  // A chatbot's ticked answer sliding down a slope as an insistent speech bubble pushes it.
+  'chatbot-gives-way': (p) => `${shadow(210, 160)}
+    <path d="M30 92L372 206H30z" fill="${GREY}" ${o}/>
+    <path d="M30 26h108a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H76L56 98V82H42a12 12 0 0 1-12-12z" fill="#d9713f" ${o}/><path d="M50 46h80M50 62h52" stroke="${W}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M160 66h38M184 52l16 14-16 14" fill="none" ${o}/>
+    <g transform="translate(262 112) rotate(18)"><path d="M-52-46H52a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12H-52a12 12 0 0 1-12-12v-56a12 12 0 0 1 12-12z" fill="${W}" ${o}/><path d="M0-46v-18" ${o}/><rect x="-9" y="-78" width="18" height="16" rx="4" fill="${SUN}" ${thin}/>
+    <path d="M-34-8l12 14 20-26" fill="none" stroke="${p.m}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M14-14h34M14 2h24M-34 18h72" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".45"/></g>`,
+
+  // A cracked clay tablet with wedge writing; one missing piece is moving back into its gap.
+  'lost-tablet': (p) => `<path d="M0 0h400v240H0z" fill="#33465c"/>${shadow(180, 130)}
+    <path d="M70 42c0-12 8-18 20-18h136l-12 40 26 22-18 34 22 20-6 74H90c-12 0-20-8-20-20z" fill="#c99b67" ${o}/>
+    <path d="M276 50l54 6c8 2 12 8 12 16l-8 104c-2 10-8 16-18 16l-54-4 8-46-22-20 18-34-24-20z" fill="#dcb27c" ${o}/>
+    ${[52, 82, 112, 142, 172].map((y, r) => [92, 122, 152, 182].map((x, i) => (i + r) % 3 ? `<path d="M${x} ${y}l16 5-16 5zM${x + 16} ${y + 5}h7" fill="${INK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` : `<path d="M${x + 4} ${y - 3}h12l-6 10zM${x + 10} ${y + 6}v9" fill="${INK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')).join('')}
+    ${[82, 112, 142].map((y) => [284, 306].map((x) => `<path d="M${x} ${y}l15 5-15 5zM${x + 15} ${y + 5}h5" fill="${INK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')).join('')}`,
+
+  // A box waiting at a striped border barrier beside a customs booth, with a coin going into the booth.
+  'tariff-gate': (p) => `<path d="M0 0h400v240H0z" fill="#e4e0ea"/><path d="M0 194h400v46H0z" fill="#8b8494" ${o}/>
+    <path d="M262 74h92v122h-92z" fill="${CREAM}" ${o}/><path d="M250 50h116l12 26H238z" fill="#6a4c93" ${o}/><rect x="278" y="94" width="60" height="42" fill="#33465c" ${o}/><path d="M290 156h36" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+    <g transform="translate(0 44)"><path d="M58 66h88v84H58z" fill="#d6a467" ${o}/><path d="M92 66h20v84H92z" fill="${SUN}" ${thin}/><path d="M58 66l14-20h88l-14 20z" fill="#e6bf8a" ${o}/><path d="M146 66l14-20v80l-14 24z" fill="#b98548" ${o}/></g>
+    <path d="M42 152h206v18H42z" fill="${W}" ${o}/><path d="M66 152h28l-12 18H54zM122 152h28l-12 18h-28zM178 152h28l-12 18h-28z" fill="#c8402e"/><path d="M42 152h206v18H42z" fill="none" ${o}/><path d="M236 140h20v56h-20z" fill="${INK}"/>
+    <circle cx="206" cy="92" r="26" fill="${SUN}" ${o}/><path d="M198 100l18-18M199 83h1M213 101h1" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
