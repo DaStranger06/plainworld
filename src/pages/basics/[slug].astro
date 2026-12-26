@@ -10,6 +10,7 @@ import NewsCard from '../../components/NewsCard.astro';
 import ArticleTools from '../../components/ArticleTools.astro';
 import SelectAsk from '../../components/SelectAsk.astro';
 import CheckYourself from '../../components/CheckYourself.astro';
+import Resume from '../../components/Resume.astro';
 import KeyWords from '../../components/KeyWords.astro';
 import QuickCards from '../../components/QuickCards.astro';
 import Illustration from '../../components/Illustration.astro';
@@ -71,6 +72,7 @@ const jsonLd = [
     {Model && <header class="article-head try-head">
       <div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>
       <h1>{d.title}</h1>
+      <Resume headings={headings} url={`/basics/${guide.id}/`} />
     </header>}
     {Model && <Model />}
     {Model && <p class="model-miss" data-miss hidden>This part didn't load. The guide below covers it all. <button type="button" onclick="location.reload()">Try again</button></p>}
@@ -89,7 +91,8 @@ const jsonLd = [
     <div class:list={['guide-top', Model && 'after-model']} style={`--c:${subjectColor(d.category)}`}>
     <div class="article-head">
       {!Model && <><div class="stamp head-stamp" data-stamp hidden><b>LEARNED</b><span data-stamp-date></span></div>
-      <h1>{d.title}</h1></>}
+      <h1>{d.title}</h1>
+      <Resume headings={headings} url={`/basics/${guide.id}/`} /></>}
       {d.gist?.length ? (
         <ol class="gist" aria-label="The gist">{d.gist.map((g) => <li>{g}</li>)}</ol>
       ) : <p class="dek">{d.description}</p>}
