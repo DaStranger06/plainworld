@@ -26,6 +26,23 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Laundry_symbol"
 related: ["sew-on-a-button", "unclog-a-drain", "tie-a-tie"]
+quiz:
+  - q: "A care label shows a washtub with 40 inside. What does it tell you?"
+    options: ["Wash at 40°C or hotter", "40°C is the hottest wash allowed", "Wash for 40 minutes"]
+    answer: 1
+    why: "The number is the maximum temperature, so cooler is always fine."
+  - q: "You spill egg on a shirt. What should you rinse it with first?"
+    options: ["Cold water, from the back of the fabric", "The hottest water you have", "Bleach"]
+    answer: 0
+    why: "Hot water can set protein stains such as egg and blood."
+  - q: "How should a wool jumper be dried?"
+    options: ["In a hot tumble dryer", "On a hanger", "Over a radiator", "Flat, gently reshaped on a towel"]
+    answer: 3
+    why: "Hanging stretches wet wool, and heat is the usual cause of shrinking."
+  - q: "What does using extra detergent do?"
+    options: ["Gets clothes cleaner", "Leaves residue and can make fabric stiff", "Stops colours running"]
+    answer: 1
+    why: "The dose on the pack is enough for the load size and water hardness."
 recall:
   - q: "Why treat a stain with cold water first?"
     a: "Hot water can set protein stains like blood and egg."

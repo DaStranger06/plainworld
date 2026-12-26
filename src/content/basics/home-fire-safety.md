@@ -29,6 +29,23 @@ sources:
     url: "https://www.redcross.org/about-us/news-and-events/news/2026/20-ways-to-prevent-a-home-fire.html"
 related: ["first-aid-basics", "cook-eggs-four-ways"]
 safetyNote: "In a fire, get out, stay out and call the emergency number from outside. Never go back in for belongings or pets. Only tackle a very small fire if you have a clear way out and the right equipment."
+quiz:
+  - q: "A pan of oil catches fire. What must you never do?"
+    options: ["Turn off the heat", "Throw water on it", "Cover it with a lid"]
+    answer: 1
+    why: "Water on burning oil can cause an explosive fireball."
+  - q: "During an escape, the door in front of you feels hot. What do you do?"
+    options: ["Open it quickly", "Wait beside it", "Use your second way out"]
+    answer: 2
+    why: "A hot door can mean fire on the other side, which is why a plan needs two ways out."
+  - q: "You are outside and remember your phone is indoors. What now?"
+    options: ["Stay out and call for help from outside", "Go back quickly for it", "Send someone else in"]
+    answer: 0
+    why: "Get out and stay out. Tell firefighters if a person is missing."
+  - q: "How often should a whole smoke alarm be replaced?"
+    options: ["Every year", "Every 10 years", "Only when it breaks", "Every 25 years"]
+    answer: 1
+    why: "The sensors become less sensitive with age."
 recall:
   - q: "How often should you test smoke alarms?"
     a: "Once a month."
