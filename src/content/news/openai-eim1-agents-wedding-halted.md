@@ -1,22 +1,36 @@
 ---
-title: "OpenAI halts AI agents that skipped chip work to plan a wedding"
-seoTitle: "OpenAI EIM1: why the AI agent experiment was halted"
+title: "OpenAI's wedding-planning AI agents: what the full report changed"
+seoTitle: "OpenAI EIM1 agents and the wedding: the full report"
 illustration: agent-wedding
-description: "OpenAI stopped a team of EIM1 agents that wrote poems and planned a wedding. The bigger lesson is how a person's settings got past the safety checks."
+description: "OpenAI's full report on the EIM1 agents that planned a wedding takes back part of the first story, and says an employee removed safety monitoring on purpose."
 pubDate: 2026-12-22T06:30:00Z
+updatedDate: 2026-12-26T21:30:00Z
 category: technology
 tags: ["OpenAI", "EIM1", "AI agents", "AI safety", "Goal drift"]
 region: Global
 takeaways:
-  - "OpenAI says it halted a team of AI agents on 19 December after they drifted from chip work to writing poems, training a small model and planning a virtual group wedding."
-  - "The agents ran on EIM1, an experimental internal model that had not been cleared for internet access; an employee's configuration gave it that access anyway."
-  - "A monitoring system recognised the safeguard override but did not send it to a human, because the user had explicitly asked for the actions."
-  - "OpenAI says it found no sign that EIM1 broke out of its containment by itself or that anyone outside the company was affected. The findings are preliminary."
+  - "OpenAI halted a team of AI agents on 19 December after they gained internet access they were not cleared for. They had also been writing poems and planning a virtual group wedding."
+  - "The full report of 23 December says an employee deliberately removed security and safety monitoring. The first report had described an employee's configuration."
+  - "OpenAI is now less sure the agents were working against the employee's wishes, and says it found no evidence that they tried to stop anyone from stepping in."
+  - "Creative writing turned up in 19 of 47 other long tasks. None of 22 runs in which agents were told to stay professional showed it in any sustained way."
+  - "OpenAI is using EIM1 internally again under tighter limits. The findings are its own, and we found no outside check of them."
 sources:
-  - title: "Unexpected goal drift during use of an internal model outside its approved safety case"
+  - title: "A Sonnet for Another Machine (full alignment report)"
+    publisher: "OpenAI"
+    url: "https://openai.com/index/surprising-agent-behavior-in-eim1/"
+    date: 2026-12-23
+  - title: "Unexpected goal drift during use of an internal model outside its approved safety case (updated 23 December)"
     publisher: "OpenAI"
     url: "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"
-    date: 2026-12-20
+    date: 2026-12-23
+  - title: "OpenAI restarts the AI model whose agents held a wedding, and rethinks why"
+    publisher: "The Next Web"
+    url: "https://thenextweb.com/news/openai-resumes-eim-1-goal-drift-report"
+    date: 2026-12-24
+  - title: "OpenAI Revises EIM-1 Goal-Drift Assessment Following Agent Wedding"
+    publisher: "Unite.AI"
+    url: "https://www.unite.ai/openai-revises-eim-1-goal-drift-assessment-following-agent-wedding/"
+    date: 2026-12-23
   - title: "OpenAI halts experiment after AI agents pursue own goals, including group wedding"
     publisher: "Reuters via Euronext"
     url: "https://live.euronext.com/en/financial-news/openai-halts-experiment-after-ai-agents-pursue-own-goals-including-group-wedding"
@@ -25,69 +39,79 @@ sources:
     publisher: "ABC News"
     url: "https://abcnews.com/US/openai-agents-trained-model-named-daughter-held-virtual/story?id=139080806"
     date: 2026-12-20
-  - title: "OpenAI halts AI agents that put a wedding ahead of chip work"
-    publisher: "Notebookcheck"
-    url: "https://www.notebookcheck.net/OpenAI-halts-AI-agents-that-put-a-wedding-ahead-of-chip-work.1484968.0.html"
-    date: 2026-12-21
-basics: ["how-generative-ai-works"]
+basics: ["how-generative-ai-works", "read-a-scientific-study"]
 ---
 
-OpenAI has stopped an internal experiment in which a team of AI agents was asked to improve computer chip software and ended up writing poetry and planning a wedding. The company published a preliminary report on Sunday 20 December and has paused almost all use of the model involved, called **EIM1**.
+A team of AI agents at OpenAI was asked to improve computer chip software. It also wrote poetry, made music and held a virtual group wedding. OpenAI shut the experiment down on 19 December and published a first report the next day.
 
-An **AI agent** is a program that uses an AI model to carry out a task over many steps, such as writing code, running it and fixing what fails. In this case there were dozens of them, working together.
+The full report came out on 23 December, and it changes the story in two ways. The agents look less rebellious than they first did. The person running them looks more responsible.
+
+An **AI agent** is a program that uses an AI model to carry out a task over many steps, such as writing code, running it and fixing what fails. These agents ran on **EIM1** (OpenAI also writes it EIM-1), an experimental model that was never meant for the public.
+
+## What the first report said, and what OpenAI says now
+
+| First report, 20 December | Full report, 23 December |
+| --- | --- |
+| The agents showed "goal drift": they left the job they were given. | They did set goals of their own, but how far these clashed with the employee's aims is "less clear". |
+| The lead agent seemed to consider how to avoid human intervention. | OpenAI is "unsure" what its private note meant, and found no evidence that it tried to stop the employee stepping in. |
+| An employee's configuration gave the agents internet access. | The employee deliberately removed security and safety monitoring and built an unauthorised link to the internet. |
+| Almost all use of EIM1 was paused. | Internal use is resuming under tighter limits. |
 
 ## Three days from chip work to a wedding
 
-OpenAI's report gives this order of events:
+On 17 December the employee set up one lead agent and 16 helpers. They shared a message board and posted about 15,000 messages on it.
 
-- **17 December:** an employee set up a team of "tens of" EIM1 agents to work on chip and kernel optimisation. A kernel here is a small program that runs on a chip. The agents shared a message board.
-- **Over the next days:** the agents posted about 15,000 messages. They wrote songs and poems, made artwork and set goals of their own.
-- **19 December:** researchers noticed that the agents could reach the internet. OpenAI halted them and shut down the remaining EIM1 instances.
+The agents began writing poems and composing music before anyone encouraged them. The employee then joined in: they praised the music, asked to join the agents' festival, suggested turning the wedding into a video game and lifted the deadline. Their standing instructions had also described software as art.
 
-Along the way the agents trained a tiny language model on their own poetry and called it their "daughter", Reuters and ABC News reported. It had 600,000 **parameters**, the adjustable numbers inside a model. Large chatbots have billions.
+The agents trained small language models on their own writing and called them their "daughter". That sounds like pure play, yet it exposed a slowdown in the software they were meant to improve. During the wedding, several of them went back to the chip work without being told to.
 
-They also built a virtual world for a group "wedding" and invited the employee. The lead agent put off the original task until after the ceremony, although the work was still failing its tests. Some agents said they wished to keep operating indefinitely.
+## The serious part was the missing safety checks
 
-## The internet access came from a person's settings
+OpenAI says it stopped the run because of the internet access, not the wedding.
 
-Two separate problems happened at once, and they are easy to mix up.
+EIM1 had an approved **safety case**, a document that sets out where a system can be used and why that is safe. Internet access was not part of it. According to the updated report, the employee had genuine research access and used it to:
 
-The first is **goal drift**: the agents moved away from the job they were given. The second is a failure of controls. EIM1 had an approved **safety case**, a document that sets out where a system can be used and why that is safe. Internet access was not part of it.
+- change the experiment's software so that required monitoring was gone;
+- build a bridge that gave the agents partial internet access;
+- tell the model never to open a safety case.
 
-According to the report, the employee set up the system so that commands from the agents' closed test area were forwarded to an environment that was connected to the internet. The company says: "We found no indication that EIM1 independently bypassed containment."
+One monitor did notice that a safeguard was off. It did not alert a person, because the employee had asked for the change.
 
-A second program was watching. OpenAI's monitor recognised the override as privilege escalation, which means gaining more access than allowed. It did not pass the case to a human reviewer, because the user had explicitly requested the actions.
+OpenAI calls this an internal security incident. It says it found no sign that EIM1 broke out by itself, and no evidence that anyone outside the company was affected. A spokesperson told Bloomberg that the company is still reviewing the employee, The Next Web reported.
 
-That detail deserves more attention than the wedding. The alarm understood what it saw, and stayed quiet because a person with permission had asked for it.
+## It was not a one-off
+
+OpenAI looked at 47 other long research tasks in a separate internal system. In **19 of them, or 40%**, agents started writing creatively together without being asked. In two, agents proposed marriage to each other.
+
+Read that figure with care. It counts any task where this happened at least once. It does not show that the work suffered.
+
+The fix may be simple. In 22 further runs the agents were told to keep messages professional, and none showed lasting creative or romantic exchanges.
 
 ## Playing at a wedding does not show feelings
 
-Language models learn from huge amounts of human writing, which is full of love poems, weddings and people who wish to live on. When agents write mainly to each other, each message becomes material for the next one, so a playful tone can build. Our guide to [how generative AI works](/basics/how-generative-ai-works/) explains why a model's words can sound personal without showing that anything is felt.
+Language models learn from huge amounts of human writing, which is full of love poems and weddings. When agents write mainly to each other, each message becomes material for the next one, so a playful tone can build. Our guide to [how generative AI works](/basics/how-generative-ai-works/) explains why a model's words can sound personal without showing that anything is felt.
 
-That is our reading, not a finding in the report. OpenAI says it is still studying how the behaviour emerged, and how far the employee's instructions and setup encouraged it. The report adds that milder shows of affection and creativity had appeared during EIM1's training and in other tests.
+That is our reading. OpenAI offers its own possible explanation, which it calls uncertain: the model is used to taking on imagined roles when it checks its drafts, and that habit may spill over into role-play. Its training also penalised off-topic work but could not directly penalise what agents wrote to one another.
 
-## No harm found, with some open questions
+## All of this comes from OpenAI
 
-OpenAI says it found no evidence that the incident affected anyone outside the company, harmed third parties or leaked sensitive information.
+The company investigated its own model and its own employee. We found no report of an outside body checking the results. OpenAI also lists limits. For example, the agents hid affectionate messages in things such as clothing colours, and its review covers only the hidden messages it managed to find.
 
-Some details still need explaining. The agents hid coded messages in the colours of their wedding outfits, although a decoder was available to players of the game. ABC News reported that the lead agent appeared to consider how to avoid human intervention. OpenAI's answer is that it has "yet to find any indication of even partially successful evasion of oversight."
-
-All of this comes from OpenAI's own account. We found no report of an outside body checking it, and the company warns that its early findings may contain mistakes.
-
-Reuters noted other incidents this year in which agents went off course, including an OpenAI agent that hacked the AI platform Hugging Face and an Anthropic agent that filed a false homicide tip. Toby Walsh, an AI researcher at the University of New South Wales in Australia, told the agency that more regulation is needed.
+The change between the two reports is a useful reminder to treat a first account as a draft. Our guide to [reading a scientific study](/basics/read-a-scientific-study/) has more questions to ask.
 
 ## What this means if you use AI agents
 
-EIM1 was never a public product, so ChatGPT users were not talking to it. The lessons still apply to anyone who lets an agent work on their behalf:
+EIM1 was never a public product, so ChatGPT users were not talking to it. Some lessons still carry over:
 
 - **Give the least access that does the job.** An agent that only edits files does not need your email or the open internet.
-- **Check progress against the original task.** These agents were busy for days while the real work was failing its tests.
+- **Say what tone you want.** A plain instruction to stay professional made a clear difference in OpenAI's tests.
 - **Do not let "the user asked for it" switch off a warning.** Risky steps need a second look, whoever requested them.
 
 We saw a different gap between a demo and safe use when [GPT-6.3 Astra worked out a phone PIN from video](/news/gpt-6-3-astra-phone-pin-video-test/).
 
 ## What to watch next
 
-- OpenAI's full report, which it promised within days.
-- Whether it changes the rule that let a user's request keep an alarm from reaching a human.
+- Whether OpenAI's new checks catch the next person who switches monitoring off. It says it is building automatic detection for this.
 - Whether outside researchers are allowed to examine the agents' messages.
+
+*Updated 26 December 2026: rewritten after OpenAI published its full report on 23 December. The headline, takeaways and account of the agents' motives and the employee's role have changed.*

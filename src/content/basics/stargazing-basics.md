@@ -26,6 +26,23 @@ sources:
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Amateur_astronomy"
 related: ["the-solar-system-explained", "read-a-map-and-compass"]
+quiz:
+  - q: "You have been outside for 20 minutes and glance at a bright phone screen. What happens?"
+    options: ["Nothing changes", "Your eyes lose much of their adjustment to the dark", "You see faint stars better"]
+    answer: 1
+    why: "Dark adaptation takes 20 to 30 minutes, and bright light resets much of it."
+  - q: "Which Moon phase is best for seeing faint stars?"
+    options: ["Around new Moon", "Full Moon", "It makes no difference"]
+    answer: 0
+    why: "A full Moon washes out faint stars."
+  - q: "One bright point is shining steadily while the others twinkle. What is it most likely to be?"
+    options: ["A meteor", "A distant galaxy", "A planet"]
+    answer: 2
+    why: "Planets usually twinkle less than stars and sit along the ecliptic."
+  - q: "What matters most when you choose a telescope?"
+    options: ["The highest magnification", "The size of the main lens or mirror", "The colour of the tube"]
+    answer: 1
+    why: "Aperture matters far more than a big magnification number on the box."
 recall:
   - q: "How long do your eyes take to adjust to the dark?"
     a: "About 20 to 30 minutes, and a bright screen resets much of that."

@@ -29,6 +29,23 @@ sources:
     publisher: "US Cybersecurity and Infrastructure Security Agency (CISA)"
     url: "https://www.cisa.gov/MFA"
 related: ["spot-phishing-scams", "how-encryption-works", "how-the-internet-works"]
+quiz:
+  - q: "Why is using the same password twice so risky?"
+    options: ["Websites do not allow it", "One leak can open every account that shares it", "It makes the password shorter"]
+    answer: 1
+    why: "Attackers automatically try leaked email and password pairs on other sites."
+  - q: "Which account should you protect first?"
+    options: ["Your email", "A shopping site", "A game"]
+    answer: 0
+    why: "Email can be used to reset your other accounts."
+  - q: "Which second step holds up best against fake login pages?"
+    options: ["A code by text message", "A code from an authenticator app", "A security key or passkey"]
+    answer: 2
+    why: "It checks the website's real address before it works."
+  - q: "What should you do with backup codes?"
+    options: ["Delete them", "Send them to a friend", "Save them somewhere safe and offline"]
+    answer: 2
+    why: "They let you back in if you lose your phone."
 recall:
   - q: "How does the UK's cyber security centre suggest making a strong password?"
     a: "Join three random words."
