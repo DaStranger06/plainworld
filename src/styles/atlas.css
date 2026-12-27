@@ -1,0 +1,16 @@
+/* The Atlas map, on its own page and on the Arcade page. Colours: Sanzo Wada combination 302. */
+.at { --sea: #00647f; --land: #8fa39b; --blank: #d3c4a8; display: block; width: 100%; height: auto; background: var(--sea); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.at path { stroke-linejoin: round; }
+.at .at-around { fill: var(--land); stroke: var(--land); stroke-width: 2; }
+.at .at-blank { fill: var(--blank); stroke: var(--blank); stroke-width: 3; }
+.at .at-p { stroke: #00475b; stroke-width: 1.6; cursor: help; }
+.at .t0 { fill: #fdbf68; } .at .t1 { fill: #fff0d2; } .at .t2 { fill: #e0913f; } .at .t3 { fill: #bce4e5; }
+.at .at-ghost { fill: #0b3a49; fill-opacity: 0.28; stroke: #0b2f3b; stroke-width: 4; stroke-dasharray: 12 8; pointer-events: none; }
+.at .at-held { cursor: grab; outline: none; }
+.at .at-held path { fill: #111314; stroke: #fff6e4; stroke-width: 4; transition: filter 160ms; filter: drop-shadow(0 7px 5px rgb(0 20 30 / 0.45)); }
+.at .at-held.up { cursor: grabbing; } .at .at-held.up path { filter: drop-shadow(0 20px 12px rgb(0 20 30 / 0.45)); }
+.at .at-held.fly { transition: transform 240ms var(--ease-out); } .at .at-held.home { transition: transform 150ms var(--ease-out); pointer-events: none; }
+.at .at-held:focus-visible path { stroke: #fdbf68; stroke-width: 9; }
+@media (prefers-reduced-motion: reduce) { .at .at-held, .at .at-held path { transition: none !important; } }
+:root[data-theme='dark'] .at { --sea: #004a5f; --land: #4f6a6c; --blank: #a59a83; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .at { --sea: #004a5f; --land: #4f6a6c; --blank: #a59a83; } }
