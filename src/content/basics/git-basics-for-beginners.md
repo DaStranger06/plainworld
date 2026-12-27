@@ -29,6 +29,23 @@ sources:
     publisher: "Pro Git book (git-scm.com)"
     url: "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
 related: ["start-coding-from-zero", "build-your-first-web-page"]
+quiz:
+  - q: "You have edited a file and want it in the next commit. What comes first?"
+    options: ["git push", "git add", "git merge"]
+    answer: 1
+    why: "git add moves the change to the staging area. git commit then saves it in the history."
+  - q: "You want to try a risky idea without touching your main project. What do you use?"
+    options: ["A branch", "A second laptop", "git revert"]
+    answer: 0
+    why: "A branch is a separate line of work. Merge it if the idea is good, delete it if not."
+  - q: "Two branches changed the same line in different ways. What does Git do?"
+    options: ["It keeps the newest", "It deletes both", "It stops and asks you to choose"]
+    answer: 2
+    why: "This is a merge conflict. You pick the version you want, then stage and commit."
+  - q: "What is GitHub?"
+    options: ["The company that wrote Git", "A website that hosts Git projects", "Another name for Git"]
+    answer: 1
+    why: "Git is the tool on your computer. GitHub is one of several websites that store Git projects online."
 recall:
   - q: "What is a commit?"
     a: "A snapshot of your tracked files, plus a short message explaining the change."
