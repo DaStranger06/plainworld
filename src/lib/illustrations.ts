@@ -1189,6 +1189,55 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <g transform="translate(0 44)"><path d="M58 66h88v84H58z" fill="#d6a467" ${o}/><path d="M92 66h20v84H92z" fill="${SUN}" ${thin}/><path d="M58 66l14-20h88l-14 20z" fill="#e6bf8a" ${o}/><path d="M146 66l14-20v80l-14 24z" fill="#b98548" ${o}/></g>
     <path d="M42 152h206v18H42z" fill="${W}" ${o}/><path d="M66 152h28l-12 18H54zM122 152h28l-12 18h-28zM178 152h28l-12 18h-28z" fill="#c8402e"/><path d="M42 152h206v18H42z" fill="none" ${o}/><path d="M236 140h20v56h-20z" fill="${INK}"/>
     <circle cx="206" cy="92" r="26" fill="${SUN}" ${o}/><path d="M198 100l18-18M199 83h1M213 101h1" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+
+  // An alarm clock with a small trapdoor open in its base: a hidden way into a scheduling tool.
+  'clock-trapdoor': (p) => `<path d="M0 0h400v240H0z" fill="#d9d3e6"/><path d="M0 200h400v40H0z" fill="#5a4a78" ${o}/>
+    <path d="M126 192l-20 20M274 192l20 20" ${o}/><path d="M112 62c-16-22 10-46 34-30zM288 62c16-22-10-46-34-30z" fill="${SUN}" ${o}/><path d="M200 36V22" ${o}/><path d="M186 20h28" ${o}/>
+    <circle cx="200" cy="120" r="88" fill="${p.m}" ${o}/><circle cx="200" cy="120" r="70" fill="${CREAM}" ${o}/>
+    <path d="M200 60v10M260 120h-10M140 120h10" ${o}/><path d="M200 116V82M200 116l26-14" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="116" r="6" fill="${INK}"/>
+    <path d="M178 140h44v44h-44z" fill="${INK}" ${o}/><path d="M222 140l34 12v46l-34-14z" fill="#d9713f" ${o}/><circle cx="246" cy="172" r="3.5" fill="${INK}"/>
+    <path d="M190 184v-24M210 184v-24M190 168h20M190 178h20" stroke="${SUN}" stroke-width="4" stroke-linecap="round"/>`,
+
+  // A shop shelf of ordinary glasses with one gap: the camera pair has been lifted off and tagged.
+  'glasses-off-shelf': (p) => {
+    const g = (x: number, y: number, k: number, lens: string) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-44-14h36v14a18 16 0 0 1-36 0zM8-14h36v14a18 16 0 0 1-36 0z" fill="${lens}" ${o}/><path d="M-8-8c5-5 11-5 16 0M-44-10l-10-6M44-10l10-6" fill="none" ${o}/></g>`;
+    return `<path d="M0 0h400v240H0z" fill="#efe3d2"/><path d="M20 98h360v14H20zM20 206h360v14H20z" fill="#9a6a43" ${o}/>
+    ${g(84, 76, 0.85, '#a9c2d6')}${g(316, 76, 0.85, '#d9713f')}
+    <path d="M150 92h100" stroke="${INK}" stroke-width="4" stroke-dasharray="8 9" stroke-linecap="round" opacity=".5"/>
+    <g transform="translate(200 166) rotate(-7)"><path d="M-68-30h58v24a29 27 0 0 1-58 0zM10-30h58v24a29 27 0 0 1-58 0z" fill="#33465c" ${o}/><path d="M-10-20c6-7 14-7 20 0M-68-24l-14-8M68-24l14-8" fill="none" ${o}/><circle cx="-60" cy="-22" r="8" fill="${W}" ${thin}/><circle cx="-60" cy="-22" r="3" fill="${INK}"/><circle cx="60" cy="-22" r="6" fill="${W}" ${thin}/>
+    <path d="M70-6l16 20" ${thin}/><path d="M78 12l24 4 2 32-30-4z" fill="#c8402e" ${thin}/><path d="M84 24l12 12M97 25l-14 10" stroke="${W}" stroke-width="4" stroke-linecap="round"/></g>`;
+  },
+
+  // A crushed plastic bottle, chopped links in the middle, and a wrapped oat bar at the end.
+  'bottle-to-bar': (p) => `${shadow(200, 165)}
+    <path d="M62 44h36v18l16 22v32l-8 12 8 14v56a10 10 0 0 1-10 10H56a10 10 0 0 1-10-10v-56l8-14-8-12V84l16-22z" fill="#a9c2d6" ${o}/><rect x="58" y="26" width="44" height="20" rx="4" fill="#c8402e" ${o}/><path d="M46 100h68M48 150h64M60 84l-4 10" fill="none" ${thin}/>
+    ${[[150, 80, -20], [178, 116, 25], [148, 154, -8]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-18 0h36" ${o}/><circle cx="-18" r="8" fill="#a9c2d6" ${thin}/><circle r="8" fill="${W}" ${thin}/><circle cx="18" r="8" fill="#a9c2d6" ${thin}/></g>`).join('')}
+    <path d="M206 116h34M228 102l14 14-14 14" fill="none" ${o}/>
+    <g transform="translate(314 124) rotate(-14)"><path d="M-54-36H54v72H-54z" fill="#c99b67" ${o}/>${[[-36, -18], [-14, -22], [10, -14], [-28, 4], [-4, 8], [-38, 22], [-14, 24]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#f0d9ae" ${thin}/>`).join('')}
+    <path d="M16-42l10 12-10 12 10 12-10 12 10 12-10 12 10 12H64V-42z" fill="${p.m}" ${o}/><path d="M36-14v28M46-14v28" stroke="${W}" stroke-width="5" stroke-linecap="round"/></g>`,
+
+  // A long pointed buckled shoe seen from the side, with the big-toe bones showing through.
+  'pointed-shoe-bone': (p) => `<path d="M0 0h400v240H0z" fill="#e9dcc8"/>${shadow(200, 160)}
+    <path d="M66 74c30-10 62-10 88 0 6 34 34 52 74 62 50 12 96 24 142 58 4 5 0 12-8 12H150l-14-20-20 0-2 22H72c-10-44-14-92-6-134z" fill="#8a3f34" ${o}/>
+    <path d="M66 74c30-10 62-10 88 0l6 20c-32-8-66-8-96 0z" fill="#c9785f" ${o}/>
+    <path d="M150 206h212c8 0 12-7 8-12-6-4-12-8-18-12H146z" fill="#4a2a22" ${o}/>
+    <rect x="158" y="106" width="44" height="34" rx="6" transform="rotate(24 180 123)" fill="${SUN}" ${o}/><rect x="168" y="114" width="24" height="18" rx="3" transform="rotate(24 180 123)" fill="#8a3f34" ${thin}/>
+    <g fill="${W}" ${thin}><path d="M196 162c-8-8 2-18 10-12l34 10c8-6 18 2 14 11-2 7-10 9-15 5l-34-8c-3 2-7 0-9-6z"/><path d="M262 170c0-8 10-10 14-4l18 7c8-2 12 6 7 11-4 4-9 3-12 0l-19-6c-4 2-8-2-8-8z"/></g>
+    <path d="M250 142l6-16M266 146l14-12M238 142l-4-16" stroke="#c8402e" stroke-width="5" stroke-linecap="round"/>`,
+
+  // A desert road between two hut-topped hills, closed by a chain and a stop sign.
+  'closed-crossing': (p) => `<path d="M0 0h400v240H0z" fill="#f1d9a8"/><circle cx="200" cy="66" r="30" fill="#e08a3c" ${o}/>
+    <path d="M-10 170c40-70 110-90 176-20v90H-10z" fill="#c98b52" ${o}/><path d="M410 170c-40-70-110-90-176-20v90h176z" fill="#7d6a8f" ${o}/>
+    <path d="M150 240l34-96h32l34 96z" fill="${CREAM}" ${o}/>
+    ${[[62, 112, '#8a4b3a'], [338, 112, '#4d3f63']].map(([x, y, c]) => `<path d="M${+x - 24} ${y}h48v30h-48z" fill="${CREAM}" ${thin}/><path d="M${+x - 34} ${+y + 2}l34-34 34 34z" fill="${c}" ${o}/><path d="M${+x - 6} ${+y + 30}v-18h12v18" fill="${INK}"/>`).join('')}
+    <path d="M116 158h16v62h-16zM268 158h16v62h-16z" fill="${INK}"/><path d="M130 170c40 34 100 34 140 0" fill="none" stroke="${INK}" stroke-width="7" stroke-dasharray="12 7" stroke-linecap="round"/>
+    <path d="M186 158h28l20 20v28l-20 20h-28l-20-20v-28z" fill="#c8402e" ${o}/><path d="M180 192h40" stroke="${W}" stroke-width="10" stroke-linecap="round"/>`,
+
+  // Two open hands and three beanbags on a sideways figure-of-eight path.
+  'juggling-cascade': (p) => `<path d="M0 0h400v240H0z" fill="#f3d9c9"/>
+    <path d="M98 150C98 110 140 124 200 100S290 40 262 40 M304 150C304 110 260 124 200 100S110 40 138 40" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" opacity=".55"/>
+    ${[[138, 50, '#c8402e'], [248, 72, '#2f5b86'], [98, 152, '#e3b04b']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="25" fill="${c}" ${o}/><path d="M${+x - 24} ${y}c14-10 34-10 48 0M${x} ${+y - 25}c-9 16-9 34 0 50" fill="none" ${thin}/>`).join('')}
+    ${[[98, 1], [304, -1]].map(([x, k]) => `<g transform="translate(${x} 184) scale(${k} 1)"><path d="M-46 0c0-8 10-10 16-4 8 8 44 8 54-2 6-7 18-2 14 8-6 18-22 26-40 26h-10l-4 34h-40l4-36c2-8 6-16 6-26z" fill="#b9784f" ${o}/></g>`).join('')}`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
