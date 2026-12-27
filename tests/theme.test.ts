@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sunAltitude, lightFor } from '../src/lib/sun.ts';
-import { contrast } from '../src/data/games/worlds.ts';
+import { contrast, tokens, WORLDS } from '../src/data/games/worlds.ts';
 
 const css = readFileSync('src/styles/global.css', 'utf8');
 const block = (start: string) => { const i = css.indexOf(start); assert.ok(i >= 0, start); return css.slice(i + start.length, css.indexOf('}', i)); };
@@ -23,6 +23,17 @@ for (const [mode, t] of [['light', light], ['dark', { ...light, ...picked }]] as
     const low = PAIRS.map(([a, b, min]) => [a, b, contrast(t[a], t[b]), min] as const).filter(([, , c, min]) => c < min).map(([a, b, c]) => `${a} on ${b}: ${c.toFixed(2)}`);
     assert.deepEqual(low, []);
   });
+
+test('the menu keeps its colours in dark mode and in every game world, and every slab reads at rest and on hover', () => {
+  const rules = [...css.matchAll(/\.nav-group(?::nth-child\(\d\))? \{([^}]*--slab:[^}]*)\}/g)].map((m) => read(m[1]));
+  assert.equal(rules.length, 3);
+  const repainted = new Set([...Object.keys(picked), ...WORLDS.flatMap((w) => [w.day, w.night]).flatMap((t) => Object.keys(read(tokens(t))))]);
+  for (const r of rules) {
+    const hex = (k: string) => { const name = r[k].match(/^var\((--[\w-]+)\)$/)?.[1]; assert.ok(name && !repainted.has(name), `${k}: ${r[k]} changes with the page`); return light[name]; };
+    assert.ok(contrast(hex('--slab-ink'), hex('--slab')) >= 4.5, `${r['--slab']} at rest`);
+    assert.ok(contrast(hex('--wipe-ink'), hex('--wipe')) >= 4.5, `${r['--wipe']} on hover`);
+  }
+});
 
 test('daylight rule: light in a London winter morning, dark in the evening, and it runs on its own in the page head', () => {
   const alone = new Function(`return ${sunAltitude.toString()}`)() as typeof sunAltitude;
