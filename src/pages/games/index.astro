@@ -1,6 +1,7 @@
 ---
 // The Arcade: a quilt of colour fields, each one a small game you can touch right here. Nothing moves until you touch it.
 import '../../styles/scale.css';
+import '../../styles/atlas.css';
 import Base from '../../layouts/Base.astro';
 import { breadcrumbLd } from '../../lib/schema';
 import { PAGES } from '../../site.config';
@@ -10,6 +11,7 @@ import { MASSES } from '../../data/games/masses';
 import { pairs } from '../../lib/games/balance';
 import { makePuzzle } from '../../lib/games/quartets';
 import { pools } from '../../lib/games/pools';
+import atlas from '../../data/games/atlas.json';
 import { shuffle } from '../../lib/games/rand';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Games', href: '/games/' }];
@@ -20,12 +22,13 @@ const DATA = {
   myth: few(all.myth, 14), ballpark: few(all.ballpark, 14), sooner: few(all.sooner, 24), sky: few(all.sky, 8),
   odd: Array.from({ length: 10 }, () => { const p = makePuzzle(GROUPS, CLASH, r), [a, b] = [p.groups[0], p.groups[1]]; return { name: a.name, odd: b.words[0], other: b.name, tiles: shuffle([...a.words.slice(0, 3), b.words[0]], r) }; }),
 };
+const maps = Object.values(atlas), firstMap = maps[0];
 const W = Object.fromEntries(WORLDS.map((w) => [w.slug, w]));
 const css = WORLDS.map((w) => `.t-${w.slug}{${tokens(w.day)}}:root[data-theme='dark'] .t-${w.slug}{${tokens(w.night)}}@media (prefers-color-scheme:dark){:root:not([data-theme='light']) .t-${w.slug}{${tokens(w.night)}}}`).join('');
 const arrow = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [104, 0], [146, 1]];
 ---
-<Base nativeScroll title="Games" description="Nine free games you can start with one touch: weigh a lion in cats, throw out myths, join the stars, order history, read Morse code and more." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
+<Base nativeScroll title="Games" description="Ten free games you can start with one touch: weigh a lion in cats, put countries back on the map, join the stars, order history and more." jsonLd={[breadcrumbLd(Astro.site, crumbs)]}>
   <style is:inline set:html={css}></style>
   <header class="wrap arc-head">
     <h1>{PAGES.games.name}</h1>
@@ -45,6 +48,8 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
         </div>}
 
         {w.slug === 'night-sky' && <div class="toy-body"><svg class="ns" data-sky viewBox="0 0 600 400" role="group" aria-label="Stars to join"></svg></div>}
+
+        {w.slug === 'atlas' && <div class="toy-body"><svg class="at" data-map viewBox={`0 0 ${firstMap.w} ${firstMap.h}`} role="group" aria-label="Map"><path class="at-around" fill-rule="evenodd" d={firstMap.around} /><path class="at-blank" d={firstMap.pieces.map((p) => p.d).join('')} /></svg></div>}
 
         {w.slug === 'myth-or-fact' && <div class="toy-body mf">
           <div class="mf-card" data-card><p data-s></p></div>
@@ -85,7 +90,9 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
   <p class="wrap arc-foot">A question you have answered never comes back, and new ones are added most days. Your results stay in this browser.</p>
   <a hidden data-pools href="/games/pools.json">questions</a>
 
-  <script define:vars={{ DATA }}>window.__arc = DATA;</script>
+  {maps.map((m) => <a hidden data-file={m.id} data-ids={m.pieces.map((p) => p.id).join(' ')} href={`/games/atlas/${m.id}.json`}>{m.name}</a>)}
+
+  <script define:vars={{ DATA: { ...DATA, atlas: firstMap } }}>window.__arc = DATA;</script>
   <script>import '../../lib/games/hub';</script>
   <style>
     .arc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 2rem; margin-block: 0.6rem 1.6rem; }
@@ -95,7 +102,8 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
     .arc { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .toy { grid-column: span 4; display: flex; flex-direction: column; min-width: 0; min-height: 27rem; padding: clamp(1.3rem, 2.4vw, 2.2rem); background: var(--paper); color: var(--ink); overflow: hidden; position: relative; }
     .t-balance { grid-column: span 7; } .t-night-sky { grid-column: span 5; }
-    .t-myth-or-fact { grid-column: span 6; } .t-ballpark { grid-column: span 6; }
+    .t-atlas { grid-column: span 5; } .t-myth-or-fact { grid-column: span 7; }
+    .t-ballpark, .t-quartets, .t-even-split, .t-sooner { grid-column: span 6; }
     .t-lighthouse { grid-column: span 7; } .t-flicker { grid-column: span 5; }
     .toy-head { position: relative; z-index: 2; }
     .toy h2 { margin: 0; font-size: clamp(1.8rem, 2.8vw, 2.6rem); line-height: 1; letter-spacing: -0.02em; }
@@ -123,6 +131,8 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
     .ns :global(g.lit .core) { fill: var(--accent); }
     .ns :global(line) { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 420ms var(--ease-out); }
     .ns :global(line.on) { stroke-dashoffset: 0; }
+
+    .t-atlas .at { height: 24rem; background: none; }
 
     .mf-card { align-self: center; width: min(100%, 25rem); min-height: 11rem; display: grid; align-content: center; padding: 1.4rem 1.6rem; border-radius: 10px; background: var(--card); color: var(--card-ink); box-shadow: 0 16px 30px -22px rgb(0 0 0 / 0.7); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; rotate: -2deg; }
     .mf-card:global(.done) { cursor: default; rotate: 0deg; }
@@ -172,7 +182,7 @@ const B = [[92, 0], [150, 1], [116, 2], [190, 0], [84, 2], [138, 1], [172, 2], [
     .fl svg:global(.shut) { opacity: 0; } .fl svg :global(rect:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     @media (prefers-reduced-motion: reduce) { .arc :global(*) { transition: none !important; } }
-    @media (max-width: 1000px) { .toy, .t-balance, .t-night-sky, .t-lighthouse, .t-flicker { grid-column: span 6; } .t-balance, .t-lighthouse { grid-column: span 12; } .t-night-sky { grid-column: span 12; } .t-sooner { grid-column: span 12; } .t-flicker { grid-column: span 12; } }
+    @media (max-width: 1000px) { .toy, .t-balance, .t-night-sky, .t-atlas, .t-myth-or-fact, .t-lighthouse, .t-flicker { grid-column: span 6; } .t-balance, .t-lighthouse { grid-column: span 12; } .t-night-sky { grid-column: span 12; } .t-flicker { grid-column: span 12; } }
     @media (max-width: 640px) {
       .arc { grid-template-columns: minmax(0, 1fr); } .toy.toy { grid-column: 1; min-height: 0; padding: 1.3rem 1.2rem 1.1rem; }
       .arc-head { margin-bottom: 1.1rem; }

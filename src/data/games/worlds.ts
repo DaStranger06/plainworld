@@ -9,6 +9,8 @@ export const WORLDS: World[] = [
     day: ['#fcb315', '#111314', '#fff0c4', '#111314', '#064f6e'], night: ['#043a51', '#fff0cf', '#0b516e', '#fff0cf', '#fcb315'] },
   { slug: 'night-sky', name: 'Night sky', line: 'Run a finger over the stars.', // 139
     day: ['#051230', '#dbe5f2', '#12234a', '#dbe5f2', '#ffefae'], night: ['#051230', '#dbe5f2', '#12234a', '#dbe5f2', '#ffefae'] },
+  { slug: 'atlas', name: 'Atlas', line: 'Put the dark piece where it belongs.', // 302, the blue a shade deeper
+    day: ['#00647f', '#fff6e4', '#fff0d2', '#111314', '#ffe2b5'], night: ['#004a5f', '#fbefd9', '#e9dab9', '#111314', '#fdbf68'] },
   { slug: 'myth-or-fact', name: 'Myth or fact', line: 'Throw it left or right.', // 6
     day: ['#f48067', '#051230', '#fff1e8', '#051230', '#051230'], night: ['#73291f', '#ffe9df', '#f3dfd3', '#051230', '#ffd3c4'] },
   { slug: 'ballpark', name: 'Ballpark', line: 'Slide to your best guess.', // 2

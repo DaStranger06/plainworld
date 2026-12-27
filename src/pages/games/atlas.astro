@@ -1,0 +1,138 @@
+---
+import '../../styles/atlas.css';
+import GameShell from '../../components/games/GameShell.astro';
+import { getNews } from '../../lib/content';
+import maps from '../../data/games/atlas.json';
+import type { AtlasMap } from '../../lib/games/atlas';
+const MAPS = Object.values(maps) as unknown as AtlasMap[], first = MAPS[0];
+// Countries named in a headline of the last two months, so a finished round can point to the story.
+// Georgia and Jordan are left out: in a headline they are often a US state or a person.
+const since = Date.now() - 60 * 864e5, news = (await getNews()).filter((n) => +n.data.pubDate > since);
+const NEWS: Record<string, string> = {};
+for (const m of MAPS) for (const p of m.pieces) {
+  if (['Georgia', 'Jordan'].includes(p.name)) continue;
+  const hit = news.find((n) => new RegExp(`(?<!(?:South|North|New|Equatorial) )\\b${p.name}\\b`).test(n.data.title));
+  if (hit) NEWS[p.id] = `/news/${hit.id}/`;
+}
+---
+<GameShell slug="atlas" title="Atlas" seoTitle="Atlas: put the countries back on a blank map"
+  description="A map game. Pick up a cut-out country and drop it where it belongs. Miss, and it tells you how far and which way. Seven maps, no clock."
+  how="Drag the dark piece to its place, or tap the spot.">
+  <section class="ag" data-ag aria-label="Atlas game">
+    <ol class="g-steps" data-dots aria-hidden="true"></ol>
+    <h2 class="ag-q" data-q>South America</h2>
+    <p class="ag-say" data-say aria-live="polite">The biggest piece comes first.</p>
+    <svg class="at" data-map viewBox={`0 0 ${first.w} ${first.h}`} role="group" aria-label="Map" style={`--r:${first.w / first.h}`}><path class="at-around" fill-rule="evenodd" d={first.around} /><path class="at-blank" d={first.pieces.map((p) => p.d).join('')} /></svg>
+    <div class="ag-act">
+      <button type="button" class="g-btn ghost" data-hint hidden>Show me where</button>
+      <button type="button" class="g-btn" data-more hidden></button>
+      <button type="button" class="g-btn ghost" data-share hidden>Share my result</button>
+    </div>
+    <div class="ag-maps" role="group" aria-label="Maps">
+      {MAPS.map((m) => <button type="button" data-go={m.id} aria-pressed={String(m === first)}>{m.name} <span data-n>{m.pieces.length}</span></button>)}
+    </div>
+    <p class="ag-note">Borders: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>. A line here is not a view on who is right. Plain land is left out: most of it is too small to hold, too big for the map, or in dispute.</p>
+  </section>
+  {MAPS.map((m) => <a hidden data-file={m.id} data-ids={m.pieces.map((p) => p.id).join(' ')} href={`/games/atlas/${m.id}.json`}>{m.name}</a>)}
+  {Object.entries(NEWS).map(([id, href]) => <a hidden data-news={id} href={href}>story</a>)}
+
+  <script define:vars={{ FIRST: first }}>window.__pwAt = FIRST;</script>
+  <script>
+    import { saw, seenIn, read, write, finish, finale, showBest, shareButton, dayLabel, sfx, buzz } from '../../lib/games/common';
+    import { SLUG, PER_ROUND, mountAtlas, dealMap, clearMap, missText, about, type AtlasMap, type Piece } from '../../lib/games/atlas';
+    const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
+    const q = $('[data-q]'), say = $('[data-say]'), dots = $('[data-dots]'), svg = $<SVGSVGElement>('[data-map]');
+    const hint = $<HTMLButtonElement>('[data-hint]'), more = $<HTMLButtonElement>('[data-more]'), share = $<HTMLButtonElement>('[data-share]');
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')], files = [...document.querySelectorAll<HTMLAnchorElement>('[data-file]')];
+    const got: Record<string, AtlasMap> = {}; got[(window as any).__pwAt.id] = (window as any).__pwAt;
+    const ids = (id: string) => files.find((f) => f.dataset.file === id)!.dataset.ids!.split(' ');
+    const left = (id: string) => { const s = new Set(seenIn(SLUG)); return ids(id).filter((k) => !s.has(k)).length; };
+    showBest(SLUG, (n) => `${n} of ${PER_ROUND}`);
+
+    let map: AtlasMap, round: Piece[] = [], again: Piece[] = [], idx = 0, misses = 0, clean = 0, marks: string[] = [], second = false, act: () => void = () => {}, turn = 0;
+    const board = mountAtlas(svg, {
+      lift: () => sfx.tick(),
+      drop(p, dx, dy) {
+        misses++; sfx.bad(); buzz(12); const text = missText(map, p, dx, dy);
+        if (misses > 1 && !board.outlined()) { board.outline(); outlined = true; hint.hidden = true; say.textContent = `${text} Here is its outline.`; } else say.textContent = text;
+      },
+      fit(p, keys) {
+        const helped = outlined; sfx.good(); buzz([8, 30, 8]); hint.hidden = true;
+        if (!second) { saw(SLUG, p.id); if (!helped) clean++; else again.push(p); marks.push(helped ? '◇' : misses ? '◈' : '◆'); dots.children[idx]?.classList.add('done'); count(); }
+        say.textContent = about(p); idx++;
+        const mine = ++turn; setTimeout(() => { if (mine === turn) { next(); if (keys) board.focus(); } }, 420);
+      },
+      ask: (p) => { say.textContent = about(p); },
+    });
+    let outlined = false;
+    function next() {
+      const list = second ? again : round;
+      if (idx >= list.length) { if (!second && again.length) { second = true; idx = 0; return next(); } return end(); }
+      const p = list[idx]; misses = 0; outlined = false; board.hold(p); hint.hidden = false;
+      q.textContent = second ? `Once more: ${p.name}` : p.name;
+      if (!second) [...dots.children].forEach((d, i) => d.classList.toggle('now', i === idx));
+    }
+    hint.addEventListener('click', () => { board.outline(); outlined = true; hint.hidden = true; say.textContent = 'Drop it on the outline.'; board.focus(); });
+    function count() { tabs.forEach((t) => { const n = left(t.dataset.go!); t.querySelector('[data-n]')!.textContent = n ? String(n) : 'done'; }); }
+
+    function deal() {
+      turn++; round = dealMap(map); again = []; second = false; idx = 0; clean = 0; marks = []; more.hidden = share.hidden = true;
+      board.show(map, new Set(seenIn(SLUG))); svg.style.setProperty('--r', String(map.w / map.h)); svg.setAttribute('aria-label', `Map: ${map.name}`);
+      dots.innerHTML = '<li></li>'.repeat(round.length);
+      if (!round.length) return whole();
+      say.textContent = round.length > 1 ? 'The biggest piece comes first.' : ''; next();
+    }
+    const button = (text: string, go: () => void) => { more.textContent = text; more.hidden = false; act = go; };
+    /** Every piece of this map is in. Offer the next map with something left, or to take this one apart. */
+    function whole() {
+      hint.hidden = true; q.textContent = `${map.name}, whole.`; say.textContent = 'Tap a country to hear its name again.';
+      const to = tabs.find((t) => left(t.dataset.go!));
+      if (to) button('Next: ' + files.find((f) => f.dataset.file === to.dataset.go)!.textContent!, () => open(to.dataset.go!)); else button('Take it apart again', () => { clearMap(map); count(); deal(); });
+    }
+    function end() {
+      finish(SLUG, clean); showBest(SLUG, (n) => `${n} of ${PER_ROUND}`); hint.hidden = true; share.hidden = false;
+      const rest = left(map.id), n = round.length, tell = n === 1 ? 'Placed without the outline.' : `${clean === n ? `All ${n}` : `${clean} of ${n}`} without the outline.`;
+      if (rest) { q.textContent = `${n} ${n === 1 ? 'country' : 'countries'} back in place.`; button(`${Math.min(rest, PER_ROUND)} more`, deal); } else whole();
+      say.textContent = clean ? tell : `${n} places you know now.`;
+      const links = round.flatMap((p) => { const a = document.querySelector<HTMLAnchorElement>(`[data-news="${p.id}"]`); if (!a) return []; const l = document.createElement('a'); l.href = a.href; l.textContent = p.name; return [l]; });
+      if (links.length) { say.append(' In the news: '); links.forEach((l, i) => say.append(i ? ', ' : '', l)); say.append('.'); }
+      finale(); more.scrollIntoView({ block: 'nearest' }); more.focus({ preventScroll: true });
+    }
+    more.addEventListener('click', () => act());
+    shareButton(share, () => `Sekai Atlas, ${map.name}: ${clean}/${round.length}\n${marks.join(' ')}`);
+
+    let want = '';
+    async function open(id: string) {
+      want = id; tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.go === id)));
+      if (!got[id]) {
+        const f = files.find((x) => x.dataset.file === id)!;
+        say.textContent = `Fetching ${f.textContent}.`;
+        try { const r = await fetch(f.href); if (!r.ok) throw 0; got[id] = await r.json(); }
+        catch { if (want === id) { turn++; svg.replaceChildren(); board.clear(); hint.hidden = share.hidden = true; q.textContent = f.textContent; say.textContent = 'This map did not load.'; button('Try again', () => open(id)); } return; }
+        if (want !== id) return;
+      }
+      map = got[id]; write(SLUG, { extra: { ...read(SLUG).extra, map: id } }); deal();
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => { open(t.dataset.go!); q.scrollIntoView({ block: 'nearest' }); }));
+    count();
+    const last = read(SLUG).extra?.map as string; open(files.some((f) => f.dataset.file === last) ? last : tabs[0].dataset.go!);
+  </script>
+
+  <style>
+    .ag { max-width: 50rem; }
+    .ag-q { margin: 0.6rem 0 0; font: 500 clamp(1.7rem, 3.6vw, 2.5rem)/1.1 var(--display); text-wrap: balance; }
+    .ag-say { margin: 0.25rem 0 0.7rem; min-height: 2.9em; font: 500 1.08rem/1.45 var(--serif); }
+    .ag-say :global(a) { color: var(--ink); }
+    /* The whole map fits the window, so the piece never has to be carried off screen. */
+    .ag .at { width: min(100%, calc((100svh - 17rem) * var(--r))); min-width: min(100%, 24rem); border-radius: 4px; }
+    .ag-act { display: flex; flex-wrap: wrap; gap: 0.6rem; min-height: 50px; margin-top: 0.8rem; }
+    .ag-act [hidden] { display: none; }
+    .ag-maps { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin-top: 1.2rem; }
+    .ag-maps button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 1rem/1.2 var(--sans); cursor: pointer; text-align: left; }
+    .ag-maps button:hover, .ag-maps button[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; text-decoration-color: var(--accent); }
+    .ag-maps span { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .ag-note { margin: 1rem 0 0; max-width: 40rem; font: 400 0.95rem/1.5 var(--serif); color: var(--ink-2); }
+    .ag-note a { color: var(--ink); }
+    @media (max-width: 899px) { .ag .at { width: calc(100% + 1rem); max-width: none; min-width: 0; margin-inline: -0.5rem; } }
+  </style>
+</GameShell>

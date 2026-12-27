@@ -1,10 +1,11 @@
-// The Arcade page's nine small games. Each asks one question, answered on the spot, then offers another or the full game.
+// The Arcade page's ten small games. Each asks one question, answered on the spot, then offers another or the full game.
 // It shares its memory with the full games (saw/unplayed in common.ts), so an answered question never comes back.
 import { AGAIN, allPlayed, saw, seenIn, startOver, unplayed, reduced, sfx, tone, hold, buzz } from './common';
 import { judge, pairs, tilt, MAX, type Pair } from './balance';
 import { freshPuzzle } from './quartets';
 import { mountScale, pourButton } from './scale';
 import { fit } from './sky';
+import { SLUG as ATLAS, mountAtlas, dealMap, missText, about, type AtlasMap, type Piece } from './atlas';
 import { decode, pretty, DASH, GAP, MORSE, WORDS } from './morse';
 import { row as makeRow } from './split';
 import { words, val } from './words';
@@ -96,6 +97,27 @@ function empty(t: HTMLElement, slug: string, n: number, things: string, ask: () 
   }
   const at = (e: PointerEvent) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse()); pts.forEach((s, i) => { if (Math.hypot(s.x - q.x, s.y - q.y) < 34) light(i); }); };
   svg.addEventListener('pointerdown', at); svg.addEventListener('pointermove', at);
+  ask();
+}
+
+// ---------- Atlas ----------
+{
+  const t = root('atlas'), files = [...document.querySelectorAll<HTMLAnchorElement>('[data-file]')], got: Record<string, AtlasMap> = { [D.atlas.id]: D.atlas };
+  const say = (s: string) => { t.querySelector('[data-said]')!.textContent = s; }, line = t.querySelector('[data-line]')!;
+  let map: AtlasMap, misses = 0;
+  const board = mountAtlas(t.querySelector('[data-map]')!, {
+    lift: () => sfx.tick(),
+    drop(p, dx, dy) { sfx.bad(); if (++misses > 1) board.outline(); say(missText(map, p, dx, dy) + (misses === 2 ? ' Here is its outline.' : '')); },
+    fit(p: Piece) { sfx.good(); buzz([8, 30, 8]); saw(ATLAS, p.id); line.textContent = map.name; said(t, about(p), ask); },
+    ask: (p) => { if (!t.querySelector('[data-said] button')) say(about(p)); },
+  });
+  async function ask() {
+    const seen = new Set(seenIn(ATLAS)), f = files.find((x) => x.dataset.ids!.split(' ').some((k) => !seen.has(k)));
+    if (!f) { board.show(D.atlas, seen); line.textContent = 'Every map is whole.'; return said(t, ''); }
+    const id = f.dataset.file!;
+    try { map = got[id] ??= await fetch(f.href).then((r) => { if (!r.ok) throw 0; return r.json(); }); } catch { return said(t, 'The next map did not load.', ask); }
+    const [p] = dealMap(map, 1); misses = 0; hush(t); board.show(map, seen); board.hold(p); line.textContent = `Drag ${p.name} to its place, or tap the spot.`;
+  }
   ask();
 }
 
