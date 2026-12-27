@@ -1,19 +1,27 @@
 ---
-title: "Russia and Ukraine back holiday ceasefires: which days, and will they hold?"
-seoTitle: "Russia-Ukraine holiday ceasefire: dates and what to expect"
+title: "Russia-Ukraine holiday ceasefires: the first is over, and two are left"
+seoTitle: "Russia-Ukraine holiday ceasefire: dates and what happened"
 illustration: truce-calendar
-description: "Putin and Zelensky both support short New Year and Orthodox Christmas truces after calls with Trump, on a day a Kyiv car bomb and bus strikes killed at least 29."
+description: "Missiles hit Kyiv about an hour after the Christmas truce ended. When the New Year and Orthodox Christmas pauses start, and how well the first one held."
 pubDate: 2026-12-12T21:30:00Z
+updatedDate: 2026-12-27T05:17:00Z
 category: world
 tags: ["Ukraine", "Russia", "Ceasefire", "War", "Donald Trump", "Vladimir Putin", "Volodymyr Zelensky"]
 region: Europe
 takeaways:
-  - "After separate calls with Donald Trump on 11 December, Russia and Ukraine both backed two short holiday ceasefires: 31 December to 2 January and 6 to 8 January."
-  - "A third pause over Western Christmas, 24 to 26 December, was requested by the US and Ukraine but Russia had not agreed to it, according to Axios."
-  - "Trump also said a swap of 3,404 prisoners, 1,702 from each side, would go ahead before the holidays; Kremlin aide Yuri Ushakov said it was tentatively set for 15 to 16 December."
-  - "The same day, a car bomb in central Kyiv killed a Ukrainian brigadier general and three others, and Russian strikes on buses in Zaporizhzhia killed at least 25 people."
-  - "Earlier short truces in this war have not lasted long, and the reports did not say whether these pauses cover long-range missile and drone strikes or only the front line."
+  - "The first of three 48-hour holiday ceasefires ended at 21:01 UTC on Friday 25 December. Missiles hit Kyiv about an hour later, killing one person and injuring at least 13."
+  - "Two more are planned: New Year, from late on 30 December to late on 1 January, and Orthodox Christmas, from late on 5 January to late on 7 January."
+  - "The Christmas pause held in most Ukrainian cities, but fighting went on near the front line, and each side accused the other of breaking it."
+  - "Ukraine asked to extend the pause to 8 January. Russia refused, according to Al Jazeera."
 sources:
+  - title: "Russian missile attack kills one in Ukraine after Christmas truce ends"
+    publisher: "Al Jazeera"
+    url: "https://www.aljazeera.com/news/2026/12/26/russian-missile-attack-hits-kyiv-after-christmas-truce-ends-says-mayor"
+    date: 2026-12-26
+  - title: "Russia preparing massive strikes on Ukraine ahead of New Year's ceasefire, Zelensky says"
+    publisher: "The Kyiv Independent"
+    url: "https://kyivindependent.com/russia-preparing-massive-strikes-on-ukraine-ahead-of-new-years-ceasefire-zelensky-says/"
+    date: 2026-12-26
   - title: "Russian bus strikes kill 25, military general among four dead in Kyiv car bomb"
     publisher: "ABC News (Australia)"
     url: "https://www.abc.net.au/news/2026-12-12/russian-bus-strikes-kill-25-in-kyiv/107491690"
@@ -33,21 +41,34 @@ sources:
 basics: ["how-ceasefires-work", "rules-of-war-explained"]
 ---
 
-Russia and Ukraine have each said yes to two short holiday ceasefires, after US President Donald Trump spoke to Vladimir Putin and Volodymyr Zelensky separately on Friday 11 December. The pauses would last three days each. They came on one of the bloodiest days in Ukraine for weeks, and nothing in them settles the bigger questions about how the war, now almost five years old, might end.
+The Christmas pause in the war in Ukraine is over. It ran for 48 hours and ended at 21:01 UTC on Friday 25 December, which was 23:01 in Kyiv. About an hour later, ballistic missiles hit the city.
 
-## Two three-day pauses agreed, a third still open
+One person was killed and at least 13 were taken to hospital, according to Ukrainian officials. Parts of Kyiv and three other regions lost power. Two more short pauses are planned.
 
-Trump announced the plan on his Truth Social platform after what he called a "very productive" call with Putin. According to Al Jazeera and Axios, the agreed dates are:
+## The next pauses start on 30 December and 5 January
 
-| Pause | Dates | What falls in it |
+| Pause | Starts (Kyiv time) | Ends (Kyiv time) |
 | --- | --- | --- |
-| First | 31 December to 2 January | New Year |
-| Second | 6 to 8 January | Orthodox Christmas (7 January) |
-| Requested, not agreed | 24 to 26 December | Western Christmas (25 December) |
+| Christmas | Wednesday 23 December, 23:01 | Friday 25 December, 23:01. Over |
+| New Year | Wednesday 30 December, 23:01 | Friday 1 January, 23:01 |
+| Orthodox Christmas | Tuesday 5 January, 23:01 | Thursday 7 January, 23:01 |
 
-Each pause starts one minute past midnight, according to Al Jazeera. The reports we read did not say which time zone that refers to.
+Kyiv is two hours ahead of UTC and one hour behind Moscow, so in Moscow each pause starts one minute after midnight. We worked out the end times from the 48-hour length given by Al Jazeera.
 
-The Christmas dates are the sticking point. Russia's Orthodox church celebrates Christmas on 7 January. Ukraine has in recent years marked it on 25 December. The US and Ukraine asked for a pause over 24 to 26 December too. Axios reported that Putin had not agreed, and that Trump said the request was "being considered by both sides". A Ukrainian source told Axios that Putin wanted to consult his military commanders first.
+Ukraine asked to extend the first pause to 8 January, which would have joined all three together. Moscow refused. The Kremlin said Putin had not received "any concrete proposals".
+
+President Volodymyr Zelensky says Russia is preparing another "massive attack" in the days before the New Year pause. If you have people in Ukraine, follow local air raid alerts even on a pause day.
+
+## The first pause held in cities and failed at the front
+
+- **In most cities it was quiet**, the Kyiv Independent reported.
+- **Near the front line, people still died.** Ukraine said strikes killed civilians there during the pause.
+- **Each side blamed the other.** Russia counted more than 3,000 Ukrainian violations. Ukraine said Russia launched 101 attacks on Christmas Day. These counts come from the armies themselves.
+- **A US-led group was set up to monitor it.**
+
+Some exchanges went ahead. Ukraine received 251 bodies and Russia received 22. The two sides also planned to free 1,400 prisoners of war, 700 each.
+
+The rest of this article explains how the plan came about on 11 December.
 
 ## Both sides claim the idea, and both say yes
 
@@ -57,11 +78,11 @@ Zelensky said Ukraine supports the plan. "The president of the United States pro
 
 ## A prisoner swap of 3,404 people
 
-Trump said he and Putin had also finalised a prisoner exchange: **3,404 prisoners, 1,702 from each side**. The two countries agreed to it in talks in Abu Dhabi in November but had not carried it out, according to Axios and Al Jazeera. Ushakov said it was tentatively set for 15 to 16 December.
+On 11 December Trump said he and Putin had also finalised a prisoner exchange: **3,404 prisoners, 1,702 from each side**. The two countries agreed to it in talks in Abu Dhabi in November but had not carried it out, according to Axios and Al Jazeera. Ushakov said it was tentatively set for 15 to 16 December.
 
-## The same day: a car bomb in Kyiv and strikes on buses
+## The day it was announced: a car bomb in Kyiv and strikes on buses
 
-The truce news came hours after two attacks, reported by the Associated Press and ABC News (Australia):
+The news came hours after two attacks, reported by the Associated Press and ABC News (Australia):
 
 - **Kyiv car bomb.** A car bomb in central Kyiv killed four people, among them **Brigadier General Serhii Sirchenko**, deputy commander of Ukraine's Operational Command North and a former commander of the 11th Army Corps. Ukraine's Prosecutor General's Office called it an act of terrorism. The SBU security service blamed Russia's efforts to destabilise Ukraine. Russian officials had not commented. The AP described it as probably the highest-profile car bombing of its kind in the capital.
 - **Bus strikes in Zaporizhzhia.** A Russian strike on a bus in the south-eastern city killed 20 people and wounded 11, including a child, said regional head Mykhailo Semikin. A separate strike on a public transport vehicle earlier that day killed five. Al Jazeera described both as drone strikes. Zelensky called the attack "absolutely insane" and said Russia could not have mistaken the target.
@@ -72,13 +93,15 @@ The human cost has been rising. A UN human rights monitoring mission counted 2,0
 
 ## Short truces in this war have not lasted
 
-Analysis: three-day pauses can save lives and let families mark the holidays, but they are not a peace deal. Al Jazeera's Alan Fisher noted that earlier pauses in this war never lasted long, with each side accusing the other of breaking them. Axios said it was unclear whether these pauses would cover only the front lines or also stop long-range missile and drone strikes on cities and power stations, which matter most to civilians in winter.
+Analysis: short pauses can save lives and let families mark the holidays, but they are not a peace deal. Al Jazeera's Alan Fisher noted that earlier pauses in this war never lasted long, with each side accusing the other of breaking them. The Christmas pause followed that pattern: it gave cities two quieter days, then the strikes came back within the hour.
 
 Under international law, a ceasefire is an agreement between the fighting sides, and its terms are whatever they write down. Our new guide on [how ceasefires work](/basics/how-ceasefires-work/) explains the difference between a ceasefire, a truce, an armistice and a peace treaty, and why monitoring decides whether a pause holds. The rules that protect civilians, covered in our guide to [the rules of war](/basics/rules-of-war-explained/), apply during a ceasefire as well, and so does the pledge 133 countries made earlier this month, covered in our [explainer on the rules-of-war declaration](/news/rules-of-war-declaration-jordan-133-states/).
 
 ## What to watch next
 
-- **15 to 16 December:** whether the prisoner exchange actually happens. A completed swap would be a sign both sides are following through.
-- **Before 24 December:** whether Russia agrees to the Western Christmas pause, and whether written terms are published.
-- **31 December:** whether the first pause starts on time, and whether it covers missile and drone strikes on cities.
-- Whether the short pauses lead to talks on a longer ceasefire. Zelensky has said that is the point; Putin, a day before the calls, vowed to continue the invasion.
+- **Before 30 December:** whether the large attack Zelensky warned about happens.
+- **30 December, 23:01 in Kyiv:** whether the New Year pause starts on time.
+- **Prisoners:** whether all 1,400 people get home. Trump had spoken of 3,404 in the first plan.
+- **Longer talks:** European leaders called the Christmas pause "a unique opportunity to move towards a more permanent peace". So far US-led talks have made little progress.
+
+*Updated 27 December 2026: rewritten after the Christmas ceasefire took place and ended. The dates, headline and takeaways have changed. The first version said Russia had not yet agreed to a Christmas pause.*
