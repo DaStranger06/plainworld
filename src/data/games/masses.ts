@@ -60,4 +60,5 @@ export const MASSES: Mass[] = [
   { one: 'an emperor penguin egg', many: 'emperor penguin eggs', lo: 460, hi: 470, say: '460 to 470 g', url: W('Emperor_penguin') },
   { one: 'the first hard drive', many: 'first hard drives', lo: 910000, hi: 910000, say: 'about 910 kg', url: 'https://en.wikipedia.org/wiki/Hard_disk_drive' },
   { one: 'a male Bengal tiger', many: 'male Bengal tigers', lo: 200000, hi: 260000, say: '200 to 260 kg', url: 'https://en.wikipedia.org/wiki/Bengal_tiger' },
+  { one: 'a juggling beanbag', many: 'juggling beanbags', lo: 90, hi: 130, say: '90 to 130 g', url: W('Juggling_ball') },
 ];

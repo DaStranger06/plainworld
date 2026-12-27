@@ -114,3 +114,14 @@
 | 2026-12-26 | basics | how-tariffs-work | 8 sources (WTO x2, World Bank, CSIS, CBS News, Tax Foundation, GOV.UK, Wikipedia) + quiz + recall + diagram (same) |
 | 2026-12-26 | daily | strange facts | +3 facts (Ford vans, plague poem, poet's night vision); no new quote |
 | 2026-12-26 | note | daily cap | 26 December is full: 5 news posts (3 from the 24 December run, 2 from the 26 December run) and 2 guides. Follow-up: update us-china-trade-truce-july-2027 once Trump signs or vetoes the chip bill (deadline 1 January). |
+| 2026-12-27 | news | sudan-ethiopia-gallabat-border-un-meeting | 6 sources (IntelliNews via Yahoo, Sudan Tribune, The Defense Post, The National, Malay Mail, Daily News Egypt) |
+| 2026-12-27 | news | anacron-backdoor-debian-ubuntu-kali | 6 sources (BleepingComputer, Google Security via Openwall, Security Affairs, Corgea, Ubuntu, Wikipedia) |
+| 2026-12-27 | news (gadgets) | dutch-court-bans-meta-smart-glasses | 3 sources (The Next Web, AP via ABC News, Notebookcheck); the ruling itself would not open |
+| 2026-12-27 | news | plastic-waste-into-protein-vitamins-mit | 3 sources (MIT via EurekAlert, Interesting Engineering, Wikipedia) + Nature Chemical Engineering DOI (paper page not opened) |
+| 2026-12-27 | news | pointed-shoes-big-toe-arthritis-delft | 5 sources (Archaeology Magazine, Archaeology News Online, Science News Today, Wikipedia x2) |
+| 2026-12-27 | update | russia-ukraine-holiday-ceasefire-explained | rewritten after the Christmas truce ended; +2 sources (Al Jazeera, Kyiv Independent) |
+| 2026-12-27 | basics | learn-to-juggle | 7 sources (Library of Juggling, Kalvan, Juggling Secrets, Wikipedia x3, University of Oxford via ScienceDaily) + quiz + recall + diagram |
+| 2026-12-27 | quiz | git-basics-for-beginners | added "Check yourself" quiz |
+| 2026-12-27 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +1 weight, +2 quartets groups |
+| 2026-12-27 | daily | strange facts | +4 facts (straight shoes, long toes, first glasses shop, maths of juggling); no new quote (none checked) |
+| 2026-12-27 | note | daily cap | 27 December is full: 5 news posts and 1 guide. Follow-ups: Hasina story after 28 December, chip bill once signed (deadline 1 January), Sudan and Ethiopia after the UN meeting on 28 December, Ukraine truce after 30 December. |

@@ -169,4 +169,9 @@ export const BALLPARK: Guess[] = [
   { q: 'How many volts can the strongest electric eel give?', a: 860, unit: 'volts', why: 'Wall sockets give between about 100 and 240.', src: 'Electric eel, Wikipedia', url: 'https://en.wikipedia.org/wiki/Electric_eel' },
   { q: 'How many square kilometres does the Sundarbans mangrove forest cover?', a: 10277, unit: 'km²', why: 'It is the largest mangrove forest in the world, shared by Bangladesh and India.', src: 'Sundarbans, Wikipedia', url: 'https://en.wikipedia.org/wiki/Sundarbans' },
   { q: 'How many kinds of wild animal live in the Sundarbans?', a: 453, unit: 'species', why: '290 of them are birds.', src: 'Sundarbans, Wikipedia', url: 'https://en.wikipedia.org/wiki/Sundarbans' },
+  { q: 'How many tonnes of plastic were made between 1950 and 2017?', a: 9.2e9, unit: 'tonnes', why: 'That is an estimate. More than 400 million tonnes were made in 2023 alone.', src: 'Plastic, Wikipedia', url: 'https://en.wikipedia.org/wiki/Plastic' },
+  { q: 'How many centimetres long could a medieval shoe be?', a: 61, unit: 'cm', why: 'The toes were sometimes stuffed with hair, wool, moss or grass.', src: 'Shoe, Wikipedia', url: 'https://en.wikipedia.org/wiki/Shoe' },
+  { q: 'How many years ago did Lucy, the famous early human relative, live?', a: 3.2e6, unit: 'years', why: 'She was found in Ethiopia in 1974.', src: 'Ethiopia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ethiopia' },
+  { q: 'How many people live in Ethiopia?', a: 139e6, unit: 'people', why: 'That is a 2025 estimate. The 2007 census counted about 74 million.', src: 'Ethiopia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ethiopia' },
+  { q: 'How many people in Ethiopia depend on coffee for a living?', a: 15e6, unit: 'people', why: 'About. Coffee has been grown there for more than a thousand years.', src: 'Ethiopia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ethiopia' },
 ];

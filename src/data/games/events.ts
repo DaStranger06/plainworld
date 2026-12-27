@@ -255,4 +255,11 @@ export const EVENTS: Event[] = [
   { e: 'The 3.5-inch floppy disk goes on sale', y: 1983, url: 'https://en.wikipedia.org/wiki/Floppy_disk' },
   { e: 'The first rechargeable lithium-ion batteries go on sale', y: 1991, url: 'https://en.wikipedia.org/wiki/Lithium-ion_battery' },
   { e: 'British Airways retires its last jumbo jets, which were updated by floppy disk', y: 2020, url: 'https://en.wikipedia.org/wiki/Floppy_disk' },
+  { e: 'Someone in Armenia wears the oldest leather shoe ever found', y: -3500, url: W('Shoe') },
+  { e: 'Yekuno Amlak founds the Ethiopian Empire', y: 1270, url: W('Ethiopia') },
+  { e: 'The first shop just for spectacles opens, in Strasbourg', y: 1466, url: W('Glasses') },
+  { e: 'Kepler explains how lenses in glasses correct sight', y: 1604, url: W('Glasses') },
+  { e: 'Tewodros II begins to reunite Ethiopia', y: 1855, url: W('Ethiopia') },
+  { e: 'Bakelite, the first fully synthetic plastic, is invented', y: 1907, url: W('Plastic') },
+  { e: 'The fossil of Lucy is found in Ethiopia', y: 1974, url: W('Ethiopia') },
 ];

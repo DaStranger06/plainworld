@@ -135,6 +135,8 @@ export const GROUPS: Group[] = [
   { name: 'Extinct animals', level: 2, words: ['Mammoth', 'Dodo', 'Quagga', 'Thylacine', 'Moa', 'Aurochs'] },
   { name: 'Parts of a tree', level: 1, words: ['Branch', 'Root', 'Bark', 'Twig', 'Bough', 'Stump'] },
   { name: 'Things in space', level: 1, words: ['Comet', 'Asteroid', 'Galaxy', 'Nebula', 'Meteor', 'Moon', 'Star'] },
+  { name: 'Ways to walk', level: 2, words: ['Stroll', 'Stride', 'Hike', 'Wander', 'Amble', 'Trudge', 'Saunter', 'Tiptoe'] },
+  { name: 'Seen at a circus', level: 2, words: ['Juggler', 'Clown', 'Acrobat', 'Trapeze', 'Tightrope', 'Stilts', 'Ringmaster'] },
 ];
 
 /** Groups that must never share a puzzle, because every word of one also fits the other. */
