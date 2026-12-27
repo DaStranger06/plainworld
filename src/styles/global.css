@@ -18,7 +18,7 @@
   --paper: #f6f5f1; --paper-2: #eae7df; --card: #ffffff; --ink: #1a1816; --ink-2: #3b3631; --muted: #625a51; --line: #d8d2c7; --rule: #1a1816;
   --night: #1f1c19; --night-2: #2a2622; --night-ink: #f0e8da; --night-muted: #b6ab9b; --night-hi: #fbf7ec; --menu-night: #121a33;
   --ruler: #ffffff; --verm: #b34a1c; --verm-ink: #fffaf2; --sun: #ebd3a2; --sun-ink: #1a1816; --gold: #e0a04e;
-  --moss: #3b3631; --sage: #eae7df; --jade: #b34a1c; --kraft: #efe5cf; --seal: #c4472a; --seal-ink: #fbf8f1; --menu-claret: #6e2230;
+  --moss: #3b3631; --sage: #eae7df; --jade: #b34a1c; --kraft: #efe5cf; --seal: #c4472a; --seal-ink: #fbf8f1; --menu-claret: #6e2230; --menu-ivory: #ebd3a2; --menu-cream: #fbf8f1;
   --hill-1: #b3a896; --hill-2: #857a6b; --kite-ink: #1a1816; --kite: #d96629;
   --accent: #ad3f10; --accent-2: #86340f; --stamp: #ad3f10; --live: #b3382a; --link: #1a1816; --focus: #ad3f10; --hl: #ebd3a2;
   --ok: #2c4f86; --on-accent: #fffaf2; --img-bg: #ffffff; --crest-bg: #eae7df; --warn: #7a5a12; --warn-bg: #ebd3a2;
@@ -121,13 +121,14 @@ body:has(#hang) #theme-btn { display: none; }
 .menu-btn:hover { transform: scale(1.04); }
 .menu-btn:active { transform: scale(0.97); }
 .menu-btn svg path { transition: transform 260ms var(--ease-out, ease-out); transform-origin: 12px 12px; }
-.menu-open .menu-btn { background: var(--sun); color: var(--sun-ink); }
+.menu-open .menu-btn { background: var(--menu-ivory); color: var(--slip-ink); }
 .menu-open .menu-btn .mb-a { transform: translateY(3px) rotate(45deg); }
 .menu-open .menu-btn .mb-b { transform: translateY(-3px) rotate(-45deg); }
-.menu-open .site-header { color: var(--night-ink); }
+.menu-open .site-header { color: var(--night-ink); --focus: var(--menu-ivory); --seal: #c4472a; --seal-ink: var(--menu-cream); }
 /* The menu: three colour slabs cut in like a late-night title card, one per group.
    Each slab arrives from its own side with its links riding on it (one entrance per container, no per-link stagger).
-   Delays are uneven on purpose (0, 55, 120 ms); the exit is quicker and leaves in reverse. */
+   Delays are uneven on purpose (0, 55, 120 ms); the exit is quicker and leaves in reverse.
+   The slabs look the same in both modes and in every game world, so they only use colours that nothing repaints (tests/theme.test.ts). */
 .nav { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; color: var(--night-ink); isolation: isolate; overflow: hidden auto; overscroll-behavior: contain;
   visibility: hidden; transition: visibility 0s linear 340ms; }
 .menu-open .nav { visibility: visible; transition: visibility 0s; }
@@ -139,7 +140,7 @@ body:has(#hang) #theme-btn { display: none; }
   transform: translateY(-101%); transition: transform 300ms cubic-bezier(.4,0,.2,1) calc(var(--g-out) * 1ms); }
 .nav-group:nth-child(1) { --g-in: 0; --g-out: 60; }
 .nav-group:nth-child(2) { --slab: var(--gold); --slab-ink: var(--slip-ink); --slab-muted: rgb(42 36 20 / 0.82); --wipe: var(--slip-ink); --wipe-ink: var(--gold); --g-in: 55; --g-out: 30; transform: translateY(101%); }
-.nav-group:nth-child(3) { --slab: var(--menu-claret); --slab-ink: var(--seal-ink); --slab-muted: rgb(251 243 230 / 0.72); --wipe: var(--sun); --wipe-ink: var(--menu-claret); --g-in: 120; --g-out: 0; }
+.nav-group:nth-child(3) { --slab: var(--menu-claret); --slab-ink: var(--menu-cream); --slab-muted: rgb(251 243 230 / 0.72); --wipe: var(--menu-ivory); --wipe-ink: var(--menu-claret); --g-in: 120; --g-out: 0; }
 .menu-open .nav-list .nav-group { transform: none; transition: transform 560ms cubic-bezier(.16,1,.3,1) calc(var(--g-in) * 1ms); }
 /* The giant group word, cut out of the slab: it drifts the other way as the slab lands, which gives the title-card snap. */
 .nav-group-name { position: absolute; left: clamp(0.6rem, 2vw, 1.6rem); bottom: -0.12em; z-index: -1; font: 800 clamp(7rem, 16vw, 15rem)/0.8 'Big Shoulders Display', var(--sans); text-transform: uppercase; letter-spacing: -0.01em;
@@ -156,13 +157,12 @@ body:has(#hang) #theme-btn { display: none; }
 .nav-list a::before { content: ''; position: absolute; inset: 0.15rem 0; z-index: -1; background: var(--wipe); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(.23,1,.32,1); }
 .nav-list a:is(:hover, :focus-visible)::before { transform: scaleX(1); }
 .nav-list a:is(:hover, :focus-visible), .nav-list a:is(:hover, :focus-visible) :is(.nav-meta, .nav-num) { color: var(--wipe-ink); transition: color 120ms 60ms; }
+.nav-list a:focus-visible { outline-color: var(--wipe); }
 .nav-list a:active { transform: scale(0.98); transition: transform 120ms; }
 .nav-list a[aria-current='page'] .nav-num::before { content: '\25CF\00a0'; font-size: 0.6em; vertical-align: 0.2em; }
 .nav-list a[aria-current='page'] .nav-jp { text-decoration: underline 2px; text-underline-offset: 0.16em; }
-/* The slab you are not pointing at steps back a little, so the choice reads at a glance. */
+/* The slab you point at brightens its big word. The others keep full colour: fading them made their words muddy. */
 @media (hover: hover) and (pointer: fine) {
-  .nav-list:has(.nav-group:hover) .nav-group:not(:hover) .nav-sub { opacity: 0.55; }
-  .nav-sub { transition: opacity 200ms ease; }
   .nav-group:hover .nav-group-name { opacity: 0.85; }
 }
 @media (max-width: 760px) {
