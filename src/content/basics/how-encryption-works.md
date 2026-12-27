@@ -8,6 +8,7 @@ gist:
   - "Public-key: anyone can lock, only you can unlock."
   - "The padlock in your browser means HTTPS is on."
 pubDate: 2026-12-08
+updatedDate: 2026-12-26
 category: tech-and-coding
 tags: ["Encryption", "Cybersecurity", "Internet", "Quantum computing"]
 level: Beginner
@@ -28,6 +29,9 @@ sources:
   - title: "Advanced Encryption Standard"
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Advanced_Encryption_Standard"
+  - title: "A detailed look at RFC 8446 (TLS 1.3)"
+    publisher: "Cloudflare"
+    url: "https://blog.cloudflare.com/rfc-8446-aka-tls-1-3/"
 related: ["how-the-internet-works", "how-generative-ai-works"]
 recall:
   - q: "In public-key encryption, which key locks and which unlocks?"
@@ -36,6 +40,8 @@ recall:
     a: "A hash is a one-way fingerprint that can't be reversed; encryption can be unlocked with a key."
   - q: "What does the padlock in your browser mean?"
     a: "The site uses HTTPS, so the connection is encrypted."
+  - q: "How can two strangers agree a key while someone listens?"
+    a: "Each mixes a private number into a public one and swaps the results. Adding their own number again gives both the same key."
 ---
 
 Every time you send a message, pay online or log in to an account, encryption is quietly working in the background. It is the reason a stranger on the same café Wi-Fi cannot read your bank password. This guide explains how it works without any maths.
@@ -83,7 +89,7 @@ When you visit a site starting with `https://`, your browser and the server run 
 
 1. The server shows a **certificate**: its public key plus a digital signature from a trusted *certificate authority* vouching that the key really belongs to that website.
 2. Your browser checks the signature. If it does not check out, you get a big warning page.
-3. The two sides use public-key maths to agree on a fresh, random **symmetric key** without ever sending it in the open.
+3. The two sides use public-key maths to agree on a fresh, random **symmetric key** without ever sending it in the open, like the paint at the top of this page. The method is called **Diffie-Hellman key exchange**.
 4. Everything after that is encrypted with fast symmetric encryption (usually AES or a similar cipher).
 
 So the web uses both kinds: public-key cryptography to meet safely, and symmetric cryptography to talk quickly.
