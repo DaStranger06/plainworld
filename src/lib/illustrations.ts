@@ -1276,6 +1276,13 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     ${[[30, 112, '#c8402e'], [92, 108, '#7a5c8f'], [234, 110, '#2f5b86']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="12" fill="#b9784f" ${o}/><path d="M${+x - 14} ${+y + 52}v-24c0-20 28-20 28 0v24zM${+x - 7} ${+y + 52}v24M${+x + 7} ${+y + 52}v24" fill="${c}" ${o}/>`).join('')}
     <circle cx="150" cy="108" r="12" fill="#e2b48c" ${o}/><path d="M148 164h26v22M142 164h18v22" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 162v-24c0-20 28-20 28 0v24z" fill="${SUN}" ${o}/>
     <path d="M140 30h110v32H140z" fill="${INK}"/><path d="M152 46h40M208 46h28" stroke="${SUN}" stroke-width="6" stroke-linecap="round"/><path d="M160 0v30M230 0v30" ${o}/>`,
+
+  // One person in a crowd with bent arms in front of the chest, making a clear space.
+  'crowd-boxer': (p) => `<path d="M0 0h400v240H0z" fill="#f2dfb9"/>
+    ${[[40, 92, '#33465c'], [102, 78, '#7a5c8f'], [298, 78, '#2f5b86'], [360, 92, '#9a6a43']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="22" fill="#b9784f" ${o}/><path d="M${+x - 36} 250V${+y + 64}c0-44 72-44 72 0v120z" fill="${c}" ${o}/>`).join('')}
+    <circle cx="200" cy="74" r="28" fill="#e2b48c" ${o}/><path d="M172 70c0-40 56-40 56 0-16-14-40-14-56 0z" fill="${INK}"/><path d="M150 250v-90c0-60 100-60 100 0v90z" fill="#c8402e" ${o}/>
+    <path d="M158 156l-8 40 40-26M242 156l8 40-40-26" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 156l-8 40 40-26M242 156l8 40-40-26" fill="none" stroke="#dd6a52" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="190" cy="166" r="13" fill="#e2b48c" ${o}/><circle cx="212" cy="166" r="13" fill="#e2b48c" ${o}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {

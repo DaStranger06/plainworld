@@ -32,7 +32,7 @@ sources:
   - title: "Queueing theory"
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/Queueing_theory"
-basics: ["read-a-scientific-study"]
+basics: ["stay-safe-in-a-crowd", "read-a-scientific-study"]
 ---
 
 You walk onto a train platform. Without thinking, you pick a spot. Near the bench, perhaps, but not too near the person already there.
@@ -83,7 +83,7 @@ So nobody is standing "wrong". If a stranger on holiday feels too close, they ma
 
 A good model lets a planner move a bench on a screen before moving it in real life. Would people spread out more, or would they block the stairs? The authors think the same approach could work for places such as airport gates and concert halls. They have yet to test that.
 
-It matters for comfort, and for safety when places get very full. For now this is one study of one place, and our guide to [reading a scientific study](/basics/read-a-scientific-study/) explains why that matters.
+It matters for comfort, and for safety when places get very full. Our guide to [staying safe in a crowd](/basics/stay-safe-in-a-crowd/) shows how to judge how packed a place is by looking.
 
 ## Maths and waiting go back to the telephone
 
