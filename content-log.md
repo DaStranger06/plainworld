@@ -125,3 +125,14 @@
 | 2026-12-27 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +7 events, +1 weight, +2 quartets groups |
 | 2026-12-27 | daily | strange facts | +4 facts (straight shoes, long toes, first glasses shop, maths of juggling); no new quote (none checked) |
 | 2026-12-27 | note | daily cap | 27 December is full: 5 news posts and 1 guide. Follow-ups: Hasina story after 28 December, chip bill once signed (deadline 1 January), Sudan and Ethiopia after the UN meeting on 28 December, Ukraine truce after 30 December. |
+| 2026-12-28 | news | caricom-offers-mediate-us-cuba | 7 sources (Al Jazeera x2, AP via WLRN, AFP via Arab News, Business Standard, Wikipedia x2) |
+| 2026-12-28 | news | china-payment-firms-ai-hack-erp-banks | 5 sources (SiliconANGLE, Reuters via Business Recorder, SCMP, MACCUS, Pebblous); Caixin's own report not opened |
+| 2026-12-28 | news (gadgets) | switch-2-battery-replacement-kit-eu-rule | 6 sources (Notebookcheck, ShiftDelete.Net, Nintendo, The Threshold, UL Solutions, Cooley) |
+| 2026-12-28 | news | gut-bacteria-dna-recorder-kaist | 5 sources (KAIST via EurekAlert, Scienmag, Columbia University, Wikipedia x2) + Nature Chemical Biology DOI (paper page not opened) |
+| 2026-12-28 | news | physics-of-waiting-train-platform-study | 6 sources (Sissa Medialab via EurekAlert, arXiv x2, The Brighter Side of News, Wikipedia x2) |
+| 2026-12-28 | update | sheikh-hasina-return-bangladesh | her reported arrival in Kolkata and what could happen at the border; +4 sources (PTI via Deccan Herald, The Tribune, Deccan Chronicle, IntelliNews) |
+| 2026-12-28 | update | us-china-trade-truce-july-2027 | Trump will let the chip bill become law unsigned; +2 sources (Al Jazeera, Axios) |
+| 2026-12-28 | quiz | how-batteries-work | added "Check yourself" quiz |
+| 2026-12-28 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +6 events, +1 weight, +2 quartets groups |
+| 2026-12-28 | daily | strange facts | +4 facts (coffee-bean eggs, bacteria's virus diary, maths of queues, gut genes); no new quote (none checked) |
+| 2026-12-28 | note | daily cap | 28 December is full: 5 news posts. The guide stay-safe-in-a-crowd waits in a pull request for Siam, because it is health wording. Follow-ups: Hasina at the border (updated 05:20 UTC, before any crossing), Sudan and Ethiopia after the UN meeting on 28 December, Ukraine truce after 30 December, chip bill once it is law, CARICOM offer. |

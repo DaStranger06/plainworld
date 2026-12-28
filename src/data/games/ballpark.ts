@@ -174,4 +174,9 @@ export const BALLPARK: Guess[] = [
   { q: 'How many years ago did Lucy, the famous early human relative, live?', a: 3.2e6, unit: 'years', why: 'She was found in Ethiopia in 1974.', src: 'Ethiopia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ethiopia' },
   { q: 'How many people live in Ethiopia?', a: 139e6, unit: 'people', why: 'That is a 2025 estimate. The 2007 census counted about 74 million.', src: 'Ethiopia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ethiopia' },
   { q: 'How many people in Ethiopia depend on coffee for a living?', a: 15e6, unit: 'people', why: 'About. Coffee has been grown there for more than a thousand years.', src: 'Ethiopia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ethiopia' },
+  { q: 'How many Nintendo Switch consoles had been sold by June 2026?', a: 156e6, unit: 'consoles', why: 'That is just ahead of the Nintendo DS, at about 154 million.', src: 'Nintendo, Wikipedia', url: 'https://en.wikipedia.org/wiki/Nintendo' },
+  { q: 'How many square kilometres is Cuba?', a: 110860, unit: 'km²', why: 'It is the largest island in the Caribbean.', src: 'Cuba, Wikipedia', url: 'https://en.wikipedia.org/wiki/Cuba' },
+  { q: 'How far is Cuba from Key West in Florida?', a: 145, unit: 'km', why: 'That is about 90 miles.', src: 'Al Jazeera', url: 'https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios' },
+  { q: 'How many people live in the full member states of CARICOM, the Caribbean Community?', a: 18.5e6, unit: 'people', why: 'That is a 2019 estimate for all 15 members together.', src: 'Caribbean Community, Wikipedia', url: 'https://en.wikipedia.org/wiki/Caribbean_Community' },
+  { q: 'How many bacteria fit in one millilitre of what is in your colon?', a: 1e12, unit: 'bacteria', why: 'The small intestine has only about a hundred per millilitre.', src: 'Gut microbiota, Wikipedia', url: 'https://en.wikipedia.org/wiki/Gut_microbiota' },
 ];

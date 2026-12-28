@@ -262,4 +262,10 @@ export const EVENTS: Event[] = [
   { e: 'Tewodros II begins to reunite Ethiopia', y: 1855, url: W('Ethiopia') },
   { e: 'Bakelite, the first fully synthetic plastic, is invented', y: 1907, url: W('Plastic') },
   { e: 'The fossil of Lucy is found in Ethiopia', y: 1974, url: W('Ethiopia') },
+  { e: 'Havana is re-founded at the place where it stands today', y: 1519, url: W('Cuba') },
+  { e: 'The end of slavery in Cuba is completed', y: 1886, url: W('Cuba') },
+  { e: 'The Republic of Cuba is formally established', y: 1902, url: W('Cuba') },
+  { e: 'Erlang publishes the first paper on the maths of queues', y: 1909, url: W('Queueing_theory') },
+  { e: 'CARICOM, the Caribbean Community, is founded', y: 1973, url: W('Caribbean_Community') },
+  { e: 'Scientists in Japan first describe the DNA pattern later named CRISPR', y: 1987, url: W('CRISPR') },
 ];

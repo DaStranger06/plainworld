@@ -61,4 +61,5 @@ export const MASSES: Mass[] = [
   { one: 'the first hard drive', many: 'first hard drives', lo: 910000, hi: 910000, say: 'about 910 kg', url: 'https://en.wikipedia.org/wiki/Hard_disk_drive' },
   { one: 'a male Bengal tiger', many: 'male Bengal tigers', lo: 200000, hi: 260000, say: '200 to 260 kg', url: 'https://en.wikipedia.org/wiki/Bengal_tiger' },
   { one: 'a juggling beanbag', many: 'juggling beanbags', lo: 90, hi: 130, say: '90 to 130 g', url: W('Juggling_ball') },
+  { one: 'a Switch 2 console', many: 'Switch 2 consoles', lo: 401, hi: 411, say: '401 to 411 g', url: 'https://thethreshold.media/blog/switch-2-replaceable-battery-model-how-to-spot-2026' },
 ];

@@ -137,6 +137,8 @@ export const GROUPS: Group[] = [
   { name: 'Things in space', level: 1, words: ['Comet', 'Asteroid', 'Galaxy', 'Nebula', 'Meteor', 'Moon', 'Star'] },
   { name: 'Ways to walk', level: 2, words: ['Stroll', 'Stride', 'Hike', 'Wander', 'Amble', 'Trudge', 'Saunter', 'Tiptoe'] },
   { name: 'Seen at a circus', level: 2, words: ['Juggler', 'Clown', 'Acrobat', 'Trapeze', 'Tightrope', 'Stilts', 'Ringmaster'] },
+  { name: 'Caribbean countries and islands', level: 2, words: ['Cuba', 'Jamaica', 'Barbados', 'Grenada', 'Aruba', 'Curaçao', 'Antigua'] },
+  { name: 'Words before “board”', level: 3, words: ['Clip', 'Dash', 'Skirting', 'Score', 'Chalk', 'Floor', 'Side'] },
 ];
 
 /** Groups that must never share a puzzle, because every word of one also fits the other. */
