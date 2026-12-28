@@ -1,18 +1,35 @@
 ---
-title: "Sheikh Hasina says she will cross back into Bangladesh, where a death sentence waits"
+title: "Sheikh Hasina heads for the Bangladesh border, where a death sentence waits"
 seoTitle: "Sheikh Hasina's return to Bangladesh, explained"
 illustration: border-return
-description: "Sheikh Hasina's party says she will cross into Bangladesh on 28 December, without a passport. What the law says, what each side says, and what is unconfirmed."
+description: "Sheikh Hasina has reached Kolkata and is heading for the Bangladesh border, reports say. What the law says, what could happen, and what is unconfirmed."
 pubDate: 2026-12-26T21:10:00Z
+updatedDate: 2026-12-28T05:20:00Z
 category: world
 tags: ["Bangladesh", "Sheikh Hasina", "India", "Extradition", "Awami League"]
 region: Bangladesh
 takeaways:
-  - "Sheikh Hasina's party says she will cross from India into Bangladesh at Benapole on Monday 28 December."
+  - "Sheikh Hasina reached Kolkata on Monday 28 December and was heading for the Bangladesh border, according to her party and the Press Trust of India."
   - "She has no passport, and a tribunal sentenced her to death in her absence in November 2025."
   - "Bangladesh wants her handed over as a convict. India says a voluntary return and an extradition are separate matters."
   - "At least 26 people have been killed in political violence since November, according to police and rights groups."
 sources:
+  - title: "Sheikh Hasina arrives in Kolkata, heads to border in bid to return to Bangladesh amid unrest"
+    publisher: "Press Trust of India via Deccan Herald"
+    url: "https://www.deccanherald.com/world/rest-of-world/sheikh-hasina-arrives-in-kolkata-heads-to-border-in-bid-to-return-to-bangladesh-amid-unrest-4269534"
+    date: 2026-12-28
+  - title: "What could happen when Sheikh Hasina reaches Bangladesh border?"
+    publisher: "The Tribune"
+    url: "https://www.tribuneindia.com/news/world/what-could-happen-when-sheikh-hasina-reaches-bangladesh-border/"
+    date: 2026-12-28
+  - title: "LIVE: Sheikh Hasina in Kolkata, heading towards Petrapole"
+    publisher: "Deccan Chronicle"
+    url: "https://www.deccanchronicle.com/world/neighbours/live-sheikh-hasina-in-kolkata-may-attempt-to-cross-into-bangladesh-2017950"
+    date: 2026-12-28
+  - title: "Police officer killed in Bangladesh riots before Hasina's return"
+    publisher: "IntelliNews via Yahoo"
+    url: "https://www.yahoo.com/news/world/articles/police-officer-killed-bangladesh-riots-040617244.html"
+    date: 2026-12-28
   - title: "Ousted PM Sheikh Hasina vows to return to Bangladesh amid deadly protests"
     publisher: "Al Jazeera"
     url: "https://www.aljazeera.com/news/2026/12/26/thousands-protest-in-bangladesh-as-ousted-pm-hasina-plans-monday-return"
@@ -43,15 +60,26 @@ sources:
 basics: ["how-elections-work", "spot-misinformation", "how-the-un-works"]
 ---
 
-Sheikh Hasina governed Bangladesh for 15 years, until a mass uprising forced her out in August 2024. She has lived in India since then. Now her party, the Awami League, says she will cross back by land on **Monday 28 December**.
+Sheikh Hasina governed Bangladesh for 15 years, until a mass uprising forced her out in August 2024. She has lived in India since then. On the morning of **Monday 28 December** she reached Kolkata and set off for the border, according to her party and the Press Trust of India.
 
-She has no passport, and a court in Dhaka has sentenced her to death. This is what is known on the evening of 26 December, and what is still only a claim.
+She has no passport, and a court in Dhaka has sentenced her to death. This is what is known at 04:15 UTC on 28 December (09:45 in India, 10:15 in Bangladesh), and what is still only a claim. We had seen no report that she had crossed.
 
-## The date has already moved twice
+## Four things could happen at the gate
+
+The Indian newspaper The Tribune sets out the possibilities:
+
+1. **She is turned back.** Bangladesh's home minister has told border forces to keep her out.
+2. **She is arrested.** The chief prosecutor says a convicted person must be taken into custody at once. A 12-member team from the tribunal has been to Benapole.
+3. **She is held at home** in Gopalganj, her family's district. This has been talked about. The government has not suggested it.
+4. **She speaks from the Indian side** and goes no further.
+
+On the Indian side, the state of West Bengal has promised her security up to the "zero point", the line between the two countries. India's national government has not commented on her plans.
+
+## The date moved twice before this
 
 Hasina, 79, first named 16 December, the country's Victory Day. That became a window of 25 to 27 December. Late on Friday the party named Monday morning, at the **Petrapole-Benapole** crossing, the busiest between the two countries.
 
-It may move again. The Wire says Indian reports expected her to stay in New Delhi for now. A political aide to Bangladesh's prime minister called the plan a "political bluff".
+A political aide to Bangladesh's prime minister had called the plan a "political bluff".
 
 ## The sentence came from a trial she did not attend
 
@@ -81,14 +109,16 @@ The treaty lets a state refuse a request over a political offence. Murder does n
 
 ## People are already being hurt
 
-The Awami League, whose activities are banned, called a 48-hour "lockdown" for Saturday and Sunday. Police said about 15,000 people gathered in Faridpur district, where supporters threw petrol bombs and burned tyres. Blocked highways cut parts of the south and south-west off from Dhaka.
+The Awami League, whose activities are banned, called a 48-hour "lockdown" for Saturday and Sunday. On Sunday a police officer was shot dead in Jashore, the border district, a senior officer told AFP. Police blamed Awami League supporters. Police said about 15,000 people gathered in Faridpur district, where supporters threw petrol bombs and burned tyres. Blocked highways cut parts of the south and south-west off from Dhaka.
 
-At least **26 people** have been killed since November, according to police and rights groups. At Benapole, border guards have built sandbag bunkers, and rival groups have gathered nearby.
+At least **26 people** have been killed since November, according to police and rights groups. At Benapole, border guards have built sandbag bunkers. The army has been sent to the district, and trade through the port has stopped.
 
 If you have family in the area, use local official notices for road and safety news. Crowds and closures are changing by the hour.
 
-## Two things going around are not confirmed
+## Four things going around are not confirmed
 
+- **Her arrival in Kolkata.** Indian authorities had not confirmed it when we checked, though several Indian outlets report it.
+- **Shooting in Narail.** The Awami League says border guards fired live rounds at marchers, killing at least one. No independent report had backed this up.
 - **A seven-page letter** in Hasina's name spread on Saturday. Bangladesh's High Commission in New Delhi said the signature did not look like hers. Outlets disagree on how firmly to treat it as her own words.
 - **A video of men with machetes** at Benapole was posted by the Awami League. IntelliNews says it has not been verified.
 
@@ -106,7 +136,9 @@ Our reading: the Awami League needs its leader home to show that it still matter
 
 ## What to watch next
 
-- **Monday morning at Benapole.** Does she appear on the Indian side, and does India let her reach the gate?
+- **The gate at Benapole.** Does she step across the line, and what do the guards do?
 - **Another crossing.** A former minister said the party would "try to go through some other border" if this one is blocked.
 - **The courts.** If she is arrested, the first question is whether the Supreme Court will hear an appeal.
 - **India's answer** to the extradition request, which has been waiting since 2024.
+
+*Updated 28 December 2026: the headline, takeaways and opening now cover Hasina's reported arrival in Kolkata. We added what could happen at the border, the killing of a police officer and two new unconfirmed claims.*

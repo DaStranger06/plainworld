@@ -4,6 +4,7 @@ seoTitle: "US-China trade truce extended to July 2027: what it covers"
 illustration: truce-containers
 description: "The US-China trade truce now runs to 10 July 2027. What it keeps on hold, which tariffs still apply to Chinese goods, and why a chip bill could test it."
 pubDate: 2026-12-26T21:08:00Z
+updatedDate: 2026-12-28T05:20:00Z
 category: economy
 tags: ["US-China trade", "Tariffs", "Rare earths", "Chips", "Trade truce"]
 region: Global
@@ -11,9 +12,17 @@ takeaways:
   - "The US and China have moved the end of their trade truce from 10 January to 10 July 2027."
   - "The truce keeps some tariffs and China's newest limits on rare earth exports on hold; it does not remove tariffs altogether."
   - "Most Chinese goods sold to the US still pay older duties, many of them set in 2018 and 2019."
-  - "A US official said the extension does not cover export controls, and President Trump says he will sign a bill that tightens them."
+  - "A US official said the extension does not cover export controls, and a bill that tightens them is set to become law without President Trump's signature."
   - "China has promised countermeasures if the bill becomes law."
 sources:
+  - title: "Trump refuses to sign US Congress's effort to restrict chip sales to China"
+    publisher: "Al Jazeera"
+    url: "https://www.aljazeera.com/news/2026/12/28/trump-refuses-to-sign-us-congresss-effort-to-restrict-chip-sales-to-china"
+    date: 2026-12-28
+  - title: "Trump says he'll let chip export bill \"move forward\" but won't sign it"
+    publisher: "Axios"
+    url: "https://www.axios.com/2026/12/27/trump-chip-exports-china-bill"
+    date: 2026-12-27
   - title: "US, China extend trade truce by six months as talks continue"
     publisher: "Supply Chain Dive"
     url: "https://www.supplychaindive.com/news/us-china-extend-trade-truce-by-six-months-as-talks-continue/886770/"
@@ -100,7 +109,11 @@ A senior US official said the extension is narrow and does not cover **export co
 
 The Export Controls Modernization Act cleared the Senate on 20 December. The House passed it 331 to 0 the next day. It would keep the most powerful AI chips out of China and push US allies to limit sales of chipmaking machines.
 
-Trump had warned that the bill could have "devastating effects". On Thursday 24 December he said he would sign it anyway. "China and I have a good relationship," he told NBC News. As of Christmas evening he had not signed.
+Trump had warned that the bill could have "devastating effects". On Thursday 24 December he said he would sign it anyway. "China and I have a good relationship," he told NBC News.
+
+On Sunday 27 December he changed course. He wrote that he would "allow this misguided Legislation to move forward, but will not sign it". A US bill can become law without a signature if the president neither signs nor blocks it in time. Al Jazeera expects that in early January.
+
+Trump says the bill will cost US farmers, because China will cancel large purchases. China has not said so itself in the reports we read.
 
 China's embassy in Washington said that if the bill goes ahead, "China will respond with resolute countermeasures". On Friday Beijing warned of "chaos" and said the US would "bear full responsibility".
 
@@ -116,7 +129,9 @@ The larger risk is that a fight over chips spills into the rest of the deal. Chi
 
 ## What to watch next
 
-- **Trump's signature.** He has until 1 January to sign or veto the bill.
+- **The chip bill.** It is expected to become law in early January.
 - **China's response.** New limits on rare earths would be the clearest sign that the truce is in trouble.
 - **The company ownership rule.** The two sides still have to publish the details of what is extended.
 - **10 July 2027**, the new deadline.
+
+*Updated 28 December 2026: Trump now says he will let the chip bill become law without signing it. An earlier version said he planned to sign.*
