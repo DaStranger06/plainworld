@@ -1,0 +1,151 @@
+---
+// A feed that watches how long you stay (How social media algorithms decide what you see). Rules: src/lib/models/pause-feed.ts
+import { FACTS } from '../../data/daily';
+import { CONTROLS, INK, TOPICS } from '../../lib/models/pause-feed';
+const posts = TOPICS.map((t) => t.lines ?? t.facts!.map((i) => FACTS[i].text));
+---
+<figure class="pf" data-model="pause-feed" data-posts={JSON.stringify(posts)} style={`--pf-ink:${INK}`} aria-label="Flick through a small feed, then see what it learned about you">
+  <div class="pf-stage" data-stage>
+    <div class="pf-deck" data-deck>
+      <div class="pf-card" data-card style="--c:#efe5cf" aria-hidden="true"><p></p></div>
+      <div class="pf-card" data-card style="--c:#efe5cf"><p>You are holding a feed. Flick this away to start it.</p></div>
+    </div>
+    <div class="pf-back" data-ledger hidden><ol data-first aria-label="The first five posts"></ol><p>Then it chose these</p><ol data-then aria-label="The next six posts"></ol></div>
+    <div class="pf-back" data-hundred hidden>
+      <svg viewBox="0 0 400 300" preserveAspectRatio="none" role="img" aria-label="100 unwanted posts" data-grid>{Array.from({ length: 100 }, (_, i) => <g transform={`translate(${(i % 10) * 40 + 4} ${Math.floor(i / 10) * 30 + 3})`}><rect class="pf-gap" width="32" height="24" /><rect class="pf-post" width="32" height="24" /></g>)}</svg>
+    </div>
+  </div>
+  <div class="pf-side">
+    <p class="pf-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <button type="button" class="pf-go" data-go>Next post</button>
+    <div class="pf-ask" data-ask hidden><button type="button" data-yes>Yes</button><button type="button" data-no>Not really</button></div>
+    <div class="pf-ways" data-ways hidden>{CONTROLS.map((c, i) => <button type="button" data-way={i} aria-pressed="false"><span>{c.label}</span><b data-n></b></button>)}</div>
+    <p class="pf-note" data-note>Flick sideways, or use the button.</p>
+  </div>
+</figure>
+<script>
+  import { ALL, CAP, CONTROLS, FALL, FIRST, TOPICS, found, outcome, rank, secs, serve, shuffle, type Seen } from '../../lib/models/pause-feed';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-model=pause-feed]').forEach((root) => {
+    const $ = <T extends HTMLElement>(q: string) => root.querySelector(q) as T;
+    const posts: string[][] = JSON.parse(root.dataset.posts!);
+    const stage = $('[data-stage]'), deck = $('[data-deck]'), go = $<HTMLButtonElement>('[data-go]'), ask = $('[data-ask]'), ways = $('[data-ways]'), ledger = $('[data-ledger]'), hundred = $('[data-hundred]');
+    const grid = root.querySelector('[data-grid]')!, cells = [...grid.querySelectorAll<SVGRectElement>('.pf-post')];
+    let [under, top] = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    // -1 is the card with the instructions, which is not timed.
+    let at = -1, plan: number[] = [], pools: string[][] = [], seen: Seen[] = [], phase: 'feed' | 'found' | 'steer' = 'feed', likes = 0;
+    const say = (q: string, v: string) => { const el = $(q); if (el.textContent !== v) el.textContent = v; };
+
+    // The clock runs only while the post is on screen and the page is open.
+    let spent = 0, since = 0, inView = true;
+    const running = () => phase === 'feed' && at >= 0 && inView && !document.hidden;
+    const tock = () => { const now = performance.now(); if (since) spent += now - since; since = running() ? now : 0; };
+    document.addEventListener('visibilitychange', tock);
+    new IntersectionObserver(([e]) => { tock(); inView = e.intersectionRatio >= .4; tock(); }, { threshold: [0, .4, .8] }).observe(stage);
+
+    const post = (i: number) => { const t = plan[i]; return { hex: TOPICS[t].hex, text: pools[t][plan.slice(0, i).filter((x) => x === t).length % pools[t].length] }; };
+    const fill = (card: HTMLElement, i: number) => { const p = i < plan.length ? post(i) : null; card.style.setProperty('--c', p?.hex ?? '#111314'); card.querySelector('p')!.textContent = p?.text ?? ''; };
+
+    function words() {
+      const feed = phase === 'feed';
+      go.hidden = phase === 'found'; ask.hidden = phase !== 'found'; ways.hidden = phase !== 'steer'; deck.hidden = !feed; ledger.hidden = phase !== 'found'; hundred.hidden = phase !== 'steer';
+      go.textContent = feed ? (at < 0 ? 'Start the feed' : 'Next post') : 'Start a new feed'; go.classList.toggle('quiet', phase === 'steer');
+      if (feed) { say('[data-status]', 'Eleven short posts. Stay on any you like, and flick past the rest.'); say('[data-note]', at < 0 ? 'Flick sideways, or use the button.' : `${at + 1} of ${ALL}`); }
+    }
+    function start() {
+      phase = 'feed'; at = -1; seen = []; since = spent = 0; plan = shuffle(TOPICS.map((_, i) => i)); pools = posts.map((p) => shuffle(p));
+      top.style.setProperty('--c', '#efe5cf'); top.querySelector('p')!.textContent = 'You are holding a feed. Flick this away to start it.'; top.removeAttribute('aria-live');
+      fill(under, 0); words();
+    }
+    /** The top card has gone: note how long it was there and bring up the next. */
+    function next() {
+      tock(); if (at >= 0) seen.push({ topic: plan[at], secs: Math.min(CAP, spent / 1000) });
+      if (at === FIRST - 1) plan.push(...serve(seen));
+      at++; spent = 0; since = 0;
+      [under, top] = [top, under];
+      deck.append(top); top.removeAttribute('aria-hidden'); top.setAttribute('aria-live', 'polite'); under.setAttribute('aria-hidden', 'true'); under.removeAttribute('aria-live');
+      if (at === ALL) { reveal(); return; }
+      fill(under, at + 1); tock(); words();
+    }
+    let flying = false;
+    function flick(dir: number, from = 0) {
+      if (flying || phase !== 'feed') return;
+      // The last of the first round: choose what follows before the card underneath is seen.
+      if (at === FIRST - 1) { tock(); plan.length = FIRST; plan.push(...serve([...seen, { topic: plan[at], secs: Math.min(CAP, spent / 1000) }])); fill(under, at + 1); plan.length = FIRST; }
+      const card = top, w = deck.clientWidth;
+      if (calm.matches) { card.style.transform = ''; next(); return; }
+      flying = true; tock(); since = 0; // time in the air belongs to nobody
+      const a = card.animate([{ transform: `translateX(${from}px) rotate(${from / 40}deg)` }, { transform: `translateX(${dir * w * 1.15}px) rotate(${dir * 14}deg)` }], { duration: 240, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'forwards' });
+      a.onfinish = () => { flying = false; card.style.transform = ''; next(); a.cancel(); };
+    }
+
+    // Drag the top card sideways. Up and down still scrolls the page.
+    let id = -1, x0 = 0, dx = 0, t0 = 0;
+    deck.addEventListener('pointerdown', (e) => { if (e.button || flying || id >= 0) return; id = e.pointerId; x0 = e.clientX; dx = 0; t0 = performance.now(); });
+    deck.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; dx = e.clientX - x0; if (Math.abs(dx) > 6 && !deck.hasPointerCapture(id)) { try { deck.setPointerCapture(id); } catch {} } top.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`; });
+    const drop = (e: PointerEvent, cancelled: boolean) => {
+      if (e.pointerId !== id) return; id = -1;
+      const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > .5 && Math.abs(dx) > 24;
+      if (!cancelled && (fast || Math.abs(dx) > deck.clientWidth * .22)) { flick(Math.sign(dx), dx); return; }
+      if (dx && !calm.matches) top.animate([{ transform: top.style.transform }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      top.style.transform = '';
+    };
+    addEventListener('pointerup', (e) => drop(e, false)); addEventListener('pointercancel', (e) => drop(e, true));
+
+    const row = (s: Seen, max: number, i: number) => { const li = document.createElement('li'), t = TOPICS[s.topic]; li.innerHTML = '<span></span><i></i><b></b>'; li.children[0].textContent = t.name; li.children[2].textContent = secs(s.secs); const bar = li.children[1] as HTMLElement; bar.style.cssText = `--w:${Math.max(.01, s.secs / max).toFixed(3)};--c:${t.hex};animation-delay:${i * 45}ms`; return li; };
+    function reveal() {
+      const keys = root.contains(document.activeElement); // move focus only for someone already on the buttons
+      phase = 'found'; since = 0; const max = Math.max(...seen.map((s) => s.secs)); likes = rank(seen.slice(0, FIRST))[0];
+      $('[data-first]').replaceChildren(...seen.slice(0, FIRST).map((s, i) => row(s, max, i))); $('[data-then]').replaceChildren(...seen.slice(FIRST).map((s, i) => row(s, max, i + FIRST + 3)));
+      words(); say('[data-status]', `${found(seen.slice(0, FIRST))} Do you like ${TOPICS[likes].on}?`); say('[data-note]', 'This is a toy. Real feeds use many more signals. Your times stay on this page and go when you leave it.');
+      if (keys) $('[data-yes]').focus({ preventScroll: true }); show();
+    }
+    function steer(liked: boolean) {
+      phase = 'steer'; const on = TOPICS[likes].on; words();
+      grid.setAttribute('style', `--c:${TOPICS[likes].hex}`); paint(0); grid.setAttribute('aria-label', '100 unwanted posts');
+      ways.querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.querySelector('b')!.textContent = ''; });
+      say('[data-status]', `${liked ? 'It got that from one pause.' : 'You may have been annoyed, or reading slowly. This feed can’t tell.'} Now say you want ${on} gone. Which button works best?`);
+      say('[data-note]', 'Mozilla tested these four on YouTube with volunteers, in 2022. Other apps may differ.');
+      ways.querySelector('button')!.focus({ preventScroll: true }); show(true);
+    }
+    const paint = (n: number) => FALL.forEach((cell, k) => { cells[cell].style.transitionDelay = k < n ? `${k * 9}ms` : '0ms'; cells[cell].classList.toggle('gone', k < n); });
+    // On a phone the buttons sit below the picture: bring it back so the change is seen.
+    const show = (whole = false) => { if (stage.getBoundingClientRect().top < 0 || (whole && ways.getBoundingClientRect().bottom > innerHeight)) stage.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); };
+
+    go.addEventListener('click', () => { if (phase === 'feed') flick(1); else { start(); show(); } });
+    $('[data-yes]').addEventListener('click', () => steer(true)); $('[data-no]').addEventListener('click', () => steer(false));
+    ways.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => b.addEventListener('click', () => {
+      ways.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      b.querySelector('b')!.textContent = String(CONTROLS[i].stops); paint(CONTROLS[i].stops); say('[data-status]', outcome(CONTROLS[i])); grid.setAttribute('aria-label', outcome(CONTROLS[i])); show();
+      if ([...ways.querySelectorAll('b')].every((n) => n.textContent)) say('[data-note]', 'Even the best one let most through. Your thumb is a control too: skipping fast is a signal as well. (Mozilla, YouTube, 2022.)');
+    }));
+    start(); root.dataset.ready = '';
+  });
+</script>
+<style>
+.pf { display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr); gap: var(--s4); align-items: start; margin: 0 0 var(--s5); }
+.pf [hidden] { display: none; }
+.pf-stage { position: relative; height: 27rem; overflow: hidden; overflow: clip; border-radius: 2px; background: #111314; scroll-margin-top: 8px; }
+.pf-deck { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .pf-deck:active { cursor: grabbing; }
+.pf-card { position: absolute; inset: 0; display: grid; align-items: end; padding: clamp(20px, 4vw, 44px); background: var(--c); color: var(--pf-ink); }
+.pf-card p { margin: 0; font: 400 clamp(2.2rem, 4.6vw, 3.9rem)/1.04 var(--print); letter-spacing: -.01em; text-wrap: balance; }
+.pf-back { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: clamp(14px, 2.4vw, 32px); color: #f0e8da; font-family: var(--sans); }
+.pf-back ol { list-style: none; margin: 0; padding: 0; } .pf-back > p { margin: .7rem 0 .4rem; font: 400 1.35rem/1.2 var(--print); }
+.pf-back :global(li) { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) 3.6rem; gap: .6rem; align-items: center; height: 1.85rem; font: 600 1rem/1 var(--sans); }
+.pf-back :global(li i) { display: block; height: 1.15rem; width: calc(var(--w) * 100%); background: var(--c); transform-origin: left; animation: pf-grow 420ms cubic-bezier(.2,.8,.2,1) backwards; }
+.pf-back :global(li b) { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes pf-grow { from { transform: scaleX(0); } }
+.pf-back svg { display: block; width: 100%; height: 100%; }
+.pf-gap { fill: none; stroke: #5b5650; vector-effect: non-scaling-stroke; } .pf-post { fill: var(--c, #ebd3a2); transition: transform 360ms cubic-bezier(.5,0,.8,.4), opacity 360ms; } .pf-post.gone { transform: translateY(46px); opacity: 0; }
+.pf-side { font-family: var(--sans); }
+.pf-status { font: 400 var(--t1)/1.15 var(--print); min-height: 5.75em; margin: 0 0 var(--s2); text-wrap: pretty; }
+.pf button { cursor: pointer; border: 0; border-radius: 2px; transition: transform 120ms ease-out; } .pf button:active { transform: scale(.98); }
+.pf-go, .pf-ask button { display: block; width: 100%; min-height: 52px; font: 650 1.15rem/1.1 var(--sans); background: var(--accent); color: var(--on-accent); }
+.pf-go.quiet { margin-top: var(--s2); background: none; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.pf-ask, .pf-ways { display: grid; gap: 8px; } .pf-ask { grid-template-columns: 1fr 1fr; } .pf-side:has(.pf-ways:not([hidden])) { display: flex; flex-direction: column; } .pf-side:has(.pf-ways:not([hidden])) .pf-go { order: 3; }
+.pf-ways button { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 .9rem; font: 650 1.05rem/1.1 var(--sans); text-align: left; background: var(--paper-2); color: var(--ink); }
+.pf-ways button[aria-pressed=true] { background: var(--ink); color: var(--paper); } .pf-ways b { font-variant-numeric: tabular-nums; }
+.pf-note { font-size: .95rem; line-height: 1.45; color: var(--muted); margin: var(--s1) 0 0; }
+@media (max-width: 760px) { .pf { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .pf-stage { height: 24.5rem; } .pf-status { font-size: 1.3rem; min-height: 3.45em; margin-bottom: var(--s1); } }
+@media (prefers-reduced-motion: reduce) { .pf button { transition: none; } .pf button:active { transform: none; } .pf-back :global(li i) { animation: none; } .pf-post { transition: none; } }
+</style>
