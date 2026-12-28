@@ -1238,6 +1238,44 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <path d="M98 150C98 110 140 124 200 100S290 40 262 40 M304 150C304 110 260 124 200 100S110 40 138 40" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" opacity=".55"/>
     ${[[138, 50, '#c8402e'], [248, 72, '#2f5b86'], [98, 152, '#e3b04b']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="25" fill="${c}" ${o}/><path d="M${+x - 24} ${y}c14-10 34-10 48 0M${x} ${+y - 25}c-9 16-9 34 0 50" fill="none" ${thin}/>`).join('')}
     ${[[98, 1], [304, -1]].map(([x, k]) => `<g transform="translate(${x} 184) scale(${k} 1)"><path d="M-46 0c0-8 10-10 16-4 8 8 44 8 54-2 6-7 18-2 14 8-6 18-22 26-40 26h-10l-4 34h-40l4-36c2-8 6-16 6-26z" fill="#b9784f" ${o}/></g>`).join('')}`,
+
+  // Two shores with a small table and a white flag of talk between them.
+  'table-between-shores': (p) => `<path d="M0 0h400v240H0z" fill="#f6dcc0"/><circle cx="200" cy="62" r="30" fill="${SUN}" ${o}/><path d="M0 130h400v110H0z" fill="#5f8fb0"/><path d="M0 130h400" ${o}/>
+    <path d="M-10 118c40-16 96-10 112 22 8 40-30 70-112 66z" fill="#c9785f" ${o}/><path d="M410 118c-40-16-96-10-112 22-8 40 30 70 112 66z" fill="#33465c" ${o}/>
+    <path d="M130 176h140l-18 34h-104z" fill="${CREAM}" ${o}/><path d="M156 146h88v12h-88zM168 158v18M232 158v18" fill="#9a6a43" ${o}/>
+    <path d="M136 176v-40h-6M264 176v-40h6" fill="none" ${o}/><path d="M184 118h44v20h-26l-10 10v-10h-8z" fill="${W}" ${thin}/>
+    <path d="M40 222c16-6 28-6 44 0M300 224c16-6 28-6 44 0" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".7"/>`,
+
+  // An office computer whose ledger feeds a pipe straight into a bank, with coins leaking from a crack.
+  'ledger-leak': (p) => `${shadow(200, 165)}
+    <rect x="34" y="66" width="126" height="92" rx="10" fill="#33465c" ${o}/><rect x="46" y="78" width="102" height="68" rx="4" fill="${CREAM}"/><path d="M56 92h50M56 108h50M56 124h50" stroke="${GREY}" stroke-width="6" stroke-linecap="round"/><path d="M118 92h20M118 108h20" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M118 124h20" stroke="#c8402e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M88 158h18v26H88zM66 184h62v14H66z" fill="#33465c" ${o}/>
+    <path d="M160 100h106v26H160z" fill="#a9c2d6" ${o}/><path d="M204 98l10 12-10 8 8 10" fill="none" stroke="#c8402e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${[[206, 152], [226, 176], [196, 192]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${SUN}" ${o}/><path d="M${x} ${y - 5}v10" ${thin}/>`).join('')}
+    <path d="M258 76l54-34 54 34z" fill="#c9785f" ${o}/><path d="M264 76h96v14h-96zM258 186h108v16H258z" fill="${CREAM}" ${o}/>${[272, 304, 336].map((x) => `<path d="M${x} 90h16v96h-16z" fill="${W}" ${o}/>`).join('')}`,
+
+  // A handheld console from behind, open, with its battery sliding out beside a screwdriver.
+  'handheld-battery-swap': (p) => `${shadow(200, 160)}
+    <rect x="46" y="58" width="236" height="122" rx="18" fill="#2f3440" ${o}/><rect x="28" y="58" width="40" height="122" rx="18" fill="#c8402e" ${o}/><rect x="260" y="58" width="40" height="122" rx="18" fill="#2f5b86" ${o}/>
+    <rect x="84" y="78" width="160" height="82" rx="6" fill="#efe3d2" ${o}/><path d="M96 92h30v22H96zM96 126h30M96 140h30" fill="${GREY}" ${thin}/>
+    <g transform="translate(150 24)"><rect width="78" height="92" rx="6" fill="${SUN}" ${o}/><path d="M42 22l-16 26h14l-6 22 20-30H40z" fill="${INK}"/><path d="M26 92v10M52 92v10" ${o}/></g>
+    <path d="M206 150v-16M198 142l8-8 8 8" fill="none" ${thin}/>
+    <g transform="translate(340 128) rotate(24)"><path d="M-11-66h22v58h-22z" fill="${p.m}" ${o}/><path d="M-4-8h8v66l-4 8-4-8z" fill="${GREY}" ${o}/></g>`,
+
+  // A rod bacterium holding a pencil over a strip of coloured DNA blocks.
+  'bacteria-diary': (p) => `<path d="M0 0h400v240H0z" fill="#f4d3c4"/><path d="M0 40c60-30 90 20 150 0s100-26 150 0 70 8 100-6V0H0z" fill="#dd9a86"/>
+    <path d="M52 176h296v36H52z" fill="${CREAM}" ${o}/>${['#c8402e', '#e3b04b', '#2f5b86', '#c8402e', '#7a5c8f', '#e3b04b'].map((c, i) => `<path d="M${64 + i * 40} 184h28v20H${64 + i * 40}z" fill="${c}" ${thin}/>`).join('')}
+    <g transform="translate(186 104) rotate(-12)"><rect x="-84" y="-36" width="168" height="72" rx="36" fill="#7a5c8f" ${o}/><path d="M-50-14c18-12 36 12 54 0s30-6 44 2M-46 14c20 8 40-8 60 0" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M-84-8c-20-10-26 14-46 2M-82 12c-18 2-22 20-40 14" fill="none" ${o}/></g>
+    <g transform="translate(318 122) rotate(18)"><path d="M-9-62H9v82L0 40l-9-20z" fill="${SUN}" ${o}/><path d="M-9 20H9" ${thin}/><path d="M-9-62H9v12H-9z" fill="#c8402e" ${thin}/></g><path d="M264 92l44 10" ${o}/>`,
+
+  // A platform seen from the side: people spaced out around one bench, a train arriving.
+  'platform-waiting': (p) => `<path d="M0 0h400v240H0z" fill="#dfe6ea"/><path d="M0 182h400v58H0z" fill="#b8a48c" ${o}/><path d="M0 194h400" stroke="${SUN}" stroke-width="7"/>
+    <path d="M286 78h130v98H300c-16 0-24-10-24-26l4-56c0-10 0-16 6-16z" fill="#33465c" ${o}/><path d="M298 94h40v38h-44zM354 94h60v38h-60z" fill="#f2dca4" ${o}/>
+    <path d="M118 158h88v10h-88zM118 140h88v8h-88zM128 168v18M196 168v18" fill="#9a6a43" ${o}/>
+    ${[[30, 112, '#c8402e'], [92, 108, '#7a5c8f'], [234, 110, '#2f5b86']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="12" fill="#b9784f" ${o}/><path d="M${+x - 14} ${+y + 52}v-24c0-20 28-20 28 0v24zM${+x - 7} ${+y + 52}v24M${+x + 7} ${+y + 52}v24" fill="${c}" ${o}/>`).join('')}
+    <circle cx="150" cy="108" r="12" fill="#e2b48c" ${o}/><path d="M148 164h26v22M142 164h18v22" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 162v-24c0-20 28-20 28 0v24z" fill="${SUN}" ${o}/>
+    <path d="M140 30h110v32H140z" fill="${INK}"/><path d="M152 46h40M208 46h28" stroke="${SUN}" stroke-width="6" stroke-linecap="round"/><path d="M160 0v30M230 0v30" ${o}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {
