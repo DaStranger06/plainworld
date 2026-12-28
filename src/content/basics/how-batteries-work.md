@@ -27,6 +27,19 @@ sources:
     url: "https://en.wikipedia.org/wiki/Electric_battery"
 related: ["how-electricity-works", "save-energy-at-home", "home-fire-safety"]
 safetyNote: "Never puncture, crush or overheat lithium-ion batteries. Stop using any battery that is swollen, hot or smells odd, and recycle batteries rather than putting them in household rubbish."
+quiz:
+  - q: "Which number is the fairest way to compare two batteries?"
+    options: ["Volts (V)", "Watt-hours (Wh)", "Milliamp-hours (mAh)"]
+    answer: 1
+    why: "Watt-hours count the total energy, because they combine the voltage and the charge."
+  - q: "You are putting a gadget away for months. How full should the battery be?"
+    options: ["Around half", "Completely full", "Completely empty"]
+    answer: 0
+    why: "For long storage, around half charged is best for a lithium-ion battery."
+  - q: "Your phone's battery has swollen. What should you do?"
+    options: ["Press it flat again", "Charge it slowly overnight", "Put it in the kitchen bin", "Stop using it and get it checked"]
+    answer: 3
+    why: "Swelling is a warning sign. A damaged lithium-ion battery can overheat and catch fire."
 recall:
   - q: "What does a battery do?"
     a: "It turns chemical energy into electricity."
