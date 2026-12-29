@@ -2,17 +2,30 @@
 title: "Sudan accuses Ethiopia of an act of war after a border attack"
 seoTitle: "Sudan and Ethiopia: the Gallabat border attack explained"
 illustration: closed-crossing
-description: "Fighting has shut the Gallabat crossing between Sudan and Ethiopia. What each side says, what nobody has confirmed, and why the UN Security Council meets on Monday."
+description: "Fighting has shut the Gallabat crossing between Sudan and Ethiopia. What each side says, what nobody has confirmed, and why Sudan is unhappy with the UN Security Council."
 pubDate: 2026-12-27T05:17:00Z
+updatedDate: 2026-12-29T05:19:00Z
 category: world
 tags: ["Sudan", "Ethiopia", "RSF", "United Nations", "African Union", "War"]
 region: Africa
 takeaways:
   - "Sudan's army says fighters from the RSF, its enemy in the civil war, attacked the border town of Gallabat from inside Ethiopia on 25 December."
   - "Sudan's foreign minister called it a declaration of war by Ethiopia. Ethiopia denies any part in it and has asked for an immediate ceasefire."
-  - "The UN Security Council is due to hold an emergency meeting on Monday 28 December at 20:00 UTC."
+  - "Sudan has called its ambassador home. The UN Security Council took up the dispute on Monday 28 December, behind closed doors."
   - "Both sides' accounts of the fighting are unconfirmed, and civilians are already leaving the area."
 sources:
+  - title: "Sudan criticises UN Security Council over closed-door border meeting"
+    publisher: "Sudan Tribune"
+    url: "https://sudantribune.com/article/322883"
+    date: 2026-12-29
+  - title: "Sudan recalls ambassador from Ethiopia, closes Galabat border crossing"
+    publisher: "Radio Dabanga"
+    url: "https://www.dabangasudan.org/en/all-news/article/sudan-recalls-ambassador-from-ethiopia-closes-galabat-border-crossing"
+    date: 2026-12-28
+  - title: "African Union, EU urge restraint on Ethiopia-Sudan border"
+    publisher: "The Defense Post"
+    url: "https://thedefensepost.com/2026/12/28/african-union-eu-restraint-ethiopia-sudan/"
+    date: 2026-12-28
   - title: "Sudan says RSF attacked Gallabat from Ethiopia, Khartoum calls it a declaration of war"
     publisher: "IntelliNews via Yahoo News"
     url: "https://www.yahoo.com/news/world/articles/sudan-says-rsf-attacked-gallabat-132116640.html"
@@ -84,17 +97,27 @@ Sudan has pointed to **Article 51 of the UN Charter**, the part of the UN's foun
 
 That case depends on proof. If armed men crossed a border that is hard to guard, Ethiopia may have failed to stop them. If Ethiopia planned it with them, that is far more serious. Sudan says it has documents and wants the African Union to send a team to look at the evidence.
 
-## The Security Council can press, but not always act
+## Sudan called its ambassador home
 
-The UN Security Council meets on **Monday 28 December at 20:00 UTC** (15:00 in New York, 22:00 in Khartoum, 23:00 in Addis Ababa). Sudan asked for the meeting.
+On Sunday evening Sudan recalled its ambassador from Addis Ababa and confirmed that the crossing would stay shut. It also questioned whether Ethiopia should keep hosting the headquarters of the African Union.
+
+Its ministers now say Ethiopian aircraft and drones took part. The Defense Post says those claims could not be checked independently. Ethiopia rejects them.
+
+The African Union, the European Union and the regional group IGAD all asked both sides to hold back. The EU said "all cross-border support to armed groups must end".
+
+## The Security Council met behind closed doors
+
+The UN Security Council took up the dispute on **Monday 28 December**, at Sudan's request. The session had been planned as a public briefing. It was changed to a closed one at the last minute, and the Council's programme did not say why.
+
+Sudan's ambassador to the UN, Al-Harith Idriss, objected. He said "aggression committed in broad daylight should not be addressed behind closed doors". We found no public account of what members said inside.
 
 The Council has 15 members. It can call for a ceasefire, send observers or order sanctions. Any one of its five permanent members can block a decision. Our guide to [how the UN works](/basics/how-the-un-works/) explains that power, and [how ceasefires work](/basics/how-ceasefires-work/) shows what makes a pause hold.
 
-Our reading: a first meeting is more likely to end in statements than in action. It still matters, because both governments must explain themselves in public.
-
 ## What to watch next
 
-- **Monday's meeting.** Does anyone back an independent investigation?
+- **An independent investigation.** Does any country on the Council back one?
 - **The crossing.** Reopening it would be a sign that things are cooling.
 - **Ethiopia's promise.** Sudan wants RSF members removed from Ethiopian territory. Anything that can be checked would help.
 - **The African Union and the Arab League**, which Sudan has also asked to meet.
+
+*Updated 29 December 2026: we added the recall of Sudan's ambassador, the closed Security Council meeting and the calls for restraint.*

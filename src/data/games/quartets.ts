@@ -139,6 +139,8 @@ export const GROUPS: Group[] = [
   { name: 'Seen at a circus', level: 2, words: ['Juggler', 'Clown', 'Acrobat', 'Trapeze', 'Tightrope', 'Stilts', 'Ringmaster'] },
   { name: 'Caribbean countries and islands', level: 2, words: ['Cuba', 'Jamaica', 'Barbados', 'Grenada', 'Aruba', 'Curaçao', 'Antigua'] },
   { name: 'Words before “board”', level: 3, words: ['Clip', 'Dash', 'Skirting', 'Score', 'Chalk', 'Floor', 'Side'] },
+  { name: 'Flatbreads', level: 2, words: ['Lavash', 'Tortilla', 'Chapati', 'Injera', 'Matzo', 'Naan', 'Pitta', 'Roti', 'Focaccia'] },
+  { name: 'Phone makers', level: 1, words: ['Nokia', 'Samsung', 'Motorola', 'Xiaomi', 'Oppo', 'Honor', 'Huawei'] },
 ];
 
 /** Groups that must never share a puzzle, because every word of one also fits the other. */
@@ -171,4 +173,5 @@ export const CLASH: [string, string][] = [
   ['Ways to get about', 'Things with keys'],
   ['Extinct animals', 'Dinosaurs'],
   ['Extinct animals', 'Things with teeth'],
+  ['Flatbreads', 'Breads'],
 ];

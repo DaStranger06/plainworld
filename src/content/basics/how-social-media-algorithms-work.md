@@ -6,8 +6,9 @@ description: "Why your feed shows what it shows: signals, predictions and engage
 gist:
   - "Your feed is a prediction of what keeps you watching."
   - "Every like, pause and share is a signal."
-  - "Unfollow, mute and choose ’not interested’ to steer it."
+  - "Blocking an account beats pressing ’not interested’."
 pubDate: 2026-12-08
+updatedDate: 2026-12-28
 category: tech-and-coding
 tags: ["Social media", "Algorithms", "Recommendations", "Digital life"]
 level: Beginner
@@ -24,6 +25,15 @@ sources:
   - title: "Platforms restrict access to 4.7 million under-16 accounts across Australia"
     publisher: "eSafety Commissioner"
     url: "https://esafety.gov.au/newsroom/media-releases/platforms-restrict-access-to-47-million-under-16-accounts-across-australia"
+  - title: "Introduction to the recommendation system"
+    publisher: "TikTok"
+    url: "https://www.tiktok.com/transparency/recommendation-system/"
+  - title: "Does this button work? Investigating YouTube's user controls"
+    publisher: "Mozilla Foundation"
+    url: "https://www.mozillafoundation.org/youtube/user-controls/"
+  - title: "Engagement, user satisfaction, and the amplification of divisive content on social media"
+    publisher: "PNAS Nexus"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11894805/"
 related: ["online-privacy-basics", "spot-misinformation", "how-generative-ai-works"]
 recall:
   - q: "What is your feed really a prediction of?"
@@ -31,7 +41,9 @@ recall:
   - q: "Why are platforms tuned to keep you engaged?"
     a: "They earn money from adverts, and more time in the app means more ads."
   - q: "Name two ways to steer your feed."
-    a: "Use 'not interested' and mute, unfollow, or switch to a following or chronological feed."
+    a: "Block or mute the account, or switch to a following or chronological feed."
+  - q: "Can a feed learn what you like if you never press like?"
+    a: "Yes. How long you stay on a post is a signal, even if you stayed because it annoyed you."
 ---
 
 Open any social app and you see a feed. It feels natural, but almost nothing in it is there by accident. A set of computer programs, usually called "the algorithm", has chosen and ordered every post for you.
@@ -53,7 +65,7 @@ From billions of possible posts, the system quickly picks a few thousand that mi
 For each candidate, a machine learning model predicts how likely you are to do certain things: watch to the end, like, comment, share, follow, or scroll past quickly. These predictions are based on **signals** such as:
 
 - What you have watched, liked and shared before
-- How long you pause on each post (even without tapping)
+- How long you pause on each post, even without tapping (TikTok lists time spent viewing among the things it predicts)
 - Who you interact with most
 - What similar users engaged with
 - The post itself: its topic, format, freshness and early performance
@@ -70,7 +82,7 @@ Whatever you do next becomes new data, and the cycle repeats. This is why a feed
 
 Most platforms earn money from adverts, and they show more ads when people spend more time in the app. So the systems are tuned, directly or indirectly, to keep you engaged. That has side effects:
 
-- **Strong emotions travel further.** Posts that make people angry, shocked or amused tend to get more reactions, so they can be promoted.
+- **Strong emotions travel further.** Posts that make people angry, shocked or amused tend to get more reactions, so they can be promoted. In a 2023 test with 806 Twitter users, the ranked feed showed more angry political posts than time order did, and people said they did not prefer the political posts it picked.
 - **Rabbit holes.** Watching a few videos on a topic can lead to more and more extreme versions of it.
 - **Filter bubbles.** You may see mostly views you already agree with.
 
@@ -78,9 +90,9 @@ Platforms say they also weigh signals of quality and wellbeing, and many have ch
 
 ## How to take back some control
 
-You cannot see the code, but you can steer it:
+You cannot see the code, but you can steer it. Some controls do less than they promise. When Mozilla tested YouTube's with volunteers in 2022, "not interested" stopped only 11% of unwanted videos and "dislike" 12%. Removing a video from the watch history stopped 29%, and "don't recommend channel" 43%.
 
-1. **Use "not interested" and mute options.** They are direct signals to the algorithm.
+1. **Block or mute the account, not just the post.** In Mozilla's test, blocking the channel worked best.
 2. **Switch to a following or chronological feed** where the app offers one.
 3. **Pause less on things you do not want more of.** Lingering counts as interest.
 4. **Follow deliberately.** Seek out accounts that teach, inform or inspire you.

@@ -1,19 +1,35 @@
 ---
-title: "Sheikh Hasina heads for the Bangladesh border, where a death sentence waits"
+title: "Sheikh Hasina was turned back at the Bangladesh border. What happens now"
 seoTitle: "Sheikh Hasina's return to Bangladesh, explained"
 illustration: border-return
-description: "Sheikh Hasina has reached Kolkata and is heading for the Bangladesh border, reports say. What the law says, what could happen, and what is unconfirmed."
+description: "Sheikh Hasina reached the India-Bangladesh border on 28 December and was turned back. What each side says, what the law says and what could come next."
 pubDate: 2026-12-26T21:10:00Z
-updatedDate: 2026-12-28T05:20:00Z
+updatedDate: 2026-12-29T05:19:00Z
 category: world
 tags: ["Bangladesh", "Sheikh Hasina", "India", "Extradition", "Awami League"]
 region: Bangladesh
 takeaways:
-  - "Sheikh Hasina reached Kolkata on Monday 28 December and was heading for the Bangladesh border, according to her party and the Press Trust of India."
+  - "Sheikh Hasina reached the Petrapole-Benapole border on Monday 28 December, stood near the line for about five minutes and turned back."
+  - "At least seven people were killed in clashes linked to her return, according to Reuters."
   - "She has no passport, and a tribunal sentenced her to death in her absence in November 2025."
   - "Bangladesh wants her handed over as a convict. India says a voluntary return and an extradition are separate matters."
-  - "At least 26 people have been killed in political violence since November, according to police and rights groups."
 sources:
+  - title: "Hasina barred from entering Bangladesh, seven killed in clashes"
+    publisher: "Reuters via TimesLIVE"
+    url: "https://www.timeslive.co.za/news/world/2026-12-28-hasina-barred-from-entering-bangladesh-seven-killed-in-clashes/"
+    date: 2026-12-28
+  - title: "Hasina's return bid ends at zero line"
+    publisher: "The Daily Star"
+    url: "https://www.thedailystar.net/news/bangladesh/news/hasinas-return-bid-ends-zero-line-4372261"
+    date: 2026-12-29
+  - title: "India says Hasina chose to return 'of her own free will', Dhaka calls it a 'sinister drama'"
+    publisher: "The Wire"
+    url: "https://m.thewire.in/article/south-asia/india-says-hasina-chose-to-return-of-her-own-free-will-dhaka-calls-it-a-sinister-drama"
+    date: 2026-12-28
+  - title: "Ousted Bangladesh PM says she was turned back from border crossing"
+    publisher: "ABC News (Australia)"
+    url: "https://www.abc.net.au/news/2026-12-28/ousted-pm-hasina-plans-to-return-to-bangladesh/107540330"
+    date: 2026-12-28
   - title: "Sheikh Hasina arrives in Kolkata, heads to border in bid to return to Bangladesh amid unrest"
     publisher: "Press Trust of India via Deccan Herald"
     url: "https://www.deccanherald.com/world/rest-of-world/sheikh-hasina-arrives-in-kolkata-heads-to-border-in-bid-to-return-to-bangladesh-amid-unrest-4269534"
@@ -60,20 +76,21 @@ sources:
 basics: ["how-elections-work", "spot-misinformation", "how-the-un-works"]
 ---
 
-Sheikh Hasina governed Bangladesh for 15 years, until a mass uprising forced her out in August 2024. She has lived in India since then. On the morning of **Monday 28 December** she reached Kolkata and set off for the border, according to her party and the Press Trust of India.
+Sheikh Hasina governed Bangladesh for 15 years, until a mass uprising forced her out in August 2024. On **Monday 28 December** she tried to go home. She got as far as the border fence.
 
-She has no passport, and a court in Dhaka has sentenced her to death. This is what is known at 04:15 UTC on 28 December (09:45 in India, 10:15 in Bangladesh), and what is still only a claim. We had seen no report that she had crossed.
+She has no passport, and a court in Dhaka has sentenced her to death. This is what was known at 05:00 UTC on 29 December (10:30 in India, 11:00 in Bangladesh).
 
-## Four things could happen at the gate
+## Five minutes at the zero line
 
-The Indian newspaper The Tribune sets out the possibilities:
+Hasina flew from Delhi to Kolkata, then went on to **Petrapole**, on the Indian side. CCTV times in The Daily Star put her at the edge of the "zero line", where one country ends and the other begins, at about 12:49 pm Bangladesh time (06:49 UTC). She stood by an iron barrier for about five minutes and walked back. She never entered Bangladesh.
 
-1. **She is turned back.** Bangladesh's home minister has told border forces to keep her out.
-2. **She is arrested.** The chief prosecutor says a convicted person must be taken into custody at once. A 12-member team from the tribunal has been to Benapole.
-3. **She is held at home** in Gopalganj, her family's district. This has been talked about. The government has not suggested it.
-4. **She speaks from the Indian side** and goes no further.
+The two sides describe it differently:
 
-On the Indian side, the state of West Bengal has promised her security up to the "zero point", the line between the two countries. India's national government has not commented on her plans.
+- **Hasina** said Bangladesh had "locked the gates". She told reporters: "I will try again, again, again."
+- **Bangladesh's officials** said India had made no request for her to be received and that she had no valid travel papers. They called it "staged drama".
+- **India's officials** said she had chosen to go of her own free will, and that protecting her on Indian soil was a "legitimate precaution".
+
+Reuters reported that Indian security staff led her back as crowds came closer from the Bangladeshi side. Her son told the agency she would return to Delhi.
 
 ## The date moved twice before this
 
@@ -107,17 +124,22 @@ Each side is using a different word for the same journey.
 
 The treaty lets a state refuse a request over a political offence. Murder does not count as political under it, according to Outlook India, so lawyers can argue both ways.
 
-## People are already being hurt
+## At least seven people were killed around her return
+
+Reuters counted at least **seven dead and more than 60 hurt** in clashes between her supporters, police and rival activists. In Gopalganj, her family's district, a hospital director reported more than 40 people with bullet wounds. In Benapole, eight people were injured, including an AFP photographer, The Daily Star reported. By 5 pm the town was mostly back to normal.
+
+Indian police say they detained suspects and seized guns over an alleged plot to kill her. Outlets give the number held as three or five.
+
+### Before Monday
 
 The Awami League, whose activities are banned, called a 48-hour "lockdown" for Saturday and Sunday. On Sunday a police officer was shot dead in Jashore, the border district, a senior officer told AFP. Police blamed Awami League supporters. Police said about 15,000 people gathered in Faridpur district, where supporters threw petrol bombs and burned tyres. Blocked highways cut parts of the south and south-west off from Dhaka.
 
-At least **26 people** have been killed since November, according to police and rights groups. At Benapole, border guards have built sandbag bunkers. The army has been sent to the district, and trade through the port has stopped.
+Before Monday, police and rights groups had counted at least **26 people** killed since November.
 
-If you have family in the area, use local official notices for road and safety news. Crowds and closures are changing by the hour.
+If you have family in the area, use local official notices for road and safety news. Bangladesh Railway cancelled 27 train services until the end of the month.
 
-## Four things going around are not confirmed
+## Three things going around are not confirmed
 
-- **Her arrival in Kolkata.** Indian authorities had not confirmed it when we checked, though several Indian outlets report it.
 - **Shooting in Narail.** The Awami League says border guards fired live rounds at marchers, killing at least one. No independent report had backed this up.
 - **A seven-page letter** in Hasina's name spread on Saturday. Bangladesh's High Commission in New Delhi said the signature did not look like hers. Outlets disagree on how firmly to treat it as her own words.
 - **A video of men with machetes** at Benapole was posted by the Awami League. IntelliNews says it has not been verified.
@@ -136,9 +158,8 @@ Our reading: the Awami League needs its leader home to show that it still matter
 
 ## What to watch next
 
-- **The gate at Benapole.** Does she step across the line, and what do the guards do?
-- **Another crossing.** A former minister said the party would "try to go through some other border" if this one is blocked.
-- **The courts.** If she is arrested, the first question is whether the Supreme Court will hear an appeal.
+- **Another attempt.** Hasina spoke of trying again next month. Her son, Sajeeb Wazed Joy, told The Daily Star that another try would be "pointless".
+- **Relations between India and Bangladesh.** Leaders of 44 parties met the prime minister in Dhaka and condemned India's help for her trip.
 - **India's answer** to the extradition request, which has been waiting since 2024.
 
-*Updated 28 December 2026: the headline, takeaways and opening now cover Hasina's reported arrival in Kolkata. We added what could happen at the border, the killing of a police officer and two new unconfirmed claims.*
+*Updated 29 December 2026: rewritten after Hasina was turned back at the border. We removed the list of what might happen there and one unconfirmed claim, and added the reports of deaths.*
