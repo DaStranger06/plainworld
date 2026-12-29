@@ -1,0 +1,159 @@
+---
+// Fifteen votes, and you draw the lines (How elections work). Rules: src/lib/models/voting-map.ts
+import { ALL, COFFEE, COLS, RESULTS, ROWS, TEA, VOTES } from '../../lib/models/voting-map';
+const POT = 'M37 24q0-6 9-6q9 0 9 6zM24 34q22-13 44 0q3 6 4 12L89 31l5 5L75 66Q70 80 46 80Q20 80 18 58Q5 57 5 44Q5 31 22 34zM19 42q-6-1-6 4q0 5 6 5q0-5 0-9z';
+const MUG = 'M16 24H68V36Q88 34 88 51Q88 68 66 68Q63 80 52 80H32Q18 80 17 64zM68 44V60Q80 60 80 51Q80 43 68 44z';
+---
+<figure class="vm" data-model="voting-map" aria-label="Draw voting areas around fifteen votes and see who wins">
+  <div class="vm-stage">
+    <div class="vm-map" data-map role="group" aria-label={`A town of fifteen homes, ${COLS} across and ${ROWS} down. ${TEA} voted tea, ${COFFEE} voted coffee.`}>
+      {VOTES.map((v, i) => <button type="button" class="vm-home" data-i={i} data-vote={v} tabindex={i ? -1 : 0} aria-label={`${v}, row ${Math.floor(i / COLS) + 1}, home ${i % COLS + 1}`}><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d={v === 'tea' ? POT : MUG} /></svg></button>)}
+      <svg class="vm-lines" viewBox={`0 0 ${COLS} ${ROWS}`} preserveAspectRatio="none" aria-hidden="true"><path data-lines /></svg>
+    </div>
+  </div>
+  <div class="vm-side">
+    <p class="vm-status" data-status aria-live="polite">Getting this ready. The guide is just below.</p>
+    <p class="vm-note" data-note></p>
+    <div class="vm-found" role="group" aria-label="Results found">
+      {RESULTS.map((r, k) => <button type="button" data-k={k} disabled aria-label={`${r.label}, not found yet`}><svg viewBox={`-.06 -.06 ${COLS + .12} ${ROWS + .12}`} aria-hidden="true">{VOTES.map((_, i) => <rect x={i % COLS} y={Math.floor(i / COLS)} width="1.02" height="1.02" />)}<path /></svg><span>{r.label}</span></button>)}
+    </div>
+    <button type="button" class="vm-go" data-go>Show me one</button>
+  </div>
+</figure>
+<script>
+  import { ALL, COFFEE, COLS, MAPS, RESULTS, SIZE, TEA, VOTES, add, areaWords, drop, has, homes, join, lines, mapWords, nextWords, open, resultOf, share, winner } from '../../lib/models/voting-map';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-model=voting-map]').forEach((root) => {
+    const $ = <T extends Element = HTMLElement>(q: string) => root.querySelector(q) as T;
+    const map = $('[data-map]'), go = $<HTMLButtonElement>('[data-go]'), cells = [...root.querySelectorAll<HTMLButtonElement>('.vm-home')], slots = [...root.querySelectorAll<HTMLButtonElement>('[data-k]')], edge = $<SVGPathElement>('[data-lines]');
+    let done: number[] = [], cur = 0, piled = false, busy = 0; // busy: a map is being drawn for the visitor
+    const kept: (number[] | null)[] = RESULTS.map(() => null);
+    const say = (q: string, v: string) => { const el = $(q); if (el.textContent !== v) el.textContent = v; };
+    const all = () => kept.every(Boolean), full = () => done.length === ALL / SIZE;
+    const START = `Fifteen people voted: ${TEA} for tea, ${COFFEE} for coffee. Draw three areas of five. The most votes in an area wins its seat.`;
+
+    function draw() {
+      cells.forEach((c, i) => {
+        const a = done.find((m) => has(m, i)), state = piled ? VOTES[i] : a ? winner(a) : has(cur, i) ? 'now' : '';
+        c.dataset.state = state; const n = a ? done.indexOf(a) + 1 : 0;
+        c.setAttribute('aria-label', `${VOTES[i]}, row ${Math.floor(i / COLS) + 1}, home ${i % COLS + 1}${piled ? '' : n ? `, in area ${n}, won by ${winner(a!)}` : has(cur, i) ? ', in the area you are drawing' : ''}`);
+      });
+      edge.setAttribute('d', piled ? '' : lines(cur ? [...done, cur] : done));
+      root.dataset.piled = String(piled);
+      go.textContent = !full() && !piled ? 'Show me one' : all() && !piled ? 'Take the lines away' : 'Draw a new map';
+      go.classList.toggle('quiet', !full() && !piled);
+    }
+    /** All tea votes first, then all coffee: each cup slides to its place in the pile, or back home. */
+    function pile(on: boolean) {
+      piled = on; const order = [...VOTES.keys()].sort((a, b) => Number(VOTES[a] === 'coffee') - Number(VOTES[b] === 'coffee') || a - b);
+      order.forEach((i, to) => { cells[i].style.transform = on ? `translate(${(to % COLS - i % COLS) * 100}%, ${(Math.floor(to / COLS) - Math.floor(i / COLS)) * 100}%)` : ''; });
+    }
+    function clear() { done = []; cur = 0; if (piled) pile(false); }
+    function finish(replay = false) {
+      const k = resultOf(done), again = Boolean(kept[k]);
+      if (!again) {
+        kept[k] = [...done]; const s = slots[k]; s.disabled = false; s.setAttribute('aria-label', `${RESULTS[k].label}, found. Show this map`);
+        s.querySelectorAll('rect').forEach((r, i) => r.setAttribute('class', winner(done.find((a) => has(a, i))!))); s.querySelector('path')!.setAttribute('d', lines(done));
+      }
+      const last = all() && !again;
+      say('[data-status]', last ? 'Same 15 votes, three results. Drawing lines to pick the winner is called gerrymandering.' : mapWords(done, again && !replay));
+      say('[data-note]', last ? 'So who draws the lines matters. Is there a way to vote without them?' : nextWords(kept.map(Boolean)));
+    }
+    /** Close the area being drawn. When two are done the third is whatever is left. */
+    function close() {
+      done.push(cur); cur = 0;
+      if (done.length === 2) done.push(open(done)[0].find((a) => !done.includes(a))!);
+      if (full()) finish(); else { say('[data-status]', areaWords(done[done.length - 1], 2)); say('[data-note]', 'Tap an area to rub it out.'); }
+    }
+    function put(i: number): boolean {
+      if (has(cur, i) || done.some((a) => has(a, i))) return false;
+      const can = join(done, cur, i);
+      if (can !== 'yes') { say('[data-note]', can === 'far' ? 'Homes in an area have to touch, side by side.' : 'Not that one. It would leave homes cut off that could never make five.'); return false; }
+      cur = add(cur, i); const n = homes(cur).length;
+      if (n === SIZE) close(); else { say('[data-note]', `${n} of ${SIZE} in this area.`); if (!done.length && n === 1) say('[data-status]', START); }
+      draw(); return true;
+    }
+    /** A press on a home that is already drawn. */
+    function rub(i: number) {
+      if (has(cur, i)) { cur = drop(cur, i); say('[data-note]', cur ? `${homes(cur).length} of ${SIZE} in this area.` : 'Rubbed out. Start anywhere.'); }
+      else { done = done.filter((a) => !has(a, i)); say('[data-status]', START); say('[data-note]', 'Rubbed out. Start anywhere.'); }
+      draw();
+    }
+    const fresh = () => { clearInterval(busy); busy = 0; if (full() || piled) { clear(); say('[data-status]', START); draw(); } };
+
+    // Drag to draw. A press on a drawn home only rubs it out if the finger lifts on the same home.
+    let id = -1, from = -1, moved = false, px = 0, py = 0;
+    const at = (x: number, y: number) => { const r = map.getBoundingClientRect(), c = Math.floor((x - r.left) / r.width * COLS), w = Math.floor((y - r.top) / r.height * (ALL / COLS)); return c < 0 || w < 0 || c >= COLS || w >= ALL / COLS ? -1 : w * COLS + c; };
+    map.addEventListener('pointerdown', (e) => {
+      if (e.button || id >= 0) return; const i = at(e.clientX, e.clientY); if (i < 0) return;
+      fresh(); id = e.pointerId; px = e.clientX; py = e.clientY; moved = false;
+      from = has(cur, i) || done.some((a) => has(a, i)) ? i : -1; if (from < 0) put(i);
+      try { map.setPointerCapture(id); } catch {}
+    });
+    map.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      // Fill in the homes a fast finger jumped over.
+      const steps = Math.max(1, Math.ceil(Math.hypot(e.clientX - px, e.clientY - py) / 12)); let last = at(px, py);
+      for (let s = 1; s <= steps; s++) {
+        const i = at(px + (e.clientX - px) * s / steps, py + (e.clientY - py) * s / steps); if (i < 0 || i === last) continue; last = i; moved = true;
+        const n = done.length; put(i); if (done.length !== n) { id = -1; break; } // one stroke, one area
+      }
+      px = e.clientX; py = e.clientY;
+    });
+    const up = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; if (e.type === 'pointerup' && from >= 0 && !moved) rub(from); };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    // Keys and screen readers press without a pointer.
+    cells.forEach((c, i) => c.addEventListener('click', (e) => { if (e.detail) return; fresh(); if (!put(i) && (has(cur, i) || done.some((a) => has(a, i)))) rub(i); }));
+    map.addEventListener('keydown', (e) => {
+      const i = cells.indexOf(document.activeElement as HTMLButtonElement), x = i % COLS, to = { ArrowLeft: x ? i - 1 : i, ArrowRight: x < COLS - 1 ? i + 1 : i, ArrowUp: i - COLS, ArrowDown: i + COLS }[e.key];
+      if (i < 0 || to === undefined) return; e.preventDefault(); e.stopPropagation();
+      if (cells[to]) { cells[i].tabIndex = -1; cells[to].tabIndex = 0; cells[to].focus(); }
+    });
+
+    // On a phone the buttons sit below the map: bring it back so the change is seen.
+    const show = () => { if (map.getBoundingClientRect().top < 0) map.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); };
+    function play(target: number[], replay = false) {
+      clearInterval(busy); busy = 0; clear(); show();
+      if (calm.matches) { done = [...target]; finish(replay); draw(); return; }
+      const left = [...target]; done = [left.shift()!]; draw();
+      busy = window.setInterval(() => { done.push(left.shift()!); if (!left.length) { clearInterval(busy); busy = 0; finish(replay); } draw(); }, 420);
+    }
+    go.addEventListener('click', () => {
+      if (busy) return;
+      if (piled || (full() && !all())) { fresh(); say('[data-note]', nextWords(kept.map(Boolean))); show(); return; }
+      if (full()) {
+        clear(); pile(true); const [t, c] = share([TEA, COFFEE]); show();
+        say('[data-status]', `No areas, one count for all three seats: tea gets ${t} and coffee gets ${c}, close to their votes. That is proportional representation.`);
+        say('[data-note]', 'This town is a toy. Real areas hold thousands of people, and lopsided results can happen without anyone planning them.'); draw(); return;
+      }
+      // Coffee winning is the surprise, so it is shown first if it is still missing.
+      const want = [2, 0, 1].find((k) => !kept[k]) ?? 2, some = MAPS.filter((m) => resultOf(m) === want); play(some[Math.floor(Math.random() * some.length)]);
+    });
+    slots.forEach((s, k) => s.addEventListener('click', () => { if (kept[k]) play(kept[k]!, true); }));
+    say('[data-status]', START); say('[data-note]', 'Drag across five homes that touch, or tap them one by one.'); draw(); root.dataset.ready = '';
+  });
+</script>
+<style>
+.vm { --tea: #fcb315; --coffee: #d3b1be; --pot: #8f3412; --mug: #3a1d2b; --land: #efe5cf; --line: #1c1613; display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr); gap: var(--s4); align-items: start; margin: 0 0 var(--s5); }
+.vm-stage { padding: 5px; background: var(--line); border-radius: 2px; }
+.vm-map { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); aspect-ratio: 5 / 3.35; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--land); overflow: hidden; overflow: clip; scroll-margin-top: 12px; }
+.vm button { cursor: pointer; border: 0; border-radius: 2px; }
+.vm .vm-home { position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border-radius: 0; background: var(--land); color: var(--mug); box-shadow: inset 0 0 0 .5px #cbbd9c; transition: background-color 180ms ease-out, transform 620ms cubic-bezier(.3, .8, .3, 1); -webkit-tap-highlight-color: transparent; }
+.vm .vm-home[data-vote=tea] { color: var(--pot); }
+.vm-home svg { width: min(74%, 7.6rem); height: auto; fill: currentColor; pointer-events: none; }
+.vm .vm-home[data-state=now] { background: #fffaf0; } .vm .vm-home[data-state=tea] { background: var(--tea); } .vm .vm-home[data-state=coffee] { background: var(--coffee); }
+.vm-home:focus-visible { outline: 4px solid var(--line); outline-offset: -9px; z-index: 1; }
+.vm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.vm-lines path { fill: none; stroke: var(--line); stroke-width: 7px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+.vm-side { font-family: var(--sans); }
+.vm-status { font: 400 var(--t1)/1.15 var(--print); min-height: 5.75em; margin: 0 0 var(--s1); text-wrap: pretty; }
+.vm-note { font-size: 1rem; line-height: 1.45; min-height: 2.9em; color: var(--muted); margin: 0 0 var(--s2); }
+.vm-found { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 var(--s2); }
+.vm-found button { display: block; min-height: 44px; padding: 0 0 4px; background: none; color: var(--ink); font: 600 .95rem/1.2 var(--sans); text-align: left; } .vm-found button:disabled { cursor: default; color: var(--muted); }
+.vm-found svg { display: block; width: 100%; height: auto; margin-bottom: 6px; } .vm-found rect { fill: var(--paper-2); } .vm-found :global(rect.tea) { fill: var(--tea); } .vm-found :global(rect.coffee) { fill: var(--coffee); }
+.vm-found path { fill: none; stroke: var(--line); stroke-width: .13; stroke-linecap: square; }
+.vm-go { display: block; width: 100%; min-height: 52px; font: 650 1.15rem/1.1 var(--sans); background: var(--accent); color: var(--on-accent); transition: transform 120ms ease-out; } .vm-go:active { transform: scale(.98); }
+.vm-go.quiet { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 900px) { .vm { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .vm-lines path { stroke-width: 5px; } .vm-status { font-size: 1.3rem; min-height: 4.6em; } }
+@media (prefers-reduced-motion: reduce) { .vm .vm-home, .vm-go { transition: none; } .vm-go:active { transform: none; } }
+</style>
