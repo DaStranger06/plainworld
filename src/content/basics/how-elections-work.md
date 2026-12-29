@@ -29,6 +29,19 @@ sources:
     publisher: "International IDEA"
     url: "https://www.idea.int/gsod-2017/files/IDEA-GSOD-2017-RESOURCE-GUIDE-ELECTIONS.pdf"
 related: ["how-the-un-works", "spot-misinformation", "reading-numbers-in-the-news"]
+quiz:
+  - q: "In a first-past-the-post area, one candidate gets 38% and the other three get less. Who wins?"
+    options: ["Nobody, so there is a second round", "The candidate with 38%", "All four share the seat"]
+    answer: 1
+    why: "The most votes wins, even if that is well under half."
+  - q: "A party gets 30% of the vote under list PR. About how many seats does it get?"
+    options: ["About 30%", "More than half", "None unless it comes first"]
+    answer: 0
+    why: "Proportional systems aim to match seats to votes, though a small party may fall below a threshold."
+  - q: "In ranked choice for one seat, nobody has more than half. What happens first?"
+    options: ["The leader wins anyway", "Everyone votes again", "The last-placed candidate goes out and their votes move on", "The seat stays empty"]
+    answer: 2
+    why: "Those votes pass to each voter's next choice, and this repeats until someone has a majority."
 recall:
   - q: "How does first-past-the-post work?"
     a: "Each area elects one person, and whoever gets the most votes there wins."
