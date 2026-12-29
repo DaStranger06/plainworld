@@ -8,6 +8,7 @@ gist:
   - "First-past-the-post: most votes in each area wins."
   - "Proportional: seats follow the share of the vote."
 pubDate: 2026-12-08
+updatedDate: 2026-12-29
 category: society-and-world
 tags: ["Elections", "Democracy", "Politics", "Government"]
 level: Beginner
@@ -17,6 +18,7 @@ youWillLearn:
   - "How first-past-the-post and two-round systems work"
   - "How proportional representation turns votes into seats"
   - "How ranked voting and mixed systems work"
+  - "How the lines around voting areas can change who wins"
   - "What makes an election free and fair"
 sources:
   - title: "Electoral systems"
@@ -28,6 +30,15 @@ sources:
   - title: "Global State of Democracy resource guide: elections"
     publisher: "International IDEA"
     url: "https://www.idea.int/gsod-2017/files/IDEA-GSOD-2017-RESOURCE-GUIDE-ELECTIONS.pdf"
+  - title: "'Gerrymander' born in Massachusetts"
+    publisher: "Mass Moments, Mass Humanities"
+    url: "https://www.massmoments.org/moment-details/gerrymander-born-in-massachusetts.html"
+  - title: "U.S. stands out globally in how it draws legislative districts"
+    publisher: "Pew Research Center"
+    url: "https://www.pewresearch.org/short-reads/2025/12/19/us-stands-out-globally-in-how-it-draws-legislative-districts/"
+  - title: "Boundary delimitation: overview"
+    publisher: "ACE Electoral Knowledge Network"
+    url: "https://aceproject.org/ace-en/topics/bd/introduction/bd10/"
 related: ["how-the-un-works", "spot-misinformation", "reading-numbers-in-the-news"]
 quiz:
   - q: "In a first-past-the-post area, one candidate gets 38% and the other three get less. Who wins?"
@@ -42,11 +53,17 @@ quiz:
     options: ["The leader wins anyway", "Everyone votes again", "The last-placed candidate goes out and their votes move on", "The seat stays empty"]
     answer: 2
     why: "Those votes pass to each voter's next choice, and this repeats until someone has a majority."
+  - q: "What is gerrymandering?"
+    options: ["Voting twice in one election", "Drawing voting areas to favour one side", "Counting votes by machine"]
+    answer: 1
+    why: "Nobody's vote changes, but the lines around the votes can change who wins the seats."
 recall:
   - q: "How does first-past-the-post work?"
     a: "Each area elects one person, and whoever gets the most votes there wins."
   - q: "What does proportional representation aim for?"
     a: "Each party's share of seats is close to its share of votes."
+  - q: "How can the same votes give a different winner?"
+    a: "By moving the lines around the voting areas. Doing it to favour one side is called gerrymandering."
   - q: "What is turnout?"
     a: "The share of eligible people who actually voted."
 ---
@@ -92,6 +109,16 @@ Voters rank individual candidates in multi-member areas. Candidates who reach a 
 
 **Mixed-member proportional (MMP)** systems give voters two votes: one for a local representative (often by FPTP) and one for a party. Extra party seats are added so the overall result is proportional. Germany and New Zealand use versions of it. **Parallel** systems also combine both parts but do not compensate, so they are less proportional.
 
+## Who draws the lines
+
+When each area elects one person, someone has to decide where one area ends and the next begins. Drawing those lines to favour one side is called **gerrymandering**.
+
+The word comes from Massachusetts in 1812. Governor Elbridge Gerry signed a law that redrew the voting areas to help his own party, and one of them was said to look like a salamander. That year his party got 50,164 votes and 29 seats. Its opponents got 51,766 votes and 11 seats.
+
+Lines still have to move now and then, because people move and some areas fill up while others empty. What differs is who holds the pen. The Pew Research Center looked at 42 democracies that elect many or all of their lawmakers one per area. In 29 of them, a special commission or a national election agency has the main job of drawing the lines.
+
+Lines matter less under PR, because seats follow each party's share of the vote.
+
 ## What makes an election free and fair?
 
 The voting system is only one part. International election observers also look at:
@@ -100,7 +127,7 @@ The voting system is only one part. International election observers also look a
 - Whether candidates can campaign freely and the media can report fairly.
 - Whether election officials are independent and counting is transparent.
 - Whether there are fair ways to resolve disputes.
-- Whether constituency boundaries are drawn fairly rather than "gerrymandered" to favour one side.
+- Whether constituency boundaries are drawn fairly.
 
 ## Reading election results
 
