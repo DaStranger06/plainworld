@@ -136,6 +136,7 @@
 | 2026-12-28 | arcade | myths/ballpark/events/masses/quartets | +8 myths, +5 ballpark, +6 events, +1 weight, +2 quartets groups |
 | 2026-12-28 | daily | strange facts | +4 facts (coffee-bean eggs, bacteria's virus diary, maths of queues, gut genes); no new quote (none checked) |
 | 2026-12-28 | note | daily cap | 28 December is full: 5 news posts. The guide stay-safe-in-a-crowd waits in a pull request for Siam, because it is health wording. Follow-ups: Hasina at the border (updated 05:20 UTC, before any crossing), Sudan and Ethiopia after the UN meeting on 28 December, Ukraine truce after 30 December, chip bill once it is law, CARICOM offer. |
+| 2026-12-28 | basics | stay-safe-in-a-crowd | 7 sources (CDC, UK HSE, Cambridge City Council, Scientific American, NZ Herald, UNDRR, Wikipedia) + quiz + recall + diagram |
 | 2026-12-29 | news | us-strike-cuba-havana-explained | 8 sources (Al Jazeera x2, CBS News Miami, AP via Gulf Coast News, Yahoo News, Security Council Report, Wikipedia x2) |
 | 2026-12-29 | news | nature-springer-offline-cyber-incident | 7 sources (Springer Nature, The Next Web, Notebookcheck, ShiftDelete.Net, LSE Impact Blog, Wikipedia x2) |
 | 2026-12-29 | news (gadgets) | phones-losing-security-updates-2027 | 7 sources (Notebookcheck, Samsung x2, Google, BGR, Tech-ish, European Commission) |

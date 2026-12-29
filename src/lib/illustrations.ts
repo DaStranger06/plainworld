@@ -1277,6 +1277,13 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     <circle cx="150" cy="108" r="12" fill="#e2b48c" ${o}/><path d="M148 164h26v22M142 164h18v22" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 162v-24c0-20 28-20 28 0v24z" fill="${SUN}" ${o}/>
     <path d="M140 30h110v32H140z" fill="${INK}"/><path d="M152 46h40M208 46h28" stroke="${SUN}" stroke-width="6" stroke-linecap="round"/><path d="M160 0v30M230 0v30" ${o}/>`,
 
+  // One person in a crowd with bent arms in front of the chest, making a clear space.
+  'crowd-boxer': (p) => `<path d="M0 0h400v240H0z" fill="#f2dfb9"/>
+    ${[[40, 92, '#33465c'], [102, 78, '#7a5c8f'], [298, 78, '#2f5b86'], [360, 92, '#9a6a43']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="22" fill="#b9784f" ${o}/><path d="M${+x - 36} 250V${+y + 64}c0-44 72-44 72 0v120z" fill="${c}" ${o}/>`).join('')}
+    <circle cx="200" cy="74" r="28" fill="#e2b48c" ${o}/><path d="M172 70c0-40 56-40 56 0-16-14-40-14-56 0z" fill="${INK}"/><path d="M150 250v-90c0-60 100-60 100 0v90z" fill="#c8402e" ${o}/>
+    <path d="M158 156l-8 40 40-26M242 156l8 40-40-26" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 156l-8 40 40-26M242 156l8 40-40-26" fill="none" stroke="#dd6a52" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="190" cy="166" r="13" fill="#e2b48c" ${o}/><circle cx="212" cy="166" r="13" fill="#e2b48c" ${o}/>`,
+
   // Havana-style harbour: a row of warehouses, one roof broken open, a crane and calm water.
   'harbour-warehouse': (p) => `<path d="M0 0h400v240H0z" fill="#e9d3bd"/><path d="M0 178h400v62H0z" fill="#33566e"/><path d="M0 178h400" ${o}/>
     <path d="M232 126c-16-8-14-30 2-32-10-18 8-34 24-26 4-20 34-22 40-4 20-2 28 22 12 32 4 18-22 24-32 12-6 10-18 12-24 8l-6 14z" fill="#8a8178" ${o}/><path d="M244 98c6-8 16-6 20 0M272 82c6-6 14-4 18 2" fill="none" ${thin}/>
