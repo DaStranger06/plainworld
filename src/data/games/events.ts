@@ -268,4 +268,10 @@ export const EVENTS: Event[] = [
   { e: 'Erlang publishes the first paper on the maths of queues', y: 1909, url: W('Queueing_theory') },
   { e: 'CARICOM, the Caribbean Community, is founded', y: 1973, url: W('Caribbean_Community') },
   { e: 'Scientists in Japan first describe the DNA pattern later named CRISPR', y: 1987, url: W('CRISPR') },
+  { e: 'King Argishti I founds Erebuni, where Yerevan stands today', y: -782, url: W('Urartu') },
+  { e: 'The science journal Nature prints its first issue', y: 1869, url: W('Nature_(journal)') },
+  { e: 'The US and Cuba cut diplomatic ties for the first time', y: 1961, url: 'https://en.wikipedia.org/wiki/Cuba%E2%80%93United_States_relations' },
+  { e: 'Scientists report the hole in the ozone layer', y: 1985, url: W('Nature_(journal)') },
+  { e: 'A 16.3-metre gap between high and low tide is measured in Canada', y: 1998, url: W('Tide') },
+  { e: 'UNESCO adds Armenian lavash bread to its heritage list', y: 2014, url: W('Lavash') },
 ];

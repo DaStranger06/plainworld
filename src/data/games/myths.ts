@@ -313,4 +313,12 @@ export const CARDS: Card[] = [
   { s: 'The maths of queues began with telephone calls.', fact: true, why: 'Agner Krarup Erlang published it in 1909, while working for Copenhagen’s telephone exchange.', url: 'https://en.wikipedia.org/wiki/Queueing_theory' },
   { s: 'People everywhere like to stand about the same distance from a stranger.', fact: false, why: 'In one study the preferred gap was over 120 cm in Romania and under 90 cm in Argentina.', url: 'https://en.wikipedia.org/wiki/Personal_space' },
   { s: 'Nintendo once ran an entertainment system for aeroplanes.', fact: true, why: 'The Nintendo Gateway System, from 1993, let passengers play games in the air.', url: 'https://en.wikipedia.org/wiki/Nintendo' },
+  { s: 'The sea bulges on the side of Earth facing the Moon and on the far side too.', fact: true, why: 'The Moon pulls less on the far side, so the water there is left slightly behind.', url: W('Tide') },
+  { s: 'Spring tides only happen in spring.', fact: false, why: 'They come about twice a month all year, around new and full moon.', url: 'https://osmaps.com/discover/guides/watching-tides-for-walkers/' },
+  { s: 'The Sun has no effect on the tides.', fact: false, why: 'Its pull on the tides is about 46% as strong as the Moon’s.', url: W('Tide') },
+  { s: 'High tide comes at the same time every day.', fact: false, why: 'It is about 50 minutes later each day, because the Moon has moved on.', url: 'https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html' },
+  { s: 'From Earth, we can only ever see exactly half of the Moon’s surface.', fact: false, why: 'The Moon seems to wobble a little, so over time about 59% comes into view.', url: W('Tidal_locking') },
+  { s: 'Sea anemones are stuck in one place for life.', fact: false, why: 'Many can creep along on their base. One kind can walk and swim.', url: W('Sea_anemone') },
+  { s: 'A phone’s promise of seven years of updates starts on the day you buy it.', fact: false, why: 'Google counts from the day the model first went on sale in its US store.', url: 'https://support.google.com/pixelphone/answer/4457705?hl=en' },
+  { s: 'Some dried flatbread can be stored for months, then softened with water.', fact: true, why: 'Dried lavash keeps for three to six months. A sprinkle of water makes it soft again.', url: W('Lavash') },
 ];
