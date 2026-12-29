@@ -1276,6 +1276,44 @@ export const MOTIFS: Record<string, (p: P) => string> = {
     ${[[30, 112, '#c8402e'], [92, 108, '#7a5c8f'], [234, 110, '#2f5b86']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="12" fill="#b9784f" ${o}/><path d="M${+x - 14} ${+y + 52}v-24c0-20 28-20 28 0v24zM${+x - 7} ${+y + 52}v24M${+x + 7} ${+y + 52}v24" fill="${c}" ${o}/>`).join('')}
     <circle cx="150" cy="108" r="12" fill="#e2b48c" ${o}/><path d="M148 164h26v22M142 164h18v22" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 162v-24c0-20 28-20 28 0v24z" fill="${SUN}" ${o}/>
     <path d="M140 30h110v32H140z" fill="${INK}"/><path d="M152 46h40M208 46h28" stroke="${SUN}" stroke-width="6" stroke-linecap="round"/><path d="M160 0v30M230 0v30" ${o}/>`,
+
+  // Havana-style harbour: a row of warehouses, one roof broken open, a crane and calm water.
+  'harbour-warehouse': (p) => `<path d="M0 0h400v240H0z" fill="#e9d3bd"/><path d="M0 178h400v62H0z" fill="#33566e"/><path d="M0 178h400" ${o}/>
+    <path d="M232 126c-16-8-14-30 2-32-10-18 8-34 24-26 4-20 34-22 40-4 20-2 28 22 12 32 4 18-22 24-32 12-6 10-18 12-24 8l-6 14z" fill="#8a8178" ${o}/><path d="M244 98c6-8 16-6 20 0M272 82c6-6 14-4 18 2" fill="none" ${thin}/>
+    ${[[24, '#c9785f'], [112, '#e3b04b'], [288, '#7a9aa8']].map(([x, c]) => `<path d="M${x} 178v-56l40-24 40 24v56z" fill="${c}" ${o}/><path d="M${+x + 24} 178v-34h32v34z" fill="${INK}"/>`).join('')}
+    <path d="M200 178v-56l22-14 8 18 14-12 8 16 28-8v56z" fill="${CREAM}" ${o}/><path d="M224 178v-28h32v28z" fill="${INK}"/>
+    <path d="M60 98V34h96M60 52l40-18M140 34v34" fill="none" ${o}/><path d="M132 68h16v12h-16z" fill="#c8402e" ${thin}/>
+    <path d="M30 204c16-6 28-6 44 0M170 214c16-6 28-6 44 0M310 202c16-6 28-6 44 0" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`,
+
+  // A shelf of bound journals with its power plug pulled out of the wall.
+  'unplugged-library': (p) => `${shadow(170, 140)}<path d="M36 44h230v160H36z" fill="#7b5236" ${o}/><path d="M50 58h202v58H50zM50 130h202v60H50z" fill="#2b2320"/>
+    ${['#c8402e', '#2f5b86', '#e3b04b', '#7a5c8f', '#efe3d2', '#c9785f'].map((c, i) => `<path d="M${58 + i * 31} ${66 + (i % 2) * 6}h24v${50 - (i % 2) * 6}h-24z" fill="${c}" ${thin}/>`).join('')}
+    ${['#7a9aa8', '#e3b04b', '#efe3d2', '#c8402e', '#2f5b86'].map((c, i) => `<path d="M${58 + i * 31} ${138 + (i % 2) * 7}h24v${52 - (i % 2) * 7}h-24z" fill="${c}" ${thin}/>`).join('')}<path d="M216 184l12-44 20 6-10 44z" fill="#7a5c8f" ${thin}/>
+    <path d="M266 176c40 0 26 34 52 30 20-4 8-34 14-52" fill="none" ${o}/><path d="M318 128h28v26h-28z" fill="${CREAM}" ${o}/><path d="M325 128v-14M339 128v-14" ${o}/>
+    <rect x="306" y="44" width="52" height="44" rx="8" fill="${W}" ${o}/><path d="M324 58v14M340 58v14" ${o}/>`,
+
+  // A phone whose screen is a tear-off calendar with a shield on the last page.
+  'phone-expiry': (p) => `${shadow(200, 120)}<rect x="126" y="22" width="112" height="190" rx="18" fill="#2f3440" ${o}/><rect x="138" y="42" width="88" height="146" rx="6" fill="#a9c2d6" ${thin}/>
+    <path d="M182 66l30 12v26c0 24-14 38-30 46-16-8-30-22-30-46V78z" fill="${SUN}" ${o}/><path d="M184 68l-8 26 14 10-10 20 6 24" fill="none" ${thin}/>
+    <g transform="rotate(8 280 120)"><path d="M240 78h92v88l-18 18h-74z" fill="${CREAM}" ${o}/><path d="M240 78h92v24h-92z" fill="#c8402e" ${o}/><path d="M314 184v-18h18" fill="${GREY}" ${o}/><path d="M258 70v18M314 70v18" ${o}/><path d="M254 118h16M280 118h16M306 118h14M254 138h16M280 138h16M254 158h16" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M276 150l24 18M300 150l-24 18" stroke="#c8402e" stroke-width="6" stroke-linecap="round"/></g>`,
+
+  // Looking down on a sea anemone: tentacles all round and a bright ring at the mouth.
+  'anemone-ring': (p) => `<path d="M0 0h400v240H0z" fill="#27404f"/>
+    ${Array.from({ length: 14 }, (_, i) => `<path transform="rotate(${(i * 360) / 14} 200 120)" d="M190 78c-8-26 10-34 2-62 12-6 20 4 16 20-4 18 8 26 2 42z" fill="${i % 2 ? '#e8a598' : '#d98474'}" ${thin}/>`).join('')}
+    <circle cx="200" cy="120" r="52" fill="#f0c3b4" ${o}/><circle cx="200" cy="120" r="32" fill="none" stroke="${SUN}" stroke-width="9"/>
+    ${Array.from({ length: 7 }, (_, i) => { const a = (i * 2 * Math.PI) / 7; return `<circle cx="${(200 + 32 * Math.cos(a)).toFixed(1)}" cy="${(120 + 32 * Math.sin(a)).toFixed(1)}" r="8" fill="${SUN}" ${thin}/>`; }).join('')}
+    <ellipse cx="200" cy="120" rx="13" ry="8" fill="#5b2a36" ${thin}/>`,
+
+  // Three round clay ovens in a bench, one with flatbread on its wall, and a big storage jar.
+  'clay-ovens': (p) => `<path d="M0 0h400v240H0z" fill="#ecd9bd"/><path d="M0 196h400v44H0z" fill="#b98d62" ${o}/><path d="M20 128h262v74H20z" fill="#d0905f" ${o}/>
+    ${[64, 150, 236].map((x) => `<path d="M${x - 34} 134c0-34 10-46 14-52h40c4 6 14 18 14 52z" fill="#b5633f" ${o}/><ellipse cx="${x}" cy="82" rx="22" ry="8" fill="#3a221a" ${o}/><path d="M${x - 9} 78c-4-14 8-16 4-30 14 8 16 20 12 30z" fill="${SUN}" ${thin}/>`).join('')}
+    <ellipse cx="150" cy="166" rx="50" ry="13" fill="#f2dca4" ${o}/><path d="M126 164h8M146 169h9M168 163h8" ${thin}/>
+    <path d="M318 88h44v14c22 12 28 40 18 70-4 14-12 26-18 32h-44c-6-6-14-18-18-32-10-30-4-58 18-70z" fill="#8f4f34" ${o}/><path d="M312 80h56v12h-56z" fill="#8f4f34" ${o}/><path d="M340 134v30M330 146l10-12 10 12" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+
+  // Earth inside a stretched shell of sea, pointing at the Moon.
+  'tide-bulge': (p) => `<path d="M0 0h400v240H0z" fill="#26304a"/><ellipse cx="156" cy="124" rx="118" ry="70" fill="#5f8fb0" ${o}/><path d="M60 110c14-8 22-8 34 0M218 146c12-8 22-8 34 0" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <circle cx="156" cy="124" r="56" fill="#c9785f" ${o}/><path d="M112 104c18-20 34-6 44-18 16-6 30 4 36 14-14 18-28 8-38 22-12 16-36 4-42-18zM144 158c16-12 34-4 40 4-10 12-30 14-40-4z" fill="#e8c48e" ${thin}/>
+    <circle cx="336" cy="92" r="32" fill="${CREAM}" ${o}/><path d="M322 84a7 7 0 1 0 1 0M346 104a5 5 0 1 0 1 0" fill="${GREY}" ${thin}/>`,
 };
 
 export const DEFAULT_MOTIF: Record<string, string> = {

@@ -2,15 +2,16 @@
 title: "Caribbean countries offer to mediate between the US and Cuba"
 seoTitle: "US and Cuba tensions: what CARICOM's offer to mediate means"
 illustration: table-between-shores
-description: "CARICOM has offered to act as go-between for the US and Cuba as Donald Trump weighs military action. What is known, what is not, and how the crisis got here."
+description: "CARICOM offered to act as go-between for the US and Cuba a day before US jets bombed Havana's port. What the offer means, and how the crisis got here."
 pubDate: 2026-12-28T05:19:00Z
+updatedDate: 2026-12-29T05:19:00Z
 category: world
 tags: ["Cuba", "United States", "CARICOM", "Diplomacy", "Donald Trump", "Caribbean"]
 region: Caribbean
 takeaways:
   - "On 27 December the Caribbean Community, a group of 15 members, offered to act as a go-between for the US and Cuba."
   - "It can only happen if both governments agree. Neither had publicly accepted in the reports we read."
-  - "Donald Trump says he will decide on military action over the next couple of weeks. US officials have not confirmed any plan."
+  - "US jets bombed a military site in Havana on 28 December, hours after this offer. CARICOM has regretted the strike and offered again."
   - "Cuba has been short of fuel since January 2026, when the US cut off its oil from Venezuela."
   - "Two CARICOM members, Trinidad and Tobago and Guyana, did not back the statement."
 sources:
@@ -34,6 +35,10 @@ sources:
     publisher: "Business Standard"
     url: "https://business-standard.com/amp/world-news/us-threats-fuel-shortages-rising-tensions-what-s-happening-in-cuba-126122800152_1.html"
     date: 2026-12-28
+  - title: "Emergency Meeting on US Military Strike in Cuba"
+    publisher: "Security Council Report"
+    url: "https://www.securitycouncilreport.org/whatsinblue/2026/12/emergency-meeting-on-us-strikes-in-cuba.php"
+    date: 2026-12-28
   - title: "2026 United States fuel blockade on Cuba"
     publisher: "Wikipedia"
     url: "https://en.wikipedia.org/wiki/2026_United_States_fuel_blockade_on_Cuba"
@@ -43,9 +48,11 @@ sources:
 basics: ["how-the-un-works", "rules-of-war-explained", "how-ceasefires-work"]
 ---
 
+**Update, 29 December:** US jets bombed a military site in the port of Havana early on Monday 28 December. Cuba has cut diplomatic ties. Read [what is known about the strike](/news/us-strike-cuba-havana-explained/). The article below was written before it and explains the offer and the background.
+
 The countries that live next door to Cuba have offered to help it talk to the United States. The **Caribbean Community**, known as CARICOM, made the offer on Sunday 27 December, as Donald Trump says he is deciding whether to use the military.
 
-No attack has been announced. US officials have not confirmed any plan for one.
+When the offer was made, no attack had been announced.
 
 ## A go-between needs both sides to say yes
 
@@ -115,13 +122,15 @@ Trump also faces limits at home. Al Jazeera says public support for new military
 
 News about a possible war is hard to read, and this one may run for weeks. Two habits help.
 
-**Separate what has happened from what might.** A ship has been seen and exercises have been held. An attack is a question that someone else has yet to answer.
+**Separate what has happened from what might.** One site in Havana has been bombed. A wider war is still only a possibility.
 
-**Check once a day.** A decision "over the next couple of weeks" will not change by the hour. If you have family in Cuba, your foreign ministry's travel page will carry official advice.
+**Check once a day.** If you have family in Cuba, your foreign ministry's travel page will carry official advice.
 
 ## What to watch next
 
 - **An answer to CARICOM.** A yes from either side would be the first sign that the offer has a chance.
-- **Trump's decision,** which he put within about two weeks of 24 December.
+- **Whether the US strikes again,** and how Cuba answers.
 - **Fuel.** A tanker allowed into Havana would ease daily life at once.
 - **The other neighbours.** Mexico says it will keep sending food and medicine.
+
+*Updated 29 December 2026: we added the US strike on Havana and changed the lines that said no attack had happened.*
